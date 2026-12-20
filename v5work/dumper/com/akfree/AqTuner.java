@@ -655,13 +655,15 @@ public final class AqTuner {
                     s = replaceJsonInt(s, PAT_9BALL_MASK, finalMask);
                 } else {
                     s = replaceJsonInt(s, PAT_8BALL_MASK, finalMask);
-                    // Verified from libcrashlytics.so @ 0x230864: maximumTable8Ball=0 means NO extra coin cap,
-                    // lowerSteps=0 disables random step-down, and tableSelection=0 enters our exact bit!
+                    // Verified from libcrashlytics.so @ 0x2294f8 & 0x230864:
+                    // tableSelection=1 (Random Tables) MUST be set so nativeAutoQueueTick obeys
+                    // tables8BallMask (tableSelection=0 is Highest Table and IGNORES tables8BallMask!).
+                    // With a single bit (1 << tier) + maximumTable8Ball=0 + lowerSteps=0, native enters exact tier!
                     s = replaceJsonInt(s, PAT_MAX_8BALL, 0);
                     s = replaceJsonInt(s, PAT_LOW_MIN, 0);
                     s = replaceJsonInt(s, PAT_LOW_MAX, 0);
                 }
-                s = replaceJsonInt(s, PAT_TBL_SEL, 0);
+                s = replaceJsonInt(s, PAT_TBL_SEL, 1);
                 if (inBreather) {
                     s = replaceJsonBool(s, PAT_ENABLED, false);
                 }
@@ -737,7 +739,7 @@ public final class AqTuner {
                     s = replaceJsonInt(s, PAT_COIN_TGT, 1);
                 }
             }
-            s = replaceJsonInt(s, PAT_TBL_SEL, 0);
+            s = replaceJsonInt(s, PAT_TBL_SEL, 1);
             if (inBreather) {
                 s = replaceJsonBool(s, PAT_ENABLED, false);
             }
