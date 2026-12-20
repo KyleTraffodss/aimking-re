@@ -199,6 +199,7 @@ public final class SmartAutoQueueBrain {
     private static final ModeState STATE_8BALL = new ModeState(NUM_8BALL);
     private static final ModeState STATE_9BALL = new ModeState(NUM_9BALL);
     private static boolean loaded = false;
+    private static volatile int loadedSlot = 1;
     private static volatile long cachedMtime = -1L;
     private static volatile long lastStatMs = 0L;
     private static volatile Decision lastDecision = null;
@@ -219,6 +220,7 @@ public final class SmartAutoQueueBrain {
 
     public static synchronized void resetForTest() {
         loaded = false;
+        loadedSlot = StealthConfig.getActiveSlot();
         cachedMtime = -1L;
         lastStatMs = 0L;
         STATE_8BALL.initPriors();
@@ -232,6 +234,26 @@ public final class SmartAutoQueueBrain {
         hudHeat = 0;
         hudShadowScore = 0;
         hudWr20 = -1;
+    }
+
+    /** Cleanly switches in-memory brain state when the user changes Account Vault slot (Acc 1/2/3). */
+    public static synchronized void onSlotChanged() {
+        loaded = false;
+        loadedSlot = StealthConfig.getActiveSlot();
+        cachedMtime = -1L;
+        lastStatMs = 0L;
+        STATE_8BALL.initPriors();
+        STATE_9BALL.initPriors();
+        lastDecision = null;
+        hudGameType = GAME_8BALL;
+        hudMode = MODE_PROBE;
+        hudTier = -1;
+        hudPBreak = 0.50;
+        hudRiskPct = 12.0;
+        hudHeat = 0;
+        hudShadowScore = 0;
+        hudWr20 = -1;
+        reloadAt(true, System.currentTimeMillis());
     }
 
     /** Clears all learned statistics and persists fresh priors. */
@@ -937,12 +959,17 @@ public final class SmartAutoQueueBrain {
     // --- Persistence (atomic .tmp -> rename in StealthConfig.getBaseDir()) ---
 
     private static File brainFile() {
+        return new File(StealthConfig.getBaseDir(), "aq_brain_s" + StealthConfig.getActiveSlot() + ".properties");
+    }
+
+    private static File legacyBrainFile() {
         return new File(StealthConfig.getBaseDir(), "aq_brain_v20.properties");
     }
 
     private static synchronized void ensureLoaded() {
-        if (!loaded) {
-            reload(true);
+        int curSlot = StealthConfig.getActiveSlot();
+        if (!loaded || curSlot != loadedSlot) {
+            reloadAt(true, System.currentTimeMillis());
         }
     }
 
@@ -957,15 +984,39 @@ public final class SmartAutoQueueBrain {
 
     /** Clock-injectable cross-process mtime-cached reload; returns true if disk file changed. */
     public static synchronized boolean reloadAt(boolean force, long now) {
+        int curSlot = StealthConfig.getActiveSlot();
+        boolean slotSwitched = (curSlot != loadedSlot);
+        if (slotSwitched) {
+            loadedSlot = curSlot;
+            cachedMtime = -1L;
+            STATE_8BALL.initPriors();
+            STATE_9BALL.initPriors();
+            lastDecision = null;
+            hudGameType = GAME_8BALL;
+            hudMode = MODE_PROBE;
+            hudTier = -1;
+            hudPBreak = 0.50;
+            hudRiskPct = 12.0;
+            hudHeat = 0;
+            hudShadowScore = 0;
+            hudWr20 = -1;
+            force = true;
+        }
         if (!force && loaded && (now - lastStatMs) < 2500L && cachedMtime != -1L) {
             return false;
         }
         lastStatMs = now;
         loaded = true;
         File f = brainFile();
+        if (!f.exists() && curSlot == 1) {
+            File legacy = legacyBrainFile();
+            if (legacy.exists()) {
+                f = legacy;
+            }
+        }
         if (!f.exists()) {
             cachedMtime = 0L;
-            return false;
+            return slotSwitched;
         }
         long mt = f.lastModified();
         if (!force && mt == cachedMtime) {
@@ -1051,7 +1102,8 @@ public final class SmartAutoQueueBrain {
             File dir = new File(StealthConfig.getBaseDir());
             if (!dir.exists()) dir.mkdirs();
             StringBuilder sb = new StringBuilder(2048);
-            sb.append("# AimKing v21 Ultimate Stealth Brain Persistent State\n");
+            sb.append("# AimKing v22 Human Mastermind Brain Persistent State (Slot ")
+              .append(StealthConfig.getActiveSlot()).append(")\n");
             sb.append("hud.gt=").append(hudGameType).append('\n');
             sb.append("hud.mode=").append(hudMode).append('\n');
             sb.append("hud.tier=").append(hudTier).append('\n');
@@ -1064,7 +1116,7 @@ public final class SmartAutoQueueBrain {
             appendState(sb, "g9.", STATE_9BALL);
 
             File target = brainFile();
-            File tmp = new File(dir, "aq_brain_v20.properties.tmp");
+            File tmp = new File(dir, target.getName() + ".tmp");
             o = new FileOutputStream(tmp, false);
             o.write(sb.toString().getBytes("UTF-8"));
             o.flush();
@@ -1078,6 +1130,7 @@ public final class SmartAutoQueueBrain {
                 o = null;
                 tmp.delete();
             }
+            loadedSlot = StealthConfig.getActiveSlot();
             cachedMtime = target.lastModified();
             lastStatMs = System.currentTimeMillis();
         } catch (Throwable ignored) {

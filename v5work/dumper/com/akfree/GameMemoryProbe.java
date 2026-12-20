@@ -35,20 +35,26 @@ public final class GameMemoryProbe {
     private static final long MAIN_MGR_SCENE_OFF = 0x408L;
     private static final long CCNODE_CHILDREN_OFF = 0x2d8L;
 
+    private static final long GM_OPP_CUE_ID_OFF = 0x400L;
+    private static final long GM_OPP_CUE_LVL_OFF = 0x404L;
     private static final long GM_VISUAL_CUE_OFF = 0x500L;
     private static final long VISUAL_CUE_ENABLED_OFF = 0x3ffL;
     private static final long GM_PLAYER_OFF = 0x558L;
     private static final long GM_OPPONENT_OFF = 0x560L;
     private static final long GM_GAME_GEN_OFF = 0x568L;
+    private static final long GM_POTTED_BALLS_OFF = 0x598L;
     private static final long GM_PLAYER_WINS_OFF = 0x654L;
     private static final long GM_OPPONENT_WINS_OFF = 0x658L;
     private static final long GM_SERVER_POT_OFF = 0x670L;
+    private static final long GM_OPP_WINSTREAK_OFF = 0x678L;
+    private static final long GM_TURN_DURATION_OFF = 0x680L;
+    private static final long GM_PLAYER_REM_TIME_OFF = 0x698L;
     private static final long GM_SHOT_ID_OFF = 0x6b4L;
     private static final long GM_LAST_PLAYER_OFF = 0x738L;
     private static final long GM_MY_TURNS_OFF = 0x740L;
     private static final long GM_OPP_TURNS_OFF = 0x744L;
 
-    private static final long POLL_INTERVAL_MS = 350L;
+    private static final long POLL_INTERVAL_MS = 250L;
     private static final long MAPS_REFRESH_MIN_MS = 5000L;
 
     /** Snapshot of current live match state read from GameManager (or injected by unit tests). */
@@ -65,6 +71,13 @@ public final class GameMemoryProbe {
         public boolean cueEnabled;
         /** +1 if lastPlayer == mPlayer, -1 if lastPlayer == mOpponent, 0 otherwise. */
         public int lastPlayerSide;
+        // v22 live turn clock & opponent profile fields (verified in libgame_dump.so)
+        public int pottedBalls;
+        public int oppCueId;
+        public int oppCueLevel;
+        public int oppWinStreak;
+        public double turnDurationSec;
+        public double playerRemainingSec;
     }
 
     /** Optional test hook so offline JVM tests can simulate live GameManager memory cleanly. */
@@ -105,6 +118,20 @@ public final class GameMemoryProbe {
     private static long gameVanishedAtMs = 0L;
     private static boolean everAvailable = false;
 
+    // v22 live turn clock & opponent shot-cadence profiler
+    private static boolean curIsMyTurn = false;
+    private static int curShotId = 0;
+    private static int curPottedBalls = 0;
+    private static double curTurnDurationSec = 30.0;
+    private static double curRemainingTurnSec = 30.0;
+    private static long myTurnStartMs = 0L;
+    private static int lastSeenShotId = -1;
+    private static long lastOppShotAtMs = 0L;
+    private static int oppShotSamples = 0;
+    private static long oppShotTotalMs = 0L;
+    private static int latchedOppCueLevel = -1;
+    private static int latchedOppWinStreak = 0;
+
     private GameMemoryProbe() {}
 
     public static synchronized void setTestBackendForTest(TestBackend backend) {
@@ -135,6 +162,74 @@ public final class GameMemoryProbe {
         sawActiveGameThisMatch = false;
         gameVanishedAtMs = 0L;
         lastPollMs = 0L;
+        curIsMyTurn = false;
+        curShotId = 0;
+        curPottedBalls = 0;
+        curTurnDurationSec = 30.0;
+        curRemainingTurnSec = 30.0;
+        myTurnStartMs = 0L;
+        lastSeenShotId = -1;
+        lastOppShotAtMs = 0L;
+        oppShotSamples = 0;
+        oppShotTotalMs = 0L;
+        latchedOppCueLevel = -1;
+        latchedOppWinStreak = 0;
+    }
+
+    public static synchronized boolean isMyTurnNow() {
+        return curIsMyTurn;
+    }
+
+    public static synchronized int getCurrentShotId() {
+        return curShotId;
+    }
+
+    public static synchronized int getCurrentPottedBalls() {
+        return curPottedBalls;
+    }
+
+    public static synchronized double getRemainingTurnSec(long nowMs) {
+        if (!curIsMyTurn || myTurnStartMs <= 0L) return curTurnDurationSec;
+        double localRem = Math.max(0.0, curTurnDurationSec - ((nowMs - myTurnStartMs) / 1000.0));
+        if (curRemainingTurnSec > 0.25 && curRemainingTurnSec <= curTurnDurationSec) {
+            return Math.min(localRem, curRemainingTurnSec);
+        }
+        return localRem;
+    }
+
+    /** Returns opponent's observed average seconds per shot (-1.0 if fewer than 2 samples). */
+    public static synchronized double getOpponentAvgShotSec() {
+        if (oppShotSamples < 2) return -1.0;
+        return (oppShotTotalMs / 1000.0) / oppShotSamples;
+    }
+
+    public static synchronized int getOpponentCueLevel() {
+        return latchedOppCueLevel;
+    }
+
+    public static synchronized int getOpponentWinStreak() {
+        return latchedOppWinStreak;
+    }
+
+    /**
+     * Multi-signal live opponent bot/Cheto detector: separates sub-1.65s automated bots from
+     * skilled human players (who average 3.5-8s/shot even with maxed Legendary cues).
+     */
+    public static synchronized boolean isOpponentBotProfile() {
+        double avg = getOpponentAvgShotSec();
+        if (oppShotSamples >= 3 && avg > 0.0 && avg < 1.65) return true;
+        if (oppShotSamples >= 2 && avg > 0.0 && avg < 1.45 && latchedOppWinStreak >= 4) return true;
+        if (oppShotSamples >= 3 && avg > 0.0 && avg < 2.05
+                && latchedOppCueLevel >= 0 && latchedOppCueLevel <= 2 && latchedOppWinStreak >= 6) {
+            return true;
+        }
+        return false;
+    }
+
+    public static synchronized String getOpponentHudTag() {
+        double avg = getOpponentAvgShotSec();
+        if (avg < 0.0) return "Opp: --";
+        return String.format("Opp: %.1fs/sh%s", avg, isOpponentBotProfile() ? " BOT!" : "");
     }
 
     public static synchronized int getLatchedBreak() {
@@ -211,6 +306,57 @@ public final class GameMemoryProbe {
             if (snap.myTurns > maxMyTurns) maxMyTurns = snap.myTurns;
             if (snap.oppTurns > maxOppTurns) maxOppTurns = snap.oppTurns;
             if (snap.shotId > maxShotId) maxShotId = snap.shotId;
+            curShotId = snap.shotId;
+            if (snap.pottedBalls >= 0 && snap.pottedBalls <= 16) {
+                curPottedBalls = snap.pottedBalls;
+            }
+            if (snap.oppCueLevel >= 0 && snap.oppCueLevel <= 20) {
+                latchedOppCueLevel = snap.oppCueLevel;
+            }
+            if (snap.oppWinStreak > latchedOppWinStreak && snap.oppWinStreak <= 500) {
+                latchedOppWinStreak = snap.oppWinStreak;
+            }
+            if (snap.turnDurationSec >= 10.0 && snap.turnDurationSec <= 90.0) {
+                curTurnDurationSec = snap.turnDurationSec;
+            }
+            if (snap.playerRemainingSec > 0.0 && snap.playerRemainingSec <= 90.0) {
+                curRemainingTurnSec = snap.playerRemainingSec;
+            }
+
+            // Determine active turn side & track exact turn-start clock + opponent shot cadence
+            boolean nowMyTurn = snap.cueEnabled
+                    || (snap.lastPlayerSide == BREAK_OURS && snap.myTurns > 0 && !(!snap.cueEnabled && snap.oppTurns > maxOppTurns));
+            if (snap.lastPlayerSide == BREAK_OPPONENT && !snap.cueEnabled) {
+                nowMyTurn = false;
+            }
+
+            boolean shotAdvanced = (lastSeenShotId >= 0 && snap.shotId > lastSeenShotId);
+            if (nowMyTurn) {
+                if (!curIsMyTurn || shotAdvanced) {
+                    myTurnStartMs = nowMs;
+                    if (snap.playerRemainingSec <= 0.0 || snap.playerRemainingSec > curTurnDurationSec) {
+                        curRemainingTurnSec = curTurnDurationSec;
+                    }
+                }
+                lastOppShotAtMs = 0L;
+            } else {
+                if (curIsMyTurn) {
+                    lastOppShotAtMs = nowMs;
+                } else if (shotAdvanced) {
+                    if (lastOppShotAtMs > 0L) {
+                        long dt = nowMs - lastOppShotAtMs;
+                        if (dt >= 400L && dt <= 45000L) {
+                            oppShotTotalMs += dt;
+                            oppShotSamples++;
+                        }
+                    }
+                    lastOppShotAtMs = nowMs;
+                } else if (lastOppShotAtMs == 0L && snap.oppTurns > 0) {
+                    lastOppShotAtMs = nowMs;
+                }
+            }
+            curIsMyTurn = nowMyTurn;
+            lastSeenShotId = snap.shotId;
 
             // Ground-truth break detection using verified GameManager turn counters (+0x740 / +0x744)
             if (latchedBreak == BREAK_UNKNOWN) {
@@ -247,6 +393,12 @@ public final class GameMemoryProbe {
         s.opponentWins = 0;
         s.cueEnabled = false;
         s.lastPlayerSide = BREAK_UNKNOWN;
+        s.pottedBalls = 0;
+        s.oppCueId = -1;
+        s.oppCueLevel = -1;
+        s.oppWinStreak = 0;
+        s.turnDurationSec = 30.0;
+        s.playerRemainingSec = -1.0;
 
         if (!initUnsafe()) {
             return s;
@@ -321,6 +473,12 @@ public final class GameMemoryProbe {
         s.opponentWins = oWins;
         s.cueEnabled = cueOn;
         s.lastPlayerSide = lastSide;
+        s.pottedBalls = readI32(gm + GM_POTTED_BALLS_OFF);
+        s.oppCueId = readI32(gm + GM_OPP_CUE_ID_OFF);
+        s.oppCueLevel = readI32(gm + GM_OPP_CUE_LVL_OFF);
+        s.oppWinStreak = readI32(gm + GM_OPP_WINSTREAK_OFF);
+        s.turnDurationSec = Double.longBitsToDouble(readU64(gm + GM_TURN_DURATION_OFF));
+        s.playerRemainingSec = Double.longBitsToDouble(readU64(gm + GM_PLAYER_REM_TIME_OFF));
         return s;
     }
 

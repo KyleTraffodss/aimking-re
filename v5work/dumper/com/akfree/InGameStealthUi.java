@@ -419,13 +419,15 @@ public final class InGameStealthUi {
         c1.addView(c1Actions);
         page.addView(c1);
 
-        // === CARD 1B: SMART AUTOQUEUE AI & UEBA STEALTH (v21) ===
+        // === CARD 1B: SMART AUTOQUEUE AI & HUMAN STEALTH (v22) ===
         LinearLayout cSmart = cardBox(ctx, 8);
-        cSmart.addView(sectionTitle(ctx, "SMART AI & UEBA STEALTH  (v21)"));
+        cSmart.addView(sectionTitle(ctx, "SMART AI & HUMAN STEALTH  (v22)"));
         final TextView tvSmartHud = mutedLine(ctx, 3);
         final TextView tvUebaHud = mutedLine(ctx, 2);
+        final TextView tvHumanHud = mutedLine(ctx, 2);
         cSmart.addView(tvSmartHud);
         cSmart.addView(tvUebaHud);
+        cSmart.addView(tvHumanHud);
 
         LinearLayout smRow1 = row(ctx);
         ((LinearLayout.LayoutParams) smRow1.getLayoutParams()).topMargin = dp(ctx, 6);
@@ -446,6 +448,14 @@ public final class InGameStealthUi {
         smRowUeba.addView(btnPoolGuard, rowBtnLp(ctx, 1.05f, 5));
         smRowUeba.addView(btnWarmup, rowBtnLp(ctx, 0.95f, 5));
         cSmart.addView(smRowUeba);
+
+        LinearLayout smRowHuman = row(ctx);
+        ((LinearLayout.LayoutParams) smRowHuman.getLayoutParams()).topMargin = dp(ctx, 6);
+        final TextView btnHumanAp = pillButton(ctx);
+        final TextView btnOverlay3d = pillButton(ctx);
+        smRowHuman.addView(btnHumanAp, rowBtnLp(ctx, 1.05f, 0));
+        smRowHuman.addView(btnOverlay3d, rowBtnLp(ctx, 0.95f, 6));
+        cSmart.addView(smRowHuman);
 
         LinearLayout smRow2 = row(ctx);
         ((LinearLayout.LayoutParams) smRow2.getLayoutParams()).topMargin = dp(ctx, 6);
@@ -475,15 +485,12 @@ public final class InGameStealthUi {
             btnSlots[s].setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     String sum = callHumanizerSwitchSlot(ctx, slotNum);
-                    // Re-anchor coin baselines so switching accounts never causes false Profit Cap / Stop-Loss
-                    StealthConfig.reload(true);
-                    StealthConfig.dayStartCoins = 0L;
-                    StealthConfig.sessionPeakCoins = 0L;
-                    StealthConfig.sessionMatches = 0;
-                    StealthConfig.save();
-                    SmartAutoQueueBrain.resetBreakCycle();
+                    // Switch to this slot's completely isolated Stealth config, AI brain, and stats
+                    StealthConfig.setActiveSlot(slotNum);
+                    SmartAutoQueueBrain.onSlotChanged();
+                    AqTuner.onAccountSlotChanged();
                     refreshAll.run();
-                    toast(ctx, "Switched " + sum + " (restart to apply to launcher)");
+                    toast(ctx, "Switched " + sum + " (isolated brain & stats)");
                 }
             });
         }
@@ -628,6 +635,23 @@ public final class InGameStealthUi {
                 StealthConfig.sessionWarmupEnabled = !StealthConfig.sessionWarmupEnabled;
                 StealthConfig.save();
                 refreshAll.run();
+            }
+        });
+
+        btnHumanAp.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.humanAutoPlayEnabled = !StealthConfig.humanAutoPlayEnabled;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnOverlay3d.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean nowOn = ShotOverlayController.setEnabled(!ShotOverlayController.isEnabled());
+                refreshAll.run();
+                toast(ctx, nowOn ? "3D Spin Overlay ON (takes effect next match)" : "3D Spin Overlay OFF");
             }
         });
 
@@ -815,6 +839,7 @@ public final class InGameStealthUi {
 
                 tvSmartHud.setText(AqTuner.getSmartHudLine());
                 tvUebaHud.setText(AqTuner.getUebaHudLine());
+                tvHumanHud.setText(AqTuner.getHumanApHudLine());
                 btnSmartAi.setText("Smart AI: " + (StealthConfig.smartAutoQueueEnabled ? "ON" : "OFF"));
                 stylePill(ctx, btnSmartAi, StealthConfig.smartAutoQueueEnabled);
 
@@ -832,6 +857,13 @@ public final class InGameStealthUi {
 
                 btnWarmup.setText("Warmup: " + (StealthConfig.sessionWarmupEnabled ? "ON" : "OFF"));
                 stylePill(ctx, btnWarmup, StealthConfig.sessionWarmupEnabled);
+
+                btnHumanAp.setText("Human AP: " + (StealthConfig.humanAutoPlayEnabled ? "ON" : "OFF"));
+                stylePill(ctx, btnHumanAp, StealthConfig.humanAutoPlayEnabled);
+
+                boolean ovOn = ShotOverlayController.isEnabled();
+                btnOverlay3d.setText("3D Overlay: " + (ovOn ? "ON" : "OFF"));
+                stylePill(ctx, btnOverlay3d, ovOn);
 
                 btnRiskCap.setText("Risk Cap: " + StealthConfig.smartRiskPct + "%");
                 stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled);

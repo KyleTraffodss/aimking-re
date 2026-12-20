@@ -45,6 +45,7 @@ public final class AqTuner {
     private static final Pattern PAT_LOW_MAX = Pattern.compile("(\"lowerSteps8BallMax\"\\s*:\\s*)(\\d+)");
 
     private static boolean loaded = false;
+    private static int loadedSlot = 1;
     private static int matchesPlayed = 0;
     private static int winStreak = 0;
     private static int lossStreak = 0;
@@ -74,7 +75,12 @@ public final class AqTuner {
     private static int memoRiskPct = 0;
     private static boolean memoWrGov = false;
     private static boolean memoWarmup = false;
+    private static boolean memoHumanAp = false;
+    private static boolean memoLobbyBreather = false;
     private static int memoTier = -2;
+
+    // v22 natural inter-match human lobby breather timer (3.2s-13.5s)
+    private static long humanLobbyUntilMs = 0L;
 
     // Live match & coin-balance state machine
     private static double lastKnownCoin = -1.0;
@@ -102,6 +108,7 @@ public final class AqTuner {
     /** Allows unit tests to reset all in-memory state cleanly. */
     public static synchronized void resetForTest() {
         loaded = false;
+        loadedSlot = StealthConfig.getActiveSlot();
         matchesPlayed = 0;
         winStreak = 0;
         lossStreak = 0;
@@ -120,7 +127,10 @@ public final class AqTuner {
         memoRawCfg = null;
         memoOutCfg = null;
         memoPaused = false;
+        memoLobbyBreather = false;
+        memoHumanAp = false;
         memoTier = -2;
+        humanLobbyUntilMs = 0L;
         lastKnownCoin = -1.0;
         currentGameType = SmartAutoQueueBrain.GAME_8BALL;
         inMatch = false;
@@ -138,6 +148,32 @@ public final class AqTuner {
         lastModeCheckMs = 0L;
         SmartAutoQueueBrain.resetForTest();
         GameMemoryProbe.resetForTest();
+        AutoPlayHumanizer.resetForTest();
+    }
+
+    /** Cleanly swaps legacy stats & timers when the user switches Account Vault slot (Acc 1/2/3). */
+    public static synchronized void onAccountSlotChanged() {
+        AutoPlayHumanizer.onMatchEnded();
+        loaded = false;
+        loadedSlot = StealthConfig.getActiveSlot();
+        matchesPlayed = 0;
+        winStreak = 0;
+        lossStreak = 0;
+        lastTier = -1;
+        prevTier = -1;
+        for (int i = 0; i < NUM_TIERS; i++) {
+            emaWin[i] = 0.55;
+            emaCheat[i] = 0.05;
+            quarantineUntil[i] = 0;
+        }
+        pinnedTier = -1;
+        memoTier = -2;
+        memoPaused = false;
+        memoLobbyBreather = false;
+        humanLobbyUntilMs = 0L;
+        inMatch = false;
+        lobbyLockAtMs = 0L;
+        ensureLoaded();
     }
 
     private static File modeFile() {
@@ -145,6 +181,10 @@ public final class AqTuner {
     }
 
     private static File statsFile() {
+        return new File(StealthConfig.getBaseDir(), "aq_stats_s" + StealthConfig.getActiveSlot() + ".txt");
+    }
+
+    private static File legacyStatsFile() {
         return new File(StealthConfig.getBaseDir(), "aq_stats.txt");
     }
 
@@ -178,11 +218,27 @@ public final class AqTuner {
     }
 
     private static synchronized void ensureLoaded() {
-        if (loaded) return;
+        int curSlot = StealthConfig.getActiveSlot();
+        if (loaded && curSlot == loadedSlot) return;
         loaded = true;
+        loadedSlot = curSlot;
+        matchesPlayed = 0;
+        winStreak = 0;
+        lossStreak = 0;
+        lastTier = -1;
+        prevTier = -1;
+        for (int i = 0; i < NUM_TIERS; i++) {
+            emaWin[i] = 0.55;
+            emaCheat[i] = 0.05;
+            quarantineUntil[i] = 0;
+        }
         BufferedReader br = null;
         try {
             File f = statsFile();
+            if (!f.exists() && curSlot == 1) {
+                File legacy = legacyStatsFile();
+                if (legacy.exists()) f = legacy;
+            }
             if (!f.exists()) return;
             br = new BufferedReader(new FileReader(f));
             String line;
@@ -367,6 +423,16 @@ public final class AqTuner {
             StealthConfig.sessionMatches = 0;
         }
 
+        // v22 Natural Human Inter-Match Lobby Breather (3.2s-13.5s) when not entering a long break/cap
+        if (StealthConfig.humanAutoPlayEnabled && StealthConfig.cooldownUntilMs <= nowMs) {
+            int curHeat = SmartAutoQueueBrain.computeStealthHeat(
+                    gameType, StealthConfig.sessionMatches, StealthConfig.dailyMatches,
+                    StealthConfig.dayStartCoins, StealthConfig.lastCoins);
+            humanLobbyUntilMs = nowMs + AutoPlayHumanizer.sampleLobbyBreatherMs(won, curHeat);
+        } else {
+            humanLobbyUntilMs = 0L;
+        }
+
         StealthConfig.save();
         saveStats();
     }
@@ -497,8 +563,13 @@ public final class AqTuner {
             int riskPct = StealthConfig.smartRiskPct;
             boolean wrGov = StealthConfig.winRateGovernor;
             boolean warmup = StealthConfig.sessionWarmupEnabled;
+            boolean humanAp = StealthConfig.humanAutoPlayEnabled;
+            boolean inBreather = humanAp && humanLobbyUntilMs > nowMs;
+            if (!inBreather && humanLobbyUntilMs > 0L) {
+                humanLobbyUntilMs = 0L;
+            }
 
-            // Detect external Reset AI Brain from :lbcore via mtime check (throttled every 2.5s)
+            // Detect external Reset AI Brain or Account Slot switch from :lbcore via mtime check
             boolean brainReloaded = smartOn && SmartAutoQueueBrain.reloadAt(false, nowMs);
 
             boolean flagsChanged = (hotHour != memoHotHour
@@ -510,11 +581,13 @@ public final class AqTuner {
                     || riskPct != memoRiskPct
                     || wrGov != memoWrGov
                     || warmup != memoWarmup
+                    || humanAp != memoHumanAp
                     || brainReloaded);
 
-            // 2. O(1) zero-regex fast path when JSON, Stealth/Smart flags, and pinned tier are unchanged
+            // 2. O(1) zero-regex fast path when JSON, Stealth/Smart flags, breather state, and pinned tier are unchanged
             if (!memoPaused
                     && !flagsChanged
+                    && inBreather == memoLobbyBreather
                     && memoOutCfg != null
                     && cfg.equals(memoRawCfg)
                     && pinnedTier >= 0
@@ -597,6 +670,9 @@ public final class AqTuner {
                     s = replaceJsonInt(s, PAT_LOW_MAX, 0);
                 }
                 s = replaceJsonInt(s, PAT_TBL_SEL, 0);
+                if (inBreather) {
+                    s = replaceJsonBool(s, PAT_ENABLED, false);
+                }
 
                 memoRawCfg = cfg;
                 memoOutCfg = s;
@@ -610,6 +686,8 @@ public final class AqTuner {
                 memoRiskPct = riskPct;
                 memoWrGov = wrGov;
                 memoWarmup = warmup;
+                memoHumanAp = humanAp;
+                memoLobbyBreather = inBreather;
                 memoTier = tier;
                 return s;
             }
@@ -668,6 +746,9 @@ public final class AqTuner {
                 }
             }
             s = replaceJsonInt(s, PAT_TBL_SEL, 0);
+            if (inBreather) {
+                s = replaceJsonBool(s, PAT_ENABLED, false);
+            }
 
             memoRawCfg = cfg;
             memoOutCfg = s;
@@ -679,6 +760,10 @@ public final class AqTuner {
             memoBreakTrick = breakTrick;
             memoBurnCheap = burnCheap;
             memoRiskPct = riskPct;
+            memoWrGov = wrGov;
+            memoWarmup = warmup;
+            memoHumanAp = humanAp;
+            memoLobbyBreather = inBreather;
             memoTier = tier;
             return s;
         } catch (Throwable t) {
@@ -743,7 +828,7 @@ public final class AqTuner {
             return;
         }
 
-        // Poll live GameManager memory ONLY while inside an active match (throttled 350ms, zero disk I/O)
+        // Poll live GameManager memory & run clock-aware Human AutoPlay Governor ONLY while inside an active match
         if (inMatch) {
             if (GameMemoryProbe.pollIfDue(nowMs, false)) {
                 int brk = GameMemoryProbe.getLatchedBreak();
@@ -756,6 +841,18 @@ public final class AqTuner {
                     if (potTier >= 0) activeMatchTier = potTier;
                 }
             }
+            int liveHeat = SmartAutoQueueBrain.computeStealthHeat(
+                    activeMatchGameType, StealthConfig.sessionMatches, StealthConfig.dailyMatches,
+                    StealthConfig.dayStartCoins, coinsLong);
+            AutoPlayHumanizer.onMatchTick(
+                    nowMs,
+                    StealthConfig.humanAutoPlayEnabled,
+                    GameMemoryProbe.isMyTurnNow(),
+                    GameMemoryProbe.getCurrentShotId(),
+                    GameMemoryProbe.getCurrentPottedBalls(),
+                    GameMemoryProbe.getMaxOppTurns(),
+                    GameMemoryProbe.getRemainingTurnSec(nowMs),
+                    liveHeat);
         }
 
         double delta = curCoin - lastKnownCoin;
@@ -770,7 +867,9 @@ public final class AqTuner {
                     int myTurns = GameMemoryProbe.getMaxMyTurns();
                     long durMs = nowMs - matchStartMs;
                     boolean wasDenial = (brk == GameMemoryProbe.BREAK_OPPONENT && myTurns == 0);
-                    boolean suspectedCheat = (wasDenial && durMs < 60000L)
+                    boolean oppBot = GameMemoryProbe.isOpponentBotProfile();
+                    boolean suspectedCheat = oppBot
+                            || (wasDenial && durMs < 60000L)
                             || (durMs < 48000L && myTurns <= 1);
                     int tier = resolveActiveTier();
                     lastLobbyLossAtMs = nowMs;
@@ -778,6 +877,7 @@ public final class AqTuner {
                     lastLobbyLossTier = tier;
                     lastLobbyLossGameType = activeMatchGameType;
                     inMatch = false;
+                    AutoPlayHumanizer.onMatchEnded();
                     recordFullOutcomeAt(activeMatchGameType, tier, false, brk, wasDenial,
                             suspectedCheat, activeMatchMode, nowMs);
                 }
@@ -811,7 +911,10 @@ public final class AqTuner {
                 int myTurns = GameMemoryProbe.getMaxMyTurns();
                 long durMs = nowMs - matchStartMs;
                 boolean wasDenial = (brk == GameMemoryProbe.BREAK_OPPONENT && myTurns == 0);
-                boolean fastCheaterLoss = (wasDenial && durMs < 60000L) || durMs < 65000L;
+                boolean fastCheaterLoss = GameMemoryProbe.isOpponentBotProfile()
+                        || (wasDenial && durMs < 60000L)
+                        || durMs < 65000L;
+                AutoPlayHumanizer.onMatchEnded();
                 recordFullOutcomeAt(activeMatchGameType, resolveActiveTier(), false, brk,
                         wasDenial, fastCheaterLoss, activeMatchMode, nowMs);
             }
@@ -839,6 +942,7 @@ public final class AqTuner {
                 int brk = GameMemoryProbe.getLatchedBreak();
                 int tier = resolveActiveTier();
                 inMatch = false;
+                AutoPlayHumanizer.onMatchEnded();
                 recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, false,
                         activeMatchMode, nowMs);
             } else if (!inMatch && lastLobbyLossAtMs > 0L
@@ -886,11 +990,14 @@ public final class AqTuner {
     public static synchronized void resetCooldownAndSession() {
         StealthConfig.resetSessionAndCooldown();
         SmartAutoQueueBrain.clearShadowCanary();
+        AutoPlayHumanizer.onMatchEnded();
         winStreak = 0;
         lossStreak = 0;
         pinnedTier = -1;
         memoTier = -2;
         memoPaused = false;
+        memoLobbyBreather = false;
+        humanLobbyUntilMs = 0L;
         inMatch = false;
         lobbyLockAtMs = 0L;
         saveStats();
@@ -916,6 +1023,11 @@ public final class AqTuner {
         return SmartAutoQueueBrain.getUebaHudLine(currentGameType);
     }
 
+    public static String getHumanApHudLine() {
+        String ap = StealthConfig.humanAutoPlayEnabled ? AutoPlayHumanizer.getStatusTag() : "OFF";
+        return "AP: " + ap + "  |  " + GameMemoryProbe.getOpponentHudTag();
+    }
+
     public static String getStatusText() {
         return getStatusTextAt(System.currentTimeMillis());
     }
@@ -935,6 +1047,10 @@ public final class AqTuner {
             String tag = (StealthConfig.pauseReason != null && StealthConfig.pauseReason.length() > 0)
                     ? StealthConfig.pauseReason : "BREAK";
             return tag + " " + mins + "m " + secs + "s";
+        }
+        if (StealthConfig.humanAutoPlayEnabled && humanLobbyUntilMs > now) {
+            long remPace = (humanLobbyUntilMs - now + 999L) / 1000L;
+            return "PACE " + remPace + "s";
         }
         if (isCurrentHourHot(now)) {
             return "CHEATER HR";

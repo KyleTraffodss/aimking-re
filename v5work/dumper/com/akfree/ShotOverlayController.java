@@ -28,9 +28,32 @@ public final class ShotOverlayController {
 
     public static boolean isEnabled() {
         try {
-            return new File(FLAG_FILE).exists();
+            return new File(StealthConfig.getBaseDir(), "enable_custom_overlay.txt").exists()
+                    || new File(FLAG_FILE).exists();
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    /** Toggles opt-in GLES 3.00 3D-spin overlay directly from the in-game Stealth tab. */
+    public static boolean setEnabled(boolean enable) {
+        try {
+            File f = new File(StealthConfig.getBaseDir(), "enable_custom_overlay.txt");
+            if (enable) {
+                File p = f.getParentFile();
+                if (p != null && !p.exists()) p.mkdirs();
+                java.io.FileOutputStream o = new java.io.FileOutputStream(f, false);
+                o.write("1\n".getBytes("UTF-8"));
+                o.close();
+                return true;
+            } else {
+                if (f.exists()) f.delete();
+                File defF = new File(FLAG_FILE);
+                if (defF.exists()) defF.delete();
+                return false;
+            }
+        } catch (Throwable ignored) {
+            return isEnabled();
         }
     }
 
@@ -67,8 +90,13 @@ public final class ShotOverlayController {
                                 SmarterAimEngine.TableSpec table,
                                 float originX, float originY, float pxPerCm) {
         if (!attached || renderer == null || glView == null) return;
+        // Human-first shot planning: prefer natural 0-cushion shots first to minimize opponent reports,
+        // falling back to 1-cushion banks only when no direct pot is available.
         java.util.List<SmarterAimEngine.ShotCandidate> shots =
-                SmarterAimEngine.planBestShots(balls, legalTargets, table, 1, true);
+                SmarterAimEngine.planBestShots(balls, legalTargets, table, 1, false);
+        if (shots.isEmpty()) {
+            shots = SmarterAimEngine.planBestShots(balls, legalTargets, table, 1, true);
+        }
         if (shots.isEmpty()) {
             renderer.setFrame(new ShotOverlayRenderer.Polyline[0], new ShotOverlayRenderer.BallMarker[0]);
             glView.requestRender();

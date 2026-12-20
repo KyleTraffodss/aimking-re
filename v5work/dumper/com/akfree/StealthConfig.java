@@ -20,6 +20,9 @@ public final class StealthConfig {
 
     private static volatile long cachedMtime = -1L;
     private static volatile long lastStatMs = 0L;
+    private static volatile int activeSlot = 1; // 1..3 isolated per Account Vault slot
+    private static volatile long cachedVaultMtime = -1L;
+    private static volatile long lastVaultStatMs = 0L;
     private static long cachedMinBucket = Long.MIN_VALUE;
     private static int cachedDayKeyVal = 0;
     private static int cachedHourVal = 0;
@@ -44,6 +47,9 @@ public final class StealthConfig {
     public static volatile boolean winRateGovernor = true;       // Keeps rolling 20G WR in human 56-66% zone
     public static volatile boolean shadowPoolGuard = true;       // Auto-pauses if Cheater/Shadow Pool detected
     public static volatile boolean sessionWarmupEnabled = true;  // Starts fresh session with 1 low-risk warmup match
+
+    // --- v22 Human Mastermind (Clock-Aware Analytical AutoPlay + Inter-Match Breather) ---
+    public static volatile boolean humanAutoPlayEnabled = true;  // Analytical pauses + hard anti-timeout clutch
 
     // --- v19 Bankroll & Profit Guards (persistent) ---
     public static volatile long dailyProfitCapCoins = 0L;    // 0 = OFF; UI cycles 0, 50K, 200K, 500K, 1M, 5M
@@ -79,10 +85,29 @@ public final class StealthConfig {
     /** Allows unit tests to redirect storage to a temp directory. */
     public static synchronized void setBaseDirForTest(String dir) {
         baseDir = (dir != null && dir.length() > 0) ? dir : DEFAULT_DIR;
+        activeSlot = 1;
         cachedMtime = -1L;
         lastStatMs = 0L;
+        cachedVaultMtime = -1L;
+        lastVaultStatMs = 0L;
         cachedMinBucket = Long.MIN_VALUE;
         resetDefaultsInMemory();
+    }
+
+    public static synchronized int getActiveSlot() {
+        return activeSlot;
+    }
+
+    /** Switches active per-account slot (1..3) and immediately loads that slot's isolated config & counters. */
+    public static synchronized void setActiveSlot(int slot) {
+        if (slot < 1 || slot > 3) slot = 1;
+        if (activeSlot != slot) {
+            activeSlot = slot;
+            cachedMtime = -1L;
+            lastStatMs = 0L;
+            resetDefaultsInMemory();
+        }
+        reload(true, System.currentTimeMillis());
     }
 
     public static String getBaseDir() {
@@ -104,6 +129,7 @@ public final class StealthConfig {
         winRateGovernor = true;
         shadowPoolGuard = true;
         sessionWarmupEnabled = true;
+        humanAutoPlayEnabled = true;
 
         dailyProfitCapCoins = 0L;
         stopLossPct = 0;
@@ -156,7 +182,49 @@ public final class StealthConfig {
     }
 
     public static File configFile() {
+        return new File(baseDir, "stealth_cfg_s" + activeSlot + ".properties");
+    }
+
+    private static File legacyConfigFile() {
         return new File(baseDir, "stealth_cfg.properties");
+    }
+
+    /** Syncs activeSlot (1..3) across processes by checking humanizer_vault.properties mtime. */
+    private static void syncActiveSlotFromVault(boolean force, long now) {
+        if (!force && (now - lastVaultStatMs) < 2500L && cachedVaultMtime != -1L) {
+            return;
+        }
+        lastVaultStatMs = now;
+        File vf = new File(baseDir, "humanizer_vault.properties");
+        if (!vf.exists()) {
+            cachedVaultMtime = 0L;
+            return;
+        }
+        long mt = vf.lastModified();
+        if (!force && mt == cachedVaultMtime) {
+            return;
+        }
+        BufferedReader br = null;
+        try {
+            br = new BufferedReader(new FileReader(vf));
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.startsWith("activeSlot=")) {
+                    int s = parseIntSafe(line.substring(11).trim(), activeSlot);
+                    if (s >= 1 && s <= 3 && s != activeSlot) {
+                        activeSlot = s;
+                        cachedMtime = -1L;
+                        resetDefaultsInMemory();
+                    }
+                    break;
+                }
+            }
+            cachedVaultMtime = mt;
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (br != null) br.close(); } catch (Throwable ignored) {}
+        }
     }
 
     public static synchronized void reload(boolean force) {
@@ -165,12 +233,19 @@ public final class StealthConfig {
 
     /** Reloads from disk only if file mtime changed (stat throttled to once per 2.5s unless forced). */
     public static synchronized void reload(boolean force, long now) {
+        syncActiveSlotFromVault(force, now);
         if (!force && (now - lastStatMs) < 2500L && cachedMtime != -1L) {
             rolloverDayIfNeeded(now);
             return;
         }
         lastStatMs = now;
         File f = configFile();
+        if (!f.exists() && activeSlot == 1) {
+            File legacy = legacyConfigFile();
+            if (legacy.exists()) {
+                f = legacy;
+            }
+        }
         if (!f.exists()) {
             cachedMtime = 0L;
             rolloverDayIfNeeded(now);
@@ -206,6 +281,7 @@ public final class StealthConfig {
                 else if ("winRateGovernor".equals(k)) winRateGovernor = parseBool(v);
                 else if ("shadowPoolGuard".equals(k)) shadowPoolGuard = parseBool(v);
                 else if ("sessionWarmupEnabled".equals(k)) sessionWarmupEnabled = parseBool(v);
+                else if ("humanAutoPlayEnabled".equals(k)) humanAutoPlayEnabled = parseBool(v);
                 else if ("dailyProfitCapCoins".equals(k)) dailyProfitCapCoins = Math.max(0L, parseLongSafe(v, 0L));
                 else if ("stopLossPct".equals(k)) stopLossPct = clampInt(parseIntSafe(v, 0), 0, 90);
                 else if ("antiStreakMax".equals(k)) antiStreakMax = clampInt(parseIntSafe(v, 4), 0, 20);
@@ -263,7 +339,7 @@ public final class StealthConfig {
                 cooldownMaxMinutes = cooldownMinMinutes;
             }
             StringBuilder sb = new StringBuilder(768);
-            sb.append("# AimKing v21 Ultimate Stealth Persistent Config\n");
+            sb.append("# AimKing v22 Human Mastermind Persistent Config (Slot ").append(activeSlot).append(")\n");
             sb.append("sessionLimitEnabled=").append(sessionLimitEnabled).append('\n');
             sb.append("sessionMaxMatches=").append(sessionMaxMatches).append('\n');
             sb.append("cooldownMinMinutes=").append(cooldownMinMinutes).append('\n');
@@ -278,6 +354,7 @@ public final class StealthConfig {
             sb.append("winRateGovernor=").append(winRateGovernor).append('\n');
             sb.append("shadowPoolGuard=").append(shadowPoolGuard).append('\n');
             sb.append("sessionWarmupEnabled=").append(sessionWarmupEnabled).append('\n');
+            sb.append("humanAutoPlayEnabled=").append(humanAutoPlayEnabled).append('\n');
             sb.append("dailyProfitCapCoins=").append(dailyProfitCapCoins).append('\n');
             sb.append("stopLossPct=").append(stopLossPct).append('\n');
             sb.append("antiStreakMax=").append(antiStreakMax).append('\n');
@@ -299,7 +376,7 @@ public final class StealthConfig {
             sb.append("hourCheats=").append(formatCsv24(hourCheats)).append('\n');
 
             File target = configFile();
-            File tmp = new File(dir, "stealth_cfg.properties.tmp");
+            File tmp = new File(dir, target.getName() + ".tmp");
             o = new FileOutputStream(tmp, false);
             o.write(sb.toString().getBytes("UTF-8"));
             o.flush();

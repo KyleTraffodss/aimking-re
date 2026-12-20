@@ -26,7 +26,8 @@
 | `AimKing-free-v18-stealth-signed.apk` | `v17-custom` + persistent `Humanizer`, `StealthConfig`, coin-transition `AqTuner` (`"enabled":false` pause, `Break: OFF`, pinned tier rotation), in-game controls in `AutoQueueLayout`, and `libcrashlytics.so` gesture patch (`0x2a10d4`: `1.0s`). |
 | `AimKing-free-v19-stealth-signed.apk` | **Installed on phone (`2026-12-20 19:51:13`).** Dedicated 4th sidebar tab **Stealth** + coherent 16-device 3-slot Account Vault + Daily Profit Cap, Stop-Loss, Anti-Streak, Tilt & Walk-Away, Cheater-Hour Shield, `out[3]`/`out[14]` scroll/Random-Spin fix, and native `0x2a10d4=0x1e6a1001` (`0.25s`). |
 | `AimKing-free-v20-smart-signed.apk` | `GameMemoryProbe` + `SmartAutoQueueBrain` (23 8-Ball / 9 9-Ball tables, Bayesian Break-Cycle Strike/Shield/Probe steering, UCB1/CRRA EV bandit, dynamic Fractional-Kelly sizing, immediate lobby-return loss detection). |
-| `AimKing-free-v21-ultimate-signed.apk` | **Latest Ultimate Stealth Brain (27.42 MB, built & verified offline; not yet installed on phone).** Adds `Humanizer.bindRealDevice()` (`Use Real ID` button to reset `Acc 1/2/3` to real physical phone identity), UEBA Self-Auditor (`Stealth Heat 0..100`), rolling 20G Win-Rate Governor (`WR Gov`), Shadow-Pool Canary Detector (`PoolGrd` auto-pause at score >= 75 + matchmaking queue-wait telemetry), 24×23 sparse `(Hour × Tier)` cheater heatmap, and Session Warmup (`Warmup`). 73/73 audit checks passed (`25/25` v21 + `48/48` v20; `3.531 us/tick`; 20/20 Monte Carlo profitable avg `21.13M` vs `5.88M` Old Random). |
+| `AimKing-free-v21-ultimate-signed.apk` | Ultimate Stealth Brain (`27.42 MB`): `Humanizer.bindRealDevice()` (`Use Real ID`), UEBA Self-Auditor (`Stealth Heat 0..100`), rolling 20G Win-Rate Governor (`WR Gov`), Shadow-Pool Canary (`PoolGrd`), 24×23 sparse `(Hour × Tier)` heatmap, and Session Warmup (`Warmup`). |
+| `AimKing-free-v22-human-signed.apk` | **Latest Human Mastermind build (`27.43 MB`, built & verified offline; not yet installed on phone).** Adds clock-aware analytical `AutoPlayHumanizer` (gates verified `LOO/lI1I1I1.liI1lll11` by rack complexity & UEBA heat with hard `<=9.5s` clutch anti-timeout safety and `>=11.5s` safe reserve, never fights manual AutoPlay OFF), natural log-normal `3.2s–13.5s` inter-match lobby breather (`PACE`), live Opponent Bot Profiler (`GameMemoryProbe`: `+0x400/+0x404/+0x598/+0x678/+0x680/+0x698`, flags `<1.65s/shot` bots without false-flagging skilled humans), true per-slot `Acc 1/2/3` isolated `stealth_cfg_s{1..3}.properties` & `aq_brain_s{1..3}.properties` (auto-migrating Slot 1), and opt-in `3D Overlay` toggle (`ShotOverlayController.setEnabled`, human-first 0-cushion preference). **514/514** offline checks passed (`441/441` v22 + `25/25` v21 + `48/48` v20; `4.161 us/tick`; 20/20 Monte Carlo profitable avg `21.13M` vs `5.88M` Old Random). |
 
 ### 1.3 Key findings (2026-12-20)
 
@@ -162,12 +163,15 @@
 ## 5. How to rebuild
 
 ```bash
-# v19-stealth (dedicated Stealth tab + Coherent 3-slot Vault + Profit/StopLoss/AntiStreak/Tilt/CheaterHr)
-python build_v19.py
-python build_v19.py --fast-dex3   # fast ~20s rebuild when only classes3.dex Java files changed
+# v22-human (latest Human Mastermind: clock-aware AutoPlayHumanizer + lobby breather + opp profiler + per-slot isolation + 3D Overlay toggle)
+python build_v22.py
 
-# v18-stealth (previous build)
-python build_v18.py
+# v21-ultimate (previous build)
+python build_v21.py
+
+# v19-stealth (currently installed on phone)
+python build_v19.py
+python build_v19.py --fast-dex3
 
 # v4 (base)
 python patch.py AimKing-3.6.8-r372.apk --out AimKing-free-v4.apk
@@ -177,10 +181,10 @@ python patch.py AimKing-3.6.8-r372.apk --out AimKing-free-v4.apk
 
 ## 6. Next steps (priority order)
 
-1. **On-device verification of `AimKing-free-v19-stealth-signed.apk`** (when user is ready to install):
-   - `adb install -r AimKing-free-v19-stealth-signed.apk`
-   - Open AimKing -> 8BP -> floating 8-ball icon -> **AutoQueue** -> tap the new 4th sidebar tab **Stealth** below `Rewards` (verify zero overlap and smooth switching back to `Coin Limit` / `Table Choice` / `Rewards`).
-   - Verify `humanizer_vault.properties` auto-migrated `CPH2173` from `universal5485` to coherent `lahaina` and all settings persist across restart.
+1. **On-device verification of `AimKing-free-v22-human-signed.apk`** (once phone is plugged in via USB):
+   - `adb install -r AimKing-free-v22-human-signed.apk`
+   - Open AimKing -> 8BP -> floating 8-ball icon -> **AutoQueue** -> **Stealth** tab: verify `Human AP: ON`, `3D Overlay: OFF`, live `AP / Opp` telemetry line, and isolated `Acc 1 / Acc 2 / Acc 3` switching.
+   - Play 2–3 AutoQueue + AutoPlay matches to verify natural `1–4.5s` analytical pauses, zero timeouts (instant clutch release if clock nears `9.5s`), natural `3–13s` inter-match lobby breather (`PACE Ns`), and live Break-Cycle `STRIKE` / `SHIELD` steering.
 2. **External admin panels (skipped)** — PHP panels (`403 ip_blocked`) and PocketBase superuser auth belong to external third-party servers and are out of scope for offline/local device testing.
 
 ---
