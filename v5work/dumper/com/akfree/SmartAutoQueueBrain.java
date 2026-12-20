@@ -183,13 +183,14 @@ public final class SmartAutoQueueBrain {
             }
 
             for (int i = 0; i < numTiers; i++) {
-                // Realistic weak priors: AimKing + our break ~72%; opp break harder at higher tiers
-                winMyA[i] = 2.9;
-                winMyB[i] = 1.1;
-                double oppPriorWin = (numTiers == NUM_8BALL && i >= 12) ? 0.25 : 0.36;
+                // Realistic weak priors: AimKing + our break ~72%; Berlin/50M+ (tier>=19) requires bank 8-ball & is Cheto-dense
+                boolean bankEightTier = (numTiers == NUM_8BALL && i >= 19);
+                winMyA[i] = bankEightTier ? 2.15 : 2.9;
+                winMyB[i] = bankEightTier ? 1.85 : 1.1;
+                double oppPriorWin = (numTiers == NUM_8BALL && i >= 12) ? (bankEightTier ? 0.18 : 0.25) : 0.36;
                 winOppA[i] = 4.0 * oppPriorWin;
                 winOppB[i] = 4.0 * (1.0 - oppPriorWin);
-                denialEma[i] = (numTiers == NUM_8BALL && i >= 13) ? 0.14 : 0.05;
+                denialEma[i] = bankEightTier ? 0.24 : ((numTiers == NUM_8BALL && i >= 13) ? 0.14 : 0.05);
                 tierPlays[i] = 0;
                 quarantineUntil[i] = 0;
             }
@@ -812,7 +813,7 @@ public final class SmartAutoQueueBrain {
         for (int i = 0; i < n; i++) {
             if ((burnMask & (1 << i)) == 0) continue;
             long fee = entryFee(gameType, i);
-            if (coins > 0L && fee > maxUserFee) continue;
+            if (fee > maxUserFee) continue;
             if (cheapestAffordable < 0) cheapestAffordable = i;
 
             // Prefer ultra-cheap tables with light anti-repeat jitter so we don't spam 100 identically
@@ -848,10 +849,11 @@ public final class SmartAutoQueueBrain {
             double pMyBreak,
             double effectiveRiskPct) {
         int n = st.numTiers;
-        long maxUserFee = (coins > 0L) ? Math.max(50L, (coins * (long) userCoinPct) / 100L) : Long.MAX_VALUE;
+        // Never use Long.MAX_VALUE when coins==0 (startup before first out[6] tick): stay on safe <=20K!
+        long maxUserFee = (coins > 0L) ? Math.max(50L, (coins * (long) userCoinPct) / 100L) : 10_000L;
         long maxSmartFee = (coins > 0L)
                 ? Math.max(50L, Math.round((double) coins * (effectiveRiskPct / 100.0)))
-                : Long.MAX_VALUE;
+                : 10_000L;
         long feeLimit = Math.min(maxUserFee, maxSmartFee);
 
         // During locally observed hot cheater hours, cap 8-Ball entry fee <= 250K (500K table)
@@ -865,7 +867,7 @@ public final class SmartAutoQueueBrain {
         for (int i = 0; i < n; i++) {
             if ((allowedMask & (1 << i)) == 0) continue;
             long fee = entryFee(gameType, i);
-            if (coins > 0L && fee > maxUserFee) continue;
+            if (fee > maxUserFee) continue;
             if (cheapestInMask < 0) cheapestInMask = i;
             boolean cellHot = (st.hrTierPlays[hourOfDay][i] >= 4
                     && st.hrTierCheats[hourOfDay][i] >= 3
@@ -882,7 +884,7 @@ public final class SmartAutoQueueBrain {
         for (int i = 0; i < n; i++) {
             if ((allowedMask & (1 << i)) == 0) continue;
             long fee = entryFee(gameType, i);
-            if (coins > 0L && fee > feeLimit) continue;
+            if (fee > feeLimit) continue;
             boolean cellHot = (st.hrTierPlays[hourOfDay][i] >= 4
                     && st.hrTierCheats[hourOfDay][i] >= 3
                     && st.hrTierCheats[hourOfDay][i] * 100 >= st.hrTierPlays[hourOfDay][i] * 45);

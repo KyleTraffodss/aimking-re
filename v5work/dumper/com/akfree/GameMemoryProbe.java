@@ -54,8 +54,8 @@ public final class GameMemoryProbe {
     private static final long GM_MY_TURNS_OFF = 0x740L;
     private static final long GM_OPP_TURNS_OFF = 0x744L;
 
-    private static final long POLL_INTERVAL_MS = 250L;
-    private static final long MAPS_REFRESH_MIN_MS = 5000L;
+    private static final long POLL_INTERVAL_MS = 450L;
+    private static final long MAPS_REFRESH_MIN_MS = 12000L;
 
     /** Snapshot of current live match state read from GameManager (or injected by unit tests). */
     public static final class MatchSnapshot {
@@ -88,6 +88,7 @@ public final class GameMemoryProbe {
     private static volatile TestBackend testBackend = null;
 
     private static boolean unsafeAttempted = false;
+    private static boolean nonPluginProcess = false;
     private static Object unsafeObj = null;
     private static Method mGetByte = null;
     private static Method mGetInt = null;
@@ -99,9 +100,10 @@ public final class GameMemoryProbe {
     private static long cachedGameBase = 0L;
     private static long cachedGameManager = 0L;
     private static long lastPollMs = 0L;
+    private static long lastLocateAttemptMs = 0L;
 
-    // Reusable BFS queue to keep hot-path allocations zero during live matches
-    private static final long[] BFS_QUEUE = new long[256];
+    // Reusable BFS queue (bounded to 48 nodes to guarantee zero UI/tick hitching)
+    private static final long[] BFS_QUEUE = new long[48];
     private static final MatchSnapshot REUSABLE_SNAP = new MatchSnapshot();
 
     // Per-match latched telemetry
@@ -142,6 +144,7 @@ public final class GameMemoryProbe {
     public static synchronized void resetForTest() {
         cachedGameBase = 0L;
         cachedGameManager = 0L;
+        nonPluginProcess = false;
         lastPollMs = 0L;
         lastMapsRefreshMs = 0L;
         everAvailable = (testBackend != null);
@@ -150,6 +153,8 @@ public final class GameMemoryProbe {
 
     /** Resets per-match latches when AqTuner detects a fresh match start. */
     public static synchronized void beginMatch() {
+        cachedGameManager = 0L;
+        lastLocateAttemptMs = 0L;
         latchedBreak = BREAK_UNKNOWN;
         maxMyTurns = 0;
         maxOppTurns = 0;
@@ -400,13 +405,18 @@ public final class GameMemoryProbe {
         s.turnDurationSec = 30.0;
         s.playerRemainingSec = -1.0;
 
-        if (!initUnsafe()) {
+        if (nonPluginProcess || !initUnsafe()) {
             return s;
         }
         if (cachedGameBase == 0L) {
             if (lastMapsRefreshMs == 0L || (nowMs - lastMapsRefreshMs) >= MAPS_REFRESH_MIN_MS) {
                 refreshRanges(nowMs);
                 cachedGameBase = findLibGameBase();
+                if (cachedGameBase == 0L && !isPluginProcess()) {
+                    // Launcher / :lbcore never loads libgame: stop scanning /proc/self/maps permanently
+                    nonPluginProcess = true;
+                    return s;
+                }
             }
             if (cachedGameBase == 0L) {
                 return s;
@@ -421,6 +431,10 @@ public final class GameMemoryProbe {
             cachedGameManager = 0L;
         }
         if (gm == 0L) {
+            if (lastLocateAttemptMs > 0L && (nowMs - lastLocateAttemptMs) < 1500L) {
+                return s;
+            }
+            lastLocateAttemptMs = nowMs;
             gm = locateGameManager(cachedGameBase, nowMs);
             cachedGameManager = gm;
         }
@@ -568,6 +582,19 @@ public final class GameMemoryProbe {
             try { if (br != null) br.close(); } catch (Throwable ignored) {}
         }
         return 0L;
+    }
+
+    private static boolean isPluginProcess() {
+        BufferedReader br = null;
+        try {
+            br = new BufferedReader(new FileReader("/proc/self/cmdline"));
+            String line = br.readLine();
+            return line != null && line.contains("gameplugin");
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            try { if (br != null) br.close(); } catch (Throwable ignored) {}
+        }
     }
 
     private static long locateGameManager(long gameBase, long nowMs) {

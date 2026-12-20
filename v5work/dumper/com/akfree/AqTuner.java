@@ -423,15 +423,9 @@ public final class AqTuner {
             StealthConfig.sessionMatches = 0;
         }
 
-        // v22 Natural Human Inter-Match Lobby Breather (3.2s-13.5s) when not entering a long break/cap
-        if (StealthConfig.humanAutoPlayEnabled && StealthConfig.cooldownUntilMs <= nowMs) {
-            int curHeat = SmartAutoQueueBrain.computeStealthHeat(
-                    gameType, StealthConfig.sessionMatches, StealthConfig.dailyMatches,
-                    StealthConfig.dayStartCoins, StealthConfig.lastCoins);
-            humanLobbyUntilMs = nowMs + AutoPlayHumanizer.sampleLobbyBreatherMs(won, curHeat);
-        } else {
-            humanLobbyUntilMs = 0L;
-        }
+        // v22/v23: Do NOT force enabled:false inter-match lobby breather because toggling enabled mid-lobby
+        // resets nativeAutoQueueTick's state machine and makes table scrolling look jerky/unnatural.
+        humanLobbyUntilMs = 0L;
 
         StealthConfig.save();
         saveStats();
@@ -564,10 +558,8 @@ public final class AqTuner {
             boolean wrGov = StealthConfig.winRateGovernor;
             boolean warmup = StealthConfig.sessionWarmupEnabled;
             boolean humanAp = StealthConfig.humanAutoPlayEnabled;
-            boolean inBreather = humanAp && humanLobbyUntilMs > nowMs;
-            if (!inBreather && humanLobbyUntilMs > 0L) {
-                humanLobbyUntilMs = 0L;
-            }
+            boolean inBreather = false;
+            humanLobbyUntilMs = 0L;
 
             // Detect external Reset AI Brain or Account Slot switch from :lbcore via mtime check
             boolean brainReloaded = smartOn && SmartAutoQueueBrain.reloadAt(false, nowMs);
@@ -825,6 +817,9 @@ public final class AqTuner {
         if (lastKnownCoin <= 0.0) {
             lastKnownCoin = curCoin;
             syncCoinBaselines(coinsLong, nowMs, true);
+            // Invalidate any pre-coin startup tier pick so real balance immediately steers table selection
+            pinnedTier = -1;
+            memoTier = -2;
             return;
         }
 
@@ -841,18 +836,20 @@ public final class AqTuner {
                     if (potTier >= 0) activeMatchTier = potTier;
                 }
             }
-            int liveHeat = SmartAutoQueueBrain.computeStealthHeat(
-                    activeMatchGameType, StealthConfig.sessionMatches, StealthConfig.dailyMatches,
-                    StealthConfig.dayStartCoins, coinsLong);
-            AutoPlayHumanizer.onMatchTick(
-                    nowMs,
-                    StealthConfig.humanAutoPlayEnabled,
-                    GameMemoryProbe.isMyTurnNow(),
-                    GameMemoryProbe.getCurrentShotId(),
-                    GameMemoryProbe.getCurrentPottedBalls(),
-                    GameMemoryProbe.getMaxOppTurns(),
-                    GameMemoryProbe.getRemainingTurnSec(nowMs),
-                    liveHeat);
+            if (GameMemoryProbe.sawActiveGameThisMatch()) {
+                int liveHeat = SmartAutoQueueBrain.computeStealthHeat(
+                        activeMatchGameType, StealthConfig.sessionMatches, StealthConfig.dailyMatches,
+                        StealthConfig.dayStartCoins, coinsLong);
+                AutoPlayHumanizer.onMatchTick(
+                        nowMs,
+                        StealthConfig.humanAutoPlayEnabled,
+                        GameMemoryProbe.isMyTurnNow(),
+                        GameMemoryProbe.getCurrentShotId(),
+                        GameMemoryProbe.getCurrentPottedBalls(),
+                        GameMemoryProbe.getMaxOppTurns(),
+                        GameMemoryProbe.getRemainingTurnSec(nowMs),
+                        liveHeat);
+            }
         }
 
         double delta = curCoin - lastKnownCoin;
@@ -931,7 +928,6 @@ public final class AqTuner {
             activeMatchMode = pinnedMode;
             lastLobbyLossAtMs = 0L;
             GameMemoryProbe.beginMatch();
-            GameMemoryProbe.pollIfDue(nowMs, true);
             lastKnownCoin = curCoin;
         } else {
             // Coins increased: normal match WIN
