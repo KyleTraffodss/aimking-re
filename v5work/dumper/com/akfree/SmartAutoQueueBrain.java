@@ -118,6 +118,18 @@ public final class SmartAutoQueueBrain {
         int strikeMatches = 0;
         int denialsObserved = 0;
 
+        // v21 UEBA 20-match rolling bit-windows (bit 0 = most recent match)
+        int ringCount20 = 0;
+        int winRing20 = 0;
+        int denialRing20 = 0;
+        int ownRunoutRing20 = 0;
+        int fastLossRing20 = 0;
+        int slowQueueRing20 = 0;
+
+        // v21 True 24xN (Hour x Tier) cheater-density heatmap
+        final short[][] hrTierPlays;
+        final short[][] hrTierCheats;
+
         // Per-tier conditional win posteriors & toxicity tracking
         final double[] winMyA;
         final double[] winMyB;
@@ -129,6 +141,8 @@ public final class SmartAutoQueueBrain {
 
         ModeState(int n) {
             this.numTiers = n;
+            this.hrTierPlays = new short[24][n];
+            this.hrTierCheats = new short[24][n];
             this.winMyA = new double[n];
             this.winMyB = new double[n];
             this.winOppA = new double[n];
@@ -155,6 +169,18 @@ public final class SmartAutoQueueBrain {
             strikeWinEma = 0.65;
             strikeMatches = 0;
             denialsObserved = 0;
+            ringCount20 = 0;
+            winRing20 = 0;
+            denialRing20 = 0;
+            ownRunoutRing20 = 0;
+            fastLossRing20 = 0;
+            slowQueueRing20 = 0;
+            for (int h = 0; h < 24; h++) {
+                for (int i = 0; i < numTiers; i++) {
+                    hrTierPlays[h][i] = 0;
+                    hrTierCheats[h][i] = 0;
+                }
+            }
 
             for (int i = 0; i < numTiers; i++) {
                 // Realistic weak priors: AimKing + our break ~72%; opp break harder at higher tiers
@@ -181,6 +207,9 @@ public final class SmartAutoQueueBrain {
     private static volatile int hudTier = -1;
     private static volatile double hudPBreak = 0.50;
     private static volatile double hudRiskPct = 12.0;
+    private static volatile int hudHeat = 0;
+    private static volatile int hudShadowScore = 0;
+    private static volatile int hudWr20 = -1;
 
     private SmartAutoQueueBrain() {}
 
@@ -200,6 +229,9 @@ public final class SmartAutoQueueBrain {
         hudTier = -1;
         hudPBreak = 0.50;
         hudRiskPct = 12.0;
+        hudHeat = 0;
+        hudShadowScore = 0;
+        hudWr20 = -1;
     }
 
     /** Clears all learned statistics and persists fresh priors. */
@@ -212,6 +244,22 @@ public final class SmartAutoQueueBrain {
         hudTier = -1;
         hudPBreak = 0.50;
         hudRiskPct = 12.0;
+        hudHeat = 0;
+        hudShadowScore = 0;
+        hudWr20 = -1;
+        save();
+    }
+
+    /** Resets only Shadow-Pool canary window (e.g. when user clears cooldown/break). */
+    public static synchronized void clearShadowCanary() {
+        ensureLoaded();
+        STATE_8BALL.denialRing20 = 0;
+        STATE_8BALL.fastLossRing20 = 0;
+        STATE_8BALL.slowQueueRing20 = 0;
+        STATE_9BALL.denialRing20 = 0;
+        STATE_9BALL.fastLossRing20 = 0;
+        STATE_9BALL.slowQueueRing20 = 0;
+        hudShadowScore = 0;
         save();
     }
 
@@ -348,17 +396,103 @@ public final class SmartAutoQueueBrain {
                 + "  |  Den: " + denials;
     }
 
-    /**
-     * Records a completed match and updates all online Bayesian & EV estimators.
-     *
-     * @param gameType         GAME_8BALL or GAME_9BALL
-     * @param tier             exact table index played (0..22 or 0..8)
-     * @param won              whether local player won
-     * @param gotBreak         BREAK_OURS (+1), BREAK_OPPONENT (-1), or BREAK_UNKNOWN (0)
-     * @param wasDenial        true if opponent broke and ran out with myTurns == 0
-     * @param suspectedCheater true if fast denial or rapid cheater loss
-     * @param decisionMode     MODE_STRIKE / MODE_SHIELD / MODE_PROBE when this match was queued
-     */
+    /** Returns live UEBA Stealth Heat + Shadow-Pool Canary + 20G WR line for Stealth tab. */
+    public static synchronized String getUebaHudLine(int gameType) {
+        reload(false);
+        int heat = hudHeat;
+        int pool = hudShadowScore;
+        int wr20 = hudWr20;
+        String heatTag = (heat >= 68) ? "HIGH" : ((heat >= 42) ? "MED" : "LOW");
+        String poolTag = (pool >= 75) ? "SHADOW!" : ((pool >= 45) ? "WARN" : "CLEAN");
+        String wrStr = (wr20 >= 0) ? (wr20 + "%") : "--";
+        return "Heat: " + heat + "/100 (" + heatTag + ")  |  Pool: " + poolTag
+                + " (" + pool + "%)  |  20G WR: " + wrStr;
+    }
+
+    public static synchronized int getRolling20WinRatePct(int gameType) {
+        ensureLoaded();
+        ModeState st = stateOf(gameType);
+        int n = Math.min(20, st.ringCount20);
+        if (n < 4) return -1;
+        int mask = (n >= 20) ? 0xFFFFF : ((1 << n) - 1);
+        int wins = Integer.bitCount(st.winRing20 & mask);
+        return (int) Math.round((wins * 100.0) / n);
+    }
+
+    /** Computes Shadow-Pool Canary score (0..100) from the most recent 6 matches. */
+    public static synchronized int computeShadowPoolScore(int gameType) {
+        ensureLoaded();
+        ModeState st = stateOf(gameType);
+        int n = Math.min(6, st.ringCount20);
+        if (n <= 0) return 0;
+        int mask6 = (1 << n) - 1;
+        int recentDenials = Integer.bitCount(st.denialRing20 & mask6);
+        int recentFastLoss = Integer.bitCount(st.fastLossRing20 & mask6);
+        int recentSlowQ = Integer.bitCount(st.slowQueueRing20 & mask6);
+        int score = recentDenials * 26 + recentFastLoss * 14 + recentSlowQ * 12;
+        return score > 100 ? 100 : score;
+    }
+
+    /** Computes local UEBA Stealth Heat (0..100) mirroring Miniclip server anomaly scoring. */
+    public static synchronized int computeStealthHeat(
+            int gameType,
+            int sessionMatches,
+            int dailyMatches,
+            long dayStartCoins,
+            long curCoins) {
+        ensureLoaded();
+        ModeState st = stateOf(gameType);
+        double heat = 0.0;
+
+        // 1. Rolling 20-match Win-Rate anomaly (0..35)
+        int n = Math.min(20, st.ringCount20);
+        if (n >= 6) {
+            int mask = (n >= 20) ? 0xFFFFF : ((1 << n) - 1);
+            double wr = (double) Integer.bitCount(st.winRing20 & mask) / (double) n;
+            if (wr > 0.62) {
+                heat += Math.min(35.0, (wr - 0.62) * 175.0);
+            }
+            // 2. Own 1-turn break-and-run anomaly (0..20)
+            double runoutRate = (double) Integer.bitCount(st.ownRunoutRing20 & mask) / (double) n;
+            if (runoutRate > 0.25) {
+                heat += Math.min(20.0, (runoutRate - 0.25) * 55.0);
+            }
+        }
+
+        // 3. Session & daily grind velocity (0..20)
+        heat += Math.min(12.0, Math.max(0, sessionMatches) * 1.1);
+        heat += Math.min(8.0, Math.max(0, dailyMatches) * 0.22);
+
+        // 4. Daily coin multiplication velocity (0..15)
+        if (dayStartCoins > 0L && curCoins > dayStartCoins) {
+            double ratio = (double) curCoins / (double) dayStartCoins;
+            if (ratio >= 4.0) heat += 15.0;
+            else if (ratio >= 2.5) heat += 10.0;
+            else if (ratio >= 1.5) heat += 5.0;
+        }
+
+        // 5. Recent cheater/denial exposure agitation (0..10)
+        int m6 = Math.min(6, st.ringCount20);
+        if (m6 > 0) {
+            int den6 = Integer.bitCount(st.denialRing20 & ((1 << m6) - 1));
+            heat += Math.min(10.0, den6 * 4.0);
+        }
+
+        int hInt = (int) Math.round(clamp(heat, 0.0, 100.0));
+        return hInt;
+    }
+
+    /** Returns true if a specific (hour, tier) bucket is statistically observed as cheater-dense. */
+    public static synchronized boolean isHourTierHot(int gameType, int hour, int tier) {
+        ensureLoaded();
+        ModeState st = stateOf(gameType);
+        if (hour < 0 || hour >= 24 || tier < 0 || tier >= st.numTiers) return false;
+        int plays = st.hrTierPlays[hour][tier];
+        int cheats = st.hrTierCheats[hour][tier];
+        return plays >= 4 && cheats >= 3 && (cheats * 100 >= plays * 45);
+    }
+
+    /** Legacy v20 recordMatch overload preserved for tests & callers. */
     public static synchronized void recordMatch(
             int gameType,
             int tier,
@@ -367,9 +501,34 @@ public final class SmartAutoQueueBrain {
             boolean wasDenial,
             boolean suspectedCheater,
             int decisionMode) {
+        recordMatchV21(gameType, tier, won, gotBreak, wasDenial, suspectedCheater,
+                false, false, false, 12, 0, 0, 0L, 0L, decisionMode);
+    }
+
+    /**
+     * Full v21 match recorder: updates Bayesian Break-Cycle, per-tier conditionals,
+     * 20-match UEBA windows, Shadow-Pool canary, and 24x23 (Hour x Tier) heatmap.
+     */
+    public static synchronized void recordMatchV21(
+            int gameType,
+            int tier,
+            boolean won,
+            int gotBreak,
+            boolean wasDenial,
+            boolean suspectedCheater,
+            boolean ownRunout,
+            boolean fastOppLoss,
+            boolean slowQueue,
+            int hourOfDay,
+            int sessionMatches,
+            int dailyMatches,
+            long dayStartCoins,
+            long curCoins,
+            int decisionMode) {
         ensureLoaded();
         ModeState st = stateOf(gameType);
         if (tier < 0 || tier >= st.numTiers) tier = 0;
+        if (hourOfDay < 0 || hourOfDay >= 24) hourOfDay = 0;
 
         // 1. Update Bayesian break-cycle alternation model (exponentially decayed for non-stationarity)
         if (gotBreak != GameMemoryProbe.BREAK_UNKNOWN) {
@@ -394,14 +553,13 @@ public final class SmartAutoQueueBrain {
             st.winOppA[tier] = st.winOppA[tier] * TIER_DECAY + (won ? 1.0 : 0.0);
             st.winOppB[tier] = st.winOppB[tier] * TIER_DECAY + (won ? 0.0 : 1.0);
         } else {
-            // Unknown break: split weight gently across both conditionals
             st.winMyA[tier] = st.winMyA[tier] * 0.96 + (won ? 0.5 : 0.0);
             st.winMyB[tier] = st.winMyB[tier] * 0.96 + (won ? 0.0 : 0.5);
             st.winOppA[tier] = st.winOppA[tier] * 0.96 + (won ? 0.5 : 0.0);
             st.winOppB[tier] = st.winOppB[tier] * 0.96 + (won ? 0.0 : 0.5);
         }
 
-        // 3. Update exact denial / cheater toxicity EMA
+        // 3. Update exact denial / cheater toxicity EMA + 24xN (Hour x Tier) heatmap
         boolean toxicEvent = wasDenial || suspectedCheater;
         if (wasDenial) {
             st.denialsObserved++;
@@ -409,12 +567,27 @@ public final class SmartAutoQueueBrain {
         st.denialEma[tier] = (1.0 - DENIAL_EMA_ALPHA) * st.denialEma[tier]
                 + DENIAL_EMA_ALPHA * (toxicEvent ? 1.0 : 0.0);
 
+        if (st.hrTierPlays[hourOfDay][tier] < 30000) {
+            st.hrTierPlays[hourOfDay][tier]++;
+        }
+        if (toxicEvent && st.hrTierCheats[hourOfDay][tier] < 30000) {
+            st.hrTierCheats[hourOfDay][tier]++;
+        }
+
+        // 4. Push into 20-match UEBA rolling bit-windows (bit 0 = newest)
+        st.ringCount20 = Math.min(20, st.ringCount20 + 1);
+        st.winRing20 = ((st.winRing20 << 1) | (won ? 1 : 0)) & 0xFFFFF;
+        st.denialRing20 = ((st.denialRing20 << 1) | (wasDenial ? 1 : 0)) & 0xFFFFF;
+        st.ownRunoutRing20 = ((st.ownRunoutRing20 << 1) | (ownRunout ? 1 : 0)) & 0xFFFFF;
+        st.fastLossRing20 = ((st.fastLossRing20 << 1) | ((!won && fastOppLoss) ? 1 : 0)) & 0xFFFFF;
+        st.slowQueueRing20 = ((st.slowQueueRing20 << 1) | (slowQueue ? 1 : 0)) & 0xFFFFF;
+
         st.tierPlays[tier]++;
         st.totalMatches++;
         st.prevTier = st.lastTier;
         st.lastTier = tier;
 
-        // 4. Update Strike meta-controller & burn counter
+        // 5. Update Strike meta-controller & burn counter
         if (decisionMode == MODE_SHIELD) {
             st.consecutiveBurns++;
         } else {
@@ -426,7 +599,7 @@ public final class SmartAutoQueueBrain {
                     + STRIKE_EMA_ALPHA * (won ? 1.0 : 0.0);
         }
 
-        // 5. Self-protecting quarantine: ban toxic/bleeding tiers for 6..10 matches
+        // 6. Self-protecting quarantine: ban toxic/bleeding tiers for 6..10 matches
         double pWinMy = st.winMyA[tier] / (st.winMyA[tier] + st.winMyB[tier]);
         boolean heavyDenials = st.denialEma[tier] >= DENIAL_QUARANTINE_THRESH;
         boolean bleedingOwnBreak = st.tierPlays[tier] >= 3 && pWinMy < 0.42;
@@ -438,13 +611,16 @@ public final class SmartAutoQueueBrain {
             }
         }
 
+        // Refresh persisted UEBA HUD telemetry for :lbcore
+        hudGameType = gameType;
+        hudHeat = computeStealthHeat(gameType, sessionMatches + 1, dailyMatches + 1, dayStartCoins, curCoins);
+        hudShadowScore = computeShadowPoolScore(gameType);
+        hudWr20 = getRolling20WinRatePct(gameType);
+
         save();
     }
 
-    /**
-     * Computes the optimal next table decision given current bankroll, break probability,
-     * per-tier learned win/denial posteriors, user mask, and stealth state.
-     */
+    /** Legacy v20 decide overload preserved for tests & callers. */
     public static synchronized Decision decide(
             int gameType,
             int userMask,
@@ -458,10 +634,39 @@ public final class SmartAutoQueueBrain {
             long sessionPeakCoins,
             int winStreak,
             int lossStreak) {
+        return decideV21(gameType, userMask, coins, userCoinPct, safeLowMid, hotHour,
+                breakTrickOn, burnCheapOn, baseRiskPct, sessionPeakCoins, winStreak, lossStreak,
+                12, 1, 1, coins, false, false);
+    }
+
+    /**
+     * Full v21 decision engine: adds UEBA Stealth Heat + Win-Rate Governor, Session Warmup,
+     * and 24x23 (Hour x Tier) cheater-density avoidance on top of Bayesian Break-Cycle EV/Kelly.
+     */
+    public static synchronized Decision decideV21(
+            int gameType,
+            int userMask,
+            long coins,
+            int userCoinPct,
+            boolean safeLowMid,
+            boolean hotHour,
+            boolean breakTrickOn,
+            boolean burnCheapOn,
+            int baseRiskPct,
+            long sessionPeakCoins,
+            int winStreak,
+            int lossStreak,
+            int hourOfDay,
+            int sessionMatches,
+            int dailyMatches,
+            long dayStartCoins,
+            boolean wrGovOn,
+            boolean warmupOn) {
         ensureLoaded();
         ModeState st = stateOf(gameType);
         int n = st.numTiers;
         int fullMask = (1 << n) - 1;
+        if (hourOfDay < 0 || hourOfDay >= 24) hourOfDay = 0;
 
         int allowedMask = userMask & fullMask;
         if (allowedMask == 0) allowedMask = fullMask;
@@ -474,8 +679,11 @@ public final class SmartAutoQueueBrain {
         if (baseRiskPct > 50) baseRiskPct = 50;
 
         double pMyBreak = predictNextMyBreakProb(gameType);
+        int heat = computeStealthHeat(gameType, sessionMatches, dailyMatches, dayStartCoins, coins);
+        int wr20 = getRolling20WinRatePct(gameType);
+        int shadowScore = computeShadowPoolScore(gameType);
 
-        // Self-healing dynamic risk multiplier (Fractional-Kelly adaptation)
+        // Self-healing dynamic risk multiplier (Fractional-Kelly + UEBA Heat adaptation)
         double riskMult = 1.0;
         if (lossStreak >= 2) riskMult *= 0.40;
         else if (lossStreak == 1) riskMult *= 0.65;
@@ -489,18 +697,32 @@ public final class SmartAutoQueueBrain {
         if (st.strikeMatches >= 4) {
             if (st.strikeWinEma < 0.45) riskMult *= 0.50;
             else if (st.strikeWinEma < 0.55) riskMult *= 0.75;
-            else if (st.strikeWinEma >= 0.72 && winStreak >= 1) riskMult *= 1.15;
+            else if (st.strikeWinEma >= 0.72 && winStreak >= 1 && heat < 50) riskMult *= 1.15;
         }
 
         if (hotHour) {
             riskMult *= 0.45;
         }
+        if (wrGovOn && heat >= 58) {
+            riskMult *= 0.60;
+        }
 
         double effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.5, Math.min((double) userCoinPct, 40.0));
 
-        // Choose tactical mode: SHIELD (absorb Opp Break cheaply) vs STRIKE (press Our Break) vs PROBE
+        // Choose tactical mode: SHIELD vs STRIKE vs PROBE + Win-Rate Governor & Warmup
         int mode;
-        if (breakTrickOn && pMyBreak <= 0.38 && st.consecutiveBurns < 2) {
+        boolean wrGovernorTriggered = wrGovOn
+                && st.consecutiveBurns < 2
+                && ((st.ringCount20 >= 8 && wr20 >= 68) || heat >= 68);
+
+        if (wrGovernorTriggered) {
+            // Cool down suspicious UEBA Win-Rate / Heat cheaply on 100..5K without risking big coins
+            mode = MODE_SHIELD;
+        } else if (warmupOn && sessionMatches == 0) {
+            // Natural cold-start warmup on Match #1 of a fresh session
+            mode = MODE_PROBE;
+            effectiveRiskPct = Math.min(effectiveRiskPct * 0.30, 3.5);
+        } else if (breakTrickOn && pMyBreak <= 0.38 && st.consecutiveBurns < 2) {
             mode = MODE_SHIELD;
         } else if ((breakTrickOn && pMyBreak >= 0.62) || (!breakTrickOn && pMyBreak >= 0.45)) {
             mode = MODE_STRIKE;
@@ -513,17 +735,21 @@ public final class SmartAutoQueueBrain {
         if (mode == MODE_SHIELD) {
             out = pickShieldTier(gameType, st, allowedMask, coins, userCoinPct, burnCheapOn, pMyBreak, effectiveRiskPct);
         } else {
-            out = pickEvTier(gameType, st, allowedMask, coins, userCoinPct, hotHour, mode, pMyBreak, effectiveRiskPct);
+            out = pickEvTier(gameType, st, allowedMask, coins, userCoinPct, hotHour, hourOfDay, mode, pMyBreak, effectiveRiskPct);
         }
 
         st.lastDecisionMode = out.mode;
         lastDecision = out;
-        boolean hudChanged = (hudGameType != out.gameType || hudMode != out.mode || hudTier != out.tier);
+        boolean hudChanged = (hudGameType != out.gameType || hudMode != out.mode || hudTier != out.tier
+                || hudHeat != heat || hudShadowScore != shadowScore || hudWr20 != wr20);
         hudGameType = out.gameType;
         hudMode = out.mode;
         hudTier = out.tier;
         hudPBreak = out.pMyBreak;
         hudRiskPct = out.effectiveRiskPct;
+        hudHeat = heat;
+        hudShadowScore = shadowScore;
+        hudWr20 = wr20;
         if (hudChanged) {
             save();
         }
@@ -595,6 +821,7 @@ public final class SmartAutoQueueBrain {
             long coins,
             int userCoinPct,
             boolean hotHour,
+            int hourOfDay,
             int mode,
             double pMyBreak,
             double effectiveRiskPct) {
@@ -610,7 +837,7 @@ public final class SmartAutoQueueBrain {
             feeLimit = 250_000L;
         }
 
-        // First collect affordable clean candidates; fallback to cheapest affordable if bankroll is tiny
+        // First collect affordable clean candidates (excluding quarantined AND hot (hour, tier) cells)
         boolean anyClean = false;
         int cheapestInMask = -1;
         for (int i = 0; i < n; i++) {
@@ -618,7 +845,10 @@ public final class SmartAutoQueueBrain {
             long fee = entryFee(gameType, i);
             if (coins > 0L && fee > maxUserFee) continue;
             if (cheapestInMask < 0) cheapestInMask = i;
-            if (fee <= feeLimit && st.quarantineUntil[i] <= st.totalMatches) {
+            boolean cellHot = (st.hrTierPlays[hourOfDay][i] >= 4
+                    && st.hrTierCheats[hourOfDay][i] >= 3
+                    && st.hrTierCheats[hourOfDay][i] * 100 >= st.hrTierPlays[hourOfDay][i] * 45);
+            if (fee <= feeLimit && st.quarantineUntil[i] <= st.totalMatches && !cellHot) {
                 anyClean = true;
             }
         }
@@ -631,9 +861,18 @@ public final class SmartAutoQueueBrain {
             if ((allowedMask & (1 << i)) == 0) continue;
             long fee = entryFee(gameType, i);
             if (coins > 0L && fee > feeLimit) continue;
-            if (anyClean && st.quarantineUntil[i] > st.totalMatches) continue;
+            boolean cellHot = (st.hrTierPlays[hourOfDay][i] >= 4
+                    && st.hrTierCheats[hourOfDay][i] >= 3
+                    && st.hrTierCheats[hourOfDay][i] * 100 >= st.hrTierPlays[hourOfDay][i] * 45);
+            if (anyClean && (st.quarantineUntil[i] > st.totalMatches || cellHot)) continue;
 
             double roi = computeExpectedRoi(st, i, pMyBreak);
+            // Smooth bounded per-(hour, tier) heatmap penalty only after >= 3 plays at this hour
+            int hp = st.hrTierPlays[hourOfDay][i];
+            int hc = st.hrTierCheats[hourOfDay][i];
+            if (hp >= 3 && hc >= 2) {
+                roi -= Math.min(0.18, 0.25 * ((double) hc / (double) hp));
+            }
             // Discounted UCB1 exploration bonus encourages re-testing unvisited/recovered tables
             double ucb = 0.07 * Math.sqrt(Math.log(st.totalMatches + 2.0) / (st.tierPlays[i] + 1.0));
             double adjRoi = roi + ucb;
@@ -757,6 +996,12 @@ public final class SmartAutoQueueBrain {
                     hudPBreak = clamp(Double.parseDouble(v), 0.0, 1.0);
                 } else if ("hud.risk".equals(k)) {
                     hudRiskPct = clamp(Double.parseDouble(v), 1.0, 50.0);
+                } else if ("hud.heat".equals(k)) {
+                    hudHeat = Math.max(0, Math.min(100, Integer.parseInt(v)));
+                } else if ("hud.pool".equals(k)) {
+                    hudShadowScore = Math.max(0, Math.min(100, Integer.parseInt(v)));
+                } else if ("hud.wr20".equals(k)) {
+                    hudWr20 = Integer.parseInt(v);
                 }
             }
             cachedMtime = mt;
@@ -783,6 +1028,13 @@ public final class SmartAutoQueueBrain {
             else if ("stkEma".equals(k)) st.strikeWinEma = clamp(Double.parseDouble(v), 0.05, 0.99);
             else if ("stkN".equals(k)) st.strikeMatches = Integer.parseInt(v);
             else if ("denials".equals(k)) st.denialsObserved = Integer.parseInt(v);
+            else if ("rCnt".equals(k)) st.ringCount20 = Math.max(0, Math.min(20, Integer.parseInt(v)));
+            else if ("rWin".equals(k)) st.winRing20 = Integer.parseInt(v) & 0xFFFFF;
+            else if ("rDen".equals(k)) st.denialRing20 = Integer.parseInt(v) & 0xFFFFF;
+            else if ("rRun".equals(k)) st.ownRunoutRing20 = Integer.parseInt(v) & 0xFFFFF;
+            else if ("rFst".equals(k)) st.fastLossRing20 = Integer.parseInt(v) & 0xFFFFF;
+            else if ("rSlq".equals(k)) st.slowQueueRing20 = Integer.parseInt(v) & 0xFFFFF;
+            else if ("hm".equals(k)) parseSparseHeatmap(v, st);
             else if ("winMyA".equals(k)) parseDoubleCsv(v, st.winMyA, 0.1);
             else if ("winMyB".equals(k)) parseDoubleCsv(v, st.winMyB, 0.1);
             else if ("winOppA".equals(k)) parseDoubleCsv(v, st.winOppA, 0.1);
@@ -799,12 +1051,15 @@ public final class SmartAutoQueueBrain {
             File dir = new File(StealthConfig.getBaseDir());
             if (!dir.exists()) dir.mkdirs();
             StringBuilder sb = new StringBuilder(2048);
-            sb.append("# AimKing v20 Smart AutoQueue Brain Persistent State\n");
+            sb.append("# AimKing v21 Ultimate Stealth Brain Persistent State\n");
             sb.append("hud.gt=").append(hudGameType).append('\n');
             sb.append("hud.mode=").append(hudMode).append('\n');
             sb.append("hud.tier=").append(hudTier).append('\n');
             sb.append("hud.pBrk=").append(r3(hudPBreak)).append('\n');
             sb.append("hud.risk=").append(r3(hudRiskPct)).append('\n');
+            sb.append("hud.heat=").append(hudHeat).append('\n');
+            sb.append("hud.pool=").append(hudShadowScore).append('\n');
+            sb.append("hud.wr20=").append(hudWr20).append('\n');
             appendState(sb, "g8.", STATE_8BALL);
             appendState(sb, "g9.", STATE_9BALL);
 
@@ -845,6 +1100,14 @@ public final class SmartAutoQueueBrain {
         sb.append(p).append("stkEma=").append(r3(st.strikeWinEma)).append('\n');
         sb.append(p).append("stkN=").append(st.strikeMatches).append('\n');
         sb.append(p).append("denials=").append(st.denialsObserved).append('\n');
+        sb.append(p).append("rCnt=").append(st.ringCount20).append('\n');
+        sb.append(p).append("rWin=").append(st.winRing20).append('\n');
+        sb.append(p).append("rDen=").append(st.denialRing20).append('\n');
+        sb.append(p).append("rRun=").append(st.ownRunoutRing20).append('\n');
+        sb.append(p).append("rFst=").append(st.fastLossRing20).append('\n');
+        sb.append(p).append("rSlq=").append(st.slowQueueRing20).append('\n');
+        String hm = formatSparseHeatmap(st);
+        if (hm.length() > 0) sb.append(p).append("hm=").append(hm).append('\n');
         sb.append(p).append("winMyA=").append(fmtDoubles(st.winMyA)).append('\n');
         sb.append(p).append("winMyB=").append(fmtDoubles(st.winMyB)).append('\n');
         sb.append(p).append("winOppA=").append(fmtDoubles(st.winOppA)).append('\n');
@@ -892,6 +1155,37 @@ public final class SmartAutoQueueBrain {
         int n = Math.min(dst.length, parts.length);
         for (int i = 0; i < n; i++) {
             dst[i] = Math.max(0, Integer.parseInt(parts[i].trim()));
+        }
+    }
+
+    private static String formatSparseHeatmap(ModeState st) {
+        StringBuilder sb = new StringBuilder(128);
+        for (int h = 0; h < 24; h++) {
+            for (int t = 0; t < st.numTiers; t++) {
+                if (st.hrTierPlays[h][t] > 0) {
+                    if (sb.length() > 0) sb.append(',');
+                    sb.append(h).append(':').append(t).append(':')
+                      .append(st.hrTierPlays[h][t]).append(':').append(st.hrTierCheats[h][t]);
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    private static void parseSparseHeatmap(String csv, ModeState st) {
+        if (csv == null || csv.length() == 0) return;
+        String[] items = csv.split(",");
+        for (int i = 0; i < items.length; i++) {
+            String[] p = items[i].trim().split(":");
+            if (p.length != 4) continue;
+            int h = Integer.parseInt(p[0]);
+            int t = Integer.parseInt(p[1]);
+            int pl = Integer.parseInt(p[2]);
+            int ch = Integer.parseInt(p[3]);
+            if (h >= 0 && h < 24 && t >= 0 && t < st.numTiers) {
+                st.hrTierPlays[h][t] = (short) Math.max(0, Math.min(30000, pl));
+                st.hrTierCheats[h][t] = (short) Math.max(0, Math.min(30000, ch));
+            }
         }
     }
 }

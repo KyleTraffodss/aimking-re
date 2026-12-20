@@ -28,6 +28,7 @@ public final class Humanizer {
     private static final String DEFAULT_DIR = "/sdcard/Android/data/com.xxxx.seconding/files";
     private static volatile String baseDir = DEFAULT_DIR;
     public static final int NUM_SLOTS = 3;
+    private static final int PROFILE_REAL_DEVICE = -2;
 
     // Coherent {model, board, codename, brand} real Android device tuples
     private static final String[][] PROFILES = {
@@ -140,11 +141,11 @@ public final class Humanizer {
         File vf = vaultFile(ctx);
         if (vf.exists()) {
             long mt = vf.lastModified();
-            if (slotSeed[activeSlot] != 0L && slotProfIdx[activeSlot] >= 0 && mt == cachedMtime) {
+            if (isSlotReady(activeSlot) && mt == cachedMtime) {
                 return;
             }
             if (loadVault(vf, mt)) {
-                if (slotSeed[activeSlot] == 0L || slotProfIdx[activeSlot] < 0) {
+                if (!isSlotReady(activeSlot)) {
                     generateIntoSlot(activeSlot);
                     saveVault(vf);
                 }
@@ -229,18 +230,24 @@ public final class Humanizer {
                         seeds[slot] = Long.parseUnsignedLong(v, 16);
                     } else if ("_profile".equals(suffix)) {
                         int idx = Integer.parseInt(v);
-                        if (idx >= 0 && idx < PROFILES.length) profs[slot] = idx;
-                    } else if ("_model".equals(suffix) && profs[slot] < 0) {
-                        int idx = findProfileIndexByModel(v);
-                        if (idx >= 0) profs[slot] = idx;
+                        if (idx == PROFILE_REAL_DEVICE || (idx >= 0 && idx < PROFILES.length)) {
+                            profs[slot] = idx;
+                        }
+                    } else if ("_model".equals(suffix) && profs[slot] == -1) {
+                        if ("REAL".equalsIgnoreCase(v)) {
+                            profs[slot] = PROFILE_REAL_DEVICE;
+                        } else {
+                            int idx = findProfileIndexByModel(v);
+                            if (idx >= 0) profs[slot] = idx;
+                        }
                     }
                 }
             }
 
             boolean anyValid = false;
             for (int i = 1; i <= NUM_SLOTS; i++) {
-                if (seeds[i] != 0L && profs[i] >= 0) {
-                    slotSeed[i] = seeds[i];
+                if (profs[i] == PROFILE_REAL_DEVICE || (seeds[i] != 0L && profs[i] >= 0)) {
+                    slotSeed[i] = (profs[i] == PROFILE_REAL_DEVICE && seeds[i] == 0L) ? 1L : seeds[i];
                     slotProfIdx[i] = profs[i];
                     anyValid = true;
                 } else {
@@ -260,23 +267,45 @@ public final class Humanizer {
         return false;
     }
 
+    private static boolean isSlotReady(int slot) {
+        if (slot < 1 || slot > NUM_SLOTS) return false;
+        return slotProfIdx[slot] == PROFILE_REAL_DEVICE || (slotSeed[slot] != 0L && slotProfIdx[slot] >= 0);
+    }
+
+    private static String safeBuildField(String name, String fallback) {
+        try {
+            String v = (String) android.os.Build.class.getField(name).get(null);
+            if (v != null && v.trim().length() > 0) return v.trim();
+        } catch (Throwable ignored) {}
+        return fallback;
+    }
+
     private static void saveVault(File target) {
         FileOutputStream o = null;
         try {
             File parent = target.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             StringBuilder sb = new StringBuilder(512);
-            sb.append("# AimKing v19 Persistent Coherent Device Vault (Slots 1..3)\n");
+            sb.append("# AimKing v21 Persistent Coherent Device Vault (Slots 1..3)\n");
             sb.append("activeSlot=").append(activeSlot).append('\n');
             for (int i = 1; i <= NUM_SLOTS; i++) {
-                if (slotSeed[i] == 0L || slotProfIdx[i] < 0) continue;
-                String[] p = PROFILES[slotProfIdx[i]];
-                sb.append("slot").append(i).append("_seed=").append(Long.toHexString(slotSeed[i])).append('\n');
-                sb.append("slot").append(i).append("_profile=").append(slotProfIdx[i]).append('\n');
-                sb.append("slot").append(i).append("_model=").append(p[0]).append('\n');
-                sb.append("slot").append(i).append("_board=").append(p[1]).append('\n');
-                sb.append("slot").append(i).append("_codename=").append(p[2]).append('\n');
-                sb.append("slot").append(i).append("_brand=").append(p[3]).append('\n');
+                if (!isSlotReady(i)) continue;
+                if (slotProfIdx[i] == PROFILE_REAL_DEVICE) {
+                    sb.append("slot").append(i).append("_seed=1\n");
+                    sb.append("slot").append(i).append("_profile=").append(PROFILE_REAL_DEVICE).append('\n');
+                    sb.append("slot").append(i).append("_model=REAL\n");
+                    sb.append("slot").append(i).append("_board=").append(safeBuildField("BOARD", "real")).append('\n');
+                    sb.append("slot").append(i).append("_codename=").append(safeBuildField("DEVICE", "real")).append('\n');
+                    sb.append("slot").append(i).append("_brand=").append(safeBuildField("BRAND", "real")).append('\n');
+                } else {
+                    String[] p = PROFILES[slotProfIdx[i]];
+                    sb.append("slot").append(i).append("_seed=").append(Long.toHexString(slotSeed[i])).append('\n');
+                    sb.append("slot").append(i).append("_profile=").append(slotProfIdx[i]).append('\n');
+                    sb.append("slot").append(i).append("_model=").append(p[0]).append('\n');
+                    sb.append("slot").append(i).append("_board=").append(p[1]).append('\n');
+                    sb.append("slot").append(i).append("_codename=").append(p[2]).append('\n');
+                    sb.append("slot").append(i).append("_brand=").append(p[3]).append('\n');
+                }
             }
             sb.append("updated_ms=").append(System.currentTimeMillis()).append('\n');
 
@@ -311,9 +340,22 @@ public final class Humanizer {
         if (slot < 1 || slot > NUM_SLOTS) slot = 1;
         ensureLoaded(ctx);
         activeSlot = slot;
-        if (slotSeed[slot] == 0L || slotProfIdx[slot] < 0) {
+        if (!isSlotReady(slot)) {
             generateIntoSlot(slot);
         }
+        saveVault(vaultFile(ctx));
+        if (ctx != null) {
+            apply(ctx);
+        }
+        return getCurrentSummary(ctx);
+    }
+
+    /** Resets active account slot to the real physical phone's current device identity (zero fake model). */
+    public static synchronized String bindRealDevice(Context ctx) {
+        ensureLoaded(ctx);
+        int s = activeSlot;
+        slotProfIdx[s] = PROFILE_REAL_DEVICE;
+        slotSeed[s] = 1L;
         saveVault(vaultFile(ctx));
         if (ctx != null) {
             apply(ctx);
@@ -337,16 +379,21 @@ public final class Humanizer {
         return getCurrentSummary(ctx);
     }
 
-    /** Display summary for the Stealth tab, e.g. "[A1] a4f9c2e1 | CPH2173 (lahaina)". */
+    /** Display summary for the Stealth tab, e.g. "[A1] a4f9c2e1 | REAL: CPH2637" or "[A2] ... | SM-M127F (exynos850)". */
     public static synchronized String getCurrentSummary(Context ctx) {
         ensureLoaded(ctx);
         boolean stable = isStableMode();
         int idx = stable ? slotProfIdx[activeSlot] : ephemeralProfIdx;
-        if (idx < 0 || idx >= PROFILES.length) idx = 0;
-        String[] prof = PROFILES[idx];
         String id = deviceId(ctx);
         String prefix = (id != null && id.length() >= 8) ? id.substring(0, 8) : "00000000";
         String tag = stable ? ("[A" + activeSlot + "] ") : "[TEMP] ";
+        if (stable && idx == PROFILE_REAL_DEVICE) {
+            String rm = safeBuildField("MODEL", "Phone");
+            String rb = safeBuildField("BOARD", "stock");
+            return tag + prefix + " | REAL: " + rm + " (" + rb + ")";
+        }
+        if (idx < 0 || idx >= PROFILES.length) idx = 0;
+        String[] prof = PROFILES[idx];
         return tag + prefix + " | " + prof[0] + " (" + prof[1] + ")";
     }
 
@@ -375,9 +422,6 @@ public final class Humanizer {
             boolean stable = isStableMode();
             long seed = stable ? slotSeed[activeSlot] : ephemeralSeed;
             int idx = stable ? slotProfIdx[activeSlot] : ephemeralProfIdx;
-            if (idx < 0 || idx >= PROFILES.length) idx = 0;
-            String[] prof = PROFILES[idx];
-
             String androidId = "";
             // Constant host package guarantees identical hash in :platform.gameplugin.P00 and launcher
             final String pkg = "com.xxxx.seconding";
@@ -387,6 +431,14 @@ public final class Humanizer {
                     if (aid != null) androidId = aid;
                 } catch (Throwable ignored) {}
             }
+            if (stable && idx == PROFILE_REAL_DEVICE) {
+                String rm = safeBuildField("MODEL", "unknown");
+                String rb = safeBuildField("BOARD", "unknown");
+                String rd = safeBuildField("DEVICE", "unknown");
+                return hex(androidId + ":REAL:" + rb + ":" + rm + ":" + rd + ":" + pkg);
+            }
+            if (idx < 0 || idx >= PROFILES.length) idx = 0;
+            String[] prof = PROFILES[idx];
             return hex(androidId + ":" + Long.toHexString(seed) + ":" + prof[1] + ":" + prof[0] + ":" + prof[2] + ":" + pkg);
         } catch (Throwable t) {
             return "0000000000000000000000000000000000000000000000000000000000000000";

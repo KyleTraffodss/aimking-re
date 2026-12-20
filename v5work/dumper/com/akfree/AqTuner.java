@@ -72,6 +72,8 @@ public final class AqTuner {
     private static boolean memoBreakTrick = false;
     private static boolean memoBurnCheap = false;
     private static int memoRiskPct = 0;
+    private static boolean memoWrGov = false;
+    private static boolean memoWarmup = false;
     private static int memoTier = -2;
 
     // Live match & coin-balance state machine
@@ -79,6 +81,8 @@ public final class AqTuner {
     private static int currentGameType = SmartAutoQueueBrain.GAME_8BALL;
     private static boolean inMatch = false;
     private static long matchStartMs = 0L;
+    private static long lobbyLockAtMs = 0L;
+    private static boolean activeSlowQueue = false;
     private static int activeMatchGameType = SmartAutoQueueBrain.GAME_8BALL;
     private static int activeMatchTier = -1;
     private static long activeMatchFee = 0L;
@@ -121,6 +125,8 @@ public final class AqTuner {
         currentGameType = SmartAutoQueueBrain.GAME_8BALL;
         inMatch = false;
         matchStartMs = 0L;
+        lobbyLockAtMs = 0L;
+        activeSlowQueue = false;
         activeMatchGameType = SmartAutoQueueBrain.GAME_8BALL;
         activeMatchTier = -1;
         activeMatchFee = 0L;
@@ -291,17 +297,27 @@ public final class AqTuner {
             }
         }
 
-        // Update full 23-table / 9-table SmartAutoQueueBrain online Bayesian & EV models
-        SmartAutoQueueBrain.recordMatch(
+        // Update full 23-table / 9-table SmartAutoQueueBrain online Bayesian, UEBA & 24x23 heatmap models
+        int hr = StealthConfig.currentHour(nowMs);
+        boolean ownRunout = (won && gotBreak == GameMemoryProbe.BREAK_OURS && GameMemoryProbe.getMaxOppTurns() == 0);
+        boolean fastOppLoss = (!won && (nowMs - matchStartMs) > 0L && (nowMs - matchStartMs) < 42000L);
+        SmartAutoQueueBrain.recordMatchV21(
                 gameType,
                 Math.max(0, tier),
                 won,
                 gotBreak,
                 wasDenial,
                 suspectedCheater,
+                ownRunout,
+                fastOppLoss,
+                activeSlowQueue,
+                hr,
+                StealthConfig.sessionMatches,
+                StealthConfig.dailyMatches,
+                StealthConfig.dayStartCoins,
+                StealthConfig.lastCoins,
                 decisionMode);
 
-        int hr = StealthConfig.currentHour(nowMs);
         StealthConfig.hourMatches[hr]++;
         if (suspectedCheater || wasDenial) {
             StealthConfig.hourCheats[hr]++;
@@ -313,8 +329,13 @@ public final class AqTuner {
         pinnedTier = -1; // Force fresh Strike/Shield/EV decision immediately for next match
         memoTier = -2;
 
-        // Evaluate Stealth Pro guards in priority order
-        if (StealthConfig.dailyMatchCap > 0 && StealthConfig.dailyMatches >= StealthConfig.dailyMatchCap) {
+        int shadowScore = SmartAutoQueueBrain.computeShadowPoolScore(gameType);
+
+        // Evaluate Stealth Pro & v21 Shadow-Pool guards in priority order
+        if (StealthConfig.shadowPoolGuard && shadowScore >= 75) {
+            StealthConfig.cooldownUntilMs = Math.max(StealthConfig.cooldownUntilMs, nowMs + 45L * 60L * 1000L);
+            StealthConfig.pauseReason = "SHADOW POOL";
+        } else if (StealthConfig.dailyMatchCap > 0 && StealthConfig.dailyMatches >= StealthConfig.dailyMatchCap) {
             StealthConfig.cooldownUntilMs = Math.max(StealthConfig.cooldownUntilMs, nowMs + 3600L * 1000L);
             StealthConfig.pauseReason = "DAILY CAP";
         } else if (StealthConfig.isDailyProfitCapReached(nowMs)) {
@@ -474,6 +495,8 @@ public final class AqTuner {
             boolean breakTrick = StealthConfig.smartBreakSteering;
             boolean burnCheap = StealthConfig.smartBurnCheap;
             int riskPct = StealthConfig.smartRiskPct;
+            boolean wrGov = StealthConfig.winRateGovernor;
+            boolean warmup = StealthConfig.sessionWarmupEnabled;
 
             // Detect external Reset AI Brain from :lbcore via mtime check (throttled every 2.5s)
             boolean brainReloaded = smartOn && SmartAutoQueueBrain.reloadAt(false, nowMs);
@@ -485,6 +508,8 @@ public final class AqTuner {
                     || breakTrick != memoBreakTrick
                     || burnCheap != memoBurnCheap
                     || riskPct != memoRiskPct
+                    || wrGov != memoWrGov
+                    || warmup != memoWarmup
                     || brainReloaded);
 
             // 2. O(1) zero-regex fast path when JSON, Stealth/Smart flags, and pinned tier are unchanged
@@ -529,7 +554,7 @@ public final class AqTuner {
                         || pinnedGameType != gameType
                         || pinnedMask != origMask
                         || (nowMs - pinnedAtMs) > 180000L) {
-                    SmartAutoQueueBrain.Decision d = SmartAutoQueueBrain.decide(
+                    SmartAutoQueueBrain.Decision d = SmartAutoQueueBrain.decideV21(
                             gameType,
                             origMask,
                             liveCoins,
@@ -541,13 +566,22 @@ public final class AqTuner {
                             riskPct,
                             StealthConfig.sessionPeakCoins,
                             winStreak,
-                            lossStreak);
+                            lossStreak,
+                            StealthConfig.currentHour(nowMs),
+                            StealthConfig.sessionMatches,
+                            StealthConfig.dailyMatches,
+                            StealthConfig.dayStartCoins,
+                            wrGov,
+                            warmup);
                     tier = d.tier;
                     pinnedTier = tier;
                     pinnedMode = d.mode;
                     pinnedGameType = gameType;
                     pinnedMask = origMask;
                     pinnedAtMs = nowMs;
+                    if (!inMatch) {
+                        lobbyLockAtMs = nowMs;
+                    }
                 }
 
                 String s = cfg;
@@ -574,6 +608,8 @@ public final class AqTuner {
                 memoBreakTrick = breakTrick;
                 memoBurnCheap = burnCheap;
                 memoRiskPct = riskPct;
+                memoWrGov = wrGov;
+                memoWarmup = warmup;
                 memoTier = tier;
                 return s;
             }
@@ -782,6 +818,10 @@ public final class AqTuner {
 
             inMatch = true;
             matchStartMs = nowMs;
+            // Detect abnormally slow matchmaking queue (15s..90s) as secondary Shadow-Pool canary
+            long qWaitMs = (lobbyLockAtMs > 0L && nowMs > lobbyLockAtMs) ? (nowMs - lobbyLockAtMs) : 0L;
+            activeSlowQueue = (qWaitMs >= 15000L && qWaitMs <= 90000L);
+            lobbyLockAtMs = 0L;
             activeMatchGameType = currentGameType;
             activeMatchTier = (feeTier >= 0) ? feeTier : (pinnedTier >= 0 ? pinnedTier : Math.max(0, lastTier));
             activeMatchFee = absFee;
@@ -845,12 +885,14 @@ public final class AqTuner {
 
     public static synchronized void resetCooldownAndSession() {
         StealthConfig.resetSessionAndCooldown();
+        SmartAutoQueueBrain.clearShadowCanary();
         winStreak = 0;
         lossStreak = 0;
         pinnedTier = -1;
         memoTier = -2;
         memoPaused = false;
         inMatch = false;
+        lobbyLockAtMs = 0L;
         saveStats();
     }
 
@@ -868,6 +910,10 @@ public final class AqTuner {
 
     public static String getSmartHudLine() {
         return SmartAutoQueueBrain.getHudSummary(currentGameType);
+    }
+
+    public static String getUebaHudLine() {
+        return SmartAutoQueueBrain.getUebaHudLine(currentGameType);
     }
 
     public static String getStatusText() {

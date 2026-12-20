@@ -40,6 +40,11 @@ public final class StealthConfig {
     public static volatile boolean smartBurnCheap = true;        // Shield uses 100..5K (else mask min)
     public static volatile int smartRiskPct = 12;                // Strike Kelly risk cap % (6/12/20/35)
 
+    // --- v21 Ultimate Stealth Brain (UEBA Heat, WR Governor, Shadow-Pool Canary, Warmup) ---
+    public static volatile boolean winRateGovernor = true;       // Keeps rolling 20G WR in human 56-66% zone
+    public static volatile boolean shadowPoolGuard = true;       // Auto-pauses if Cheater/Shadow Pool detected
+    public static volatile boolean sessionWarmupEnabled = true;  // Starts fresh session with 1 low-risk warmup match
+
     // --- v19 Bankroll & Profit Guards (persistent) ---
     public static volatile long dailyProfitCapCoins = 0L;    // 0 = OFF; UI cycles 0, 50K, 200K, 500K, 1M, 5M
     public static volatile int stopLossPct = 0;              // 0 = OFF; UI cycles 0, 15, 25, 40
@@ -96,6 +101,9 @@ public final class StealthConfig {
         smartBreakSteering = true;
         smartBurnCheap = true;
         smartRiskPct = 12;
+        winRateGovernor = true;
+        shadowPoolGuard = true;
+        sessionWarmupEnabled = true;
 
         dailyProfitCapCoins = 0L;
         stopLossPct = 0;
@@ -195,6 +203,9 @@ public final class StealthConfig {
                 else if ("smartBreakSteering".equals(k)) smartBreakSteering = parseBool(v);
                 else if ("smartBurnCheap".equals(k)) smartBurnCheap = parseBool(v);
                 else if ("smartRiskPct".equals(k)) smartRiskPct = clampInt(parseIntSafe(v, 12), 2, 50);
+                else if ("winRateGovernor".equals(k)) winRateGovernor = parseBool(v);
+                else if ("shadowPoolGuard".equals(k)) shadowPoolGuard = parseBool(v);
+                else if ("sessionWarmupEnabled".equals(k)) sessionWarmupEnabled = parseBool(v);
                 else if ("dailyProfitCapCoins".equals(k)) dailyProfitCapCoins = Math.max(0L, parseLongSafe(v, 0L));
                 else if ("stopLossPct".equals(k)) stopLossPct = clampInt(parseIntSafe(v, 0), 0, 90);
                 else if ("antiStreakMax".equals(k)) antiStreakMax = clampInt(parseIntSafe(v, 4), 0, 20);
@@ -252,7 +263,7 @@ public final class StealthConfig {
                 cooldownMaxMinutes = cooldownMinMinutes;
             }
             StringBuilder sb = new StringBuilder(768);
-            sb.append("# AimKing v20 Smart Stealth Persistent Config\n");
+            sb.append("# AimKing v21 Ultimate Stealth Persistent Config\n");
             sb.append("sessionLimitEnabled=").append(sessionLimitEnabled).append('\n');
             sb.append("sessionMaxMatches=").append(sessionMaxMatches).append('\n');
             sb.append("cooldownMinMinutes=").append(cooldownMinMinutes).append('\n');
@@ -264,6 +275,9 @@ public final class StealthConfig {
             sb.append("smartBreakSteering=").append(smartBreakSteering).append('\n');
             sb.append("smartBurnCheap=").append(smartBurnCheap).append('\n');
             sb.append("smartRiskPct=").append(smartRiskPct).append('\n');
+            sb.append("winRateGovernor=").append(winRateGovernor).append('\n');
+            sb.append("shadowPoolGuard=").append(shadowPoolGuard).append('\n');
+            sb.append("sessionWarmupEnabled=").append(sessionWarmupEnabled).append('\n');
             sb.append("dailyProfitCapCoins=").append(dailyProfitCapCoins).append('\n');
             sb.append("stopLossPct=").append(stopLossPct).append('\n');
             sb.append("antiStreakMax=").append(antiStreakMax).append('\n');

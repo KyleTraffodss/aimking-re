@@ -67,6 +67,7 @@ public final class InGameStealthUi {
     private static Method mHumActiveSlot = null;
     private static Method mHumSwitchSlot = null;
     private static Method mHumRotate = null;
+    private static Method mHumBindReal = null;
 
     private InGameStealthUi() {}
 
@@ -418,11 +419,13 @@ public final class InGameStealthUi {
         c1.addView(c1Actions);
         page.addView(c1);
 
-        // === CARD 1B: SMART AUTOQUEUE AI & BREAK TRICK (v20) ===
+        // === CARD 1B: SMART AUTOQUEUE AI & UEBA STEALTH (v21) ===
         LinearLayout cSmart = cardBox(ctx, 8);
-        cSmart.addView(sectionTitle(ctx, "SMART AI & BREAK TRICK  (ADAPTIVE)"));
+        cSmart.addView(sectionTitle(ctx, "SMART AI & UEBA STEALTH  (v21)"));
         final TextView tvSmartHud = mutedLine(ctx, 3);
+        final TextView tvUebaHud = mutedLine(ctx, 2);
         cSmart.addView(tvSmartHud);
+        cSmart.addView(tvUebaHud);
 
         LinearLayout smRow1 = row(ctx);
         ((LinearLayout.LayoutParams) smRow1.getLayoutParams()).topMargin = dp(ctx, 6);
@@ -433,6 +436,16 @@ public final class InGameStealthUi {
         smRow1.addView(btnBreakTrick, rowBtnLp(ctx, 1.05f, 5));
         smRow1.addView(btnBurnMode, rowBtnLp(ctx, 1.0f, 5));
         cSmart.addView(smRow1);
+
+        LinearLayout smRowUeba = row(ctx);
+        ((LinearLayout.LayoutParams) smRowUeba.getLayoutParams()).topMargin = dp(ctx, 6);
+        final TextView btnWrGov = pillButton(ctx);
+        final TextView btnPoolGuard = pillButton(ctx);
+        final TextView btnWarmup = pillButton(ctx);
+        smRowUeba.addView(btnWrGov, rowBtnLp(ctx, 1.0f, 0));
+        smRowUeba.addView(btnPoolGuard, rowBtnLp(ctx, 1.05f, 5));
+        smRowUeba.addView(btnWarmup, rowBtnLp(ctx, 0.95f, 5));
+        cSmart.addView(smRowUeba);
 
         LinearLayout smRow2 = row(ctx);
         ((LinearLayout.LayoutParams) smRow2.getLayoutParams()).topMargin = dp(ctx, 6);
@@ -479,11 +492,15 @@ public final class InGameStealthUi {
         LinearLayout idRow = row(ctx);
         ((LinearLayout.LayoutParams) idRow.getLayoutParams()).topMargin = dp(ctx, 6);
         final TextView btnStableId = pillButton(ctx);
+        final TextView btnBindReal = pillButton(ctx);
         final TextView btnRotateId = pillButton(ctx);
-        btnRotateId.setText("Rotate Active ID");
+        btnBindReal.setText("Use Real ID");
+        stylePill(ctx, btnBindReal, false);
+        btnRotateId.setText("Rotate ID");
         stylePill(ctx, btnRotateId, false);
         idRow.addView(btnStableId, rowBtnLp(ctx, 1.05f, 0));
-        idRow.addView(btnRotateId, rowBtnLp(ctx, 0.95f, 6));
+        idRow.addView(btnBindReal, rowBtnLp(ctx, 1.0f, 5));
+        idRow.addView(btnRotateId, rowBtnLp(ctx, 0.95f, 5));
         c2.addView(idRow);
         page.addView(c2);
 
@@ -583,7 +600,48 @@ public final class InGameStealthUi {
             public void onClick(View v) {
                 SmartAutoQueueBrain.resetBrain();
                 refreshAll.run();
-                toast(ctx, "Smart AI table & break model reset");
+                toast(ctx, "Smart AI table, UEBA & break model reset");
+            }
+        });
+
+        btnWrGov.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.winRateGovernor = !StealthConfig.winRateGovernor;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnPoolGuard.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.shadowPoolGuard = !StealthConfig.shadowPoolGuard;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnWarmup.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.sessionWarmupEnabled = !StealthConfig.sessionWarmupEnabled;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnBindReal.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String summary = callHumanizerBindReal(ctx);
+                StealthConfig.reload(true);
+                StealthConfig.dayStartCoins = 0L;
+                StealthConfig.sessionPeakCoins = 0L;
+                StealthConfig.sessionMatches = 0;
+                StealthConfig.save();
+                SmartAutoQueueBrain.resetBreakCycle();
+                refreshAll.run();
+                toast(ctx, "Bound slot to real device: " + summary);
             }
         });
 
@@ -756,6 +814,7 @@ public final class InGameStealthUi {
                 stylePill(ctx, btnSafeTables, StealthConfig.forceSafeTables);
 
                 tvSmartHud.setText(AqTuner.getSmartHudLine());
+                tvUebaHud.setText(AqTuner.getUebaHudLine());
                 btnSmartAi.setText("Smart AI: " + (StealthConfig.smartAutoQueueEnabled ? "ON" : "OFF"));
                 stylePill(ctx, btnSmartAi, StealthConfig.smartAutoQueueEnabled);
 
@@ -764,6 +823,15 @@ public final class InGameStealthUi {
 
                 btnBurnMode.setText(StealthConfig.smartBurnCheap ? "Burn: 100-5K" : "Burn: Mask");
                 stylePill(ctx, btnBurnMode, StealthConfig.smartBurnCheap);
+
+                btnWrGov.setText("WR Gov: " + (StealthConfig.winRateGovernor ? "ON" : "OFF"));
+                stylePill(ctx, btnWrGov, StealthConfig.winRateGovernor);
+
+                btnPoolGuard.setText("PoolGrd: " + (StealthConfig.shadowPoolGuard ? "ON" : "OFF"));
+                stylePill(ctx, btnPoolGuard, StealthConfig.shadowPoolGuard);
+
+                btnWarmup.setText("Warmup: " + (StealthConfig.sessionWarmupEnabled ? "ON" : "OFF"));
+                stylePill(ctx, btnWarmup, StealthConfig.sessionWarmupEnabled);
 
                 btnRiskCap.setText("Risk Cap: " + StealthConfig.smartRiskPct + "%");
                 stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled);
@@ -851,7 +919,19 @@ public final class InGameStealthUi {
             mHumActiveSlot = c.getMethod("getActiveSlot", Context.class);
             mHumSwitchSlot = c.getMethod("switchSlot", Context.class, int.class);
             mHumRotate = c.getMethod("rotateIdentity", Context.class);
+            mHumBindReal = c.getMethod("bindRealDevice", Context.class);
         } catch (Throwable ignored) {}
+    }
+
+    private static String callHumanizerBindReal(Context ctx) {
+        try {
+            ensureHumanizerMethods();
+            if (mHumBindReal != null) {
+                Object res = mHumBindReal.invoke(null, ctx);
+                if (res instanceof String) return (String) res;
+            }
+        } catch (Throwable ignored) {}
+        return "REAL";
     }
 
     private static String callHumanizerSummary(Context ctx) {
