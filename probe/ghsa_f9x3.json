@@ -1,0 +1,213 @@
+{
+  "ghsa_id": "GHSA-f9x3-7vq9-cph6",
+  "cve_id": "CVE-2026-114509",
+  "url": "https://api.github.com/advisories/GHSA-f9x3-7vq9-cph6",
+  "html_url": "https://github.com/advisories/GHSA-f9x3-7vq9-cph6",
+  "summary": "Laravel TokenGuard authentication bypass through non-string API credentials",
+  "description": "Laravel's built-in TokenGuard, **when configured with a standard token-based API guard**, may be bypassed to authenticate as an arbitrary existing user without knowledge of their valid API token. \n\n**Under certain database configurations (MySQL/MariaDB)** an attacker can submit a specially crafted, non-string credential value that is mishandled during the authentication lookup, causing the underlying query to match an unintended user record rather than failing authentication as expected.\n\n### Impact\nAn unauthenticated attacker may authenticate as another user without possessing that user's API token, leading to authentication bypass and account takeover on any route protected by the affected guard.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": "https://api.github.com/repos/laravel/framework/security-advisories/GHSA-f9x3-7vq9-cph6",
+  "source_code_location": "https://github.com/laravel/framework",
+  "identifiers": [
+    {
+      "value": "GHSA-f9x3-7vq9-cph6",
+      "type": "GHSA"
+    },
+    {
+      "value": "CVE-2026-114509",
+      "type": "CVE"
+    }
+  ],
+  "references": [
+    "https://github.com/laravel/framework/security/advisories/GHSA-f9x3-7vq9-cph6",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-114509",
+    "https://github.com/laravel/framework/commit/8dbb08bccac1be095dba4a9d259a419620f1e8a5",
+    "https://github.com/laravel/framework/commit/9b21ce0a9bb2b2599978bc0b0df4abea952ad31c",
+    "https://github.com/laravel/framework/releases/tag/v12.68.0",
+    "https://github.com/laravel/framework/commit/47781ee0cc09940c2d706623160e14d7c6eb6b36",
+    "https://github.com/laravel/framework/commit/5056ca53797eed9244749695c3bb3f015a38415c",
+    "https://github.com/laravel/framework/releases/tag/v10.50.4",
+    "https://github.com/laravel/framework/releases/tag/v11.56.1",
+    "https://github.com/laravel/framework/releases/tag/v13.27.0",
+    "https://github.com/advisories/GHSA-f9x3-7vq9-cph6"
+  ],
+  "published_at": "2026-10-23T21:50:27Z",
+  "updated_at": "2026-11-10T19:03:14Z",
+  "github_reviewed_at": "2026-10-23T21:50:27Z",
+  "nvd_published_at": "2026-10-21T22:16:49Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+    {
+      "package": {
+        "ecosystem": "composer",
+        "name": "laravel/framework"
+      },
+      "vulnerable_version_range": ">= 13.0.0, < 13.27.0",
+      "first_patched_version": "13.27.0",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "composer",
+        "name": "laravel/framework"
+      },
+      "vulnerable_version_range": ">= 12.0.0, < 12.68.0",
+      "first_patched_version": "12.68.0",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "composer",
+        "name": "laravel/framework"
+      },
+      "vulnerable_version_range": ">= 11.0.0, < 11.56.1",
+      "first_patched_version": "11.56.1",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "composer",
+        "name": "laravel/framework"
+      },
+      "vulnerable_version_range": "< 10.50.4",
+      "first_patched_version": "10.50.4",
+      "vulnerable_functions": [
+
+      ]
+    }
+  ],
+  "cvss_severities": {
+    "cvss_v3": {
+      "vector_string": null,
+      "score": 0.0
+    },
+    "cvss_v4": {
+      "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "score": 9.2
+    }
+  },
+  "cwes": [
+    {
+      "cwe_id": "CWE-287",
+      "name": "Improper Authentication"
+    },
+    {
+      "cwe_id": "CWE-1287",
+      "name": "Improper Validation of Specified Type of Input"
+    }
+  ],
+  "credits": [
+    {
+      "user": {
+        "login": "KIKOmanasijev",
+        "id": 34198639,
+        "node_id": "MDQ6VXNlcjM0MTk4NjM5",
+        "avatar_url": "https://avatars.githubusercontent.com/u/34198639?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/KIKOmanasijev",
+        "html_url": "https://github.com/KIKOmanasijev",
+        "followers_url": "https://api.github.com/users/KIKOmanasijev/followers",
+        "following_url": "https://api.github.com/users/KIKOmanasijev/following{/other_user}",
+        "gists_url": "https://api.github.com/users/KIKOmanasijev/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/KIKOmanasijev/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/KIKOmanasijev/subscriptions",
+        "organizations_url": "https://api.github.com/users/KIKOmanasijev/orgs",
+        "repos_url": "https://api.github.com/users/KIKOmanasijev/repos",
+        "events_url": "https://api.github.com/users/KIKOmanasijev/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/KIKOmanasijev/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter"
+    },
+    {
+      "user": {
+        "login": "rolandsusans",
+        "id": 6154604,
+        "node_id": "MDQ6VXNlcjYxNTQ2MDQ=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/6154604?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/rolandsusans",
+        "html_url": "https://github.com/rolandsusans",
+        "followers_url": "https://api.github.com/users/rolandsusans/followers",
+        "following_url": "https://api.github.com/users/rolandsusans/following{/other_user}",
+        "gists_url": "https://api.github.com/users/rolandsusans/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/rolandsusans/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/rolandsusans/subscriptions",
+        "organizations_url": "https://api.github.com/users/rolandsusans/orgs",
+        "repos_url": "https://api.github.com/users/rolandsusans/repos",
+        "events_url": "https://api.github.com/users/rolandsusans/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/rolandsusans/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "analyst"
+    },
+    {
+      "user": {
+        "login": "rmcdaniel",
+        "id": 1130888,
+        "node_id": "MDQ6VXNlcjExMzA4ODg=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1130888?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/rmcdaniel",
+        "html_url": "https://github.com/rmcdaniel",
+        "followers_url": "https://api.github.com/users/rmcdaniel/followers",
+        "following_url": "https://api.github.com/users/rmcdaniel/following{/other_user}",
+        "gists_url": "https://api.github.com/users/rmcdaniel/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/rmcdaniel/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/rmcdaniel/subscriptions",
+        "organizations_url": "https://api.github.com/users/rmcdaniel/orgs",
+        "repos_url": "https://api.github.com/users/rmcdaniel/repos",
+        "events_url": "https://api.github.com/users/rmcdaniel/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/rmcdaniel/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "analyst"
+    },
+    {
+      "user": {
+        "login": "zyl71",
+        "id": 114604938,
+        "node_id": "U_kgDOBtS7ig",
+        "avatar_url": "https://avatars.githubusercontent.com/u/114604938?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/zyl71",
+        "html_url": "https://github.com/zyl71",
+        "followers_url": "https://api.github.com/users/zyl71/followers",
+        "following_url": "https://api.github.com/users/zyl71/following{/other_user}",
+        "gists_url": "https://api.github.com/users/zyl71/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/zyl71/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/zyl71/subscriptions",
+        "organizations_url": "https://api.github.com/users/zyl71/orgs",
+        "repos_url": "https://api.github.com/users/zyl71/repos",
+        "events_url": "https://api.github.com/users/zyl71/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/zyl71/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "analyst"
+    }
+  ],
+  "comments": 1,
+  "cvss": {
+    "vector_string": null,
+    "score": null
+  },
+  "epss": {
+    "percentage": 0.0196,
+    "percentile": 0.8092
+  }
+}

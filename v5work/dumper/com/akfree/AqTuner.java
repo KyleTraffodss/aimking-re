@@ -1,0 +1,647 @@
+package com.akfree;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Adaptive AutoQueue tuner (v19 Stealth Pro):
+ *  - Verified coin-balance transition detector over nativeAutoQueueTick's out[6].
+ *  - Enforces Session Limit Break, Daily Match Cap, Daily Profit Cap, Bankroll Stop-Loss,
+ *    Anti-Streak Cooling, and Tilt & Walk-Away directly via "enabled":false in JSON.
+ *  - Cheater-Hour Shield warns and drops table mask to lowest safe tiers (100..1K) during
+ *    locally observed hot cheater hours.
+ *  - Pins chosen tier across rapid ~200ms polling ticks so the table carousel never flickers.
+ */
+public final class AqTuner {
+    private static final Random R = new Random();
+    private static final int NUM_TIERS = 6;        // low/mid safe tiers 0..5 (100..20K, mask 63)
+    private static final int SAFE_MASK_8BALL = 63; // bits 0..5
+    private static final int ULTRA_SAFE_MASK = 7;  // bits 0..2 (100, 200, 1K) during hot cheater hour
+    private static final int SAFE_MASK_9BALL = 15; // bits 0..3
+
+    private static final double EMA_ALPHA = 0.25;
+    private static final double QUARANTINE_THRESH = 0.35;
+
+    private static final Pattern PAT_8BALL_MASK = Pattern.compile("(\"tables8BallMask\"\\s*:\\s*)(\\d+)");
+    private static final Pattern PAT_9BALL_MASK = Pattern.compile("(\"tables9BallMask\"\\s*:\\s*)(\\d+)");
+    private static final Pattern PAT_MAX_8BALL = Pattern.compile("(\"maximumTable8Ball\"\\s*:\\s*)(\\d+)");
+    private static final Pattern PAT_COIN_TGT = Pattern.compile("(\"coinTargetMillions\"\\s*:\\s*)(\\d+)");
+    private static final Pattern PAT_TBL_SEL = Pattern.compile("(\"tableSelection\"\\s*:\\s*)(\\d+)");
+    private static final Pattern PAT_ENABLED = Pattern.compile("(\"enabled\"\\s*:\\s*)(true|false)");
+
+    private static boolean loaded = false;
+    private static int matchesPlayed = 0;
+    private static int winStreak = 0;
+    private static int lossStreak = 0;
+    private static int lastTier = -1;
+    private static int prevTier = -1;
+    private static boolean lastWasCheater = false;
+    private static final double[] emaWin = new double[] {0.55, 0.55, 0.55, 0.55, 0.55, 0.55};
+    private static final double[] emaCheat = new double[] {0.05, 0.05, 0.05, 0.05, 0.05, 0.05};
+    private static final int[] quarantineUntil = new int[] {0, 0, 0, 0, 0, 0};
+
+    // Pin target tier across rapid ~200ms nativeAutoQueueTick polls until match completes or mask changes
+    private static int pinnedTier = -1;
+    private static int pinnedMask = 0;
+    private static long pinnedAtMs = 0L;
+
+    // Zero-alloc O(1) memoization for tuneAt() across repeated ~200ms polls with identical JSON & state
+    private static String memoRawCfg = null;
+    private static String memoOutCfg = null;
+    private static boolean memoPaused = false;
+    private static boolean memoHotHour = false;
+    private static boolean memoForceSafe = false;
+    private static boolean memoBigMode = false;
+    private static int memoTier = -2;
+
+    // Coin-balance state machine (out[6] = live 8BP coins) to detect real match start/win/loss
+    private static double lastKnownCoin = -1.0;
+    private static boolean inMatch = false;
+    private static long matchStartMs = 0L;
+
+    private static volatile boolean cachedBigMode = false;
+    private static volatile long lastModeCheckMs = 0L;
+
+    private AqTuner() {}
+
+    /** Allows unit tests to reset all in-memory state cleanly. */
+    public static synchronized void resetForTest() {
+        loaded = false;
+        matchesPlayed = 0;
+        winStreak = 0;
+        lossStreak = 0;
+        lastTier = -1;
+        prevTier = -1;
+        lastWasCheater = false;
+        for (int i = 0; i < NUM_TIERS; i++) {
+            emaWin[i] = 0.55;
+            emaCheat[i] = 0.05;
+            quarantineUntil[i] = 0;
+        }
+        pinnedTier = -1;
+        pinnedMask = 0;
+        pinnedAtMs = 0L;
+        memoRawCfg = null;
+        memoOutCfg = null;
+        memoPaused = false;
+        memoTier = -2;
+        lastKnownCoin = -1.0;
+        inMatch = false;
+        matchStartMs = 0L;
+        cachedBigMode = false;
+        lastModeCheckMs = 0L;
+    }
+
+    private static File modeFile() {
+        return new File(StealthConfig.getBaseDir(), "aq_mode.txt");
+    }
+
+    private static File statsFile() {
+        return new File(StealthConfig.getBaseDir(), "aq_stats.txt");
+    }
+
+    private static boolean bigMode() {
+        long now = System.currentTimeMillis();
+        if (now - lastModeCheckMs < 60000L) {
+            return cachedBigMode;
+        }
+        lastModeCheckMs = now;
+        FileInputStream in = null;
+        try {
+            File f = modeFile();
+            if (!f.exists()) {
+                cachedBigMode = false;
+                return false;
+            }
+            in = new FileInputStream(f);
+            byte[] b = new byte[16];
+            int n = in.read(b);
+            if (n <= 0) {
+                cachedBigMode = false;
+                return false;
+            }
+            String s = new String(b, 0, n, "UTF-8").trim().toLowerCase();
+            cachedBigMode = s.startsWith("big");
+            return cachedBigMode;
+        } catch (Throwable t) {
+            return cachedBigMode;
+        } finally {
+            try { if (in != null) in.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static synchronized void ensureLoaded() {
+        if (loaded) return;
+        loaded = true;
+        BufferedReader br = null;
+        try {
+            File f = statsFile();
+            if (!f.exists()) return;
+            br = new BufferedReader(new FileReader(f));
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] p = line.trim().split("=");
+                if (p.length != 2) continue;
+                String k = p[0], v = p[1];
+                if ("matches".equals(k)) matchesPlayed = Integer.parseInt(v);
+                else if ("winStreak".equals(k)) winStreak = Integer.parseInt(v);
+                else if ("lossStreak".equals(k)) lossStreak = Integer.parseInt(v);
+                else if ("lastTier".equals(k)) lastTier = Integer.parseInt(v);
+                else if ("prevTier".equals(k)) prevTier = Integer.parseInt(v);
+                else if (k.startsWith("win_")) {
+                    int idx = Integer.parseInt(k.substring(4));
+                    if (idx >= 0 && idx < NUM_TIERS) emaWin[idx] = Double.parseDouble(v);
+                } else if (k.startsWith("cheat_")) {
+                    int idx = Integer.parseInt(k.substring(6));
+                    if (idx >= 0 && idx < NUM_TIERS) emaCheat[idx] = Double.parseDouble(v);
+                } else if (k.startsWith("quar_")) {
+                    int idx = Integer.parseInt(k.substring(5));
+                    if (idx >= 0 && idx < NUM_TIERS) quarantineUntil[idx] = Integer.parseInt(v);
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (br != null) br.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static synchronized void saveStats() {
+        FileOutputStream o = null;
+        try {
+            new File(StealthConfig.getBaseDir()).mkdirs();
+            StringBuilder sb = new StringBuilder(320);
+            sb.append("matches=").append(matchesPlayed).append('\n');
+            sb.append("winStreak=").append(winStreak).append('\n');
+            sb.append("lossStreak=").append(lossStreak).append('\n');
+            sb.append("lastTier=").append(lastTier).append('\n');
+            sb.append("prevTier=").append(prevTier).append('\n');
+            for (int i = 0; i < NUM_TIERS; i++) {
+                sb.append("win_").append(i).append('=').append(emaWin[i]).append('\n');
+                sb.append("cheat_").append(i).append('=').append(emaCheat[i]).append('\n');
+                sb.append("quar_").append(i).append('=').append(quarantineUntil[i]).append('\n');
+            }
+            o = new FileOutputStream(statsFile(), false);
+            o.write(sb.toString().getBytes("UTF-8"));
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static long randomBreakMs(int loMin, int hiMin) {
+        int lo = Math.max(1, loMin);
+        int hi = Math.max(lo, hiMin);
+        int spanSec = (hi - lo) * 60;
+        long sec = (lo * 60L) + (spanSec > 0 ? R.nextInt(spanSec + 1) : 0);
+        return sec * 1000L;
+    }
+
+    /** Records a completed match outcome, updates EMA/hourly buckets, and evaluates all Stealth Pro guards. */
+    public static synchronized void recordOutcome(int tier, boolean won, boolean suspectedCheater) {
+        recordOutcomeAt(tier, won, suspectedCheater, System.currentTimeMillis());
+    }
+
+    /** Clock-injectable overload for deterministic verification. */
+    public static synchronized void recordOutcomeAt(int tier, boolean won, boolean suspectedCheater, long nowMs) {
+        ensureLoaded();
+        StealthConfig.reload(false, nowMs);
+        StealthConfig.rolloverDayIfNeeded(nowMs);
+
+        if (tier < 0 || tier >= NUM_TIERS) tier = 0;
+        if (won) {
+            winStreak++;
+            lossStreak = 0;
+            StealthConfig.totalWins++;
+        } else {
+            lossStreak++;
+            winStreak = 0;
+            StealthConfig.totalLosses++;
+        }
+        StealthConfig.curWinStreak = winStreak;
+        StealthConfig.curLossStreak = lossStreak;
+
+        lastWasCheater = suspectedCheater;
+        emaWin[tier] = (1.0 - EMA_ALPHA) * emaWin[tier] + EMA_ALPHA * (won ? 1.0 : 0.0);
+        emaCheat[tier] = (1.0 - EMA_ALPHA) * emaCheat[tier] + EMA_ALPHA * (suspectedCheater ? 1.0 : 0.0);
+        if (emaCheat[tier] >= QUARANTINE_THRESH) {
+            int q = matchesPlayed + 6;
+            if (q > quarantineUntil[tier]) quarantineUntil[tier] = q;
+        }
+
+        int hr = StealthConfig.currentHour(nowMs);
+        StealthConfig.hourMatches[hr]++;
+        if (suspectedCheater) {
+            StealthConfig.hourCheats[hr]++;
+        }
+
+        matchesPlayed++;
+        StealthConfig.sessionMatches++;
+        StealthConfig.dailyMatches++;
+        pinnedTier = -1; // Rotate to a fresh tier on the next match
+        memoTier = -2;
+
+        // Evaluate Stealth Pro guards in priority order
+        if (StealthConfig.dailyMatchCap > 0 && StealthConfig.dailyMatches >= StealthConfig.dailyMatchCap) {
+            StealthConfig.cooldownUntilMs = Math.max(StealthConfig.cooldownUntilMs, nowMs + 3600L * 1000L);
+            StealthConfig.pauseReason = "DAILY CAP";
+        } else if (StealthConfig.isDailyProfitCapReached(nowMs)) {
+            StealthConfig.cooldownUntilMs = Math.max(StealthConfig.cooldownUntilMs, nowMs + 3600L * 1000L);
+            StealthConfig.pauseReason = "PROFIT CAP";
+        } else if (isStopLossTriggered()) {
+            StealthConfig.cooldownUntilMs = nowMs + randomBreakMs(20, 35);
+            StealthConfig.pauseReason = "STOP-LOSS";
+            // Reset peak baseline to current balance so resuming after stop-loss doesn't instantly re-trigger
+            StealthConfig.sessionPeakCoins = StealthConfig.lastCoins;
+            StealthConfig.sessionMatches = 0;
+        } else if (StealthConfig.tiltWalkAwayEnabled && lossStreak >= 2) {
+            StealthConfig.cooldownUntilMs = nowMs + randomBreakMs(25, 40);
+            StealthConfig.pauseReason = "TILT BREAK";
+            lossStreak = 0;
+            StealthConfig.curLossStreak = 0;
+        } else if (StealthConfig.antiStreakMax > 0 && winStreak >= StealthConfig.antiStreakMax) {
+            StealthConfig.cooldownUntilMs = nowMs + randomBreakMs(8, 15);
+            StealthConfig.pauseReason = "STREAK COOL";
+            winStreak = 0;
+            StealthConfig.curWinStreak = 0;
+        } else if (StealthConfig.sessionLimitEnabled
+                && StealthConfig.sessionMaxMatches > 0
+                && StealthConfig.cooldownMinMinutes > 0
+                && StealthConfig.sessionMatches >= StealthConfig.sessionMaxMatches) {
+            StealthConfig.cooldownUntilMs = nowMs + randomBreakMs(
+                    StealthConfig.cooldownMinMinutes, StealthConfig.cooldownMaxMinutes);
+            StealthConfig.pauseReason = "BREAK";
+            StealthConfig.sessionMatches = 0;
+        }
+
+        StealthConfig.save();
+        saveStats();
+    }
+
+    private static boolean isStopLossTriggered() {
+        if (StealthConfig.stopLossPct <= 0) return false;
+        long peak = StealthConfig.sessionPeakCoins;
+        long cur = StealthConfig.lastCoins;
+        if (peak <= 0L || cur <= 0L || cur >= peak) return false;
+        return (peak - cur) * 100L >= peak * (long) StealthConfig.stopLossPct;
+    }
+
+    /** Selects an adaptive low/mid tier strictly within the allowed bitmask (bits 0..5). */
+    public static synchronized int selectAdaptiveTierFromMask(int allowedMask) {
+        ensureLoaded();
+        int mask = allowedMask & SAFE_MASK_8BALL;
+        if (mask == 0) mask = 15;
+
+        boolean anyClean = false;
+        for (int i = 0; i < NUM_TIERS; i++) {
+            if ((mask & (1 << i)) != 0 && quarantineUntil[i] <= matchesPlayed) {
+                anyClean = true;
+                break;
+            }
+        }
+        double[] weights = new double[NUM_TIERS];
+        double total = 0.0;
+        int highestAllowed = 0;
+        for (int i = 0; i < NUM_TIERS; i++) {
+            if ((mask & (1 << i)) != 0) highestAllowed = i;
+        }
+        int allowedCount = Integer.bitCount(mask);
+
+        for (int i = 0; i < NUM_TIERS; i++) {
+            if ((mask & (1 << i)) == 0) continue;
+            if (anyClean && quarantineUntil[i] > matchesPlayed) continue;
+            double safety = Math.max(0.05, 1.0 - 2.2 * emaCheat[i]);
+            double winFactor = 0.6 + 0.8 * emaWin[i];
+            double w = safety * winFactor;
+            if (i == lastTier) w *= 0.45;
+            if (i == lastTier && i == prevTier) w *= 0.15;
+            if (allowedCount > 1 && i == highestAllowed) {
+                if (lossStreak >= 2) w *= 0.35;
+                else if (winStreak >= 3) w *= 0.40;
+            }
+            if (w < 0.01) w = 0.01;
+            weights[i] = w;
+            total += w;
+        }
+
+        int chosen = 0;
+        if (total <= 0.0) {
+            for (int i = 0; i < NUM_TIERS; i++) {
+                if ((mask & (1 << i)) != 0) { chosen = i; break; }
+            }
+        } else {
+            double pick = R.nextDouble() * total;
+            double acc = 0.0;
+            for (int i = 0; i < NUM_TIERS; i++) {
+                if (weights[i] <= 0.0) continue;
+                acc += weights[i];
+                chosen = i;
+                if (pick <= acc) break;
+            }
+        }
+        prevTier = lastTier;
+        lastTier = chosen;
+        return chosen;
+    }
+
+    private static synchronized boolean isPausedForStealth(long nowMs) {
+        StealthConfig.reload(false, nowMs);
+        if (StealthConfig.isDailyCapReached(nowMs)) {
+            StealthConfig.pauseReason = "DAILY CAP";
+            return true;
+        }
+        if (StealthConfig.isDailyProfitCapReached(nowMs)) {
+            StealthConfig.pauseReason = "PROFIT CAP";
+            return true;
+        }
+        long remSec = StealthConfig.remainingCooldownSec(nowMs);
+        if (remSec > 0L) {
+            return true;
+        }
+        if (StealthConfig.cooldownUntilMs > 0L && nowMs >= StealthConfig.cooldownUntilMs) {
+            StealthConfig.cooldownUntilMs = 0L;
+            StealthConfig.pauseReason = "";
+            StealthConfig.save();
+        }
+        return false;
+    }
+
+    public static synchronized boolean isCurrentHourHot(long nowMs) {
+        StealthConfig.reload(false, nowMs);
+        return StealthConfig.cheaterHourShield && StealthConfig.isHourHot(StealthConfig.currentHour(nowMs));
+    }
+
+    public static String tune(String cfg) {
+        return tuneAt(cfg, System.currentTimeMillis());
+    }
+
+    /** Clock-injectable overload for deterministic verification. */
+    public static synchronized String tuneAt(String cfg, long nowMs) {
+        try {
+            if (cfg == null) return null;
+
+            // Enforce all Stealth Pro breaks / caps directly in nativeAutoQueueTick JSON
+            if (isPausedForStealth(nowMs)) {
+                if (memoPaused && cfg.equals(memoRawCfg) && memoOutCfg != null) {
+                    return memoOutCfg;
+                }
+                String pausedOut = replaceJsonBool(cfg, PAT_ENABLED, false);
+                memoRawCfg = cfg;
+                memoOutCfg = pausedOut;
+                memoPaused = true;
+                memoTier = -2;
+                return pausedOut;
+            }
+
+            boolean hotHour = isCurrentHourHot(nowMs);
+            boolean bm = bigMode();
+            boolean forceSafe = StealthConfig.forceSafeTables;
+            if (!hotHour && (bm || !forceSafe)) {
+                memoPaused = false;
+                memoTier = -2;
+                return cfg;
+            }
+
+            // O(1) zero-regex fast path when JSON, stealth state, and pinned tier are unchanged
+            if (!memoPaused
+                    && memoOutCfg != null
+                    && cfg.equals(memoRawCfg)
+                    && hotHour == memoHotHour
+                    && forceSafe == memoForceSafe
+                    && bm == memoBigMode
+                    && pinnedTier >= 0
+                    && pinnedTier == memoTier
+                    && (nowMs - pinnedAtMs) <= 180000L) {
+                return memoOutCfg;
+            }
+
+            Matcher m8 = PAT_8BALL_MASK.matcher(cfg);
+            int origMask = -1;
+            if (m8.find()) {
+                try { origMask = Integer.parseInt(m8.group(2)); } catch (Throwable ignored) {}
+            }
+
+            int capMask = hotHour ? ULTRA_SAFE_MASK : SAFE_MASK_8BALL;
+            int defaultMask = hotHour ? ULTRA_SAFE_MASK : 31;
+            int candidateMask;
+            if (origMask == -1 || origMask == 8388607) {
+                candidateMask = defaultMask;
+            } else {
+                candidateMask = origMask & capMask;
+                if (candidateMask == 0) {
+                    candidateMask = defaultMask;
+                }
+            }
+
+            int tier = pinnedTier;
+            if (tier < 0
+                    || pinnedMask != candidateMask
+                    || (candidateMask & (1 << tier)) == 0
+                    || (nowMs - pinnedAtMs) > 180000L) {
+                tier = selectAdaptiveTierFromMask(candidateMask);
+                pinnedTier = tier;
+                pinnedMask = candidateMask;
+                pinnedAtMs = nowMs;
+            }
+            int finalMask = 1 << tier;
+
+            String s = cfg;
+            s = replaceJsonInt(s, PAT_8BALL_MASK, finalMask);
+            Matcher m9 = PAT_9BALL_MASK.matcher(s);
+            if (m9.find()) {
+                int m9Val = Integer.parseInt(m9.group(2));
+                int safe9 = m9Val & SAFE_MASK_9BALL;
+                if (safe9 == 0) safe9 = SAFE_MASK_9BALL;
+                s = replaceJsonInt(s, PAT_9BALL_MASK, safe9);
+            }
+            s = replaceJsonInt(s, PAT_MAX_8BALL, tier);
+            Matcher mc = PAT_COIN_TGT.matcher(s);
+            if (mc.find()) {
+                int coinVal = Integer.parseInt(mc.group(2));
+                if (coinVal >= 10000) {
+                    s = replaceJsonInt(s, PAT_COIN_TGT, 1);
+                }
+            }
+            s = replaceJsonInt(s, PAT_TBL_SEL, 1);
+
+            memoRawCfg = cfg;
+            memoOutCfg = s;
+            memoPaused = false;
+            memoHotHour = hotHour;
+            memoForceSafe = forceSafe;
+            memoBigMode = bm;
+            memoTier = tier;
+            return s;
+        } catch (Throwable t) {
+            return cfg;
+        }
+    }
+
+    private static String replaceJsonInt(String json, Pattern pat, int newVal) {
+        Matcher m = pat.matcher(json);
+        if (!m.find()) return json;
+        return m.replaceFirst(Matcher.quoteReplacement(m.group(1) + newVal));
+    }
+
+    private static String replaceJsonBool(String json, Pattern pat, boolean newVal) {
+        Matcher m = pat.matcher(json);
+        if (!m.find()) return json;
+        return m.replaceFirst(Matcher.quoteReplacement(m.group(1) + (newVal ? "true" : "false")));
+    }
+
+    private static void syncCoinBaselines(long coins, long nowMs, boolean saveNow) {
+        StealthConfig.reload(false, nowMs);
+        StealthConfig.rolloverDayIfNeeded(nowMs);
+        boolean dirty = false;
+        if (StealthConfig.dayStartCoins <= 0L) {
+            StealthConfig.dayStartCoins = coins;
+            dirty = true;
+        }
+        if (coins > StealthConfig.sessionPeakCoins) {
+            StealthConfig.sessionPeakCoins = coins;
+            dirty = true;
+        }
+        if (StealthConfig.lastCoins != coins) {
+            StealthConfig.lastCoins = coins;
+            dirty = true;
+        }
+        if (dirty && saveNow) {
+            StealthConfig.save();
+        }
+    }
+
+    private static synchronized void observeTickAt(double[] out, long nowMs) {
+        if (out == null || out.length <= 6) return;
+        double curCoin = out[6];
+        if (Double.isNaN(curCoin) || Double.isInfinite(curCoin) || curCoin <= 0.0) {
+            return;
+        }
+        long coinsLong = Math.round(curCoin);
+        if (lastKnownCoin <= 0.0) {
+            lastKnownCoin = curCoin;
+            syncCoinBaselines(coinsLong, nowMs, true);
+            return;
+        }
+
+        double delta = curCoin - lastKnownCoin;
+        if (Math.abs(delta) <= 1.0) {
+            return;
+        }
+
+        // Detect account switch in lobby (>5x sudden coin jump/drop while not in a match)
+        if (!inMatch && (curCoin > lastKnownCoin * 5.0 || curCoin < lastKnownCoin * 0.2)) {
+            lastKnownCoin = curCoin;
+            StealthConfig.reload(false, nowMs);
+            StealthConfig.dayStartCoins = coinsLong;
+            StealthConfig.sessionPeakCoins = coinsLong;
+            StealthConfig.lastCoins = coinsLong;
+            StealthConfig.save();
+            return;
+        }
+
+        int tier = lastTier >= 0 ? lastTier : (pinnedTier >= 0 ? pinnedTier : 0);
+        if (delta < -1.0) {
+            boolean completedPrevLoss = inMatch && (nowMs - matchStartMs) >= 20000L;
+            // Avoid double disk write when recordOutcomeAt() is about to save right after
+            syncCoinBaselines(coinsLong, nowMs, !completedPrevLoss);
+            if (completedPrevLoss) {
+                boolean fastCheaterLoss = (nowMs - matchStartMs) < 70000L;
+                recordOutcomeAt(tier, false, fastCheaterLoss, nowMs);
+            }
+            inMatch = true;
+            matchStartMs = nowMs;
+            lastKnownCoin = curCoin;
+        } else {
+            boolean completedWin = inMatch && (nowMs - matchStartMs) >= 15000L;
+            syncCoinBaselines(coinsLong, nowMs, !completedWin);
+            if (completedWin) {
+                recordOutcomeAt(tier, true, false, nowMs);
+                inMatch = false;
+            }
+            lastKnownCoin = curCoin;
+        }
+    }
+
+    public static void jitter(double[] out) {
+        jitterAt(out, System.currentTimeMillis());
+    }
+
+    /**
+     * Clock-injectable tick observer.
+     *
+     * IMPORTANT (verified via ARM64 disassembly of nativeAutoQueueTick 0x1661a8..0x16634c):
+     *  - out[3] is Handler.postDelayed() tick interval in milliseconds (20ms during AutoPlay/Random Spin,
+     *    50ms during lobby table scrolling). Overwriting out[3] with 52..1800ms caused severe table-scroll
+     *    lag and Random Spin turn timeouts!
+     *  - out[14] is an internal signed int from [sp+0x214], NOT a delay.
+     * Therefore we NEVER mutate out[3] or out[14]; breaks/caps are enforced cleanly via "enabled":false in tuneAt().
+     */
+    public static void jitterAt(double[] out, long nowMs) {
+        try {
+            if (out == null || out.length < 15) return;
+            observeTickAt(out, nowMs);
+        } catch (Throwable ignored) {}
+    }
+
+    public static synchronized void resetCooldownAndSession() {
+        StealthConfig.resetSessionAndCooldown();
+        winStreak = 0;
+        lossStreak = 0;
+        pinnedTier = -1;
+        memoTier = -2;
+        memoPaused = false;
+        inMatch = false;
+        saveStats();
+    }
+
+    public static synchronized int getQuarantinedTierCount() {
+        ensureLoaded();
+        int c = 0;
+        for (int i = 0; i < NUM_TIERS; i++) {
+            if (quarantineUntil[i] > matchesPlayed) c++;
+        }
+        return c;
+    }
+
+    public static String getStatusText() {
+        return getStatusTextAt(System.currentTimeMillis());
+    }
+
+    public static String getStatusTextAt(long now) {
+        StealthConfig.reload(false, now);
+        if (StealthConfig.isDailyCapReached(now)) {
+            return "DAILY CAP";
+        }
+        if (StealthConfig.isDailyProfitCapReached(now)) {
+            return "PROFIT CAP";
+        }
+        long rem = StealthConfig.remainingCooldownSec(now);
+        if (rem > 0L) {
+            long mins = rem / 60L;
+            long secs = rem % 60L;
+            String tag = (StealthConfig.pauseReason != null && StealthConfig.pauseReason.length() > 0)
+                    ? StealthConfig.pauseReason : "BREAK";
+            return tag + " " + mins + "m " + secs + "s";
+        }
+        if (isCurrentHourHot(now)) {
+            return "CHEATER HR";
+        }
+        return "READY";
+    }
+
+    public static long getDailyProfitCoins() {
+        if (StealthConfig.dayStartCoins <= 0L || StealthConfig.lastCoins <= 0L) return 0L;
+        return StealthConfig.lastCoins - StealthConfig.dayStartCoins;
+    }
+
+    public static int getWinRatePct() {
+        int tot = StealthConfig.totalWins + StealthConfig.totalLosses;
+        if (tot <= 0) return -1;
+        return (int) Math.round((StealthConfig.totalWins * 100.0) / tot);
+    }
+}

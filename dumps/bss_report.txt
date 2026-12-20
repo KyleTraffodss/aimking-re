@@ -1,0 +1,8 @@
+ts=1797742799407 proc=com.xxxx.seconding:platform.gameplugin.P00 gameBase=0x75a7eb3000
++0x040 rva=0x4e9d258 mapped=true val=0xb4000076a4070f10 class=MainManager
++0x048 rva=0x4f479b8 mapped=true val=0xb40000770b4b2610 class=UserInfo
++0x050(s_unique_identifier_ptr) rva=0x4df5b78 mapped=true val=0x0
++0x060 rva=0x4f86408 mapped=true val=0xb40000756eafe990 class=AdsManager
++0x0f0 rva=0x4fb32f8 mapped=true val=0x100000000
++0x0f8 rva=0x4fcc800 mapped=true val=0x0
++0x1c8 rva=0x4f51d48 mapped=true val=0xb4000075b9d68650 class=UserSettingsManager

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AimKing Reseller Portal — Sign In</title>
+<link rel="icon" type="image/png" href="../assets/media/aimking-king-logo.png">
+<link rel="stylesheet" href="../assets/css/aimking-portal.css?v=1797482122">
+</head>
+<body>
+<div class="ak-auth-wrap">
+  <div class="ak-auth-card">
+    <div class="ak-auth-head">
+      <picture>
+        <source srcset="../assets/media/aimking-king-logo.webp" type="image/webp">
+        <img class="ak-auth-logo" src="../assets/media/aimking-king-logo.png" alt="AimKing Logo">
+      </picture>
+      <div>
+        <h1 class="ak-auth-title">AIMKING RESELLER</h1>
+        <p class="ak-auth-sub">Authorized Partner Key Portal</p>
+      </div>
+    </div>
+        <form class="ak-auth-form" method="post" action="reseller.php" autocomplete="on">
+      <input type="hidden" name="a" value="login">
+      <div class="ak-field">
+        <label class="ak-label" for="resLoginUser">Reseller Username</label>
+        <input class="ak-input" id="resLoginUser" name="user" type="text" required autocomplete="username" autofocus>
+      </div>
+      <div class="ak-field">
+        <label class="ak-label" for="resLoginPass">Password</label>
+        <input class="ak-input" id="resLoginPass" name="pass" type="password" required autocomplete="current-password">
+      </div>
+      <button class="ak-btn ak-btn-primary" type="submit" style="width:100%;margin-top:4px">
+        <svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-0.18em;flex-shrink:0;"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg> Sign In to Reseller Portal
+      </button>
+    </form>
+  </div>
+</div>
+<script src="../assets/js/aimking-portal.js?v=1797482122"></script>
+<style>
+.ui-svg-ic {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn .ui-svg-ic, .tab-btn .ui-svg-ic, .m-nav-btn .ui-svg-ic, .badge .ui-svg-ic {
+  vertical-align: -0.15em;
+}
+.m-nav-btn .ui-svg-ic {
+  width: 17px;
+  height: 17px;
+  margin-bottom: 1px;
+}
+.lang-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em;
+  border-color: var(--border-strong) !important;
+}
+</style>
+<script>
+(function() {
+  const SVG_MAP = {
+    '💎': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><polygon points="6 3 18 3 22 9 12 22 2 9"/><line x1="2" y1="9" x2="22" y2="9"/><polyline points="12 22 12 9 6 3"/><line x1="12" y1="9" x2="18" y2="3"/></svg>',
+    '🥷': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    '🎱': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>',
+    '🤝': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    '🛡️': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    '📊': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    '📈': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    '⏳': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    '⏰': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>',
+    '⏱': '<svg class="ui-svg-ic" width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    '🔑': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',
+    '🔐': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    '🔒': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    '🔓': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+    '📋': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    '🔄': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+    '🗑️': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    '✏️': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    '💰': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>',
+    '💳': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    '📜': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    '➕': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+    '➖': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+    '🌓': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    '📱': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    '📲': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    '💻': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+    '🌐': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    '🔗': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    '💬': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    '✨': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>',
+    '🏷️': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+    '🧮': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg>',
+    '⚡': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    '🔥': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    '⚙️': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    '🎲': '<svg class="ui-svg-ic" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="15.5" r="1.5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+    '↩️': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+    '📥': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    '⬆': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    '📢': '<svg class="ui-svg-ic" width="15" height="15" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+    '⚠️': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    '✅': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    '🚫': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+    '🔍': '<svg class="ui-svg-ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    '🟢': '<span class="dot-live" style="display:inline-block;margin-right:3px;"></span>'
+  };
+
+  const EMOJI_RE = new RegExp(Object.keys(SVG_MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+
+  function upgradeIconsInDOM(root) {
+    const skipTags = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, OPTION:1, CODE:1, PRE:1, TITLE:1 };
+    const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || skipTags[p.tagName] || p.closest('textarea, option, script, style, code, pre')) continue;
+      if (EMOJI_RE.test(n.nodeValue)) nodes.push(n);
+    }
+    nodes.forEach(textNode => {
+      const val = textNode.nodeValue;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      EMOJI_RE.lastIndex = 0;
+      let m;
+      while ((m = EMOJI_RE.exec(val)) !== null) {
+        if (m.index > lastIdx) {
+          frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+        }
+        const wrap = document.createElement('span');
+        wrap.innerHTML = SVG_MAP[m[0]] || m[0];
+        while (wrap.firstChild) frag.appendChild(wrap.firstChild);
+        lastIdx = EMOJI_RE.lastIndex;
+      }
+      if (lastIdx < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+      }
+      if (textNode.parentNode) textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    // Clean raw emojis from <option> text so select dropdowns look crisp
+    document.querySelectorAll('option').forEach(opt => {
+      opt.textContent = opt.textContent.replace(EMOJI_RE, '').replace(/\s{2,}/g, ' ').trim();
+    });
+  }
+
+  // Bilingual Dictionary (VI <-> EN)
+  const PAIRS = [
+    ['Trung tâm Quản trị Hợp Nhất 3-in-1', 'Unified 3-in-1 Admin Console'],
+    ['BẢO TRÌ', 'MAINTENANCE'],
+    ['Key Fluorite', 'Fluorite Keys'],
+    ['Tài khoản Ninja', 'Ninja Accounts'],
+    ['Bản MW / PAL', 'MW / PAL Keys'],
+    ['Bản MW', 'MW Edition'],
+    ['Đại lý / Reseller', 'Resellers'],
+    ['Đại lý', 'Resellers'],
+    ['Nhật ký & Lưu lượng', 'Logs & Traffic'],
+    ['Nhật ký', 'Logs'],
+    ['Bảo mật & Cấu hình', 'Security & Config'],
+    ['Cấu hình', 'Settings'],
+    ['Cổng Khách', 'Client Portal'],
+    ['Thoát', 'Logout'],
+    ['Đăng xuất', 'Logout'],
+    ['TỔNG KEY FLUORITE', 'TOTAL FLUORITE KEYS'],
+    ['TỔNG TÀI KHOẢN NINJA', 'TOTAL NINJA ACCOUNTS'],
+    ['TỔNG KEY BẢN MW (PAL)', 'TOTAL MW (PAL) KEYS'],
+    ['vĩnh viễn', 'lifetime'],
+    ['Vĩnh viễn', 'Lifetime'],
+    ['ONLINE (<5P)', 'ONLINE (<5M)'],
+    ['ONLINE (<15P)', 'ONLINE (<15M)'],
+    ['đang chạy', 'active'],
+    ['Đang chạy', 'Active'],
+    ['CHỜ NHẬP KEY', 'UNUSED / PENDING'],
+    ['CHỜ ĐĂNG NHẬP', 'PENDING LOGIN'],
+    ['Chờ nhập Key', 'Unused / Pending'],
+    ['Chưa nhập Key', 'Unused / Pending'],
+    ['Chờ đăng nhập', 'Pending Login'],
+    ['Chưa ĐN', 'Unused'],
+    ['Nguyên 100% giờ', '100% full duration'],
+    ['SẮP / HẾT HẠN', 'EXPIRING / EXPIRED'],
+    ['Cần gia hạn', 'Needs renewal'],
+    ['KHÓA / MÁY', 'LOCKED / DEVICES'],
+    ['KHÓA / HWID', 'LOCKED / HWID'],
+    ['Thiết bị liên kết', 'Linked devices'],
+    ['Đã gắn thiết bị', 'Bound devices'],
+    ['Tổng:', 'Total:'],
+    ['Tạo Key Fluorite Mới (Mặc định: Nhập Key mới tính thời gian)', 'Create Fluorite Keys (Default: Timer starts on first use)'],
+    ['Tạo Tài Khoản Ninja Mới (Mặc định: Đăng nhập lần đầu mới tính giờ)', 'Create Ninja Accounts (Default: Timer starts on first login)'],
+    ['Tạo Key Bản MW (PAL) Mới — Hỗ trợ Gắn Cứng UDID Máy Cũ', 'Create MW (PAL) Keys — Supports Hardware UDID Binding'],
+    ['1 Giờ', '1 Hour'],
+    ['6 Giờ', '6 Hours'],
+    ['1 Ngày', '1 Day'],
+    ['3 Ngày', '3 Days'],
+    ['7 Ngày', '7 Days'],
+    ['30 Ngày', '30 Days'],
+    ['90 Ngày', '90 Days'],
+    ['1 Năm', '1 Year'],
+    ['Số ngày (0 = Vĩnh viễn)', 'Days (0 = Lifetime)'],
+    ['Thêm giờ (Tùy chọn)', 'Extra Hours (Optional)'],
+    ['Thêm giờ', 'Extra Hours'],
+    ['Chế độ tính giờ', 'Timer Mode'],
+    ['Nhập Key mới tính giờ', 'Start timer on first use'],
+    ['Khách ĐN mới tính giờ', 'Start timer on first login'],
+    ['Tính giờ ngay từ lúc tạo', 'Start timer immediately'],
+    ['Tính giờ ngay lập tức', 'Start timer immediately'],
+    ['Giới hạn máy / 1 Key (0 = ∞)', 'Max Devices / Key (0 = ∞)'],
+    ['Giới hạn máy / Key (0 = ∞)', 'Max Devices / Key (0 = ∞)'],
+    ['Số lượng tạo (1 - 100)', 'Quantity (1 - 100)'],
+    ['Số lượng tạo (1 - 50)', 'Quantity (1 - 50)'],
+    ['Số lượng tạo (1 - 30)', 'Quantity (1 - 30)'],
+    ['Số lượng tạo', 'Quantity'],
+    ['Nhóm / Đại lý (Tag)', 'Group / Reseller Tag'],
+    ['Mã UDID gắn cứng (Tùy chọn)', 'Locked UDID (Optional)'],
+    ['UDID máy khách (Tùy chọn)', 'Client UDID (Optional)'],
+    ['UDID máy (Tùy chọn)', 'Device UDID (Optional)'],
+    ['Ghi chú khách hàng', 'Customer Note'],
+    ['Dạng gạch ngang', 'Hyphenated Format'],
+    ['Tạo Key Fluorite', 'Create Fluorite Keys'],
+    ['Tạo Tài Khoản Ninja', 'Create Ninja Accounts'],
+    ['Tạo Key Bản MW', 'Create MW Keys'],
+    ['Copy tất cả', 'Copy All'],
+    ['Copy User | Pass', 'Copy User | Pass'],
+    ['Copy mẫu gửi khách', 'Copy Customer Template'],
+    ['Danh sách Key Fluorite', 'Fluorite Keys List'],
+    ['Danh sách Tài khoản Ninja', 'Ninja Accounts List'],
+    ['Danh sách Key Bản MW (PAL)', 'MW (PAL) Keys List'],
+    ['Tất cả trạng thái', 'All Statuses'],
+    ['Đang hoạt động', 'Active'],
+    ['Đã hết hạn', 'Expired'],
+    ['Hết hạn', 'Expired'],
+    ['Đã khóa', 'Locked'],
+    ['Sắp hết hạn', 'Expiring Soon'],
+    ['Đang Online', 'Online'],
+    ['Hoạt động', 'Active'],
+    ['Hiệu lực', 'Active'],
+    ['Mã Key', 'License Key'],
+    ['Mã Key MW', 'MW License Key'],
+    ['Ghi chú', 'Note'],
+    ['Trạng thái', 'Status'],
+    ['Thời hạn / Đếm ngược', 'Expiration / Countdown'],
+    ['Thiết bị & UDID', 'Devices & UDID'],
+    ['Thiết bị HWID & UDID', 'HWID & UDID'],
+    ['Lần cuối Online', 'Last Seen'],
+    ['Thao tác', 'Actions'],
+    ['Thao tác quản lý', 'Actions'],
+    ['Gia hạn', 'Extend'],
+    ['UDID/Sửa', 'UDID/Edit'],
+    ['UDID/MK', 'UDID/Pass'],
+    ['Reset Giờ', 'Reset Timer'],
+    ['Reset TB', 'Reset Dev'],
+    ['Reset HWID', 'Reset HWID'],
+    ['Reset Tất Cả TB', 'Reset All Devices'],
+    ['Reset Tất Cả HWID', 'Reset All HWID'],
+    ['Khóa', 'Lock'],
+    ['Mở', 'Unlock'],
+    ['Xóa', 'Delete'],
+    ['Hủy', 'Cancel'],
+    ['Lưu Thay Đổi', 'Save Changes'],
+    ['Lưu Cập Nhật', 'Save Changes'],
+    ['Lưu Mật Khẩu Mới', 'Save New Password'],
+    ['Đổi mật khẩu', 'Password'],
+    ['Mật khẩu', 'Password'],
+    ['Tài khoản', 'Account'],
+    ['Bảng Giá & Ví', 'Pricing & Wallet'],
+    ['Số dư:', 'Balance:'],
+    ['SỐ DƯ VÍ HIỆN TẠI', 'WALLET BALANCE'],
+    ['BẢNG GIÁ CHUẨN (3 BẢN)', 'STANDARD PRICING (3 EDITIONS)'],
+    ['QUYỀN PHÂN PHỐI', 'ALLOWED EDITIONS'],
+    ['TỔNG ĐÃ PHÁT HÀNH', 'TOTAL ISSUED KEYS'],
+    ['TỔNG ĐẠI LÝ (RESELLERS)', 'TOTAL RESELLERS'],
+    ['TỔNG SỐ DƯ VÍ ĐẠI LÝ', 'TOTAL RESELLER BALANCE'],
+    ['TỔNG ĐÃ NẠP / ĐÃ TIÊU', 'TOTAL DEPOSITED / SPENT'],
+    ['KEY ĐẠI LÝ ĐÃ TẠO', 'RESELLER KEYS CREATED'],
+    ['Số dư khả dụng toàn hệ thống', 'System-wide reseller balance'],
+    ['Doanh thu nạp ví Đại lý', 'Total reseller wallet deposits'],
+    ['Tạo Tài Khoản Reseller Mới & Cộng Tiền Khởi Tạo', 'Create Reseller Account & Initial Balance'],
+    ['Mở Cổng Đại Lý', 'Open Reseller Portal'],
+    ['Mở Cổng Đại Lý →', 'Open Reseller Portal →'],
+    ['Username Đại lý (3–64 ký tự)', 'Reseller Username (3–64 chars)'],
+    ['Mật khẩu Đại lý', 'Reseller Password'],
+    ['Ngẫu nhiên', 'Random'],
+    ['Số dư cộng ban đầu cho Reseller ($ USD)', 'Initial Balance for Reseller ($ USD)'],
+    ['Quyền tạo Key các bản (Editions)', 'Allowed Editions'],
+    ['Chiết khấu ưu đãi riêng (% giảm giá)', 'Custom Discount (%)'],
+    ['Hạn mức số Key (0 = ∞ theo số dư ví $)', 'Key Quota Limit (0 = ∞ via Wallet $)'],
+    ['Số ngày tối đa / 1 Key tạo ra', 'Max Days / Key'],
+    ['Tên Đại lý / Ghi chú liên hệ (Zalo, Telegram)', 'Reseller Name / Contact Note (Telegram, Zalo)'],
+    ['Cho phép hoàn tiền khi xóa Key chưa nhập (Pending)', 'Allow 100% refund when deleting unused (Pending) keys'],
+    ['Cho phép hoàn tiền khi xóa Key chưa dùng (Pending)', 'Allow 100% refund when deleting unused (Pending) keys'],
+    ['Cho phép tạo Key Vĩnh viễn', 'Allow creating Lifetime keys'],
+    ['Tạo Tài Khoản Reseller', 'Create Reseller Account'],
+    ['Bảng Giá Reseller (Fluorite • Ninja • MW)', 'Reseller Pricing (Fluorite • Ninja • MW)'],
+    ['Chỉnh giá', 'Edit Prices'],
+    ['Thời hạn', 'Duration'],
+    ['Giá bán', 'Price'],
+    ['Danh Sách Tài Khoản Reseller / Đại Lý', 'Reseller Accounts Directory'],
+    ['Tài khoản Đại lý', 'Reseller Account'],
+    ['Số dư Ví ($)', 'Wallet Balance ($)'],
+    ['Đã nạp / Đã tiêu', 'Deposited / Spent'],
+    ['Quyền tạo Bản (Edition)', 'Allowed Editions'],
+    ['Sản lượng Key', 'Keys Created'],
+    ['Trạng thái / ĐN cuối', 'Status / Last Login'],
+    ['+ Tiền', '+ Top Up'],
+    ['GD', 'History'],
+    ['Lịch sử', 'History'],
+    ['Sửa', 'Edit'],
+    ['Cộng Tiền / Điều Chỉnh Số Dư Ví Đại Lý', 'Top Up / Adjust Reseller Wallet Balance'],
+    ['Số dư hiện tại', 'Current Balance'],
+    ['Thao tác số dư', 'Balance Action'],
+    ['Cộng thêm tiền vào ví (+ Nạp tiền)', 'Add Balance (+ Top Up)'],
+    ['Trừ bớt tiền trong ví (- Khấu trừ)', 'Deduct Balance (- Deduct)'],
+    ['Đặt lại số dư cố định (= Set Balance)', 'Set Exact Balance (= Set)'],
+    ['Số tiền ($ USD)', 'Amount ($ USD)'],
+    ['Khuyến mãi nạp thêm (%)', 'Deposit Bonus (%)'],
+    ['Ghi chú giao dịch (Tùy chọn)', 'Transaction Note (Optional)'],
+    ['Xác Nhận Cập Nhật Số Dư', 'Confirm Balance Update'],
+    ['Lịch Sử Số Dư & Giao Dịch — Đại lý', 'Balance & Transaction History — Reseller'],
+    ['Cấu Hình Bảng Giá Reseller (Cả 3 Bản: Fluorite • Ninja • MW)', 'Configure Reseller Pricing (All 3 Editions: Fluorite • Ninja • MW)'],
+    ['Lưu Bảng Giá', 'Save Pricing'],
+    ['Sửa Quyền, Chiết Khấu & Cấu Hình Đại Lý', 'Edit Reseller Permissions, Discount & Config'],
+    ['Mật khẩu mới (Trống = Giữ nguyên)', 'New Password (Blank = Keep current)'],
+    ['Cho phép Đại lý tạo Key của bản nào?', 'Allowed Editions'],
+    ['Chiết khấu ưu đãi (%)', 'VIP Discount (%)'],
+    ['Cộng/Trừ thêm tiền ($)', 'Add/Deduct Balance ($)'],
+    ['Hạn mức lượt (0 = ∞)', 'Key Quota (0 = ∞)'],
+    ['Số ngày tối đa / Key', 'Max Days / Key'],
+    ['Ghi chú Đại lý', 'Reseller Note'],
+    ['Đặt lại bộ đếm số lượt đã tạo về 0', 'Reset created keys counter to 0'],
+    ['Lưu Cấu Hình Đại Lý', 'Save Reseller Config'],
+    ['Tạo Key Bản Fluorite (Tự động trừ số dư ví • Hỗ trợ gắn UDID máy cũ)', 'Create Fluorite Keys (Auto Wallet Billing • iOS UDID Binding)'],
+    ['Chọn Gói Thời Hạn & Giá Bán (Fluorite):', 'Select Package Duration & Price (Fluorite):'],
+    ['Chọn Gói Thời Hạn & Giá Bán (Ninja):', 'Select Package Duration & Price (Ninja):'],
+    ['Chọn Gói Thời Hạn & Giá Bán (Bản MW):', 'Select Package Duration & Price (MW Edition):'],
+    ['Thành tiền:', 'Total Cost:'],
+    ['Gói:', 'Package:'],
+    ['Thanh Toán & Tạo Key Fluorite', 'Pay & Create Fluorite Key'],
+    ['Thanh Toán & Tạo Tài Khoản Ninja', 'Pay & Create Ninja Account'],
+    ['Thanh Toán & Tạo Key Bản MW', 'Pay & Create MW Key'],
+    ['Tạo Tài Khoản Bản Ninja (Tự động trừ số dư ví • Hỗ trợ gắn UDID máy cũ)', 'Create Ninja Accounts (Auto Wallet Billing • iOS UDID Binding)'],
+    ['Tạo Key Bản MW / PAL (Tự động trừ số dư ví • Hỗ trợ gắn UDID máy cũ)', 'Create MW / PAL Keys (Auto Wallet Billing • iOS UDID Binding)'],
+    ['Danh sách Key Fluorite của bạn', 'Your Fluorite Keys'],
+    ['Danh sách Tài khoản Ninja của bạn', 'Your Ninja Accounts'],
+    ['Danh sách Key Bản MW của bạn', 'Your MW Edition Keys'],
+    ['Bảng Giá Reseller Đồng Nhất Cả 3 Bản (Fluorite • Ninja • MW)', 'Unified Reseller Pricing (Fluorite • Ninja • MW)'],
+    ['Chuẩn Niêm Yết', 'Standard Tier'],
+    ['Quy Đổi Số Dư Ví Hiện Tại', 'Current Balance Key Estimator'],
+    ['Lịch Sử Biến Động Số Dư & Giao Dịch', 'Wallet Balance & Transaction History'],
+    ['Thời gian', 'Timestamp'],
+    ['Loại GD', 'Type'],
+    ['Số tiền', 'Amount'],
+    ['Số dư sau GD', 'Balance After'],
+    ['Nội dung chi tiết', 'Details'],
+    ['Nạp tiền', 'Top Up'],
+    ['Hoàn tiền', 'Refund'],
+    ['Trừ tiền', 'Deduct'],
+    ['Tạo Key', 'Create Key'],
+    ['Gia Hạn Key / Tài Khoản (Trừ Số Dư Ví)', 'Extend Key / Account (Wallet Billing)'],
+    ['Key / Tài khoản cần gia hạn', 'Target Key / Account'],
+    ['Chọn gói thời gian muốn cộng thêm', 'Select duration package to add'],
+    ['Xác Nhận Gia Hạn', 'Confirm Extension'],
+    ['Gắn Cứng UDID, Ghi Chú & Đổi MK Khách', 'Bind Hardware UDID, Note & Client Password'],
+    ['Key / Tài khoản mục tiêu', 'Target Key / Account'],
+    ['Mã UDID của máy khách (Để trống nếu muốn gỡ khóa UDID)', 'Client Hardware UDID (Leave blank to unbind UDID)'],
+    ['Đặt mật khẩu mới cho khách Ninja (Để trống = Giữ nguyên)', 'New password for Ninja client (Blank = Keep current)'],
+    ['Lưu UDID & Cập Nhật', 'Save UDID & Update'],
+    ['Đổi Mật Khẩu Tài Khoản Đại Lý', 'Change Reseller Account Password'],
+    ['Mật khẩu mới (≥ 6 ký tự)', 'New Password (≥ 6 chars)'],
+    ['Nhập lại mật khẩu mới', 'Confirm New Password'],
+    ['Kiểm Tra Bản Quyền & Định Danh Thiết Bị', 'License Verification & Hardware UDID Binding'],
+    ['Tra Cứu', 'Verify Key'],
+    ['Lấy UDID iOS Tự Động', 'Get iOS UDID Auto'],
+    ['Lấy UDID iPhone', 'Get iPhone UDID'],
+    ['HẠN SỬ DỤNG GÓI', 'EXPIRATION / PLAN'],
+    ['THỜI GIAN CÒN LẠI', 'TIME REMAINING'],
+    ['ĐỊNH DANH CỨNG UDID MÁY CŨ', 'BOUND HARDWARE UDID'],
+    ['Gắn Cứng UDID Máy Vào Key', 'Bind Hardware UDID to License'],
+    ['Gắn Cứng UDID & Cho Phép Máy Cũ Đăng Nhập Lại Ngay', 'Bind Hardware UDID & Allow Re-login Now'],
+    ['Tôi Muốn Đổi Sang Máy Khác (Gỡ Thiết Bị Hiện Tại)', 'Switch to Another Device (Unbind Current Device)'],
+    ['HẠN DÙNG', 'EXPIRATION'],
+    ['UDID / GHI CHÚ', 'UDID / NOTE'],
+    ['THIẾT BỊ / UDID', 'DEVICE / UDID'],
+    ['SỐ DƯ VÍ HIỆN TẠI', 'CURRENT WALLET BALANCE'],
+    ['ĐÃ TẠO / TRẠNG THÁI', 'CREATED / STATUS'],
+    ['Chưa gắn', 'Unbound'],
+    ['Đã gắn máy', 'Device Bound'],
+    ['Tự động', 'Auto']
+  ];
+
+  const VI_TO_EN = new Map();
+  const EN_TO_VI = new Map();
+  PAIRS.forEach(([vi, en]) => {
+    VI_TO_EN.set(vi, en);
+    EN_TO_VI.set(en, vi);
+  });
+
+  function getSavedLang() {
+    const m = document.cookie.match(/(?:^|;\s*)apiserver_lang=(en|vi)/i);
+    if (m) return m[1].toLowerCase();
+    return localStorage.getItem('apiserver_lang') || 'en';
+  }
+
+  function applyLanguageToDOM(lang) {
+    document.documentElement.setAttribute('lang', lang);
+    localStorage.setItem('apiserver_lang', lang);
+    document.cookie = 'apiserver_lang=' + lang + '; path=/; max-age=31536000; SameSite=Lax';
+
+    document.querySelectorAll('.lang-ind').forEach(el => {
+      el.textContent = lang.toUpperCase();
+    });
+
+    const dict = (lang === 'en') ? VI_TO_EN : EN_TO_VI;
+    const skipTags = { SCRIPT:1, STYLE:1, TEXTAREA:1, CODE:1, PRE:1 };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || skipTags[p.tagName]) continue;
+      const raw = n.nodeValue;
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      if (dict.has(trimmed)) {
+        n.nodeValue = raw.replace(trimmed, dict.get(trimmed));
+      } else {
+        let updated = raw;
+        if (lang === 'en') {
+          updated = updated
+            .replace(/^Đại Lý:\s*/i, 'Reseller: ')
+            .replace(/Đối tác phân phối Key/g, 'Authorized License Partner')
+            .replace(/Số dư:\s*/g, 'Balance: ')
+            .replace(/Đã nạp:\s*/g, 'Deposited: ')
+            .replace(/Đã tiêu:\s*/g, 'Spent: ')
+            .replace(/Nạp:\s*/g, 'Dep: ')
+            .replace(/Tiêu:\s*/g, 'Spent: ')
+            .replace(/đang hoạt động/g, 'active')
+            .replace(/Tạo tự do theo số dư ví \(\$\)/g, 'Unlimited creation via Wallet ($)')
+            .replace(/Chưa có lịch sử giao dịch nào\./g, 'No transaction history yet.')
+            .replace(/Bạn chưa tạo Key Fluorite nào\./g, 'You have not created any Fluorite keys yet.')
+            .replace(/Bạn chưa tạo tài khoản Ninja nào\./g, 'You have not created any Ninja accounts yet.')
+            .replace(/Bạn chưa tạo Key MW nào\./g, 'You have not created any MW keys yet.')
+            .replace(/Số dư sau tạo:/g, 'Balance after:')
+            .replace(/Thiếu /g, 'Short by ')
+            .replace(/\(Vui lòng nạp thêm\)/g, '(Please top up)')
+            .replace(/Số lượng Key \/ Tài khoản tối đa bạn có thể tạo ngay với số dư/g, 'Maximum Keys / Accounts you can create immediately with balance')
+            .replace(/Lịch Sử Biến Động Số Dư & Giao Dịch/g, 'Wallet Balance & Transaction History')
+            .replace(/giao dịch\)/g, 'transactions)')
+            .replace(/Gói (\d+)/g, 'Plan $1')
+            .replace(/Còn (\d+)/g, 'Left: $1');
+        } else {
+          updated = updated
+            .replace(/^Reseller:\s*/i, 'Đại Lý: ')
+            .replace(/Authorized License Partner/g, 'Đối tác phân phối Key')
+            .replace(/Balance:\s*/g, 'Số dư: ')
+            .replace(/Deposited:\s*/g, 'Đã nạp: ')
+            .replace(/Spent:\s*/g, 'Đã tiêu: ')
+            .replace(/Unlimited creation via Wallet \(\$\)/g, 'Tạo tự do theo số dư ví ($)')
+            .replace(/No transaction history yet\./g, 'Chưa có lịch sử giao dịch nào.')
+            .replace(/You have not created any Fluorite keys yet\./g, 'Bạn chưa tạo Key Fluorite nào.')
+            .replace(/You have not created any Ninja accounts yet\./g, 'Bạn chưa tạo tài khoản Ninja nào.')
+            .replace(/You have not created any MW keys yet\./g, 'Bạn chưa tạo Key MW nào.')
+            .replace(/Balance after:/g, 'Số dư sau tạo:');
+        }
+        if (updated !== raw) n.nodeValue = updated;
+      }
+    }
+
+    // Translate placeholders
+    document.querySelectorAll('input[placeholder]').forEach(inp => {
+      const ph = inp.getAttribute('placeholder') || '';
+      if (lang === 'en') {
+        const nph = ph
+          .replace('🔍 Tìm mã Key, UDID, ghi chú...', 'Search Key, UDID, customer note...')
+          .replace('🔍 Tìm Username, UDID, ghi chú...', 'Search Username, UDID, note...')
+          .replace('🔍 Tìm mã Key MW, UDID, ghi chú...', 'Search MW Key, UDID, note...')
+          .replace('🔍 Tìm tài khoản Đại lý, ghi chú Zalo/Telegram...', 'Search reseller username, contact note...')
+          .replace('Tự động khi khách ĐN', 'Auto-bind on 1st login')
+          .replace('VD: Khách Zalo...', 'e.g. Customer Telegram/Zalo...')
+          .replace('VD: Khách MW Zalo...', 'e.g. MW Customer...')
+          .replace('VD: Khách mua 30 ngày...', 'e.g. 30-day VIP client...')
+          .replace('VD: vip_khach01', 'e.g. vip_client01')
+          .replace('4–64 ký tự', '4–64 characters')
+          .replace('Nhập nếu khách quên mật khẩu...', 'Enter new password to reset...')
+          .replace('Nhập mã Key (FLT-... / PAL-...) hoặc Username Ninja...', 'Enter License Key (FLT-... / PAL-...) or Ninja Username...');
+        if (nph !== ph) inp.setAttribute('placeholder', nph);
+      }
+    });
+  }
+
+  window.toggleAppLang = function() {
+    const cur = getSavedLang();
+    const next = (cur === 'en') ? 'vi' : 'en';
+    localStorage.setItem('apiserver_lang', next);
+    document.cookie = 'apiserver_lang=' + next + '; path=/; max-age=31536000; SameSite=Lax';
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', next);
+    window.location.href = url.toString();
+  };
+
+  function injectLanguageSwitchButton() {
+    if (document.querySelector('.lang-switch-btn')) return;
+    const themeBtns = document.querySelectorAll('button[onclick*="toggleTheme"]');
+    const curLang = getSavedLang().toUpperCase();
+    themeBtns.forEach(tb => {
+      if (tb.parentElement && !tb.parentElement.querySelector('.lang-switch-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = (tb.className || 'btn btn-ghost btn-sm') + ' lang-switch-btn';
+        btn.title = 'Switch Language: English / Tiếng Việt';
+        btn.onclick = window.toggleAppLang;
+        btn.innerHTML = SVG_MAP['🌐'] + ' <span class="lang-ind">' + curLang + '</span>';
+        tb.parentElement.insertBefore(btn, tb);
+      }
+    });
+  }
+
+  function initEnhancements() {
+    injectLanguageSwitchButton();
+    upgradeIconsInDOM(document.body);
+    applyLanguageToDOM(getSavedLang());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEnhancements);
+  } else {
+    initEnhancements();
+  }
+})();
+</script>
+</body>
+</html>

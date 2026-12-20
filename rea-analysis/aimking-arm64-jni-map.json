@@ -1,0 +1,316 @@
+{
+  "format": "aimking-static-native-bindings-v1",
+  "source_execution": "not_performed",
+  "apk": {
+    "path": "C:\\Users\\acera\\Downloads\\Projects\\rea\\AimKing-3.6.8-r372.apk",
+    "sha256": "91e05d3f5c7ea9de95925963aed1ce9fc0dc89d6254b6a1a8e46e7fe714ef531",
+    "bytes": 27138733
+  },
+  "address_convention": "ELF relative virtual address (RVA) before runtime load-base relocation; file offsets are separate byte positions in lib/arm64-v8a/libcrashlytics.so",
+  "root_dex_native_declaration_count": 1453,
+  "libraries": [
+    {
+      "path": "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+      "sha256": "d7a1b62f1945cf36f896d21d183f6c399a20873b1665890800468327e48e9efb",
+      "size": 1403544,
+      "architecture": "arm64",
+      "coverage": {
+        "examined_pointer_slots": 4975,
+        "examined_sections": 6,
+        "exports_status": "complete",
+        "relocations_status": "partial",
+        "status": "partial",
+        "tables_status": "partial"
+      },
+      "unknowns": [
+        "465 unresolved, conflicting or indirect relocation destinations have unknown values",
+        "Some candidate strings overlap relocation writes; their text is not established by stored bytes",
+        "Allocated writable sections without ordinary file bytes were not scanned; runtime-built tables remain unknown",
+        "Runtime-built tables and obfuscated strings are not recovered; no loading, registration or invocation is established"
+      ]
+    },
+    {
+      "path": "lib/arm64-v8a/libcrashlytics.so",
+      "sha256": "5fee049bf22b1c9ac051306f8a2ca838b3370fa7ee56a01233163686cdd1ff3a",
+      "size": 8932632,
+      "architecture": "arm64",
+      "coverage": {
+        "examined_pointer_slots": 51175,
+        "examined_sections": 7,
+        "exports_status": "complete",
+        "relocations_status": "partial",
+        "status": "partial",
+        "tables_status": "partial"
+      },
+      "unknowns": [
+        "298 unresolved, conflicting or indirect relocation destinations have unknown values",
+        "Some candidate strings overlap relocation writes; their text is not established by stored bytes",
+        "Allocated writable sections without ordinary file bytes were not scanned; runtime-built tables remain unknown",
+        "Runtime-built tables and obfuscated strings are not recovered; no loading, registration or invocation is established"
+      ]
+    }
+  ],
+  "selected_bindings": [
+    {
+      "class_name": "com.aimline.pro.norecord.BallDataNative",
+      "method_name": "nativeAutoQueueTick",
+      "dex_descriptor": "(Ljava/lang/String;JZZIJZFFZIILjava/lang/String;ILjava/lang/Class;IIIII)[D",
+      "dex_entry": "classes.dex",
+      "method_index": 25744,
+      "declaration_id": "jni_method_ad71734ec96c4d699f2bb560667a10186113e8f542af7417ef6689388cafee8c",
+      "match_status": "matched",
+      "coverage": "partial",
+      "unknowns": [
+        "Selected library coverage is incomplete; additional static candidates may exist. Matched means observed candidate presence, not complete uniqueness."
+      ],
+      "basis": "static-registration-table",
+      "function_rva": "0x165d0c",
+      "function_file_offset": 1465612,
+      "table": {
+        "entry": {
+          "code_address": "0x165d0c",
+          "descriptor": "(Ljava/lang/String;JZZIJZFFZIILjava/lang/String;ILjava/lang/Class;IIIII)[D",
+          "entry_index": 5,
+          "function_address": "0x165d0c",
+          "function_file_offset": 1465612,
+          "name": "nativeAutoQueueTick",
+          "slots": [
+            {
+              "address": "0x5856f0",
+              "file_offset": 5789424,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13352
+              },
+              "role": "name",
+              "value": "0x97391"
+            },
+            {
+              "address": "0x5856f8",
+              "file_offset": 5789432,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13376
+              },
+              "role": "signature",
+              "value": "0x9ad67"
+            },
+            {
+              "address": "0x585700",
+              "file_offset": 5789440,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13400
+              },
+              "role": "function",
+              "value": "0x165d0c"
+            }
+          ]
+        },
+        "section_index": 18,
+        "section_name": ".data.rel.ro",
+        "table_address": "0x585678"
+      }
+    },
+    {
+      "class_name": "com.aimline.pro.norecord.BallDataNative",
+      "method_name": "nativePhysicsBlocked",
+      "dex_descriptor": "()Z",
+      "dex_entry": "classes.dex",
+      "method_index": 25745,
+      "declaration_id": "jni_method_e164a35787701ff20025613d43c65585291c6a8cb718d9e2d95420dbf54c4b99",
+      "match_status": "matched",
+      "coverage": "partial",
+      "unknowns": [
+        "Selected library coverage is incomplete; additional static candidates may exist. Matched means observed candidate presence, not complete uniqueness."
+      ],
+      "basis": "static-registration-table",
+      "function_rva": "0x165d04",
+      "function_file_offset": 1465604,
+      "table": {
+        "entry": {
+          "code_address": "0x165d04",
+          "descriptor": "()Z",
+          "entry_index": 0,
+          "function_address": "0x165d04",
+          "function_file_offset": 1465604,
+          "name": "nativePhysicsBlocked",
+          "slots": [
+            {
+              "address": "0x585678",
+              "file_offset": 5789304,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 12992
+              },
+              "role": "name",
+              "value": "0xa396f"
+            },
+            {
+              "address": "0x585680",
+              "file_offset": 5789312,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13016
+              },
+              "role": "signature",
+              "value": "0xb3941"
+            },
+            {
+              "address": "0x585688",
+              "file_offset": 5789320,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13040
+              },
+              "role": "function",
+              "value": "0x165d04"
+            }
+          ]
+        },
+        "section_index": 18,
+        "section_name": ".data.rel.ro",
+        "table_address": "0x585678"
+      }
+    },
+    {
+      "class_name": "com.aimline.pro.norecord.BallDataNative",
+      "method_name": "nativeRealGestureClaim",
+      "dex_descriptor": "(JJ)Z",
+      "dex_entry": "classes.dex",
+      "method_index": 25746,
+      "declaration_id": "jni_method_a376692177b8f464f74677ecd093df365e98d8329be0730f0a0f6a162c3d2354",
+      "match_status": "matched",
+      "coverage": "partial",
+      "unknowns": [
+        "Selected library coverage is incomplete; additional static candidates may exist. Matched means observed candidate presence, not complete uniqueness."
+      ],
+      "basis": "static-registration-table",
+      "function_rva": "0x165cd0",
+      "function_file_offset": 1465552,
+      "table": {
+        "entry": {
+          "code_address": "0x165cd0",
+          "descriptor": "(JJ)Z",
+          "entry_index": 2,
+          "function_address": "0x165cd0",
+          "function_file_offset": 1465552,
+          "name": "nativeRealGestureClaim",
+          "slots": [
+            {
+              "address": "0x5856a8",
+              "file_offset": 5789352,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13136
+              },
+              "role": "name",
+              "value": "0xbf241"
+            },
+            {
+              "address": "0x5856b0",
+              "file_offset": 5789360,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13160
+              },
+              "role": "signature",
+              "value": "0x9ad61"
+            },
+            {
+              "address": "0x5856b8",
+              "file_offset": 5789368,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13184
+              },
+              "role": "function",
+              "value": "0x165cd0"
+            }
+          ]
+        },
+        "section_index": 18,
+        "section_name": ".data.rel.ro",
+        "table_address": "0x585678"
+      }
+    },
+    {
+      "class_name": "com.aimline.pro.norecord.BallDataNative",
+      "method_name": "nativeRealGestureReport",
+      "dex_descriptor": "(JJIFF)V",
+      "dex_entry": "classes.dex",
+      "method_index": 25747,
+      "declaration_id": "jni_method_d4507a8ee44c79f03801174d77fb5645e96940cfbcf15c19d0834cd316067bd8",
+      "match_status": "matched",
+      "coverage": "partial",
+      "unknowns": [
+        "Selected library coverage is incomplete; additional static candidates may exist. Matched means observed candidate presence, not complete uniqueness."
+      ],
+      "basis": "static-registration-table",
+      "function_rva": "0x165c7c",
+      "function_file_offset": 1465468,
+      "table": {
+        "entry": {
+          "code_address": "0x165c7c",
+          "descriptor": "(JJIFF)V",
+          "entry_index": 1,
+          "function_address": "0x165c7c",
+          "function_file_offset": 1465468,
+          "name": "nativeRealGestureReport",
+          "slots": [
+            {
+              "address": "0x585690",
+              "file_offset": 5789328,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13064
+              },
+              "role": "name",
+              "value": "0xb3945"
+            },
+            {
+              "address": "0x585698",
+              "file_offset": 5789336,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13088
+              },
+              "role": "signature",
+              "value": "0xc42ec"
+            },
+            {
+              "address": "0x5856a0",
+              "file_offset": 5789344,
+              "relocation": {
+                "encoding": "rela",
+                "kind": 1027,
+                "record_file_offset": 13112
+              },
+              "role": "function",
+              "value": "0x165c7c"
+            }
+          ]
+        },
+        "section_index": 18,
+        "section_name": ".data.rel.ro",
+        "table_address": "0x585678"
+      }
+    }
+  ],
+  "unknowns": [
+    "Static table candidates do not prove RegisterNatives execution or runtime invocation.",
+    "Runtime-built tables and runtime-loaded code are not included.",
+    "Only the four requested methods are selected; no claim of complete registration-table recovery."
+  ]
+}

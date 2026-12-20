@@ -1,0 +1,367 @@
+package com.akfree;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.util.Calendar;
+
+/**
+ * Cross-process persistent Stealth Pro (v19) configuration, bankroll baselines,
+ * live match telemetry, and 24-hour cheater-hour counters.
+ *
+ * Shared across com.xxxx.seconding, :lbcore, and :platform.gameplugin.P00 via
+ * /sdcard/Android/data/com.xxxx.seconding/files/stealth_cfg.properties with
+ * atomic .tmp -> rename writes and mtime-based RAM caching.
+ */
+public final class StealthConfig {
+    public static final String DEFAULT_DIR = "/sdcard/Android/data/com.xxxx.seconding/files";
+    private static volatile String baseDir = DEFAULT_DIR;
+
+    private static volatile long cachedMtime = -1L;
+    private static volatile long lastStatMs = 0L;
+    private static long cachedMinBucket = Long.MIN_VALUE;
+    private static int cachedDayKeyVal = 0;
+    private static int cachedHourVal = 0;
+    private static Calendar reusableCal = null;
+
+    // --- Core Session / Table / Identity settings (persistent) ---
+    public static volatile boolean sessionLimitEnabled = true;
+    public static volatile int sessionMaxMatches = 9;        // 0 = OFF; UI cycles 0, 6, 9, 12
+    public static volatile int cooldownMinMinutes = 15;      // 0 = Break OFF; UI cycles 0, 10, 15, 20
+    public static volatile int cooldownMaxMinutes = 30;      // 0 = Break OFF; UI cycles 0, 20, 30, 40
+    public static volatile int dailyMatchCap = 30;           // 0 = OFF; UI cycles 0, 20, 30, 50
+    public static volatile boolean forceSafeTables = true;   // clamp mask to low/mid tiers (bits 0..5)
+    public static volatile boolean stableDeviceId = true;    // persistent vault vs per-launch
+
+    // --- v19 Bankroll & Profit Guards (persistent) ---
+    public static volatile long dailyProfitCapCoins = 0L;    // 0 = OFF; UI cycles 0, 50K, 200K, 500K, 1M, 5M
+    public static volatile int stopLossPct = 0;              // 0 = OFF; UI cycles 0, 15, 25, 40
+
+    // --- v19 Anti-Streak, Tilt & Cheater-Hour Shield (persistent) ---
+    public static volatile int antiStreakMax = 4;            // 0 = OFF; UI cycles 0, 3, 4, 5, 6
+    public static volatile boolean tiltWalkAwayEnabled = true; // 2+ losses -> 25-40m natural cooldown
+    public static volatile boolean cheaterHourShield = true; // drops tiers & warns on hot cheater hours
+
+    // --- Persistent Live Counters & Telemetry ---
+    public static volatile int sessionMatches = 0;
+    public static volatile int dailyMatches = 0;
+    public static volatile int dayKey = 0;                   // YYYYMMDD
+    public static volatile long cooldownUntilMs = 0L;
+    public static volatile String pauseReason = "";          // BREAK / STREAK COOL / TILT BREAK / STOP-LOSS / DAILY CAP / PROFIT CAP
+
+    public static volatile long dayStartCoins = 0L;
+    public static volatile long sessionPeakCoins = 0L;
+    public static volatile long lastCoins = 0L;
+
+    public static volatile int totalWins = 0;
+    public static volatile int totalLosses = 0;
+    public static volatile int curWinStreak = 0;
+    public static volatile int curLossStreak = 0;
+
+    // 24 local-hour buckets (persisted as comma-separated ints)
+    public static final int[] hourMatches = new int[24];
+    public static final int[] hourCheats = new int[24];
+
+    private StealthConfig() {}
+
+    /** Allows unit tests to redirect storage to a temp directory. */
+    public static synchronized void setBaseDirForTest(String dir) {
+        baseDir = (dir != null && dir.length() > 0) ? dir : DEFAULT_DIR;
+        cachedMtime = -1L;
+        lastStatMs = 0L;
+        cachedMinBucket = Long.MIN_VALUE;
+        resetDefaultsInMemory();
+    }
+
+    public static String getBaseDir() {
+        return baseDir;
+    }
+
+    private static void resetDefaultsInMemory() {
+        sessionLimitEnabled = true;
+        sessionMaxMatches = 9;
+        cooldownMinMinutes = 15;
+        cooldownMaxMinutes = 30;
+        dailyMatchCap = 30;
+        forceSafeTables = true;
+        stableDeviceId = true;
+
+        dailyProfitCapCoins = 0L;
+        stopLossPct = 0;
+        antiStreakMax = 4;
+        tiltWalkAwayEnabled = true;
+        cheaterHourShield = true;
+
+        sessionMatches = 0;
+        dailyMatches = 0;
+        dayKey = currentDayKey(System.currentTimeMillis());
+        cooldownUntilMs = 0L;
+        pauseReason = "";
+
+        dayStartCoins = 0L;
+        sessionPeakCoins = 0L;
+        lastCoins = 0L;
+        totalWins = 0;
+        totalLosses = 0;
+        curWinStreak = 0;
+        curLossStreak = 0;
+        for (int i = 0; i < 24; i++) {
+            hourMatches[i] = 0;
+            hourCheats[i] = 0;
+        }
+    }
+
+    private static synchronized void ensureCalendarBucket(long nowMs) {
+        long bucket = nowMs / 60000L;
+        if (bucket == cachedMinBucket) return;
+        if (reusableCal == null) {
+            reusableCal = Calendar.getInstance();
+        }
+        reusableCal.setTimeInMillis(nowMs);
+        cachedDayKeyVal = reusableCal.get(Calendar.YEAR) * 10000
+                + (reusableCal.get(Calendar.MONTH) + 1) * 100
+                + reusableCal.get(Calendar.DAY_OF_MONTH);
+        int h = reusableCal.get(Calendar.HOUR_OF_DAY);
+        cachedHourVal = (h >= 0 && h < 24) ? h : 0;
+        cachedMinBucket = bucket;
+    }
+
+    public static synchronized int currentDayKey(long nowMs) {
+        ensureCalendarBucket(nowMs);
+        return cachedDayKeyVal;
+    }
+
+    public static synchronized int currentHour(long nowMs) {
+        ensureCalendarBucket(nowMs);
+        return cachedHourVal;
+    }
+
+    public static File configFile() {
+        return new File(baseDir, "stealth_cfg.properties");
+    }
+
+    public static synchronized void reload(boolean force) {
+        reload(force, System.currentTimeMillis());
+    }
+
+    /** Reloads from disk only if file mtime changed (stat throttled to once per 2.5s unless forced). */
+    public static synchronized void reload(boolean force, long now) {
+        if (!force && (now - lastStatMs) < 2500L && cachedMtime != -1L) {
+            rolloverDayIfNeeded(now);
+            return;
+        }
+        lastStatMs = now;
+        File f = configFile();
+        if (!f.exists()) {
+            cachedMtime = 0L;
+            rolloverDayIfNeeded(now);
+            return;
+        }
+        long mt = f.lastModified();
+        if (!force && mt == cachedMtime) {
+            rolloverDayIfNeeded(now);
+            return;
+        }
+        BufferedReader br = null;
+        try {
+            br = new BufferedReader(new FileReader(f));
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.length() == 0 || line.startsWith("#")) continue;
+                int eq = line.indexOf('=');
+                if (eq <= 0) continue;
+                String k = line.substring(0, eq).trim();
+                String v = line.substring(eq + 1).trim();
+                if ("sessionLimitEnabled".equals(k)) sessionLimitEnabled = parseBool(v);
+                else if ("sessionMaxMatches".equals(k)) sessionMaxMatches = clampInt(parseIntSafe(v, 9), 0, 100);
+                else if ("cooldownMinMinutes".equals(k)) cooldownMinMinutes = clampInt(parseIntSafe(v, 15), 0, 120);
+                else if ("cooldownMaxMinutes".equals(k)) cooldownMaxMinutes = clampInt(parseIntSafe(v, 30), 0, 180);
+                else if ("dailyMatchCap".equals(k)) dailyMatchCap = clampInt(parseIntSafe(v, 30), 0, 500);
+                else if ("forceSafeTables".equals(k)) forceSafeTables = parseBool(v);
+                else if ("stableDeviceId".equals(k)) stableDeviceId = parseBool(v);
+                else if ("dailyProfitCapCoins".equals(k)) dailyProfitCapCoins = Math.max(0L, parseLongSafe(v, 0L));
+                else if ("stopLossPct".equals(k)) stopLossPct = clampInt(parseIntSafe(v, 0), 0, 90);
+                else if ("antiStreakMax".equals(k)) antiStreakMax = clampInt(parseIntSafe(v, 4), 0, 20);
+                else if ("tiltWalkAwayEnabled".equals(k)) tiltWalkAwayEnabled = parseBool(v);
+                else if ("cheaterHourShield".equals(k)) cheaterHourShield = parseBool(v);
+                else if ("sessionMatches".equals(k)) sessionMatches = clampInt(parseIntSafe(v, 0), 0, 10000);
+                else if ("dailyMatches".equals(k)) dailyMatches = clampInt(parseIntSafe(v, 0), 0, 10000);
+                else if ("dayKey".equals(k)) dayKey = parseIntSafe(v, currentDayKey(now));
+                else if ("cooldownUntilMs".equals(k)) cooldownUntilMs = Math.max(0L, parseLongSafe(v, 0L));
+                else if ("pauseReason".equals(k)) pauseReason = v;
+                else if ("dayStartCoins".equals(k)) dayStartCoins = Math.max(0L, parseLongSafe(v, 0L));
+                else if ("sessionPeakCoins".equals(k)) sessionPeakCoins = Math.max(0L, parseLongSafe(v, 0L));
+                else if ("lastCoins".equals(k)) lastCoins = Math.max(0L, parseLongSafe(v, 0L));
+                else if ("totalWins".equals(k)) totalWins = clampInt(parseIntSafe(v, 0), 0, 1000000);
+                else if ("totalLosses".equals(k)) totalLosses = clampInt(parseIntSafe(v, 0), 0, 1000000);
+                else if ("curWinStreak".equals(k)) curWinStreak = clampInt(parseIntSafe(v, 0), 0, 1000);
+                else if ("curLossStreak".equals(k)) curLossStreak = clampInt(parseIntSafe(v, 0), 0, 1000);
+                else if ("hourMatches".equals(k)) parseCsv24(v, hourMatches);
+                else if ("hourCheats".equals(k)) parseCsv24(v, hourCheats);
+            }
+            if (cooldownMaxMinutes < cooldownMinMinutes) {
+                cooldownMaxMinutes = cooldownMinMinutes;
+            }
+            cachedMtime = mt;
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (br != null) br.close(); } catch (Throwable ignored) {}
+        }
+        rolloverDayIfNeeded(now);
+    }
+
+    public static synchronized boolean rolloverDayIfNeeded(long nowMs) {
+        int today = currentDayKey(nowMs);
+        if (dayKey != today) {
+            dayKey = today;
+            dailyMatches = 0;
+            dayStartCoins = lastCoins;
+            if ("DAILY CAP".equals(pauseReason) || "PROFIT CAP".equals(pauseReason)
+                    || (cooldownUntilMs > nowMs && sessionMatches == 0)) {
+                cooldownUntilMs = 0L;
+                pauseReason = "";
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Atomically writes current config, telemetry & counters so sibling processes see updates immediately. */
+    public static synchronized void save() {
+        FileOutputStream o = null;
+        try {
+            File dir = new File(baseDir);
+            if (!dir.exists()) dir.mkdirs();
+            if (cooldownMaxMinutes < cooldownMinMinutes) {
+                cooldownMaxMinutes = cooldownMinMinutes;
+            }
+            StringBuilder sb = new StringBuilder(768);
+            sb.append("# AimKing v19 Stealth Pro Persistent Config\n");
+            sb.append("sessionLimitEnabled=").append(sessionLimitEnabled).append('\n');
+            sb.append("sessionMaxMatches=").append(sessionMaxMatches).append('\n');
+            sb.append("cooldownMinMinutes=").append(cooldownMinMinutes).append('\n');
+            sb.append("cooldownMaxMinutes=").append(cooldownMaxMinutes).append('\n');
+            sb.append("dailyMatchCap=").append(dailyMatchCap).append('\n');
+            sb.append("forceSafeTables=").append(forceSafeTables).append('\n');
+            sb.append("stableDeviceId=").append(stableDeviceId).append('\n');
+            sb.append("dailyProfitCapCoins=").append(dailyProfitCapCoins).append('\n');
+            sb.append("stopLossPct=").append(stopLossPct).append('\n');
+            sb.append("antiStreakMax=").append(antiStreakMax).append('\n');
+            sb.append("tiltWalkAwayEnabled=").append(tiltWalkAwayEnabled).append('\n');
+            sb.append("cheaterHourShield=").append(cheaterHourShield).append('\n');
+            sb.append("sessionMatches=").append(sessionMatches).append('\n');
+            sb.append("dailyMatches=").append(dailyMatches).append('\n');
+            sb.append("dayKey=").append(dayKey == 0 ? currentDayKey(System.currentTimeMillis()) : dayKey).append('\n');
+            sb.append("cooldownUntilMs=").append(cooldownUntilMs).append('\n');
+            sb.append("pauseReason=").append(pauseReason == null ? "" : pauseReason).append('\n');
+            sb.append("dayStartCoins=").append(dayStartCoins).append('\n');
+            sb.append("sessionPeakCoins=").append(sessionPeakCoins).append('\n');
+            sb.append("lastCoins=").append(lastCoins).append('\n');
+            sb.append("totalWins=").append(totalWins).append('\n');
+            sb.append("totalLosses=").append(totalLosses).append('\n');
+            sb.append("curWinStreak=").append(curWinStreak).append('\n');
+            sb.append("curLossStreak=").append(curLossStreak).append('\n');
+            sb.append("hourMatches=").append(formatCsv24(hourMatches)).append('\n');
+            sb.append("hourCheats=").append(formatCsv24(hourCheats)).append('\n');
+
+            File target = configFile();
+            File tmp = new File(dir, "stealth_cfg.properties.tmp");
+            o = new FileOutputStream(tmp, false);
+            o.write(sb.toString().getBytes("UTF-8"));
+            o.flush();
+            o.close();
+            o = null;
+            if (!tmp.renameTo(target)) {
+                o = new FileOutputStream(target, false);
+                o.write(sb.toString().getBytes("UTF-8"));
+                o.flush();
+                o.close();
+                o = null;
+                tmp.delete();
+            }
+            cachedMtime = target.lastModified();
+            lastStatMs = System.currentTimeMillis();
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    public static synchronized long remainingCooldownSec(long nowMs) {
+        if (cooldownUntilMs <= nowMs) return 0L;
+        return (cooldownUntilMs - nowMs + 999L) / 1000L;
+    }
+
+    public static synchronized boolean isDailyCapReached(long nowMs) {
+        rolloverDayIfNeeded(nowMs);
+        return dailyMatchCap > 0 && dailyMatches >= dailyMatchCap;
+    }
+
+    public static synchronized boolean isDailyProfitCapReached(long nowMs) {
+        rolloverDayIfNeeded(nowMs);
+        if (dailyProfitCapCoins <= 0L || dayStartCoins <= 0L || lastCoins <= 0L) return false;
+        return (lastCoins - dayStartCoins) >= dailyProfitCapCoins;
+    }
+
+    public static synchronized boolean isHourHot(int hour) {
+        if (hour < 0 || hour >= 24) return false;
+        int m = hourMatches[hour];
+        int c = hourCheats[hour];
+        return c >= 2 && m >= 3 && (c * 100 >= m * 30);
+    }
+
+    public static synchronized void resetSessionAndCooldown() {
+        reload(true);
+        sessionMatches = 0;
+        cooldownUntilMs = 0L;
+        pauseReason = "";
+        curWinStreak = 0;
+        curLossStreak = 0;
+        if (lastCoins > 0L) {
+            sessionPeakCoins = lastCoins;
+        }
+        if (dailyMatchCap > 0 && dailyMatches >= dailyMatchCap) {
+            dailyMatches = 0;
+        }
+        if (dailyProfitCapCoins > 0L && dayStartCoins > 0L && lastCoins > 0L
+                && (lastCoins - dayStartCoins) >= dailyProfitCapCoins) {
+            dayStartCoins = lastCoins;
+        }
+        save();
+    }
+
+    private static boolean parseBool(String v) {
+        return "true".equalsIgnoreCase(v) || "1".equals(v);
+    }
+
+    private static void parseCsv24(String csv, int[] dst) {
+        String[] parts = csv.split(",");
+        int n = Math.min(24, parts.length);
+        for (int i = 0; i < n; i++) {
+            dst[i] = clampInt(parseIntSafe(parts[i].trim(), 0), 0, 100000);
+        }
+    }
+
+    private static String formatCsv24(int[] arr) {
+        StringBuilder sb = new StringBuilder(72);
+        for (int i = 0; i < 24; i++) {
+            if (i > 0) sb.append(',');
+            sb.append(arr[i]);
+        }
+        return sb.toString();
+    }
+
+    private static int parseIntSafe(String s, int def) {
+        try { return Integer.parseInt(s); } catch (Throwable t) { return def; }
+    }
+
+    private static long parseLongSafe(String s, long def) {
+        try { return Long.parseLong(s); } catch (Throwable t) { return def; }
+    }
+
+    private static int clampInt(int v, int lo, int hi) {
+        return v < lo ? lo : (v > hi ? hi : v);
+    }
+}
