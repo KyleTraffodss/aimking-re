@@ -927,7 +927,7 @@ public final class AqTuner {
             activeMatchGameType = currentGameType;
             activeMatchTier = (feeTier >= 0) ? feeTier : (pinnedTier >= 0 ? pinnedTier : Math.max(0, lastTier));
             activeMatchFee = absFee;
-            activeMatchMode = pinnedMode;
+            activeMatchMode = (pinnedTier >= 0) ? pinnedMode : SmartAutoQueueBrain.MODE_PROBE;
             lastLobbyLossAtMs = 0L;
             GameMemoryProbe.beginMatch();
             lastKnownCoin = curCoin;

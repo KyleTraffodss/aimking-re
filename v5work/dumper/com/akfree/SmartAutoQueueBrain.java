@@ -612,7 +612,12 @@ public final class SmartAutoQueueBrain {
 
         // 5. Update Strike meta-controller & burn counter
         if (decisionMode == MODE_SHIELD) {
-            st.consecutiveBurns++;
+            // If we unexpectedly got OUR break on a cheap SHIELD burn table, exit SHIELD immediately next match
+            if (gotBreak == GameMemoryProbe.BREAK_OURS) {
+                st.consecutiveBurns = 2;
+            } else {
+                st.consecutiveBurns++;
+            }
         } else {
             st.consecutiveBurns = 0;
         }

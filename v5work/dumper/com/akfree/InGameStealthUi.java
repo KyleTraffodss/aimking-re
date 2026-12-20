@@ -253,6 +253,16 @@ public final class InGameStealthUi {
         tabBtn.setLayoutParams(tabLp);
 
         final boolean[] stealthActive = new boolean[] { false };
+        final Runnable[] liveTickerHolder = new Runnable[1];
+        liveTickerHolder[0] = new Runnable() {
+            public void run() {
+                if (!stealthActive[0] || stealthPanel.getVisibility() != View.VISIBLE || !stealthPanel.isShown()) {
+                    return;
+                }
+                refreshAll.run();
+                stealthPanel.postDelayed(liveTickerHolder[0], 1000L);
+            }
+        };
 
         final Runnable updateTabStyle = new Runnable() {
             public void run() {
@@ -283,6 +293,8 @@ public final class InGameStealthUi {
                 updateTabStyle.run();
                 StealthConfig.reload(true);
                 refreshAll.run();
+                stealthPanel.removeCallbacks(liveTickerHolder[0]);
+                stealthPanel.postDelayed(liveTickerHolder[0], 1000L);
             }
         });
 
@@ -293,6 +305,7 @@ public final class InGameStealthUi {
                 public boolean onTouch(View v, MotionEvent event) {
                     if (event.getAction() == MotionEvent.ACTION_UP && stealthActive[0]) {
                         stealthActive[0] = false;
+                        stealthPanel.removeCallbacks(liveTickerHolder[0]);
                         stealthPanel.setVisibility(View.GONE);
                         updateTabStyle.run();
                         root.post(new Runnable() {
