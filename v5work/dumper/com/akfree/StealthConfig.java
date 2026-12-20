@@ -31,8 +31,14 @@ public final class StealthConfig {
     public static volatile int cooldownMinMinutes = 15;      // 0 = Break OFF; UI cycles 0, 10, 15, 20
     public static volatile int cooldownMaxMinutes = 30;      // 0 = Break OFF; UI cycles 0, 20, 30, 40
     public static volatile int dailyMatchCap = 30;           // 0 = OFF; UI cycles 0, 20, 30, 50
-    public static volatile boolean forceSafeTables = true;   // clamp mask to low/mid tiers (bits 0..5)
+    public static volatile boolean forceSafeTables = false;  // optional hard cap to <=20K (bits 0..5)
     public static volatile boolean stableDeviceId = true;    // persistent vault vs per-launch
+
+    // --- v20 Smart AutoQueue Brain & Break Trick settings (persistent) ---
+    public static volatile boolean smartAutoQueueEnabled = true; // EV/UCB1 + Kelly 23-table engine
+    public static volatile boolean smartBreakSteering = true;    // Strike on My-Break / Shield on Opp-Break
+    public static volatile boolean smartBurnCheap = true;        // Shield uses 100..5K (else mask min)
+    public static volatile int smartRiskPct = 12;                // Strike Kelly risk cap % (6/12/20/35)
 
     // --- v19 Bankroll & Profit Guards (persistent) ---
     public static volatile long dailyProfitCapCoins = 0L;    // 0 = OFF; UI cycles 0, 50K, 200K, 500K, 1M, 5M
@@ -84,8 +90,12 @@ public final class StealthConfig {
         cooldownMinMinutes = 15;
         cooldownMaxMinutes = 30;
         dailyMatchCap = 30;
-        forceSafeTables = true;
+        forceSafeTables = false;
         stableDeviceId = true;
+        smartAutoQueueEnabled = true;
+        smartBreakSteering = true;
+        smartBurnCheap = true;
+        smartRiskPct = 12;
 
         dailyProfitCapCoins = 0L;
         stopLossPct = 0;
@@ -181,6 +191,10 @@ public final class StealthConfig {
                 else if ("dailyMatchCap".equals(k)) dailyMatchCap = clampInt(parseIntSafe(v, 30), 0, 500);
                 else if ("forceSafeTables".equals(k)) forceSafeTables = parseBool(v);
                 else if ("stableDeviceId".equals(k)) stableDeviceId = parseBool(v);
+                else if ("smartAutoQueueEnabled".equals(k)) smartAutoQueueEnabled = parseBool(v);
+                else if ("smartBreakSteering".equals(k)) smartBreakSteering = parseBool(v);
+                else if ("smartBurnCheap".equals(k)) smartBurnCheap = parseBool(v);
+                else if ("smartRiskPct".equals(k)) smartRiskPct = clampInt(parseIntSafe(v, 12), 2, 50);
                 else if ("dailyProfitCapCoins".equals(k)) dailyProfitCapCoins = Math.max(0L, parseLongSafe(v, 0L));
                 else if ("stopLossPct".equals(k)) stopLossPct = clampInt(parseIntSafe(v, 0), 0, 90);
                 else if ("antiStreakMax".equals(k)) antiStreakMax = clampInt(parseIntSafe(v, 4), 0, 20);
@@ -238,7 +252,7 @@ public final class StealthConfig {
                 cooldownMaxMinutes = cooldownMinMinutes;
             }
             StringBuilder sb = new StringBuilder(768);
-            sb.append("# AimKing v19 Stealth Pro Persistent Config\n");
+            sb.append("# AimKing v20 Smart Stealth Persistent Config\n");
             sb.append("sessionLimitEnabled=").append(sessionLimitEnabled).append('\n');
             sb.append("sessionMaxMatches=").append(sessionMaxMatches).append('\n');
             sb.append("cooldownMinMinutes=").append(cooldownMinMinutes).append('\n');
@@ -246,6 +260,10 @@ public final class StealthConfig {
             sb.append("dailyMatchCap=").append(dailyMatchCap).append('\n');
             sb.append("forceSafeTables=").append(forceSafeTables).append('\n');
             sb.append("stableDeviceId=").append(stableDeviceId).append('\n');
+            sb.append("smartAutoQueueEnabled=").append(smartAutoQueueEnabled).append('\n');
+            sb.append("smartBreakSteering=").append(smartBreakSteering).append('\n');
+            sb.append("smartBurnCheap=").append(smartBurnCheap).append('\n');
+            sb.append("smartRiskPct=").append(smartRiskPct).append('\n');
             sb.append("dailyProfitCapCoins=").append(dailyProfitCapCoins).append('\n');
             sb.append("stopLossPct=").append(stopLossPct).append('\n');
             sb.append("antiStreakMax=").append(antiStreakMax).append('\n');

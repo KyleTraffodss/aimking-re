@@ -10,23 +10,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Adaptive AutoQueue tuner (v19 Stealth Pro):
- *  - Verified coin-balance transition detector over nativeAutoQueueTick's out[6].
+ * Adaptive AutoQueue tuner (v20 Smart Brain + Stealth Pro):
+ *  - Integrates SmartAutoQueueBrain (23-table 8-Ball / 9-table 9-Ball Bayesian Break-Cycle +
+ *    UCB1/EV bandit + dynamic Fractional-Kelly bankroll sizing) with GameMemoryProbe (verified
+ *    GameManager +0x740/+0x744 turn counters for exact break & denial detection).
+ *  - Detects losses IMMEDIATELY upon returning to the lobby via GameMemoryProbe (eliminating the
+ *    1-match-late loss bug where the next match started before break parity updated).
+ *  - Fixes native JSON command semantics verified via ARM64 disassembly (0x230864): sets
+ *    tables8BallMask=(1<<tier), tableSelection=0, maximumTable8Ball=0, lowerSteps8BallMin/Max=0.
  *  - Enforces Session Limit Break, Daily Match Cap, Daily Profit Cap, Bankroll Stop-Loss,
- *    Anti-Streak Cooling, and Tilt & Walk-Away directly via "enabled":false in JSON.
- *  - Cheater-Hour Shield warns and drops table mask to lowest safe tiers (100..1K) during
- *    locally observed hot cheater hours.
- *  - Pins chosen tier across rapid ~200ms polling ticks so the table carousel never flickers.
+ *    Anti-Streak Cooling, Tilt & Walk-Away, and Cheater-Hour Shield via "enabled":false.
+ *  - Never mutates out[3] or out[14] (preserving native 20ms AutoPlay / 50ms lobby tick cadence).
  */
 public final class AqTuner {
     private static final Random R = new Random();
-    private static final int NUM_TIERS = 6;        // low/mid safe tiers 0..5 (100..20K, mask 63)
+    private static final int NUM_TIERS = 6;        // legacy safe-mode table count
     private static final int SAFE_MASK_8BALL = 63; // bits 0..5
-    private static final int ULTRA_SAFE_MASK = 7;  // bits 0..2 (100, 200, 1K) during hot cheater hour
+    private static final int ULTRA_SAFE_MASK = 7;  // bits 0..2 (100, 200, 1K)
     private static final int SAFE_MASK_9BALL = 15; // bits 0..3
 
     private static final double EMA_ALPHA = 0.25;
     private static final double QUARANTINE_THRESH = 0.35;
+    private static final long LOBBY_LOSS_GRACE_MS = 2500L;
 
     private static final Pattern PAT_8BALL_MASK = Pattern.compile("(\"tables8BallMask\"\\s*:\\s*)(\\d+)");
     private static final Pattern PAT_9BALL_MASK = Pattern.compile("(\"tables9BallMask\"\\s*:\\s*)(\\d+)");
@@ -34,6 +39,10 @@ public final class AqTuner {
     private static final Pattern PAT_COIN_TGT = Pattern.compile("(\"coinTargetMillions\"\\s*:\\s*)(\\d+)");
     private static final Pattern PAT_TBL_SEL = Pattern.compile("(\"tableSelection\"\\s*:\\s*)(\\d+)");
     private static final Pattern PAT_ENABLED = Pattern.compile("(\"enabled\"\\s*:\\s*)(true|false)");
+    private static final Pattern PAT_GAME_TYPE = Pattern.compile("\"gameType\"\\s*:\\s*(\\d+)");
+    private static final Pattern PAT_COIN_PCT = Pattern.compile("\"coinPercentage\"\\s*:\\s*(\\d+)");
+    private static final Pattern PAT_LOW_MIN = Pattern.compile("(\"lowerSteps8BallMin\"\\s*:\\s*)(\\d+)");
+    private static final Pattern PAT_LOW_MAX = Pattern.compile("(\"lowerSteps8BallMax\"\\s*:\\s*)(\\d+)");
 
     private static boolean loaded = false;
     private static int matchesPlayed = 0;
@@ -41,29 +50,45 @@ public final class AqTuner {
     private static int lossStreak = 0;
     private static int lastTier = -1;
     private static int prevTier = -1;
-    private static boolean lastWasCheater = false;
     private static final double[] emaWin = new double[] {0.55, 0.55, 0.55, 0.55, 0.55, 0.55};
     private static final double[] emaCheat = new double[] {0.05, 0.05, 0.05, 0.05, 0.05, 0.05};
     private static final int[] quarantineUntil = new int[] {0, 0, 0, 0, 0, 0};
 
-    // Pin target tier across rapid ~200ms nativeAutoQueueTick polls until match completes or mask changes
+    // Pin target tier across rapid ~50ms lobby ticks so the table carousel never flickers
     private static int pinnedTier = -1;
+    private static int pinnedMode = SmartAutoQueueBrain.MODE_PROBE;
+    private static int pinnedGameType = SmartAutoQueueBrain.GAME_8BALL;
     private static int pinnedMask = 0;
     private static long pinnedAtMs = 0L;
 
-    // Zero-alloc O(1) memoization for tuneAt() across repeated ~200ms polls with identical JSON & state
+    // Zero-alloc O(1) memoization for tuneAt() across repeated ~50ms polls with identical JSON & state
     private static String memoRawCfg = null;
     private static String memoOutCfg = null;
     private static boolean memoPaused = false;
     private static boolean memoHotHour = false;
     private static boolean memoForceSafe = false;
     private static boolean memoBigMode = false;
+    private static boolean memoSmartOn = false;
+    private static boolean memoBreakTrick = false;
+    private static boolean memoBurnCheap = false;
+    private static int memoRiskPct = 0;
     private static int memoTier = -2;
 
-    // Coin-balance state machine (out[6] = live 8BP coins) to detect real match start/win/loss
+    // Live match & coin-balance state machine
     private static double lastKnownCoin = -1.0;
+    private static int currentGameType = SmartAutoQueueBrain.GAME_8BALL;
     private static boolean inMatch = false;
     private static long matchStartMs = 0L;
+    private static int activeMatchGameType = SmartAutoQueueBrain.GAME_8BALL;
+    private static int activeMatchTier = -1;
+    private static long activeMatchFee = 0L;
+    private static int activeMatchMode = SmartAutoQueueBrain.MODE_PROBE;
+
+    // Delayed-payout reconciliation guard after lobby-return loss detection
+    private static long lastLobbyLossAtMs = 0L;
+    private static long lastLobbyLossFee = 0L;
+    private static int lastLobbyLossTier = -1;
+    private static int lastLobbyLossGameType = SmartAutoQueueBrain.GAME_8BALL;
 
     private static volatile boolean cachedBigMode = false;
     private static volatile long lastModeCheckMs = 0L;
@@ -78,13 +103,14 @@ public final class AqTuner {
         lossStreak = 0;
         lastTier = -1;
         prevTier = -1;
-        lastWasCheater = false;
         for (int i = 0; i < NUM_TIERS; i++) {
             emaWin[i] = 0.55;
             emaCheat[i] = 0.05;
             quarantineUntil[i] = 0;
         }
         pinnedTier = -1;
+        pinnedMode = SmartAutoQueueBrain.MODE_PROBE;
+        pinnedGameType = SmartAutoQueueBrain.GAME_8BALL;
         pinnedMask = 0;
         pinnedAtMs = 0L;
         memoRawCfg = null;
@@ -92,10 +118,20 @@ public final class AqTuner {
         memoPaused = false;
         memoTier = -2;
         lastKnownCoin = -1.0;
+        currentGameType = SmartAutoQueueBrain.GAME_8BALL;
         inMatch = false;
         matchStartMs = 0L;
+        activeMatchGameType = SmartAutoQueueBrain.GAME_8BALL;
+        activeMatchTier = -1;
+        activeMatchFee = 0L;
+        activeMatchMode = SmartAutoQueueBrain.MODE_PROBE;
+        lastLobbyLossAtMs = 0L;
+        lastLobbyLossFee = 0L;
+        lastLobbyLossTier = -1;
         cachedBigMode = false;
         lastModeCheckMs = 0L;
+        SmartAutoQueueBrain.resetForTest();
+        GameMemoryProbe.resetForTest();
     }
 
     private static File modeFile() {
@@ -106,9 +142,8 @@ public final class AqTuner {
         return new File(StealthConfig.getBaseDir(), "aq_stats.txt");
     }
 
-    private static boolean bigMode() {
-        long now = System.currentTimeMillis();
-        if (now - lastModeCheckMs < 60000L) {
+    private static boolean bigMode(long now) {
+        if (lastModeCheckMs > 0L && (now - lastModeCheckMs) < 60000L && (now - lastModeCheckMs) >= 0L) {
             return cachedBigMode;
         }
         lastModeCheckMs = now;
@@ -202,18 +237,38 @@ public final class AqTuner {
         return sec * 1000L;
     }
 
-    /** Records a completed match outcome, updates EMA/hourly buckets, and evaluates all Stealth Pro guards. */
+    /** Legacy API preserved for compatibility: records an 8-Ball outcome with unknown break. */
     public static synchronized void recordOutcome(int tier, boolean won, boolean suspectedCheater) {
         recordOutcomeAt(tier, won, suspectedCheater, System.currentTimeMillis());
     }
 
-    /** Clock-injectable overload for deterministic verification. */
+    /** Legacy clock-injectable overload preserved for tests. */
     public static synchronized void recordOutcomeAt(int tier, boolean won, boolean suspectedCheater, long nowMs) {
+        recordFullOutcomeAt(
+                SmartAutoQueueBrain.GAME_8BALL,
+                tier,
+                won,
+                GameMemoryProbe.BREAK_UNKNOWN,
+                false,
+                suspectedCheater,
+                SmartAutoQueueBrain.MODE_PROBE,
+                nowMs);
+    }
+
+    /** Full v20 outcome pipeline: updates SmartAutoQueueBrain, legacy stats, hourly buckets & Stealth guards. */
+    public static synchronized void recordFullOutcomeAt(
+            int gameType,
+            int tier,
+            boolean won,
+            int gotBreak,
+            boolean wasDenial,
+            boolean suspectedCheater,
+            int decisionMode,
+            long nowMs) {
         ensureLoaded();
         StealthConfig.reload(false, nowMs);
         StealthConfig.rolloverDayIfNeeded(nowMs);
 
-        if (tier < 0 || tier >= NUM_TIERS) tier = 0;
         if (won) {
             winStreak++;
             lossStreak = 0;
@@ -226,24 +281,36 @@ public final class AqTuner {
         StealthConfig.curWinStreak = winStreak;
         StealthConfig.curLossStreak = lossStreak;
 
-        lastWasCheater = suspectedCheater;
-        emaWin[tier] = (1.0 - EMA_ALPHA) * emaWin[tier] + EMA_ALPHA * (won ? 1.0 : 0.0);
-        emaCheat[tier] = (1.0 - EMA_ALPHA) * emaCheat[tier] + EMA_ALPHA * (suspectedCheater ? 1.0 : 0.0);
-        if (emaCheat[tier] >= QUARANTINE_THRESH) {
-            int q = matchesPlayed + 6;
-            if (q > quarantineUntil[tier]) quarantineUntil[tier] = q;
+        // Update legacy 0..5 tier arrays only when tier is in 0..5 (keeps Safe Low/Mid clean)
+        if (gameType == SmartAutoQueueBrain.GAME_8BALL && tier >= 0 && tier < NUM_TIERS) {
+            emaWin[tier] = (1.0 - EMA_ALPHA) * emaWin[tier] + EMA_ALPHA * (won ? 1.0 : 0.0);
+            emaCheat[tier] = (1.0 - EMA_ALPHA) * emaCheat[tier] + EMA_ALPHA * ((suspectedCheater || wasDenial) ? 1.0 : 0.0);
+            if (emaCheat[tier] >= QUARANTINE_THRESH) {
+                int q = matchesPlayed + 6;
+                if (q > quarantineUntil[tier]) quarantineUntil[tier] = q;
+            }
         }
+
+        // Update full 23-table / 9-table SmartAutoQueueBrain online Bayesian & EV models
+        SmartAutoQueueBrain.recordMatch(
+                gameType,
+                Math.max(0, tier),
+                won,
+                gotBreak,
+                wasDenial,
+                suspectedCheater,
+                decisionMode);
 
         int hr = StealthConfig.currentHour(nowMs);
         StealthConfig.hourMatches[hr]++;
-        if (suspectedCheater) {
+        if (suspectedCheater || wasDenial) {
             StealthConfig.hourCheats[hr]++;
         }
 
         matchesPlayed++;
         StealthConfig.sessionMatches++;
         StealthConfig.dailyMatches++;
-        pinnedTier = -1; // Rotate to a fresh tier on the next match
+        pinnedTier = -1; // Force fresh Strike/Shield/EV decision immediately for next match
         memoTier = -2;
 
         // Evaluate Stealth Pro guards in priority order
@@ -256,10 +323,10 @@ public final class AqTuner {
         } else if (isStopLossTriggered()) {
             StealthConfig.cooldownUntilMs = nowMs + randomBreakMs(20, 35);
             StealthConfig.pauseReason = "STOP-LOSS";
-            // Reset peak baseline to current balance so resuming after stop-loss doesn't instantly re-trigger
             StealthConfig.sessionPeakCoins = StealthConfig.lastCoins;
             StealthConfig.sessionMatches = 0;
-        } else if (StealthConfig.tiltWalkAwayEnabled && lossStreak >= 2) {
+        } else if (StealthConfig.tiltWalkAwayEnabled && lossStreak >= 2 && decisionMode != SmartAutoQueueBrain.MODE_SHIELD) {
+            // Note: deliberate cheap Shield/Burn losses on 100..5K don't trigger a 30m Tilt Break!
             StealthConfig.cooldownUntilMs = nowMs + randomBreakMs(25, 40);
             StealthConfig.pauseReason = "TILT BREAK";
             lossStreak = 0;
@@ -291,7 +358,7 @@ public final class AqTuner {
         return (peak - cur) * 100L >= peak * (long) StealthConfig.stopLossPct;
     }
 
-    /** Selects an adaptive low/mid tier strictly within the allowed bitmask (bits 0..5). */
+    /** Legacy safe-tier selector (bits 0..5) kept for backward compatibility when Smart AI is OFF. */
     public static synchronized int selectAdaptiveTierFromMask(int allowedMask) {
         ensureLoaded();
         int mask = allowedMask & SAFE_MASK_8BALL;
@@ -385,7 +452,7 @@ public final class AqTuner {
         try {
             if (cfg == null) return null;
 
-            // Enforce all Stealth Pro breaks / caps directly in nativeAutoQueueTick JSON
+            // 1. Enforce all Stealth Pro breaks / caps directly in nativeAutoQueueTick JSON
             if (isPausedForStealth(nowMs)) {
                 if (memoPaused && cfg.equals(memoRawCfg) && memoOutCfg != null) {
                     return memoOutCfg;
@@ -398,34 +465,127 @@ public final class AqTuner {
                 return pausedOut;
             }
 
-            boolean hotHour = isCurrentHourHot(nowMs);
-            boolean bm = bigMode();
+            // isPausedForStealth already reloaded StealthConfig; avoid duplicate reload on hot path
+            boolean hotHour = StealthConfig.cheaterHourShield
+                    && StealthConfig.isHourHot(StealthConfig.currentHour(nowMs));
+            boolean bm = bigMode(nowMs);
             boolean forceSafe = StealthConfig.forceSafeTables;
-            if (!hotHour && (bm || !forceSafe)) {
-                memoPaused = false;
-                memoTier = -2;
-                return cfg;
-            }
+            boolean smartOn = StealthConfig.smartAutoQueueEnabled;
+            boolean breakTrick = StealthConfig.smartBreakSteering;
+            boolean burnCheap = StealthConfig.smartBurnCheap;
+            int riskPct = StealthConfig.smartRiskPct;
 
-            // O(1) zero-regex fast path when JSON, stealth state, and pinned tier are unchanged
+            // Detect external Reset AI Brain from :lbcore via mtime check (throttled every 2.5s)
+            boolean brainReloaded = smartOn && SmartAutoQueueBrain.reloadAt(false, nowMs);
+
+            boolean flagsChanged = (hotHour != memoHotHour
+                    || forceSafe != memoForceSafe
+                    || bm != memoBigMode
+                    || smartOn != memoSmartOn
+                    || breakTrick != memoBreakTrick
+                    || burnCheap != memoBurnCheap
+                    || riskPct != memoRiskPct
+                    || brainReloaded);
+
+            // 2. O(1) zero-regex fast path when JSON, Stealth/Smart flags, and pinned tier are unchanged
             if (!memoPaused
+                    && !flagsChanged
                     && memoOutCfg != null
                     && cfg.equals(memoRawCfg)
-                    && hotHour == memoHotHour
-                    && forceSafe == memoForceSafe
-                    && bm == memoBigMode
                     && pinnedTier >= 0
                     && pinnedTier == memoTier
                     && (nowMs - pinnedAtMs) <= 180000L) {
                 return memoOutCfg;
             }
 
-            Matcher m8 = PAT_8BALL_MASK.matcher(cfg);
-            int origMask = -1;
-            if (m8.find()) {
-                try { origMask = Integer.parseInt(m8.group(2)); } catch (Throwable ignored) {}
+            if (flagsChanged) {
+                pinnedTier = -1;
             }
 
+            int gameType = extractJsonInt(cfg, PAT_GAME_TYPE, SmartAutoQueueBrain.GAME_8BALL);
+            if (gameType == 2) {
+                // Event tables: never override native mask
+                memoPaused = false;
+                memoTier = -2;
+                return cfg;
+            }
+            if (gameType != SmartAutoQueueBrain.GAME_9BALL) {
+                gameType = SmartAutoQueueBrain.GAME_8BALL;
+            }
+            currentGameType = gameType;
+
+            // 3. v20 Smart AutoQueue Brain (active for both big tables & safe low/mid tables!)
+            if (smartOn) {
+                int origMask = (gameType == SmartAutoQueueBrain.GAME_9BALL)
+                        ? extractJsonInt(cfg, PAT_9BALL_MASK, 511)
+                        : extractJsonInt(cfg, PAT_8BALL_MASK, 8388607);
+                int userCoinPct = extractJsonInt(cfg, PAT_COIN_PCT, 100);
+                long liveCoins = Math.max(
+                        lastKnownCoin > 0.0 ? Math.round(lastKnownCoin) : 0L,
+                        StealthConfig.lastCoins);
+
+                int tier = pinnedTier;
+                if (tier < 0
+                        || pinnedGameType != gameType
+                        || pinnedMask != origMask
+                        || (nowMs - pinnedAtMs) > 180000L) {
+                    SmartAutoQueueBrain.Decision d = SmartAutoQueueBrain.decide(
+                            gameType,
+                            origMask,
+                            liveCoins,
+                            userCoinPct,
+                            forceSafe,
+                            hotHour,
+                            breakTrick,
+                            burnCheap,
+                            riskPct,
+                            StealthConfig.sessionPeakCoins,
+                            winStreak,
+                            lossStreak);
+                    tier = d.tier;
+                    pinnedTier = tier;
+                    pinnedMode = d.mode;
+                    pinnedGameType = gameType;
+                    pinnedMask = origMask;
+                    pinnedAtMs = nowMs;
+                }
+
+                String s = cfg;
+                int finalMask = 1 << tier;
+                if (gameType == SmartAutoQueueBrain.GAME_9BALL) {
+                    s = replaceJsonInt(s, PAT_9BALL_MASK, finalMask);
+                } else {
+                    s = replaceJsonInt(s, PAT_8BALL_MASK, finalMask);
+                    // Verified from libcrashlytics.so @ 0x230864: maximumTable8Ball=0 means NO extra coin cap,
+                    // lowerSteps=0 disables random step-down, and tableSelection=0 enters our exact bit!
+                    s = replaceJsonInt(s, PAT_MAX_8BALL, 0);
+                    s = replaceJsonInt(s, PAT_LOW_MIN, 0);
+                    s = replaceJsonInt(s, PAT_LOW_MAX, 0);
+                }
+                s = replaceJsonInt(s, PAT_TBL_SEL, 0);
+
+                memoRawCfg = cfg;
+                memoOutCfg = s;
+                memoPaused = false;
+                memoHotHour = hotHour;
+                memoForceSafe = forceSafe;
+                memoBigMode = bm;
+                memoSmartOn = smartOn;
+                memoBreakTrick = breakTrick;
+                memoBurnCheap = burnCheap;
+                memoRiskPct = riskPct;
+                memoTier = tier;
+                return s;
+            }
+
+            // 4. Legacy mode when Smart AI is turned OFF
+            if (!hotHour && (bm || !forceSafe)) {
+                memoPaused = false;
+                memoTier = -2;
+                return cfg;
+            }
+
+            int origMask = extractJsonInt(cfg, PAT_8BALL_MASK, -1);
             int capMask = hotHour ? ULTRA_SAFE_MASK : SAFE_MASK_8BALL;
             int defaultMask = hotHour ? ULTRA_SAFE_MASK : 31;
             int candidateMask;
@@ -445,6 +605,8 @@ public final class AqTuner {
                     || (nowMs - pinnedAtMs) > 180000L) {
                 tier = selectAdaptiveTierFromMask(candidateMask);
                 pinnedTier = tier;
+                pinnedMode = SmartAutoQueueBrain.MODE_PROBE;
+                pinnedGameType = SmartAutoQueueBrain.GAME_8BALL;
                 pinnedMask = candidateMask;
                 pinnedAtMs = nowMs;
             }
@@ -459,7 +621,9 @@ public final class AqTuner {
                 if (safe9 == 0) safe9 = SAFE_MASK_9BALL;
                 s = replaceJsonInt(s, PAT_9BALL_MASK, safe9);
             }
-            s = replaceJsonInt(s, PAT_MAX_8BALL, tier);
+            s = replaceJsonInt(s, PAT_MAX_8BALL, 0);
+            s = replaceJsonInt(s, PAT_LOW_MIN, 0);
+            s = replaceJsonInt(s, PAT_LOW_MAX, 0);
             Matcher mc = PAT_COIN_TGT.matcher(s);
             if (mc.find()) {
                 int coinVal = Integer.parseInt(mc.group(2));
@@ -467,7 +631,7 @@ public final class AqTuner {
                     s = replaceJsonInt(s, PAT_COIN_TGT, 1);
                 }
             }
-            s = replaceJsonInt(s, PAT_TBL_SEL, 1);
+            s = replaceJsonInt(s, PAT_TBL_SEL, 0);
 
             memoRawCfg = cfg;
             memoOutCfg = s;
@@ -475,10 +639,25 @@ public final class AqTuner {
             memoHotHour = hotHour;
             memoForceSafe = forceSafe;
             memoBigMode = bm;
+            memoSmartOn = smartOn;
+            memoBreakTrick = breakTrick;
+            memoBurnCheap = burnCheap;
+            memoRiskPct = riskPct;
             memoTier = tier;
             return s;
         } catch (Throwable t) {
             return cfg;
+        }
+    }
+
+    private static int extractJsonInt(String json, Pattern pat, int defVal) {
+        Matcher m = pat.matcher(json);
+        if (!m.find()) return defVal;
+        int grp = m.groupCount();
+        try {
+            return Integer.parseInt(m.group(grp));
+        } catch (Throwable ignored) {
+            return defVal;
         }
     }
 
@@ -528,8 +707,45 @@ public final class AqTuner {
             return;
         }
 
+        // Poll live GameManager memory ONLY while inside an active match (throttled 350ms, zero disk I/O)
+        if (inMatch) {
+            if (GameMemoryProbe.pollIfDue(nowMs, false)) {
+                int brk = GameMemoryProbe.getLatchedBreak();
+                if (brk != GameMemoryProbe.BREAK_UNKNOWN) {
+                    SmartAutoQueueBrain.setProvisionalBreak(activeMatchGameType, brk);
+                }
+                if (activeMatchTier < 0) {
+                    int potTier = SmartAutoQueueBrain.identifyTierFromServerPot(
+                            GameMemoryProbe.getLatchedServerPot(), activeMatchGameType);
+                    if (potTier >= 0) activeMatchTier = potTier;
+                }
+            }
+        }
+
         double delta = curCoin - lastKnownCoin;
         if (Math.abs(delta) <= 1.0) {
+            // Immediate lobby-return LOSS detection (so break parity & next table update BEFORE next match!)
+            if (inMatch && (nowMs - matchStartMs) >= 12000L && GameMemoryProbe.sawActiveGameThisMatch()) {
+                boolean oppWonFlag = GameMemoryProbe.didOpponentWinCounterIncrement();
+                long vanishedAt = GameMemoryProbe.getGameVanishedAtMs();
+                boolean leftToLobby = vanishedAt > 0L && (nowMs - vanishedAt) >= LOBBY_LOSS_GRACE_MS;
+                if (oppWonFlag || leftToLobby) {
+                    int brk = GameMemoryProbe.getLatchedBreak();
+                    int myTurns = GameMemoryProbe.getMaxMyTurns();
+                    long durMs = nowMs - matchStartMs;
+                    boolean wasDenial = (brk == GameMemoryProbe.BREAK_OPPONENT && myTurns == 0);
+                    boolean suspectedCheat = (wasDenial && durMs < 60000L)
+                            || (durMs < 48000L && myTurns <= 1);
+                    int tier = resolveActiveTier();
+                    lastLobbyLossAtMs = nowMs;
+                    lastLobbyLossFee = activeMatchFee;
+                    lastLobbyLossTier = tier;
+                    lastLobbyLossGameType = activeMatchGameType;
+                    inMatch = false;
+                    recordFullOutcomeAt(activeMatchGameType, tier, false, brk, wasDenial,
+                            suspectedCheat, activeMatchMode, nowMs);
+                }
+            }
             return;
         }
 
@@ -541,30 +757,71 @@ public final class AqTuner {
             StealthConfig.sessionPeakCoins = coinsLong;
             StealthConfig.lastCoins = coinsLong;
             StealthConfig.save();
+            SmartAutoQueueBrain.resetBreakCycle();
+            pinnedTier = -1;
+            memoTier = -2;
             return;
         }
 
-        int tier = lastTier >= 0 ? lastTier : (pinnedTier >= 0 ? pinnedTier : 0);
         if (delta < -1.0) {
-            boolean completedPrevLoss = inMatch && (nowMs - matchStartMs) >= 20000L;
-            // Avoid double disk write when recordOutcomeAt() is about to save right after
+            long absFee = Math.round(-delta);
+            int feeTier = SmartAutoQueueBrain.identifyTierFromFee(absFee, currentGameType);
+
+            // Fallback loss detector if probe was unavailable when previous match ended
+            boolean completedPrevLoss = inMatch && (nowMs - matchStartMs) >= 15000L;
             syncCoinBaselines(coinsLong, nowMs, !completedPrevLoss);
             if (completedPrevLoss) {
-                boolean fastCheaterLoss = (nowMs - matchStartMs) < 70000L;
-                recordOutcomeAt(tier, false, fastCheaterLoss, nowMs);
+                int brk = GameMemoryProbe.getLatchedBreak();
+                int myTurns = GameMemoryProbe.getMaxMyTurns();
+                long durMs = nowMs - matchStartMs;
+                boolean wasDenial = (brk == GameMemoryProbe.BREAK_OPPONENT && myTurns == 0);
+                boolean fastCheaterLoss = (wasDenial && durMs < 60000L) || durMs < 65000L;
+                recordFullOutcomeAt(activeMatchGameType, resolveActiveTier(), false, brk,
+                        wasDenial, fastCheaterLoss, activeMatchMode, nowMs);
             }
+
             inMatch = true;
             matchStartMs = nowMs;
+            activeMatchGameType = currentGameType;
+            activeMatchTier = (feeTier >= 0) ? feeTier : (pinnedTier >= 0 ? pinnedTier : Math.max(0, lastTier));
+            activeMatchFee = absFee;
+            activeMatchMode = pinnedMode;
+            lastLobbyLossAtMs = 0L;
+            GameMemoryProbe.beginMatch();
+            GameMemoryProbe.pollIfDue(nowMs, true);
             lastKnownCoin = curCoin;
         } else {
-            boolean completedWin = inMatch && (nowMs - matchStartMs) >= 15000L;
+            // Coins increased: normal match WIN
+            boolean completedWin = inMatch && (nowMs - matchStartMs) >= 12000L;
             syncCoinBaselines(coinsLong, nowMs, !completedWin);
             if (completedWin) {
-                recordOutcomeAt(tier, true, false, nowMs);
+                GameMemoryProbe.pollIfDue(nowMs, true);
+                int brk = GameMemoryProbe.getLatchedBreak();
+                int tier = resolveActiveTier();
                 inMatch = false;
+                recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, false,
+                        activeMatchMode, nowMs);
+            } else if (!inMatch && lastLobbyLossAtMs > 0L
+                    && (nowMs - lastLobbyLossAtMs) <= 10000L
+                    && lastLobbyLossFee > 0L
+                    && delta >= (double) lastLobbyLossFee * 1.5) {
+                // Rare slow-network payout after lobby grace expired: record compensating win cleanly
+                lastLobbyLossAtMs = 0L;
+                int brk = GameMemoryProbe.getLatchedBreak();
+                recordFullOutcomeAt(lastLobbyLossGameType, lastLobbyLossTier, true, brk, false, false,
+                        activeMatchMode, nowMs);
             }
             lastKnownCoin = curCoin;
         }
+    }
+
+    private static int resolveActiveTier() {
+        if (activeMatchTier >= 0) return activeMatchTier;
+        int potTier = SmartAutoQueueBrain.identifyTierFromServerPot(
+                GameMemoryProbe.getLatchedServerPot(), activeMatchGameType);
+        if (potTier >= 0) return potTier;
+        if (pinnedTier >= 0) return pinnedTier;
+        return Math.max(0, lastTier);
     }
 
     public static void jitter(double[] out) {
@@ -575,11 +832,9 @@ public final class AqTuner {
      * Clock-injectable tick observer.
      *
      * IMPORTANT (verified via ARM64 disassembly of nativeAutoQueueTick 0x1661a8..0x16634c):
-     *  - out[3] is Handler.postDelayed() tick interval in milliseconds (20ms during AutoPlay/Random Spin,
-     *    50ms during lobby table scrolling). Overwriting out[3] with 52..1800ms caused severe table-scroll
-     *    lag and Random Spin turn timeouts!
+     *  - out[3] is Handler.postDelayed() tick interval in ms (20ms AutoPlay / 50ms lobby scroll).
      *  - out[14] is an internal signed int from [sp+0x214], NOT a delay.
-     * Therefore we NEVER mutate out[3] or out[14]; breaks/caps are enforced cleanly via "enabled":false in tuneAt().
+     * Never mutate out[3] or out[14]; all breaks/caps are enforced via "enabled":false in tuneAt().
      */
     public static void jitterAt(double[] out, long nowMs) {
         try {
@@ -601,11 +856,18 @@ public final class AqTuner {
 
     public static synchronized int getQuarantinedTierCount() {
         ensureLoaded();
+        if (StealthConfig.smartAutoQueueEnabled) {
+            return SmartAutoQueueBrain.getQuarantinedCount(currentGameType);
+        }
         int c = 0;
         for (int i = 0; i < NUM_TIERS; i++) {
             if (quarantineUntil[i] > matchesPlayed) c++;
         }
         return c;
+    }
+
+    public static String getSmartHudLine() {
+        return SmartAutoQueueBrain.getHudSummary(currentGameType);
     }
 
     public static String getStatusText() {

@@ -41,6 +41,7 @@ public final class InGameStealthUi {
     private static final long[] PROFIT_CAPS = new long[] { 0L, 50_000L, 200_000L, 500_000L, 1_000_000L, 5_000_000L };
     private static final int[] STOP_LOSS_PCTS = new int[] { 0, 15, 25, 40 };
     private static final int[] ANTI_STREAK_CAPS = new int[] { 0, 3, 4, 5, 6 };
+    private static final int[] RISK_CAPS = new int[] { 6, 12, 20, 35 };
 
     // Palette matched to AimKing's dark/gold in-game AutoQueue panel
     private static final int COL_PANEL_BG = 0xFF0E131B;
@@ -417,6 +418,33 @@ public final class InGameStealthUi {
         c1.addView(c1Actions);
         page.addView(c1);
 
+        // === CARD 1B: SMART AUTOQUEUE AI & BREAK TRICK (v20) ===
+        LinearLayout cSmart = cardBox(ctx, 8);
+        cSmart.addView(sectionTitle(ctx, "SMART AI & BREAK TRICK  (ADAPTIVE)"));
+        final TextView tvSmartHud = mutedLine(ctx, 3);
+        cSmart.addView(tvSmartHud);
+
+        LinearLayout smRow1 = row(ctx);
+        ((LinearLayout.LayoutParams) smRow1.getLayoutParams()).topMargin = dp(ctx, 6);
+        final TextView btnSmartAi = pillButton(ctx);
+        final TextView btnBreakTrick = pillButton(ctx);
+        final TextView btnBurnMode = pillButton(ctx);
+        smRow1.addView(btnSmartAi, rowBtnLp(ctx, 0.95f, 0));
+        smRow1.addView(btnBreakTrick, rowBtnLp(ctx, 1.05f, 5));
+        smRow1.addView(btnBurnMode, rowBtnLp(ctx, 1.0f, 5));
+        cSmart.addView(smRow1);
+
+        LinearLayout smRow2 = row(ctx);
+        ((LinearLayout.LayoutParams) smRow2.getLayoutParams()).topMargin = dp(ctx, 6);
+        final TextView btnRiskCap = pillButton(ctx);
+        final TextView btnResetBrain = pillButton(ctx);
+        btnResetBrain.setText("Reset AI Brain");
+        stylePill(ctx, btnResetBrain, false);
+        smRow2.addView(btnRiskCap, rowBtnLp(ctx, 1.1f, 0));
+        smRow2.addView(btnResetBrain, rowBtnLp(ctx, 0.9f, 6));
+        cSmart.addView(smRow2);
+        page.addView(cSmart);
+
         // === CARD 2: ACCOUNT VAULT & COHERENT DEVICE ID ===
         LinearLayout c2 = cardBox(ctx, 8);
         c2.addView(sectionTitle(ctx, "ACCOUNT VAULT & COHERENT ID"));
@@ -440,6 +468,7 @@ public final class InGameStealthUi {
                     StealthConfig.sessionPeakCoins = 0L;
                     StealthConfig.sessionMatches = 0;
                     StealthConfig.save();
+                    SmartAutoQueueBrain.resetBreakCycle();
                     refreshAll.run();
                     toast(ctx, "Switched " + sum + " (restart to apply to launcher)");
                 }
@@ -511,6 +540,50 @@ public final class InGameStealthUi {
                 AqTuner.resetCooldownAndSession();
                 refreshAll.run();
                 toast(ctx, "Stealth break, streak & cap reset");
+            }
+        });
+
+        btnSmartAi.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.smartAutoQueueEnabled = !StealthConfig.smartAutoQueueEnabled;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnBreakTrick.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.smartBreakSteering = !StealthConfig.smartBreakSteering;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnBurnMode.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.smartBurnCheap = !StealthConfig.smartBurnCheap;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnRiskCap.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.smartRiskPct = nextInCycle(RISK_CAPS, StealthConfig.smartRiskPct);
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnResetBrain.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                SmartAutoQueueBrain.resetBrain();
+                refreshAll.run();
+                toast(ctx, "Smart AI table & break model reset");
             }
         });
 
@@ -679,8 +752,21 @@ public final class InGameStealthUi {
                 String profStr = formatSignedCoins(AqTuner.getDailyProfitCoins());
                 tvStat2.setText("Sess: " + sessStr + "  |  Daily: " + dayStr + "  |  Today: " + profStr);
 
-                btnSafeTables.setText("Safe Low/Mid: " + (StealthConfig.forceSafeTables ? "ON" : "OFF"));
+                btnSafeTables.setText("Cap <=20K: " + (StealthConfig.forceSafeTables ? "ON" : "OFF"));
                 stylePill(ctx, btnSafeTables, StealthConfig.forceSafeTables);
+
+                tvSmartHud.setText(AqTuner.getSmartHudLine());
+                btnSmartAi.setText("Smart AI: " + (StealthConfig.smartAutoQueueEnabled ? "ON" : "OFF"));
+                stylePill(ctx, btnSmartAi, StealthConfig.smartAutoQueueEnabled);
+
+                btnBreakTrick.setText("BrkTrick: " + (StealthConfig.smartBreakSteering ? "ON" : "OFF"));
+                stylePill(ctx, btnBreakTrick, StealthConfig.smartBreakSteering);
+
+                btnBurnMode.setText(StealthConfig.smartBurnCheap ? "Burn: 100-5K" : "Burn: Mask");
+                stylePill(ctx, btnBurnMode, StealthConfig.smartBurnCheap);
+
+                btnRiskCap.setText("Risk Cap: " + StealthConfig.smartRiskPct + "%");
+                stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled);
 
                 tvIdentity.setText(callHumanizerSummary(ctx));
                 int activeSlot = callHumanizerActiveSlot(ctx);
