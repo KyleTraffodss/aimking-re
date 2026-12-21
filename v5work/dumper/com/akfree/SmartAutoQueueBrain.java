@@ -452,7 +452,7 @@ public final class SmartAutoQueueBrain {
         int recentDenials = Integer.bitCount(st.denialRing20 & mask6);
         int recentFastLoss = Integer.bitCount(st.fastLossRing20 & mask6);
         int recentSlowQ = Integer.bitCount(st.slowQueueRing20 & mask6);
-        int score = recentDenials * 26 + recentFastLoss * 14 + recentSlowQ * 12;
+        int score = recentDenials * 26 + recentFastLoss * 14 + recentSlowQ * 8;
         return score > 100 ? 100 : score;
     }
 
@@ -887,9 +887,9 @@ public final class SmartAutoQueueBrain {
             }
         }
 
-        int best1 = -1, best2 = -1;
-        double u1 = -1e18, u2 = -1e18;
-        double roi1 = 0.0, roi2 = 0.0;
+        int best1 = -1, best2 = -1, best3 = -1;
+        double u1 = -1e18, u2 = -1e18, u3 = -1e18;
+        double roi1 = 0.0, roi2 = 0.0, roi3 = 0.0;
 
         for (int i = 0; i < n; i++) {
             if ((allowedMask & (1 << i)) == 0) continue;
@@ -913,22 +913,27 @@ public final class SmartAutoQueueBrain {
 
             double util;
             if (adjRoi > 0.02) {
-                // Concave CRRA risk-adjusted utility: strongly rewards larger positive-EV stakes
-                // without recklessly jumping over a proven high-win-rate table.
-                util = Math.pow((double) fee, 0.72) * adjRoi;
-                // Natural anti-repetition damping (prevents hammering 1 identical table 10x in a row)
-                if (i == st.lastTier) util *= 0.78;
-                if (i == st.lastTier && i == st.prevTier) util *= 0.55;
+                // Smooth concave CRRA utility (fee^0.38): prioritizes top profitable stakes inside
+                // feeLimit while keeping top 2-3 nearby tiers competitive so AI NEVER locks on 1 table!
+                util = Math.pow((double) fee, 0.38) * adjRoi;
+                // Strong human anti-repetition damping: rotates naturally across top tiers instead of spamming 1 table
+                if (i == st.lastTier) util *= 0.48;
+                if (i == st.lastTier && i == st.prevTier) util *= 0.15;
+                else if (i == st.prevTier) util *= 0.78;
             } else {
                 // Negative-EV regime: minimize coin exposure (cheapest / least negative ROI wins)
                 util = adjRoi - 0.15 * Math.log10(Math.max(50.0, (double) fee));
             }
 
             if (util > u1) {
+                best3 = best2; u3 = u2; roi3 = roi2;
                 best2 = best1; u2 = u1; roi2 = roi1;
                 best1 = i; u1 = util; roi1 = roi;
             } else if (util > u2) {
+                best3 = best2; u3 = u2; roi3 = roi2;
                 best2 = i; u2 = util; roi2 = roi;
+            } else if (util > u3) {
+                best3 = i; u3 = util; roi3 = roi;
             }
         }
 
@@ -937,11 +942,21 @@ public final class SmartAutoQueueBrain {
         if (chosen < 0) {
             chosen = (cheapestInMask >= 0) ? cheapestInMask : lowestSetBit(allowedMask, n);
             chosenRoi = computeExpectedRoi(st, chosen, pMyBreak);
-        } else if (best2 >= 0 && u1 > 0.0 && u2 >= u1 * 0.68) {
-            // Natural top-2 mixing (~75% best / ~25% close runner-up) for stealth & exploration
-            if (RNG.nextDouble() < 0.25) {
+        } else if (u1 > 0.0 && best2 >= 0 && u2 >= u1 * 0.58) {
+            // Weighted Top-3 portfolio rotation: blends top 2-3 profitable tiers naturally (~55%/30%/15%)
+            double w1 = u1 * u1;
+            double w2 = u2 * u2;
+            double w3 = (best3 >= 0 && u3 >= u1 * 0.58) ? (u3 * u3 * 0.85) : 0.0;
+            double pick = RNG.nextDouble() * (w1 + w2 + w3);
+            if (pick < w1) {
+                chosen = best1;
+                chosenRoi = roi1;
+            } else if (pick < w1 + w2) {
                 chosen = best2;
                 chosenRoi = roi2;
+            } else {
+                chosen = best3;
+                chosenRoi = roi3;
             }
         }
 

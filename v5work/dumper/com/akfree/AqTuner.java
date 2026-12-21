@@ -923,9 +923,9 @@ public final class AqTuner {
 
             inMatch = true;
             matchStartMs = nowMs;
-            // Detect abnormally slow matchmaking queue (15s..90s) as secondary Shadow-Pool canary
-            long qWaitMs = (lobbyLockAtMs > 0L && nowMs > lobbyLockAtMs) ? (nowMs - lobbyLockAtMs) : 0L;
-            activeSlowQueue = (qWaitMs >= 15000L && qWaitMs <= 90000L);
+            // Detect abnormally slow matchmaking queue (22s..65s) only when AutoQueue was actively pinning a table
+            long qWaitMs = (pinnedTier >= 0 && lobbyLockAtMs > 0L && nowMs > lobbyLockAtMs) ? (nowMs - lobbyLockAtMs) : 0L;
+            activeSlowQueue = (qWaitMs >= 22000L && qWaitMs <= 65000L);
             lobbyLockAtMs = 0L;
             activeMatchGameType = currentGameType;
             activeMatchTier = (feeTier >= 0) ? feeTier : (pinnedTier >= 0 ? pinnedTier : Math.max(0, lastTier));

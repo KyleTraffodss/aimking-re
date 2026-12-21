@@ -57,6 +57,15 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-21` — `v23-apex` fix (`Multi-Tier Rotation & SlowQueue Guard`)
+- **Root cause observed on OPPO CPH2637 (`aq_brain_s2.properties`):**
+  1. Steep `Math.pow(fee, 0.72)` utility + weak `0.78` anti-repeat + high `0.68 * u1` runner-up threshold caused `pickEvTier()` to lock onto the single highest tier below `feeLimit` (`2M`/1M bet at 15M, `5M`/2.5M bet at 30.78M) instead of rotating across nearby profitable tiers.
+  2. `activeSlowQueue` fired (`15s..90s`) even when sitting idle in lobby before manual entry, inflating Shadow-Pool score (`+12` per match -> `76` false-positive `SHADOW POOL`).
+- **Changed:**
+  - `SmartAutoQueueBrain.java`: switched `pickEvTier()` to concave `Math.pow(fee, 0.38)` + strong anti-repeat (`0.48` lastTier, `0.15` double-repeat, `0.78` prevTier) + weighted Top-3 sampling (`u >= 0.58 * u1`), and reduced `slowQueue` Shadow-Pool weight from `12` to `8`.
+  - `AqTuner.java`: tightened `activeSlowQueue` to `22s..65s` only when `pinnedTier >= 0` (AutoQueue actively pinning).
+- **Verification:** `531/531` offline checks (`20` v23 including new anti-single-table-lock test verifying `>=3` distinct tables & `maxRunSame <= 2` + `438` v22 + `25` v21 + `48` v20; `4.348 us/tick`; `19/20` Monte Carlo profitable, `0/20` ruined, avg `17.34M` vs Old Random `5.88M` / `15` ruined); rebuilt `AimKing-free-v23-apex-signed.apk` (`27.43 MB`) and installed to `Y5JRRKIRSSEYRKMV` (`Success`).
+
 ### `2026-12-21` — `v23-apex` (`be95d2c`) — Apex Mastermind + Clean UI
 - **Added:** `build_v23.py`, `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, Release `v23-apex`, installed on `Y5JRRKIRSSEYRKMV`).
 - **Changed:**
