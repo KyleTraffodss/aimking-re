@@ -842,15 +842,18 @@ public final class AqTuner {
                 int liveHeat = SmartAutoQueueBrain.computeStealthHeat(
                         activeMatchGameType, StealthConfig.sessionMatches, StealthConfig.dailyMatches,
                         StealthConfig.dayStartCoins, coinsLong);
-                AutoPlayHumanizer.onMatchTick(
+                AutoPlayHumanizer.onMatchTickV23(
                         nowMs,
                         StealthConfig.humanAutoPlayEnabled,
+                        StealthConfig.smartNativeAutoPlay,
                         GameMemoryProbe.isMyTurnNow(),
                         GameMemoryProbe.getCurrentShotId(),
                         GameMemoryProbe.getCurrentPottedBalls(),
                         GameMemoryProbe.getMaxOppTurns(),
                         GameMemoryProbe.getRemainingTurnSec(nowMs),
-                        liveHeat);
+                        liveHeat,
+                        GameMemoryProbe.isOpponentBotProfile(),
+                        GameMemoryProbe.getOpponentAvgShotSec());
             }
         }
 
@@ -939,9 +942,11 @@ public final class AqTuner {
                 GameMemoryProbe.pollIfDue(nowMs, true);
                 int brk = GameMemoryProbe.getLatchedBreak();
                 int tier = resolveActiveTier();
+                // Even if we BEAT a Cheto bot, still record bot presence into the (Hour x Tier) heatmap!
+                boolean oppWasBot = GameMemoryProbe.isOpponentBotProfile();
                 inMatch = false;
                 AutoPlayHumanizer.onMatchEnded();
-                recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, false,
+                recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, oppWasBot,
                         activeMatchMode, nowMs);
             } else if (!inMatch && lastLobbyLossAtMs > 0L
                     && (nowMs - lastLobbyLossAtMs) <= 10000L
@@ -1022,7 +1027,8 @@ public final class AqTuner {
     }
 
     public static String getHumanApHudLine() {
-        String ap = StealthConfig.humanAutoPlayEnabled ? AutoPlayHumanizer.getStatusTag() : "OFF";
+        String ap = (StealthConfig.humanAutoPlayEnabled || StealthConfig.smartNativeAutoPlay)
+                ? AutoPlayHumanizer.getStatusTag() : "OFF";
         return "AP: " + ap + "  |  " + GameMemoryProbe.getOpponentHudTag();
     }
 

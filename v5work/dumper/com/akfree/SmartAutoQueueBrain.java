@@ -711,52 +711,57 @@ public final class SmartAutoQueueBrain {
         int wr20 = getRolling20WinRatePct(gameType);
         int shadowScore = computeShadowPoolScore(gameType);
 
-        // Self-healing dynamic risk multiplier (Fractional-Kelly + UEBA Heat adaptation)
+        // Self-healing dynamic risk multiplier (v23 Smooth Kelly + UEBA Heat + Profit Compounding)
         double riskMult = 1.0;
-        if (lossStreak >= 2) riskMult *= 0.40;
-        else if (lossStreak == 1) riskMult *= 0.65;
+        if (lossStreak >= 2) riskMult *= 0.45;
+        else if (lossStreak == 1) riskMult *= 0.82;
 
         if (sessionPeakCoins > 0L && coins > 0L && coins < sessionPeakCoins) {
             double dd = (double) (sessionPeakCoins - coins) / (double) sessionPeakCoins;
-            if (dd >= 0.20) riskMult *= 0.45;
-            else if (dd >= 0.10) riskMult *= 0.70;
+            if (dd >= 0.22) riskMult *= 0.45;
+            else if (dd >= 0.12) riskMult *= 0.75;
         }
 
-        if (st.strikeMatches >= 4) {
-            if (st.strikeWinEma < 0.45) riskMult *= 0.50;
-            else if (st.strikeWinEma < 0.55) riskMult *= 0.75;
-            else if (st.strikeWinEma >= 0.72 && winStreak >= 1 && heat < 50) riskMult *= 1.15;
+        if (st.strikeMatches >= 3) {
+            if (st.strikeWinEma < 0.45) riskMult *= 0.55;
+            else if (st.strikeWinEma < 0.55) riskMult *= 0.78;
+            else if (st.strikeWinEma >= 0.70 && winStreak >= 1 && shadowScore < 35 && heat < 65) riskMult *= 1.15;
         }
 
         if (hotHour) {
-            riskMult *= 0.45;
+            riskMult *= 0.50;
         }
-        if (wrGovOn && heat >= 58) {
-            riskMult *= 0.60;
+        if (wrGovOn && heat >= 65) {
+            riskMult *= 0.80;
+        }
+        if (lossStreak <= 1 && riskMult < 0.48) {
+            riskMult = 0.48;
         }
 
-        double effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.5, Math.min((double) userCoinPct, 40.0));
+        double effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.8, Math.min((double) userCoinPct, 40.0));
 
-        // Choose tactical mode: SHIELD vs STRIKE vs PROBE + Win-Rate Governor & Warmup
+        // Choose tactical mode: Break-Preserving WR Governor + Warmup + STRIKE / SHIELD / PROBE
         int mode;
+        boolean strongOurBreak = breakTrickOn && pMyBreak >= 0.62;
         boolean wrGovernorTriggered = wrGovOn
-                && st.consecutiveBurns < 2
-                && ((st.ringCount20 >= 8 && wr20 >= 68) || heat >= 68);
+                && !strongOurBreak
+                && st.consecutiveBurns < 1
+                && ((st.ringCount20 >= 10 && wr20 >= 72) || heat >= 72);
 
         if (wrGovernorTriggered) {
-            // Cool down suspicious UEBA Win-Rate / Heat cheaply on 100..5K without risking big coins
+            // Cool down suspicious UEBA Win-Rate / Heat cheaply WITHOUT wasting our own high-EV break!
             mode = MODE_SHIELD;
         } else if (warmupOn && sessionMatches == 0) {
             // Natural cold-start warmup on Match #1 of a fresh session
             mode = MODE_PROBE;
-            effectiveRiskPct = Math.min(effectiveRiskPct * 0.30, 3.5);
+            effectiveRiskPct = Math.min(effectiveRiskPct * 0.35, 4.0);
         } else if (breakTrickOn && pMyBreak <= 0.38 && st.consecutiveBurns < 2) {
             mode = MODE_SHIELD;
-        } else if ((breakTrickOn && pMyBreak >= 0.62) || (!breakTrickOn && pMyBreak >= 0.45)) {
+        } else if (strongOurBreak || (!breakTrickOn && pMyBreak >= 0.45)) {
             mode = MODE_STRIKE;
         } else {
             mode = MODE_PROBE;
-            effectiveRiskPct = Math.min(effectiveRiskPct * 0.38, 4.5);
+            effectiveRiskPct = Math.min(effectiveRiskPct * 0.55, 6.0);
         }
 
         Decision out;

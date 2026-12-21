@@ -48,8 +48,9 @@ public final class StealthConfig {
     public static volatile boolean shadowPoolGuard = true;       // Auto-pauses if Cheater/Shadow Pool detected
     public static volatile boolean sessionWarmupEnabled = true;  // Starts fresh session with 1 low-risk warmup match
 
-    // --- v22 Human Mastermind (Clock-Aware Analytical AutoPlay + Inter-Match Breather) ---
+    // --- v22/v23 Human & Apex Mastermind (Clock-Aware AP + Native Spin/Fast Autopilot) ---
     public static volatile boolean humanAutoPlayEnabled = true;  // Analytical pauses + hard anti-timeout clutch
+    public static volatile boolean smartNativeAutoPlay = true;   // Dynamic Random Spin % & Fast Mode autopilot
 
     // --- v19 Bankroll & Profit Guards (persistent) ---
     public static volatile long dailyProfitCapCoins = 0L;    // 0 = OFF; UI cycles 0, 50K, 200K, 500K, 1M, 5M
@@ -130,6 +131,7 @@ public final class StealthConfig {
         shadowPoolGuard = true;
         sessionWarmupEnabled = true;
         humanAutoPlayEnabled = true;
+        smartNativeAutoPlay = true;
 
         dailyProfitCapCoins = 0L;
         stopLossPct = 0;
@@ -282,6 +284,7 @@ public final class StealthConfig {
                 else if ("shadowPoolGuard".equals(k)) shadowPoolGuard = parseBool(v);
                 else if ("sessionWarmupEnabled".equals(k)) sessionWarmupEnabled = parseBool(v);
                 else if ("humanAutoPlayEnabled".equals(k)) humanAutoPlayEnabled = parseBool(v);
+                else if ("smartNativeAutoPlay".equals(k)) smartNativeAutoPlay = parseBool(v);
                 else if ("dailyProfitCapCoins".equals(k)) dailyProfitCapCoins = Math.max(0L, parseLongSafe(v, 0L));
                 else if ("stopLossPct".equals(k)) stopLossPct = clampInt(parseIntSafe(v, 0), 0, 90);
                 else if ("antiStreakMax".equals(k)) antiStreakMax = clampInt(parseIntSafe(v, 4), 0, 20);
@@ -339,7 +342,7 @@ public final class StealthConfig {
                 cooldownMaxMinutes = cooldownMinMinutes;
             }
             StringBuilder sb = new StringBuilder(768);
-            sb.append("# AimKing v22 Human Mastermind Persistent Config (Slot ").append(activeSlot).append(")\n");
+            sb.append("# AimKing v23 Apex Mastermind Persistent Config (Slot ").append(activeSlot).append(")\n");
             sb.append("sessionLimitEnabled=").append(sessionLimitEnabled).append('\n');
             sb.append("sessionMaxMatches=").append(sessionMaxMatches).append('\n');
             sb.append("cooldownMinMinutes=").append(cooldownMinMinutes).append('\n');
@@ -355,6 +358,7 @@ public final class StealthConfig {
             sb.append("shadowPoolGuard=").append(shadowPoolGuard).append('\n');
             sb.append("sessionWarmupEnabled=").append(sessionWarmupEnabled).append('\n');
             sb.append("humanAutoPlayEnabled=").append(humanAutoPlayEnabled).append('\n');
+            sb.append("smartNativeAutoPlay=").append(smartNativeAutoPlay).append('\n');
             sb.append("dailyProfitCapCoins=").append(dailyProfitCapCoins).append('\n');
             sb.append("stopLossPct=").append(stopLossPct).append('\n');
             sb.append("antiStreakMax=").append(antiStreakMax).append('\n');

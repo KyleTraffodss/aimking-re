@@ -27,7 +27,8 @@
 | `AimKing-free-v19-stealth-signed.apk` | **Installed on phone (`2026-12-20 19:51:13`).** Dedicated 4th sidebar tab **Stealth** + coherent 16-device 3-slot Account Vault + Daily Profit Cap, Stop-Loss, Anti-Streak, Tilt & Walk-Away, Cheater-Hour Shield, `out[3]`/`out[14]` scroll/Random-Spin fix, and native `0x2a10d4=0x1e6a1001` (`0.25s`). |
 | `AimKing-free-v20-smart-signed.apk` | `GameMemoryProbe` + `SmartAutoQueueBrain` (23 8-Ball / 9 9-Ball tables, Bayesian Break-Cycle Strike/Shield/Probe steering, UCB1/CRRA EV bandit, dynamic Fractional-Kelly sizing, immediate lobby-return loss detection). |
 | `AimKing-free-v21-ultimate-signed.apk` | Ultimate Stealth Brain (`27.42 MB`): `Humanizer.bindRealDevice()` (`Use Real ID`), UEBA Self-Auditor (`Stealth Heat 0..100`), rolling 20G Win-Rate Governor (`WR Gov`), Shadow-Pool Canary (`PoolGrd`), 24×23 sparse `(Hour × Tier)` heatmap, and Session Warmup (`Warmup`). |
-| `AimKing-free-v22-human-signed.apk` | **Latest Human Mastermind build (`27.43 MB`, built & verified offline; not yet installed on phone).** Adds clock-aware analytical `AutoPlayHumanizer` (gates verified `LOO/lI1I1I1.liI1lll11` by rack complexity & UEBA heat with hard `<=9.5s` clutch anti-timeout safety and `>=11.5s` safe reserve, never fights manual AutoPlay OFF), natural log-normal `3.2s–13.5s` inter-match lobby breather (`PACE`), live Opponent Bot Profiler (`GameMemoryProbe`: `+0x400/+0x404/+0x598/+0x678/+0x680/+0x698`, flags `<1.65s/shot` bots without false-flagging skilled humans), true per-slot `Acc 1/2/3` isolated `stealth_cfg_s{1..3}.properties` & `aq_brain_s{1..3}.properties` (auto-migrating Slot 1), and opt-in `3D Overlay` toggle (`ShotOverlayController.setEnabled`, human-first 0-cushion preference). **514/514** offline checks passed (`441/441` v22 + `25/25` v21 + `48/48` v20; `4.161 us/tick`; 20/20 Monte Carlo profitable avg `21.13M` vs `5.88M` Old Random). |
+| `AimKing-free-v22-human-signed.apk` | Human Mastermind (`27.43 MB`): clock-aware `AutoPlayHumanizer`, live `GameMemoryProbe` opponent profiler, per-slot `Acc 1/2/3` isolation, `tableSelection=1` exact-mask fix, live 1s Stealth cooldown ticker, and opt-in `3D Overlay` toggle. |
+| `AimKing-free-v23-apex-signed.apk` | **Latest Apex Mastermind (`27.43 MB`, built & verified offline + installed on phone).** Adds dynamic Native AutoPlay Tactical Autopilot controlling verified `LOO/lI1I1I1` fields (`liI1lll11` Enable AP, `OOOOOo00` Random Spin %, `i1LI1LI` Fast Mode) with `CLUTCH` (`<=9.5s` Spin=0+Fast), `COUNTER-BOT` (`<1.65s/sh`), and `MIRROR HUMAN` pacing; Break-Preserving `WR Gov` + Smooth Dynamic Kelly (Monte Carlo `21.06M` avg, `20/20` profitable, `0/20` ruined); live bot heatmap recording even on wins; and automatic hiding of superseded native UI (`Highest/Random Table`, `Maximum Table`, `Tables Below Highest`, vendor `Links/Resellers/Telegram`). |
 
 ### 1.3 Key findings (2026-12-20)
 
@@ -163,7 +164,10 @@
 ## 5. How to rebuild
 
 ```bash
-# v22-human (latest Human Mastermind: clock-aware AutoPlayHumanizer + lobby breather + opp profiler + per-slot isolation + 3D Overlay toggle)
+# v23-apex (latest Apex Mastermind: dynamic native AutoPlay autopilot + Break-Preserving WR Gov + Smooth Kelly + Clean UI)
+python build_v23.py
+
+# v22-human (previous build)
 python build_v22.py
 
 # v21-ultimate (previous build)

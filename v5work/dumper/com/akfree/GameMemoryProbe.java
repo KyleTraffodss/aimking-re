@@ -234,7 +234,11 @@ public final class GameMemoryProbe {
     public static synchronized String getOpponentHudTag() {
         double avg = getOpponentAvgShotSec();
         if (avg < 0.0) return "Opp: --";
-        return String.format("Opp: %.1fs/sh%s", avg, isOpponentBotProfile() ? " BOT!" : "");
+        if (isOpponentBotProfile()) {
+            return String.format("Opp: %.1fs BOT!", avg);
+        }
+        String cls = (avg >= 3.2) ? " HUMAN" : " FAST";
+        return String.format("Opp: %.1fs%s", avg, cls);
     }
 
     public static synchronized int getLatchedBreak() {

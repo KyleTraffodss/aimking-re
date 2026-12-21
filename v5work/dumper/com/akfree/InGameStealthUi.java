@@ -35,6 +35,13 @@ public final class InGameStealthUi {
     private static final String TAG_TAB = "akfree_stealth_tab_v19";
     private static final String TAG_PANEL = "akfree_stealth_panel_v19";
 
+    // Verified res IDs from line_view_autoqueue.xml & line_view_account.xml (unused/overridden by Smart AI or vendor links)
+    private static final int ID_TABLE_SEL_GROUP = 0x7f0a0074;   // Highest Table / Random Tables radio box
+    private static final int ID_MAX_TABLE_BOX   = 0x7f0a0084;   // Maximum Table + Tables Below Highest box
+    private static final int ID_ACC_LINKS_TAB   = 0x7f0a0033;   // Vendor "Links" tab (Resellers / Telegram)
+    private static final int ID_ACC_RESELLERS   = 0x7f0a0301;   // Official Resellers button
+    private static final int ID_ACC_TELEGRAM    = 0x7f0a0304;   // Telegram Channel button
+
     private static final int[] SESSION_CAPS = new int[] { 0, 6, 9, 12 };
     private static final int[] DAILY_CAPS = new int[] { 0, 20, 30, 50 };
     private static final int[][] BREAK_RANGES = new int[][] { {0, 0}, {10, 20}, {15, 30}, {20, 40} };
@@ -147,6 +154,11 @@ public final class InGameStealthUi {
                 }
             }
 
+            refreshers.add(new Runnable() {
+                public void run() {
+                    hideUnusedNativeControls(root);
+                }
+            });
             refreshAll.run();
 
             final RadioGroup diagSidebar = leftSidebar;
@@ -330,6 +342,7 @@ public final class InGameStealthUi {
         // Prevent native panel visibility changes (e.g. Game Type click) from ever overlapping Stealth tab
         contentFrame.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int orr, int ob) {
+                hideUnusedNativeControls(root);
                 if (!stealthActive[0]) return;
                 for (int i = 0; i < nativePanels.size(); i++) {
                     if (nativePanels.get(i).getVisibility() == View.VISIBLE) {
@@ -387,6 +400,38 @@ public final class InGameStealthUi {
         return null;
     }
 
+    /**
+     * Cleanly hides native AimKing UI sections that are superseded by Smart AI (Highest/Random Table
+     * selector, Maximum Table, Tables Below Highest) and vendor reseller/Telegram links without
+     * removing view IDs (preventing any NPE in native nmmedit handlers).
+     */
+    private static void hideUnusedNativeControls(ViewGroup autoQueueRoot) {
+        try {
+            if (autoQueueRoot == null) return;
+            boolean smartOn = StealthConfig.smartAutoQueueEnabled;
+            View selGrp = autoQueueRoot.findViewById(ID_TABLE_SEL_GROUP);
+            if (selGrp != null) {
+                int want = smartOn ? View.GONE : View.VISIBLE;
+                if (selGrp.getVisibility() != want) selGrp.setVisibility(want);
+            }
+            View maxBox = autoQueueRoot.findViewById(ID_MAX_TABLE_BOX);
+            if (maxBox != null) {
+                int want = smartOn ? View.GONE : View.VISIBLE;
+                if (maxBox.getVisibility() != want) maxBox.setVisibility(want);
+            }
+            // Hide vendor "Links" / Resellers / Telegram buttons in the sibling Account tab if mounted in the same root
+            View top = autoQueueRoot.getRootView();
+            if (top != null) {
+                View linksTab = top.findViewById(ID_ACC_LINKS_TAB);
+                if (linksTab != null && linksTab.getVisibility() != View.GONE) linksTab.setVisibility(View.GONE);
+                View resBtn = top.findViewById(ID_ACC_RESELLERS);
+                if (resBtn != null && resBtn.getVisibility() != View.GONE) resBtn.setVisibility(View.GONE);
+                View tgBtn = top.findViewById(ID_ACC_TELEGRAM);
+                if (tgBtn != null && tgBtn.getVisibility() != View.GONE) tgBtn.setVisibility(View.GONE);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     private static ScrollView findFirstScrollView(View v) {
         if (v instanceof ScrollView) return (ScrollView) v;
         if (v instanceof ViewGroup) {
@@ -432,9 +477,9 @@ public final class InGameStealthUi {
         c1.addView(c1Actions);
         page.addView(c1);
 
-        // === CARD 1B: SMART AUTOQUEUE AI & HUMAN STEALTH (v22) ===
+        // === CARD 1B: APEX AUTOQUEUE AI & HUMAN STEALTH (v23) ===
         LinearLayout cSmart = cardBox(ctx, 8);
-        cSmart.addView(sectionTitle(ctx, "SMART AI & HUMAN STEALTH  (v22)"));
+        cSmart.addView(sectionTitle(ctx, "APEX AI & HUMAN STEALTH  (v23)"));
         final TextView tvSmartHud = mutedLine(ctx, 3);
         final TextView tvUebaHud = mutedLine(ctx, 2);
         final TextView tvHumanHud = mutedLine(ctx, 2);
@@ -465,9 +510,11 @@ public final class InGameStealthUi {
         LinearLayout smRowHuman = row(ctx);
         ((LinearLayout.LayoutParams) smRowHuman.getLayoutParams()).topMargin = dp(ctx, 6);
         final TextView btnHumanAp = pillButton(ctx);
+        final TextView btnNativeAp = pillButton(ctx);
         final TextView btnOverlay3d = pillButton(ctx);
-        smRowHuman.addView(btnHumanAp, rowBtnLp(ctx, 1.05f, 0));
-        smRowHuman.addView(btnOverlay3d, rowBtnLp(ctx, 0.95f, 6));
+        smRowHuman.addView(btnHumanAp, rowBtnLp(ctx, 1.0f, 0));
+        smRowHuman.addView(btnNativeAp, rowBtnLp(ctx, 1.05f, 5));
+        smRowHuman.addView(btnOverlay3d, rowBtnLp(ctx, 0.95f, 5));
         cSmart.addView(smRowHuman);
 
         LinearLayout smRow2 = row(ctx);
@@ -655,6 +702,15 @@ public final class InGameStealthUi {
             public void onClick(View v) {
                 StealthConfig.reload(true);
                 StealthConfig.humanAutoPlayEnabled = !StealthConfig.humanAutoPlayEnabled;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnNativeAp.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.smartNativeAutoPlay = !StealthConfig.smartNativeAutoPlay;
                 StealthConfig.save();
                 refreshAll.run();
             }
@@ -873,6 +929,9 @@ public final class InGameStealthUi {
 
                 btnHumanAp.setText("Human AP: " + (StealthConfig.humanAutoPlayEnabled ? "ON" : "OFF"));
                 stylePill(ctx, btnHumanAp, StealthConfig.humanAutoPlayEnabled);
+
+                btnNativeAp.setText("AutoSpin: " + (StealthConfig.smartNativeAutoPlay ? "AUTO" : "LOCK"));
+                stylePill(ctx, btnNativeAp, StealthConfig.smartNativeAutoPlay);
 
                 boolean ovOn = ShotOverlayController.isEnabled();
                 btnOverlay3d.setText("3D Overlay: " + (ovOn ? "ON" : "OFF"));
