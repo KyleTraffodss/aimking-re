@@ -49,21 +49,27 @@ Local/offline reverse-engineering, physics calibration, dynamic native AutoPlay 
 
 ---
 
-## Building from Source
+## Building & Testing from Source
 
-Requires JDK 21 (targeting Java 8 bytecode), Android SDK Platform 35 + Build-Tools 35.0.0 (`d8`, `zipalign`, `apksigner`), Python 3.10+, and base APK `AimKing-free-v21-ultimate-signed.apk` (or `v20`) in the repo root:
+Requires JDK 21 (targeting Java 8 bytecode), Android SDK Platform 35 + Build-Tools 35.0.0 (`d8`, `zipalign`, `apksigner`), Python 3.10+, signing keystore `tools/aimking.keystore`, and base APK `releases/AimKing-free-v22-human-signed.apk`:
 
 ```bash
+python tests/run_all_audits.py
 python build_v23.py
 ```
+
+Output APK is written and verified at `releases/AimKing-free-v23-apex-signed.apk`.
 
 ---
 
 ## Repository Structure
 
+- `build_v23.py` — Active reproducible DEX compile, `classes.dex` patch (`effectiveConfigVersion`), binary integrity check, `zipalign`, and `apksigner` pipeline.
+- `releases/` — Built APKs (`AimKing-free-v23-apex-signed.apk`, base `v22`) and `releases/archive/` (stock & legacy builds, gitignored).
 - `v5work/dumper/com/akfree/` — Injected `classes3.dex` sources (`SmartAutoQueueBrain`, `AqTuner`, `AutoPlayHumanizer`, `GameMemoryProbe`, `StealthConfig`, `InGameStealthUi`, `SmarterAimEngine`, `ShotOverlayRenderer`, `ShotOverlayController`).
-- `tools/Humanizer.java` — Persistent 3-slot coherent Account Vault (`classes.dex`).
-- `smarter_aim/` — Calibrated Python 3D-spin billiard physics model, shot planner, and Unicorn ARM64 differential calibration suite (`73/73` checks).
-- `build_v22.py` — Reproducible DEX compile, binary integrity verification, `zipalign`, and `apksigner` pipeline.
-- `NOTES.md` — Cross-model / cross-harness changelog, hard binary invariants, verified offsets, and latest baseline (updated after every change).
-- `HANDOFF.md` — Detailed reverse-engineering notes, verified offsets, and build history.
+- `tools/` — `Humanizer.java` (persistent 3-slot Account Vault), `smali.jar`, `baksmali.jar`, and `aimking.keystore` (binaries gitignored).
+- `tests/` — Permanent offline regression, benchmark, and Monte Carlo suite (`python tests/run_all_audits.py`, `561` checks).
+- `smarter_aim/` — Calibrated Python 3D-spin billiard physics model, shot planner, and Unicorn ARM64 differential calibration suite.
+- `research/` — Static analysis dumps, notes, probes (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`) and gitignored unpacked binaries (`unpacked/{ak,apk,lib}/`).
+- `scripts/legacy/` — Archived historical `build_v16..v22.py`, `patch*.py`, and Frida/decryption scripts.
+- `NOTES.md` & `HANDOFF.md` — Cross-model/harness changelog, hard binary invariants, verified offsets, and project history.

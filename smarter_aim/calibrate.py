@@ -775,7 +775,7 @@ def main() -> int:
     parser.add_argument(
         "--so",
         type=Path,
-        default=THIS_DIR.parent / "lib" / "libgame_dump.so",
+        default=THIS_DIR.parent / "research" / "unpacked" / "lib" / "libgame_dump.so",
         help="Path to unpacked libgame_dump.so",
     )
     args = parser.parse_args()

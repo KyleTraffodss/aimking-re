@@ -434,6 +434,64 @@ public class V23ApexAudit {
         check("TILT BREAK".equals(StealthConfig.pauseReason),
                 "2 consecutive real STRIKE losses cleanly trigger TILT BREAK (reason=" + StealthConfig.pauseReason + ")");
 
+        // === 12. Post-Match Outcome Barrier (fixes Stale-Mask Re-Queue Race into quarantined tier 15!) ===
+        File dir12 = new File(tmpDir, "s12"); dir12.mkdirs();
+        StealthConfig.setBaseDirForTest(dir12.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.antiStreakMax = 0;
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.shadowPoolGuard = false;
+        StealthConfig.cheaterHourShield = false;
+        StealthConfig.winRateGovernor = false;
+        StealthConfig.sessionWarmupEnabled = false;
+        StealthConfig.smartRiskPct = 25;
+        StealthConfig.save();
+
+        final boolean[] inGame12 = new boolean[] { true };
+        GameMemoryProbe.setTestBackendForTest(new GameMemoryProbe.TestBackend() {
+            public GameMemoryProbe.MatchSnapshot sample(long nowMs) {
+                GameMemoryProbe.MatchSnapshot s = new GameMemoryProbe.MatchSnapshot();
+                s.probeAvailable = true;
+                s.inActiveGame = inGame12[0];
+                s.myTurns = 0;
+                s.oppTurns = 1;
+                s.serverPot = 10_000_000;
+                s.cueEnabled = false;
+                s.lastPlayerSide = GameMemoryProbe.BREAK_OPPONENT;
+                return s;
+            }
+        });
+        long rt = t + 1_200_000L;
+        int mask12 = (1 << 10) | (1 << 12) | (1 << 15); // 1M, 2M, 10M (Bet 5M)
+        String raw12 = "{\"tables8BallMask\":" + mask12
+                + ",\"gameType\":0,\"tableSelection\":1,\"maximumTable8Ball\":0,\"lowerSteps8BallMin\":0,\"lowerSteps8BallMax\":0"
+                + ",\"tables9BallMask\":511,\"coinPercentage\":100,\"enabled\":true}";
+        tick[6] = 28_000_000.0;
+        AqTuner.jitterAt(tick, rt);
+        // Enter tier 15 (Bet 5M) -> coins drop to 23M
+        tick[6] = 23_000_000.0;
+        AqTuner.jitterAt(tick, rt + 1_000L);
+        // Active game polled (opponent breaks, myTurns=0)
+        AqTuner.jitterAt(tick, rt + 5_000L);
+        // 20s later: opponent denies us and GameManager vanishes -> back to lobby!
+        inGame12[0] = false;
+        AqTuner.jitterAt(tick, rt + 25_000L);
+        // Immediately (200ms after vanish, BEFORE 1.2s grace): tuneAt MUST hold enabled:false so native cannot re-click tier 15!
+        String holdJson = AqTuner.tuneAt(raw12, rt + 25_200L);
+        check(holdJson.contains("\"enabled\":false"),
+                "Post-match barrier holds enabled:false while loss reconciliation is pending");
+        // After 1.3s grace: observeTickAt records the denial loss & quarantines tier 15!
+        AqTuner.jitterAt(tick, rt + 26_400L);
+        String nextJson = AqTuner.tuneAt(raw12, rt + 26_500L);
+        check(nextJson.contains("\"enabled\":true"),
+                "AutoQueue resumes enabled:true immediately after loss & quarantine complete");
+        check(!nextJson.contains("\"tables8BallMask\":" + (1 << 15)),
+                "Next emitted mask NEVER re-enters quarantined tier 15 (" + nextJson + ")");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

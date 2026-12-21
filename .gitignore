@@ -8,7 +8,9 @@
 *.class
 *.keystore
 
-# Unpacked APK & native dump directories
+# Unpacked APK, release binaries & native dump directories
+releases/
+research/unpacked/
 lib/
 ak/
 apk/
@@ -34,6 +36,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .scratch/
+research/probe/idtoken.txt
+research/probe/token.json
+research/probe/tmp.out
 probe/idtoken.txt
 probe/token.json
 probe/tmp.out

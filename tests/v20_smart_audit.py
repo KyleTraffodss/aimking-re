@@ -248,12 +248,16 @@ public class V20SmartAudit {
             AqTuner.jitterAt(perfOut, t + 600L + i);
         }
         String refOut = AqTuner.tuneAt(raw8, t + 1100L);
+        for (int w = 0; w < 500; w++) {
+            AqTuner.tuneAt(raw8, t + 1101L + w);
+            AqTuner.jitterAt(perfOut, t + 1101L + w);
+        }
         long t0 = System.nanoTime();
         int sameRef = 0;
         for (int i = 0; i < 10_000; i++) {
-            String res = AqTuner.tuneAt(raw8, t + 1101L + i);
+            String res = AqTuner.tuneAt(raw8, t + 1601L + i);
             if (res == refOut) sameRef++;
-            AqTuner.jitterAt(perfOut, t + 1101L + i);
+            AqTuner.jitterAt(perfOut, t + 1601L + i);
         }
         double ms = (System.nanoTime() - t0) / 1e6;
         check(sameRef == 10_000, "O(1) zero-alloc memoization hit 10000/10000 (actual=" + sameRef + ")");

@@ -31,7 +31,7 @@ public final class AqTuner {
 
     private static final double EMA_ALPHA = 0.25;
     private static final double QUARANTINE_THRESH = 0.35;
-    private static final long LOBBY_LOSS_GRACE_MS = 2500L;
+    private static final long LOBBY_LOSS_GRACE_MS = 1200L;
 
     private static final Pattern PAT_8BALL_MASK = Pattern.compile("(\"tables8BallMask\"\\s*:\\s*)(\\d+)");
     private static final Pattern PAT_9BALL_MASK = Pattern.compile("(\"tables9BallMask\"\\s*:\\s*)(\\d+)");
@@ -578,6 +578,28 @@ public final class AqTuner {
                 memoPaused = true;
                 memoTier = -2;
                 return trackEmitted(pausedOut);
+            }
+
+            // 1b. Post-match outcome-reconciliation barrier (fixes Stale-Mask Re-Queue Race):
+            // Once GameManager vanishes or opponent win counter increments, hold native AutoQueue
+            // ("enabled":false) briefly (<=1.2s) until recordFullOutcomeAt() records the result,
+            // quarantines toxic tables, and computes a fresh mask — preventing native from re-entering
+            // the stale/quarantined table before the loss is recorded!
+            if (inMatch) {
+                long vanishedAt = GameMemoryProbe.getGameVanishedAtMs();
+                boolean awaitingPostMatchOutcome = GameMemoryProbe.didOpponentWinCounterIncrement()
+                        || (vanishedAt > 0L && (nowMs - vanishedAt) <= 15000L);
+                if (awaitingPostMatchOutcome) {
+                    if (memoPaused && cfg.equals(memoRawCfg) && memoOutCfg != null) {
+                        return trackEmitted(memoOutCfg);
+                    }
+                    String holdOut = replaceJsonBool(cfg, PAT_ENABLED, false);
+                    memoRawCfg = cfg;
+                    memoOutCfg = holdOut;
+                    memoPaused = true;
+                    memoTier = -2;
+                    return trackEmitted(holdOut);
+                }
             }
 
             // isPausedForStealth already reloaded StealthConfig; avoid duplicate reload on hot path

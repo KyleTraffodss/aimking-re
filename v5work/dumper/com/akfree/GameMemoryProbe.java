@@ -54,7 +54,7 @@ public final class GameMemoryProbe {
     private static final long GM_MY_TURNS_OFF = 0x740L;
     private static final long GM_OPP_TURNS_OFF = 0x744L;
 
-    private static final long POLL_INTERVAL_MS = 450L;
+    private static final long POLL_INTERVAL_MS = 250L;
     private static final long MAPS_REFRESH_MIN_MS = 12000L;
 
     /** Snapshot of current live match state read from GameManager (or injected by unit tests). */

@@ -9,10 +9,11 @@
 
 - **Workspace:** `c:\Users\acera\Downloads\Projects\aim`
 - **GitHub Repo (private):** `https://github.com/KyleTraffodss/aimking-re` (`origin/main`)
-- **Latest Build & Release:** `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
-- **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `aimking.keystore` pass `android` alias `aimking`).
+- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
+- **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
+- **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `561` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `564` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -36,6 +37,8 @@
 10. **ALWAYS sync cross-process `:lbcore` ↔ `P00` state before mutating/saving in `P00`**: UI actions (`Reset Break`, `Reset AI Brain`, slot switch, Stealth toggles) write to disk from `:lbcore`, while `AqTuner.recordFullOutcomeAt()` and `tuneAt()` execute in `P00`. Always call `StealthConfig.reloadIfDiskChanged(nowMs)` + `SmartAutoQueueBrain.reloadIfDiskChanged(nowMs)` and sync `AqTuner.winStreak` / `lossStreak` from `StealthConfig.curWinStreak` / `curLossStreak` before any `P00` state mutation or save.
 11. **ALWAYS filter 8-Ball `allowedMask` with `SmartAutoQueueBrain.REGULAR_MASK_8BALL` (`0x000EF56F`)**: excludes the 7 special/Pro/Event tiers (`bit 4 M95/15K`, `bit 7 M28/150K`, `bit 11 M96/1.5M`, `bit 16 M97/15M`, `bit 20 M29/150M`, `bit 21 M716/200M`, `bit 22 M717/2B`) unless the user explicitly checks solely special tables.
 12. **ALWAYS commit & push every verified change (`origin/main`) and update GitHub Release APK (`--clobber`)**: permanent user-approved workflow across all models/harnesses so project history never drifts.
+13. **ALWAYS isolate each test scenario's storage directory in `tests/`**: pass a dedicated sub-directory to `StealthConfig.setBaseDirForTest(subDir)` and call `SmartAutoQueueBrain.resetBrain()` for every new scenario so persisted `.properties` files never leak `totalWins`/`dayStartCoins`/`altAfterOpp` across tests.
+14. **ALWAYS distinguish escrow, Legendary Cue cashback (`< 1.45x` fee), and real WIN payout (`>= 1.45x` fee) in `AqTuner.observeTickAt()`**: never classify a partial coin refund after a loss as a WIN, never evaluate `STOP-LOSS` against post-escrow balance on fallback loss detection, and exclude valid table entry fees (`identifyTierFromFee >= 0`) from the `>5x`/`<0.2x` account-switch detector.
 
 ---
 
@@ -62,6 +65,19 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-21` — Post-Match Outcome Barrier (`Stale-Mask Re-Queue Race` fix) + workspace cleanup + cross-session invariants (#13, #14)
+- **Root cause proven from OPPO CPH2637 live telemetry (`11:52`, `-10M` loss on `tier 15` 10M prize):**
+  - Match 3 suffered a 1-turn denial on `tier 15` (`Bet 5M`), which mathematically quarantined `tier 15` (`denialEma = 0.398 >= 0.38`) and pushed hour 11 into `isHourHot(11) == true`.
+  - However, during the `2500ms` `LOBBY_LOSS_GRACE_MS` wait, `AqTuner.tuneAt()` continued sending `"enabled":true` with the stale `tier 15` mask, allowing native `libcrashlytics.so` to immediately re-click `tier 15` for Match 4 BEFORE Match 3's loss & quarantine were recorded (proven by `g8.plays[15]=2`, `g8.lastTier=15`, `g8.prevTier=15`, yet `g8.stkN=1` via fallback `completedPrevLoss`).
+- **Fixed:**
+  - `AqTuner.java`: added Post-Match Outcome Barrier (`inMatch` + `didOpponentWinCounterIncrement()` or `vanishedAt > 0L` within `<= 15s` -> holds `"enabled":false` for `<= 1.2s` until `recordFullOutcomeAt()` updates quarantine/mask), tightened `LOBBY_LOSS_GRACE_MS` `2500ms -> 1200ms`, and kept zero synchronized overhead when `!inMatch`.
+  - `GameMemoryProbe.java`: tightened in-match `POLL_INTERVAL_MS` `450ms -> 250ms` for faster post-match vanish detection.
+  - `tests/v23_apex_audit.py`: added 3 regression checks proving `tuneAt()` holds `"enabled":false` upon vanish and never re-enters quarantined `tier 15` on resume.
+- **Reorganized root directory** from 53 mixed items down to 7 clean folders (`releases/`, `research/`, `scripts/legacy/`, `smarter_aim/`, `tests/`, `tools/`, `v5work/`) + 7 core root files (zero data deleted; legacy APKs archived under `releases/archive/`, unpacked binaries under `research/unpacked/`, legacy scripts under `scripts/legacy/`, keystore moved to `tools/aimking.keystore`).
+- **Updated paths:** `build_v23.py` (reads/writes `releases/` + `tools/aimking.keystore`), `smarter_aim/calibrate.py` (`research/unpacked/lib/libgame_dump.so`), `.gitignore`, `README.md`, and `NOTES.md`.
+- **Added Hard Invariants #13 & #14** (test storage sub-directory isolation + strict escrow / Legendary Cue cashback / full win payout separation).
+- **Verification:** `python tests/run_all_audits.py` passed `564/564` (`53` v23 + `438` v22 + `25` v21 + `48` v20; `4.807 us/tick`; Monte Carlo `20/20` profitable, `0/20` ruined, avg `17.28M`); `python build_v23.py` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); `adb install -r releases/AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` on `Y5JRRKIRSSEYRKMV`).
 
 ### `2026-12-21` — `v23-apex` deep-audit hardening (Legendary Cue cashback loss bug, escrow STOP-LOSS, high-stake entry, SHIELD lossStreak, instant guard-OFF unpause, `Stealth !` badge)
 - **Root cause observed on OPPO CPH2637 (`11:21` after 2 losses without break):**

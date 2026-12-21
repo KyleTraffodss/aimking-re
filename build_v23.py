@@ -32,11 +32,12 @@ SMALI_JAR = ROOT / "tools" / "smali.jar"
 BAKSMALI_JAR = ROOT / "tools" / "baksmali.jar"
 SMALI_MAIN = "com.android.tools.smali.smali.Main"
 BAKSMALI_MAIN = "com.android.tools.smali.baksmali.Main"
-KEYSTORE = ROOT / "aimking.keystore"
+KEYSTORE = ROOT / "tools" / "aimking.keystore"
 
-SRC_V22 = ROOT / "AimKing-free-v22-human-signed.apk"
-SRC_V21 = ROOT / "AimKing-free-v21-ultimate-signed.apk"
-OUT_APK = ROOT / "AimKing-free-v23-apex-signed.apk"
+RELEASES_DIR = ROOT / "releases"
+SRC_V22 = RELEASES_DIR / "AimKing-free-v22-human-signed.apk"
+SRC_V21 = RELEASES_DIR / "archive" / "AimKing-free-v21-ultimate-signed.apk"
+OUT_APK = RELEASES_DIR / "AimKing-free-v23-apex-signed.apk"
 DUMPER_DIR = ROOT / "v5work" / "dumper"
 HUMANIZER_JAVA = ROOT / "tools" / "Humanizer.java"
 
@@ -147,6 +148,7 @@ def main() -> int:
     if not src_apk.is_file():
         raise SystemExit(f"Missing base APK: {src_apk}")
 
+    RELEASES_DIR.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="ak_v23_"))
     try:
         new_dex3 = build_classes3_dex(work)
