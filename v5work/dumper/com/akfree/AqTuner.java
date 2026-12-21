@@ -79,6 +79,11 @@ public final class AqTuner {
     private static boolean memoLobbyBreather = false;
     private static int memoTier = -2;
 
+    // Tracks emitted JSON changes so effectiveConfigVersion(baseVer) busts libcrashlytics.so @ 0x2298e0
+    // cache ONLY when AqTuner actually changes target table or enabled state (zero re-parse on steady ticks)
+    private static String lastEmittedCfg = null;
+    private static long emittedCfgEpoch = 0L;
+
     // v22 natural inter-match human lobby breather timer (3.2s-13.5s)
     private static long humanLobbyUntilMs = 0L;
 
@@ -130,6 +135,8 @@ public final class AqTuner {
         memoLobbyBreather = false;
         memoHumanAp = false;
         memoTier = -2;
+        lastEmittedCfg = null;
+        emittedCfgEpoch = 0L;
         humanLobbyUntilMs = 0L;
         lastKnownCoin = -1.0;
         currentGameType = SmartAutoQueueBrain.GAME_8BALL;
@@ -524,6 +531,23 @@ public final class AqTuner {
         return StealthConfig.cheaterHourShield && StealthConfig.isHourHot(StealthConfig.currentHour(nowMs));
     }
 
+    /**
+     * Called from com.engine.e.OoOOoOooo.liIllLL right after AqTuner.tune(cfg).
+     * libcrashlytics.so @ 0x2298cc..0x229900 skips JSON parsing whenever configVersion == [x20+0x2ef0].
+     * Mixing emittedCfgEpoch forces nativeAutoQueueTick to immediately reload every table switch or pause.
+     */
+    public static synchronized long effectiveConfigVersion(long baseVersion) {
+        return baseVersion + (emittedCfgEpoch << 20);
+    }
+
+    private static String trackEmitted(String out) {
+        if (out != null && !out.equals(lastEmittedCfg)) {
+            lastEmittedCfg = out;
+            emittedCfgEpoch++;
+        }
+        return out;
+    }
+
     public static String tune(String cfg) {
         return tuneAt(cfg, System.currentTimeMillis());
     }
@@ -536,14 +560,14 @@ public final class AqTuner {
             // 1. Enforce all Stealth Pro breaks / caps directly in nativeAutoQueueTick JSON
             if (isPausedForStealth(nowMs)) {
                 if (memoPaused && cfg.equals(memoRawCfg) && memoOutCfg != null) {
-                    return memoOutCfg;
+                    return trackEmitted(memoOutCfg);
                 }
                 String pausedOut = replaceJsonBool(cfg, PAT_ENABLED, false);
                 memoRawCfg = cfg;
                 memoOutCfg = pausedOut;
                 memoPaused = true;
                 memoTier = -2;
-                return pausedOut;
+                return trackEmitted(pausedOut);
             }
 
             // isPausedForStealth already reloaded StealthConfig; avoid duplicate reload on hot path
@@ -585,7 +609,7 @@ public final class AqTuner {
                     && pinnedTier >= 0
                     && pinnedTier == memoTier
                     && (nowMs - pinnedAtMs) <= 180000L) {
-                return memoOutCfg;
+                return trackEmitted(memoOutCfg);
             }
 
             if (flagsChanged) {
@@ -597,7 +621,7 @@ public final class AqTuner {
                 // Event tables: never override native mask
                 memoPaused = false;
                 memoTier = -2;
-                return cfg;
+                return trackEmitted(cfg);
             }
             if (gameType != SmartAutoQueueBrain.GAME_9BALL) {
                 gameType = SmartAutoQueueBrain.GAME_8BALL;
@@ -683,14 +707,14 @@ public final class AqTuner {
                 memoHumanAp = humanAp;
                 memoLobbyBreather = inBreather;
                 memoTier = tier;
-                return s;
+                return trackEmitted(s);
             }
 
             // 4. Legacy mode when Smart AI is turned OFF
             if (!hotHour && (bm || !forceSafe)) {
                 memoPaused = false;
                 memoTier = -2;
-                return cfg;
+                return trackEmitted(cfg);
             }
 
             int origMask = extractJsonInt(cfg, PAT_8BALL_MASK, -1);
@@ -759,7 +783,7 @@ public final class AqTuner {
             memoHumanAp = humanAp;
             memoLobbyBreather = inBreather;
             memoTier = tier;
-            return s;
+            return trackEmitted(s);
         } catch (Throwable t) {
             return cfg;
         }

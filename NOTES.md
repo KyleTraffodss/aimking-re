@@ -30,6 +30,7 @@
 6. **NEVER remove native XML view IDs**: hide superseded native UI elements dynamically with `View.GONE` inside `InGameStealthUi.hideUnusedNativeControls()` so nmmedit `findViewById` never throws NPE.
 7. **Always restore native `LOO/lI1I1I1` overrides**: `AutoPlayHumanizer` may adjust verified fields `liI1lll11` (Enable AP), `OOOOOo00` (Random Spin % `0..100`), and `i1LI1LI` (Fast Mode), but MUST save & restore the user's original values on turn end, match end, or manual AP OFF.
 8. **Keep `GameMemoryProbe` zero-blocking**: stop `/proc/self/maps` scanning permanently on non-plugin processes, clear `cachedGameManager` on `beginMatch()`, cap BFS at 48 nodes with `1500ms` fail backoff, and never call `pollIfDue(..., true)` synchronously at match entry.
+9. **ALWAYS preserve `AqTuner.effectiveConfigVersion(J)J` in `classes.dex` (`com/engine/e/OoOOoOooo.liIllLL`)**: ARM64 disassembly (`0x2298cc..0x229900`) proved `libcrashlytics.so` SKIPS JSON re-parsing whenever `configVersion == [x20+0x2ef0]`. Without bumping `configVersion` when `AqTuner.tune()` changes `tables8BallMask` or `"enabled":false`, native repeats the same table forever and ignores pause flags until manual toggle/reset.
 
 ---
 
@@ -56,6 +57,13 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-21` — `v23-apex` critical fix (`effectiveConfigVersion` native cache-buster)
+- **Root cause proven via ARM64 disassembly (`libcrashlytics.so @ 0x2298cc..0x229900`):** `NJchetoAutoQueueEngine::tick` compares `arg2` (`long configVersion` = `p1` from `OoOOoOooo.liIllLL`) against `[x20 + 0x2ef0]` and branches to `0x229954` (skipping `bl 0x228944` JSON parsing!) whenever `configVersion` is unchanged. Because `p1` only incremented when the user tapped AimKing's native UI, every dynamic table switch (`STRIKE <-> SHIELD`, multi-tier rotation) and every stealth pause (`"enabled":false` for `STREAK COOL` / `SHADOW POOL`) from `AqTuner.tune()` was ignored by native until manual reset — explaining repeated 8x `200`, 5x `5M`, and 3x `1M` streaks!
+- **Changed:**
+  - `AqTuner.java`: added `trackEmitted()` (`emittedCfgEpoch++` only when emitted JSON changes) + `effectiveConfigVersion(long baseVersion)`.
+  - `build_v23.py`: patched `com/engine/e/OoOOoOooo.smali` inside `classes.dex` to pass `AqTuner.effectiveConfigVersion(p1)` into `nativeAutoQueueTick` (`v2, v3`) and asserted `effectiveConfigVersion` in `classes.dex`.
+- **Verification:** `534/534` offline checks (`23` v23 including cache-busting contract tests + `438` v22 + `25` v21 + `48` v20; `4.747 us/tick`); rebuilt & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, `zipalign` + `apksigner verify` exit `0`). Not yet installed on phone (user actively playing).
 
 ### `2026-12-21` — `v23-apex` fix (`Multi-Tier Rotation & SlowQueue Guard`)
 - **Root cause observed on OPPO CPH2637 (`aq_brain_s2.properties`):**
