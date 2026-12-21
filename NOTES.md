@@ -67,6 +67,9 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-21` — Docs update (`README.md` complete Stealth Tab & `Table Choice` reference)
+- **Changed:** `README.md` — documented every button, mode, cooldown/pause trigger (`TILT BREAK`, `SHADOW POOL`, `STOP-LOSS`, `STREAK COOL`, `DAILY CAP`, `PROFIT CAP`), `Risk Cap 50%/OFF`, `SHIELD` Wait-for-Opp-Break guard, Prize-vs-Bet `Table Choice` mapping, and persistent timer behavior.
+
 ### `2026-12-21` — `v23-apex` UI fix (Stealth tab auto-refresh & ticker restart on floating overlay reopen)
 - **Root cause observed on OPPO CPH2637 (`16:03`):** When the user minimized AimKing's floating menu (`X`), `liveTickerHolder` saw `!stealthPanel.isShown()` and stopped. Reopening the floating menu directly onto the already-selected `Stealth` tab did not re-invoke `tabBtn.onClick` or `onWindowFocusChanged`, leaving the status badge frozen on stale `"READY"` even while `stealth_cfg_s2.properties` held active `SHADOW POOL` (`cooldownUntilMs = 1797846273786`, 40m remaining).
 - **Changed:**
