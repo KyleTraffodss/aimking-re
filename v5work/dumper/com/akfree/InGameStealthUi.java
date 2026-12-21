@@ -253,8 +253,56 @@ public final class InGameStealthUi {
             }
         }
 
-        // Direct single TextView (non-RadioButton) inside RadioGroup — simpler, lighter, impossible to mis-measure
-        final TextView tabBtn = new TextView(ctx);
+        final boolean[] stealthActive = new boolean[] { false };
+        final Runnable[] liveTickerHolder = new Runnable[1];
+        liveTickerHolder[0] = new Runnable() {
+            public void run() {
+                if (!stealthActive[0] || stealthPanel.getVisibility() != View.VISIBLE || !stealthPanel.isShown()) {
+                    return;
+                }
+                refreshAll.run();
+                stealthPanel.postDelayed(liveTickerHolder[0], 1000L);
+            }
+        };
+
+        final Runnable onMenuShown = new Runnable() {
+            public void run() {
+                long now = System.currentTimeMillis();
+                StealthConfig.reloadIfDiskChanged(now);
+                SmartAutoQueueBrain.reloadIfDiskChanged(now);
+                refreshAll.run();
+                if (stealthActive[0] && stealthPanel.getVisibility() == View.VISIBLE) {
+                    stealthPanel.removeCallbacks(liveTickerHolder[0]);
+                    stealthPanel.postDelayed(liveTickerHolder[0], 1000L);
+                }
+            }
+        };
+
+        // Direct single TextView (non-RadioButton) inside RadioGroup — automatically refreshes status & restarts
+        // live 1s countdown whenever AimKing's floating overlay menu is reopened (even if already on Stealth tab!)
+        final TextView tabBtn = new TextView(ctx) {
+            @Override
+            protected void onVisibilityChanged(View changedView, int visibility) {
+                super.onVisibilityChanged(changedView, visibility);
+                if (visibility == View.VISIBLE) {
+                    post(onMenuShown);
+                }
+            }
+
+            @Override
+            protected void onWindowVisibilityChanged(int visibility) {
+                super.onWindowVisibilityChanged(visibility);
+                if (visibility == View.VISIBLE) {
+                    post(onMenuShown);
+                }
+            }
+
+            @Override
+            protected void onAttachedToWindow() {
+                super.onAttachedToWindow();
+                post(onMenuShown);
+            }
+        };
         tabBtn.setTag(TAG_TAB);
         tabBtn.setText("Stealth");
         tabBtn.setTextSize(12.5f);
@@ -270,18 +318,6 @@ public final class InGameStealthUi {
                 ViewGroup.LayoutParams.MATCH_PARENT, tabHeight);
         tabLp.bottomMargin = tabBottomMargin;
         tabBtn.setLayoutParams(tabLp);
-
-        final boolean[] stealthActive = new boolean[] { false };
-        final Runnable[] liveTickerHolder = new Runnable[1];
-        liveTickerHolder[0] = new Runnable() {
-            public void run() {
-                if (!stealthActive[0] || stealthPanel.getVisibility() != View.VISIBLE || !stealthPanel.isShown()) {
-                    return;
-                }
-                refreshAll.run();
-                stealthPanel.postDelayed(liveTickerHolder[0], 1000L);
-            }
-        };
 
         final Runnable updateTabStyle = new Runnable() {
             public void run() {
@@ -892,8 +928,10 @@ public final class InGameStealthUi {
         // --- Live UI Refresher ---
         refreshers.add(new Runnable() {
             public void run() {
-                StealthConfig.reload(false);
-                String status = AqTuner.getStatusText();
+                long now = System.currentTimeMillis();
+                StealthConfig.reloadIfDiskChanged(now);
+                SmartAutoQueueBrain.reloadIfDiskChanged(now);
+                String status = AqTuner.getStatusTextAt(now);
                 badge.setText(status);
                 boolean warn = !"READY".equals(status);
                 Boolean prevWarn = (badge.getTag() instanceof Boolean) ? (Boolean) badge.getTag() : null;

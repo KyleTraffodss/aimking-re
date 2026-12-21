@@ -67,6 +67,12 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-21` — `v23-apex` UI fix (Stealth tab auto-refresh & ticker restart on floating overlay reopen)
+- **Root cause observed on OPPO CPH2637 (`16:03`):** When the user minimized AimKing's floating menu (`X`), `liveTickerHolder` saw `!stealthPanel.isShown()` and stopped. Reopening the floating menu directly onto the already-selected `Stealth` tab did not re-invoke `tabBtn.onClick` or `onWindowFocusChanged`, leaving the status badge frozen on stale `"READY"` even while `stealth_cfg_s2.properties` held active `SHADOW POOL` (`cooldownUntilMs = 1797846273786`, 40m remaining).
+- **Changed:**
+  - `InGameStealthUi.java`: subclassed `tabBtn` to override `onVisibilityChanged`, `onWindowVisibilityChanged`, and `onAttachedToWindow` so every time the floating menu becomes `View.VISIBLE`, it immediately runs `StealthConfig.reloadIfDiskChanged` + `SmartAutoQueueBrain.reloadIfDiskChanged` + `refreshAll.run()` and restarts the 1s `liveTickerHolder`; switched the 1s refresher from throttled `reload(false)` to zero-lag `reloadIfDiskChanged`.
+- **Verification:** `python tests/run_all_audits.py` passed `564/564` (`53` v23 + `438` v22 + `25` v21 + `48` v20; `3.560 us/tick`); `python build_v23.py` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); `adb install -r releases\AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` on `Y5JRRKIRSSEYRKMV`).
+
 ### `2026-12-21` — Post-Match Outcome Barrier (`Stale-Mask Re-Queue Race` fix) + workspace cleanup + cross-session invariants (#13, #14)
 - **Root cause proven from OPPO CPH2637 live telemetry (`11:52`, `-10M` loss on `tier 15` 10M prize):**
   - Match 3 suffered a 1-turn denial on `tier 15` (`Bet 5M`), which mathematically quarantined `tier 15` (`denialEma = 0.398 >= 0.38`) and pushed hour 11 into `isHourHot(11) == true`.
