@@ -1,0 +1,80 @@
+# Engineering Notes & Change Log (`NOTES.md`)
+
+> **Harness / Model Handoff Rule:** Read this file at the start of any session and append a dated entry after every code, build, or device change. Keep entries factual, concise, and grounded in verified binary/test output.
+
+---
+
+## 1. Current Baseline (2026-12-21)
+
+- **Workspace:** `c:\Users\acera\Downloads\Projects\aim`
+- **GitHub Repo (private):** `https://github.com/KyleTraffodss/aimking-re` (`origin/main`)
+- **Latest Build & Release:** `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
+- **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `aimking.keystore` pass `android` alias `aimking`).
+- **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
+- **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
+  - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
+  - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
+  - `aq_brain_s{1..3}.properties` (per-slot Bayesian break model, EV/UCB1, UEBA rings, 24×23 sparse heatmap)
+  - `aq_stats_s{1..3}.txt` (per-slot legacy EMA fallback counters)
+  - `enable_custom_overlay.txt` (opt-in flag for GLES 3.00 3D Spin overlay)
+
+---
+
+## 2. Hard Invariants (DO NOT BREAK)
+
+1. **`libcrashlytics.so @ 0x2a10d4` MUST stay `0x1e6a1001` (`fmov d1, #0.25`)**: patching to `1.0s` (`0x1e6e1001`) causes post-spin Random Spin stalls.
+2. **NEVER mutate `out[3]` or `out[14]` in `AqTuner.jitterAt()`**: ARM64 disassembly (`0x1661a8..0x16634c`) proved `out[3]` is `Handler.postDelayed` interval (`20ms` AutoPlay / `50ms` lobby scroll) and `out[14]` is an internal signed int. Mutating them causes severe table-scroll lag and AutoPlay timeouts.
+3. **ALWAYS set `tableSelection = 1` (*Random Tables*) when commanding a 1-bit `tables8BallMask`**: ARM64 disassembly (`0x2294f8..0x229720`) proved `tableSelection = 0` (*Highest Table*) **ignores `tables8BallMask`** and always jumps to the highest affordable table (e.g. Berlin `50M`). With `tableSelection = 1`, `maximumTable8Ball = 0`, `lowerSteps8BallMin/Max = 0`, and `tables8BallMask = (1 << tier)`, native enters the exact chosen tier deterministically.
+4. **NEVER treat `coins == 0L` as `Long.MAX_VALUE`**: before the first `out[6]` balance tick arrives, `SmartAutoQueueBrain.pickEvTier` must cap entry fee `<= 10_000L` (`<= 20K`) and `AqTuner.observeTickAt` must invalidate `pinnedTier = -1` as soon as the real balance is read.
+5. **NEVER pause lobby with `"enabled":false` between normal matches**: toggling `"enabled":false` mid-lobby resets `nativeAutoQueueTick`'s state machine and causes jerky/unnatural scrolling. Reserve `"enabled":false` strictly for real cooldowns/caps (`BREAK`, `STREAK COOL`, `TILT BREAK`, `STOP-LOSS`, `SHADOW POOL`, `DAILY CAP`, `PROFIT CAP`).
+6. **NEVER remove native XML view IDs**: hide superseded native UI elements dynamically with `View.GONE` inside `InGameStealthUi.hideUnusedNativeControls()` so nmmedit `findViewById` never throws NPE.
+7. **Always restore native `LOO/lI1I1I1` overrides**: `AutoPlayHumanizer` may adjust verified fields `liI1lll11` (Enable AP), `OOOOOo00` (Random Spin % `0..100`), and `i1LI1LI` (Fast Mode), but MUST save & restore the user's original values on turn end, match end, or manual AP OFF.
+8. **Keep `GameMemoryProbe` zero-blocking**: stop `/proc/self/maps` scanning permanently on non-plugin processes, clear `cachedGameManager` on `beginMatch()`, cap BFS at 48 nodes with `1500ms` fail backoff, and never call `pollIfDue(..., true)` synchronously at match entry.
+
+---
+
+## 3. Verified Binary Offsets Reference
+
+### `lib/arm64-v8a/libcrashlytics.so` (AimKing 3.6.8 unpacked)
+- `0x104394`: 23 8-Ball prize pools (`100`..`2,000,000,000`; entry fee = `prize / 2`).
+- `0x1043f0`: 9 9-Ball entry fees (`100`..`10,000,000`).
+- `0x165d0c`: `nativeAutoQueueTick` JNI entrypoint (calls `0x229728` AutoQueue -> `0x2a0440` RealGesture -> `0x261f70` AutoPlay).
+- `0x2294f8..0x229720`: Native table selector (`[x0+0x18]=enabled`, `[x0+0x1a]=tableSelection`, `[x8+0x38]=allAffordable`, `[x8+0x3c]=maskAffordable`).
+- `0x230864`: AutoQueue JSON config validator.
+- `0x25f424..0x25f66c`: Native AutoPlay flag/slider unpacker (`LOO/lI1I1I1`: bit 0 `liI1lll11`=Enable AP, bit 1 `LiLl1LILl`=Pocket More Balls, bit 2 `II`=Random Spin ON/OFF, bit 3 `l1iIi1L1`=First Snooker Shot ON/OFF, bit 4 `i1LI1LI`=Fast Mode, bit 5 `liIiLIlLil`=Global Mode Real Gesture; `OOOOOo00`=Random Spin % `0..100`; `OOoOOoO`=`{Chance%, ModeBits, EveryNGames}`).
+- `0x2a10d4`: RealGesture claim duration (`0x1e6a1001` = `0.25s`).
+
+### `lib/libgame_dump.so` (8 Ball Pool `56.36.3`, 64-bit)
+- `0x04e9d258`: `MainManager*` global `.bss` RVA -> `+0x408` `mCurrentScene` -> `CCNode._children (+0x2d8)` -> `GameManager`.
+- `GameManager` ivars: `+0x400` `_opponentCueData.cueId`, `+0x404` `cueLevel`, `+0x430` `mTable`, `+0x500` `mVisualCue` (`+0x3ff` `mEnabled`), `+0x558` `mPlayer`, `+0x560` `mOpponent`, `+0x568` `_gameGeneration`, `+0x598` `_numberOfpottedBalls`, `+0x654` `mPlayerWins`, `+0x658` `mOpponentWins`, `+0x670` `_serverPot`, `+0x678` `mOpponentWinStreak`, `+0x680` `mCurrentTurnDuration` (`double`), `+0x698` `_playerGameTime.remaining` (`double`), `+0x6b4` `mCurrentShotId`, `+0x738` `mLastPlayer`, `+0x740` `mPlayersTurnNumber` (write site `0x02dd9d60`), `+0x744` `mOpponentTurnNumber` (write site `0x02ddad18`).
+
+### UI Resource IDs (`line_view_autoqueue.xml` / `line_view_account.xml`)
+- `0x7f0a0074`: `Highest Table / Random Tables` selector container (hidden when `Smart AI: ON`).
+- `0x7f0a0084`: `Maximum Table + Tables Below Highest` container (hidden when `Smart AI: ON`).
+- `0x7f0a0033` / `0x7f0a0301` / `0x7f0a0304`: Account `Links` tab, `Official Resellers`, `Telegram Channel` (hidden).
+
+---
+
+## 4. Chronological Change Log
+
+### `2026-12-21` — `v23-apex` (`be95d2c`) — Apex Mastermind + Clean UI
+- **Added:** `build_v23.py`, `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, Release `v23-apex`, installed on `Y5JRRKIRSSEYRKMV`).
+- **Changed:**
+  - `AutoPlayHumanizer.java`: upgraded to `onMatchTickV23` controlling verified `LOO/lI1I1I1` fields (`liI1lll11`, `OOOOOo00` Random Spin %, `i1LI1LI` Fast Mode) with `CLUTCH` (`<=9.5s` Spin=0 + Fast), `COUNTER-BOT` (`<1.65s/sh`), and `MIRROR HUMAN` pacing + exact user-baseline restoration.
+  - `SmartAutoQueueBrain.java`: Break-Preserving `WR Gov` (never diverts strong `>=62%` our-break turns into `SHIELD`), Smooth Dynamic Kelly (fixes `4.68%` chokehold that trapped 30M+ bankrolls on 2M/1M-bet tables), and realistic bank-8-ball prior penalty on `tier >= 19` (Berlin 50M+).
+  - `AqTuner.java` & `GameMemoryProbe.java`: wired live opponent style/cadence to `AutoPlayHumanizer` and recorded detected bot opponents into `(Hour × Tier)` heatmap even on wins.
+  - `StealthConfig.java` & `InGameStealthUi.java`: added `smartNativeAutoPlay` (`AutoSpin: AUTO/LOCK`), upgraded card header to `APEX AI & HUMAN STEALTH (v23)`, and added `hideUnusedNativeControls()` to hide superseded `Highest/Random Table`, `Maximum Table`, `Tables Below Highest`, and vendor `Links/Resellers/Telegram`.
+  - `README.md` & `HANDOFF.md`: updated for `v23-apex`.
+- **Verification:** `529/529` offline checks (`18` v23 + `438` v22 + `25` v21 + `48` v20; Monte Carlo `20/20` profitable avg `21.06M` vs Old Random `5.88M` with `15/20` ruined); `zipalign` + `apksigner verify` + `adb install -r` exit `0`.
+
+### `2026-12-21` — `v22-human` (`aa46fa6` -> `1d8a364` -> `86ec8b8` -> `ffc420e`) — Human Mastermind & Live Field Fixes
+- **Added:** `AutoPlayHumanizer.java`, `build_v22.py`, `README.md`.
+- **Key fixes discovered via live OPPO CPH2637 testing:**
+  - `1d8a364`: fixed `coins == 0L` startup `Long.MAX_VALUE` bug (capped `<= 10K` until first `out[6]` balance tick), removed jerky `"enabled":false` lobby breather, and hardened `GameMemoryProbe` against non-plugin scanning and match-2 hitching.
+  - `86ec8b8`: fixed `tableSelection` from `0` to `1` after ARM64 disassembly at `0x2294f8` proved `0` (*Highest Table*) ignored `tables8BallMask` and forced Berlin `50M`.
+  - `ffc420e`: added live 1-second cooldown ticker in `InGameStealthUi` (fixes frozen `STREAK COOL` timer display), instant `SHIELD` escape if we unexpectedly get our break on a burn table, and prevented stale `MODE_SHIELD` inheritance when `pinnedTier < 0`.
+
+### `2026-12-20` — `v21-ultimate` (`1656e2d`), `v20-smart` (`8413f0d`), `v19-stealth` (`b0651a1`)
+- `v19-stealth`: dedicated 4th sidebar tab `Stealth`, coherent 16-device 3-slot Account Vault, Profit Cap / Stop-Loss / Anti-Streak / Tilt / Cheater-Hour Shield, restored `0x2a10d4=0x1e6a1001` (`0.25s`), stopped mutating `out[3]`/`out[14]`.
+- `v20-smart`: `GameMemoryProbe.java` + `SmartAutoQueueBrain.java` (23 8-Ball / 9 9-Ball tables, Bayesian Break-Cycle, UCB1/CRRA EV, Kelly sizing, immediate lobby-return loss detection).
+- `v21-ultimate`: `Humanizer.bindRealDevice()` (`Use Real ID`), UEBA Stealth Heat `0–100`, rolling 20G WR Governor, Shadow-Pool Canary (`PoolGrd`), 24×23 sparse heatmap, Session Warmup.

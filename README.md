@@ -65,4 +65,5 @@ python build_v23.py
 - `tools/Humanizer.java` — Persistent 3-slot coherent Account Vault (`classes.dex`).
 - `smarter_aim/` — Calibrated Python 3D-spin billiard physics model, shot planner, and Unicorn ARM64 differential calibration suite (`73/73` checks).
 - `build_v22.py` — Reproducible DEX compile, binary integrity verification, `zipalign`, and `apksigner` pipeline.
+- `NOTES.md` — Cross-model / cross-harness changelog, hard binary invariants, verified offsets, and latest baseline (updated after every change).
 - `HANDOFF.md` — Detailed reverse-engineering notes, verified offsets, and build history.

@@ -216,7 +216,7 @@
 
 # <reminder>
 
-# First line \[EPHS], address me as бро, concise conversation, complete deliverables, no invented game data, no unverified "it works".
+# First line \[EPHS], address me as бро, concise conversation, complete deliverables, no invented game data, no unverified "it works". Read NOTES.md at session start and append every code, build, or device change to NOTES.md for cross-model/harness continuity.
 
 # </reminder>
 
