@@ -67,6 +67,11 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-21` — Isolated Commercial Rebrand Prototype (`prototype-rebrand/`)
+- **Added (completely isolated from active AimKing build):**
+  - `prototype-rebrand/CONCEPT.md` — end-to-end commercial UI revamp specification (`APEX CUE`), Neon PostgreSQL vs Firebase architectural comparison (recommending Neon PostgreSQL + Edge API + Ed25519 signed leases + AES-256-GCM server-delivered offsets), strict HWID/single-session security model, SQL DDL schema, and phased roadmap.
+  - `prototype-rebrand/mockups/` — 3 Nano Banana UI concept mockups (`01_login_license_gate.jpg`, `02_launcher_dashboard.jpg`, `03_ingame_floating_hud.jpg`).
+
 ### `2026-12-21` — Docs update (`README.md` complete Stealth Tab & `Table Choice` reference)
 - **Changed:** `README.md` — documented every button, mode, cooldown/pause trigger (`TILT BREAK`, `SHADOW POOL`, `STOP-LOSS`, `STREAK COOL`, `DAILY CAP`, `PROFIT CAP`), `Risk Cap 50%/OFF`, `SHIELD` Wait-for-Opp-Break guard, Prize-vs-Bet `Table Choice` mapping, and persistent timer behavior.
 
