@@ -1,0 +1,277 @@
+﻿import subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+JDK = Path(r"C:\Users\acera\tools\jdk\jdk-21.0.13+9\bin")
+JAVAC = JDK / "javac.exe"
+JAVA = JDK / "java.exe"
+ANDROID_JAR = Path(r"C:\Users\acera\tools\android-sdk\platforms\android-35\android.jar")
+DUMPER = ROOT / "v5work" / "dumper" / "com" / "akfree"
+HUMANIZER = ROOT / "tools" / "Humanizer.java"
+
+HARNESS = r'''
+import com.akfree.AqTuner;
+import com.akfree.AutoPlayHumanizer;
+import com.akfree.GameMemoryProbe;
+import com.akfree.Humanizer;
+import com.akfree.SmartAutoQueueBrain;
+import com.akfree.StealthConfig;
+import java.io.File;
+
+public class V23ApexAudit {
+    static int pass = 0, fail = 0;
+
+    static void check(boolean cond, String msg) {
+        if (cond) pass++;
+        else { fail++; System.out.println("FAIL: " + msg); }
+    }
+
+    static final class FullNativeGate implements AutoPlayHumanizer.NativeControlGate {
+        boolean ap = true;
+        int spinPct = 25;
+        boolean fastMode = false;
+        public boolean readAutoPlayEnabled() { return ap; }
+        public void writeAutoPlayEnabled(boolean enabled) { ap = enabled; }
+        public int readRandomSpinPct() { return spinPct; }
+        public void writeRandomSpinPct(int pct) { spinPct = pct; }
+        public boolean readFastMode() { return fastMode; }
+        public void writeFastMode(boolean fast) { fastMode = fast; }
+    }
+
+    public static void main(String[] args) throws Exception {
+        File tmpDir = new File(args[0]);
+        StealthConfig.setBaseDirForTest(tmpDir.getAbsolutePath());
+        Humanizer.setBaseDirForTest(tmpDir.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.setSeedForTest(23L);
+        AutoPlayHumanizer.setSeedForTest(23L);
+
+        // === 1. Native AutoPlay Tactical Autopilot (Random Spin % + Fast Mode) ===
+        FullNativeGate gate = new FullNativeGate();
+        AutoPlayHumanizer.setTestGateForTest(gate);
+        long t = 1_700_000_000_000L;
+
+        // 1a. Normal human opponent with ample clock (26s, high heat=60): keeps natural spin (>25%) & Fast Mode OFF
+        gate.ap = true; gate.spinPct = 25; gate.fastMode = false;
+        AutoPlayHumanizer.onMatchTickV23(t, true, true, true, 2, 5, 1, 26.0, 60, false, 5.5);
+        check(!gate.ap && AutoPlayHumanizer.isHoldingPause(), "MIRROR mode pauses naturally on turn start");
+        check(AutoPlayHumanizer.getStatusTag().startsWith("MIRROR"), "HUD shows MIRROR for 5.5s human opp: " + AutoPlayHumanizer.getStatusTag());
+        check(gate.spinPct >= 25 && gate.spinPct <= 40, "Ample clock + heat=60 keeps organic Random Spin % (" + gate.spinPct + ")");
+        check(!gate.fastMode, "Normal human match keeps Fast Mode OFF");
+
+        // 1b. Clock caution zone (13.0s): disables Random Spin % = 0 so shot finishes safely
+        AutoPlayHumanizer.onMatchTickV23(t + 5000L, true, true, true, 2, 5, 1, 13.0, 60, false, 5.5);
+        check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "Think window completed -> AutoPlay released");
+        check(gate.spinPct == 0, "Caution clock (13.0s <= 14.5s) zeros Random Spin % to prevent spin stall");
+
+        // 1c. HARD CLUTCH (8.8s <= 9.5s): releases AP immediately, zeros Random Spin, enables emergency Fast Mode!
+        AutoPlayHumanizer.onMatchTickV23(t + 5200L, true, true, true, 3, 6, 1, 8.8, 60, false, 5.5);
+        check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "CLUTCH releases AutoPlay immediately");
+        check(gate.spinPct == 0 && gate.fastMode, "CLUTCH forces Random Spin=0 and emergency Fast Mode=true");
+        check(AutoPlayHumanizer.getStatusTag().contains("CLUTCH") && AutoPlayHumanizer.getStatusTag().contains("FAST"),
+                "CLUTCH HUD displays FAST: " + AutoPlayHumanizer.getStatusTag());
+
+        // 1d. End of turn / match restores user's EXACT original Random Spin % (25) and Fast Mode (false)!
+        AutoPlayHumanizer.onMatchEnded();
+        check(gate.spinPct == 25 && !gate.fastMode && gate.ap,
+                "onMatchEnded() restores user's original spin=25, fast=false, ap=true");
+
+        // 1e. COUNTER-BOT mode (opponent detected <1.65s/shot bot): compresses pause <= 850ms, Spin=0, Fast=true!
+        AutoPlayHumanizer.onMatchTickV23(t + 20_000L, true, true, true, 4, 3, 1, 27.0, 20, true, 1.15);
+        check(gate.spinPct == 0 && gate.fastMode, "COUNTER-BOT forces Spin=0 & Fast Mode=true");
+        check(AutoPlayHumanizer.getStatusTag().startsWith("CBOT"), "HUD shows CBOT: " + AutoPlayHumanizer.getStatusTag());
+        AutoPlayHumanizer.onMatchTickV23(t + 20_950L, true, true, true, 4, 3, 1, 26.0, 20, true, 1.15);
+        check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "COUNTER-BOT releases within <= 900ms");
+        AutoPlayHumanizer.onMatchEnded();
+        check(gate.spinPct == 25 && !gate.fastMode, "Restores user settings cleanly after COUNTER-BOT match");
+
+        // === 2. Break-Preserving WR Governor & Smooth Dynamic Kelly ===
+        SmartAutoQueueBrain.resetForTest();
+        // Simulate 12 wins / 1 loss (92% WR, Heat ~70) ending with OPPONENT break so next break is OURS (~78%)!
+        for (int i = 0; i < 12; i++) {
+            int brk = (i % 2 == 0) ? GameMemoryProbe.BREAK_OURS : GameMemoryProbe.BREAK_OPPONENT;
+            SmartAutoQueueBrain.recordMatchV21(0, 12, true, brk, false, false, (brk == 1),
+                    false, false, 6, i, i, 19_000_000L, 30_600_000L, SmartAutoQueueBrain.MODE_STRIKE);
+        }
+        // Final match #13: opponent break -> loss (lossStreak=1), so next match is OUR break (~75%+)!
+        SmartAutoQueueBrain.recordMatchV21(0, 12, false, GameMemoryProbe.BREAK_OPPONENT, true, true, false,
+                false, false, 6, 12, 12, 19_000_000L, 30_600_000L, SmartAutoQueueBrain.MODE_STRIKE);
+
+        int mask20kTo10m = 0;
+        for (int b = 5; b <= 15; b++) mask20kTo10m |= (1 << b);
+        SmartAutoQueueBrain.Decision dStrike = SmartAutoQueueBrain.decideV21(
+                0, mask20kTo10m, 30_600_000L, 100, false, false, true, true, 12,
+                32_450_000L, 0, 1, 6, 13, 13, 19_000_000L, true, false);
+        check(dStrike.mode == SmartAutoQueueBrain.MODE_STRIKE,
+                "Break-Preserving WR Gov NEVER wastes our high-EV break into SHIELD (got mode=" + dStrike.mode + ")");
+        check(dStrike.effectiveRiskPct >= 7.5,
+                "Smooth Kelly avoids 4.68% chokehold at lossStreak=1 + Heat=70 (got " + String.format("%.2f%%", dStrike.effectiveRiskPct) + ")");
+
+        // When next match is NOT our strong break (after OUR break -> pMyBreak <= 0.35), WR Gov / BrkTrick cools cleanly in SHIELD
+        SmartAutoQueueBrain.recordMatchV21(0, 13, true, GameMemoryProbe.BREAK_OURS, false, false, true,
+                false, false, 6, 13, 13, 19_000_000L, 33_000_000L, SmartAutoQueueBrain.MODE_STRIKE);
+        SmartAutoQueueBrain.Decision dShield = SmartAutoQueueBrain.decideV21(
+                0, mask20kTo10m, 33_000_000L, 100, false, false, true, true, 12,
+                33_000_000L, 1, 0, 6, 14, 14, 19_000_000L, true, false);
+        check(dShield.mode == SmartAutoQueueBrain.MODE_SHIELD && dShield.tier <= 3,
+                "Opponent-break turn still cleanly enters cheap SHIELD (got " + dShield.tierLabel + ")");
+
+        // === 3. Instant SHIELD escape if we unexpectedly got OUR break on a cheap SHIELD table ===
+        SmartAutoQueueBrain.recordMatchV21(0, 1, true, GameMemoryProbe.BREAK_OURS, false, false, false,
+                false, false, 6, 14, 14, 19_000_000L, 33_000_100L, SmartAutoQueueBrain.MODE_SHIELD);
+        SmartAutoQueueBrain.Decision dEscape = SmartAutoQueueBrain.decideV21(
+                0, mask20kTo10m, 33_000_100L, 100, false, false, true, true, 12,
+                33_000_100L, 2, 0, 6, 15, 15, 19_000_000L, true, false);
+        check(dEscape.mode != SmartAutoQueueBrain.MODE_SHIELD,
+                "Getting OUR break on a SHIELD table forces immediate escape from SHIELD next match (got mode=" + dEscape.mode + ")");
+
+        // === 4. Anti-Single-Table-Lock test (30.78M bankroll, 12% Risk Cap, 12 consecutive STRIKE matches) ===
+        SmartAutoQueueBrain.resetForTest();
+        SmartAutoQueueBrain.setSeedForTest(231L);
+        int distinctMask = 0;
+        int maxRunSame = 1, curRunSame = 0, lastT = -1;
+        for (int m = 0; m < 12; m++) {
+            SmartAutoQueueBrain.recordMatchV21(0, (lastT >= 0 ? lastT : 13), true, GameMemoryProbe.BREAK_OPPONENT,
+                    false, false, false, false, false, 7, m + 1, m + 1, 30_780_000L, 30_780_000L, SmartAutoQueueBrain.MODE_SHIELD);
+            SmartAutoQueueBrain.Decision dRot = SmartAutoQueueBrain.decideV21(
+                    0, mask20kTo10m, 30_780_000L, 100, false, false, true, true, 12,
+                    30_780_000L, 1, 0, 7, m + 1, m + 1, 30_780_000L, false, false);
+            distinctMask |= (1 << dRot.tier);
+            if (dRot.tier == lastT) curRunSame++; else curRunSame = 1;
+            if (curRunSame > maxRunSame) maxRunSame = curRunSame;
+            lastT = dRot.tier;
+        }
+        int distinctCount = Integer.bitCount(distinctMask);
+        check(distinctCount >= 3, "Multi-tier rotation uses >=3 distinct profitable tables at 30.78M (actual=" + distinctCount + ")");
+        check(maxRunSame <= 2, "Never locks on 1 table >2x in a row (maxRunSame=" + maxRunSame + ")");
+
+        // === 5. effectiveConfigVersion cache-busting contract (libcrashlytics.so @ 0x2298e0) ===
+        AqTuner.resetForTest();
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.antiStreakMax = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.smartAutoQueueEnabled = true;
+        StealthConfig.save();
+        String rawCfg = "{\"tables8BallMask\":" + mask20kTo10m
+                + ",\"gameType\":0,\"tableSelection\":1,\"maximumTable8Ball\":0,\"lowerSteps8BallMin\":0,\"lowerSteps8BallMax\":0"
+                + ",\"tables9BallMask\":511,\"coinPercentage\":100,\"enabled\":true}";
+        long baseVer = 7L;
+        AqTuner.tuneAt(rawCfg, t + 100L);
+        long v1 = AqTuner.effectiveConfigVersion(baseVer);
+        AqTuner.tuneAt(rawCfg, t + 150L);
+        long v2 = AqTuner.effectiveConfigVersion(baseVer);
+        check(v1 == v2, "Unchanged JSON keeps effectiveConfigVersion stable (zero native re-parse overhead)");
+
+        // Trigger pause -> JSON flips enabled:false -> effectiveConfigVersion MUST increment!
+        StealthConfig.cooldownUntilMs = t + 600_000L;
+        StealthConfig.pauseReason = "STREAK COOL";
+        StealthConfig.save();
+        AqTuner.tuneAt(rawCfg, t + 3000L);
+        long vPaused = AqTuner.effectiveConfigVersion(baseVer);
+        check(vPaused > v2, "Pause (enabled:false) bumps effectiveConfigVersion (" + v2 + " -> " + vPaused + ")");
+
+        // Clear pause -> JSON flips back enabled:true -> effectiveConfigVersion MUST increment again!
+        AqTuner.resetCooldownAndSession();
+        AqTuner.tuneAt(rawCfg, t + 6000L);
+        long vResumed = AqTuner.effectiveConfigVersion(baseVer);
+        check(vResumed > vPaused, "Resume (enabled:true) bumps effectiveConfigVersion (" + vPaused + " -> " + vResumed + ")");
+
+        // === 6. REGULAR_MASK_8BALL locked-table exclusion (never picks M95/M28/M96/M97/M29/M716/M717) ===
+        SmartAutoQueueBrain.resetForTest();
+        SmartAutoQueueBrain.setSeedForTest(999L);
+        int lockedMask = (1 << 4) | (1 << 7) | (1 << 11) | (1 << 16) | (1 << 20) | (1 << 21) | (1 << 22);
+        long[] testBankrolls = new long[] { 100_000L, 1_500_000L, 29_899_449L, 150_000_000L, 5_000_000_000L };
+        boolean hitLocked = false;
+        for (int b = 0; b < testBankrolls.length; b++) {
+            for (int r = 0; r < 10; r++) {
+                SmartAutoQueueBrain.Decision dAll = SmartAutoQueueBrain.decideV21(
+                        0, 8388607, testBankrolls[b], 100, false, false, true, true, 12,
+                        testBankrolls[b], 0, 0, 8, (r == 0 ? 0 : r), r, testBankrolls[b], false, (r == 0));
+                if ((lockedMask & (1 << dAll.tier)) != 0) hitLocked = true;
+            }
+        }
+        check(!hitLocked, "REGULAR_MASK_8BALL never selects any of the 7 special/locked tiers (15K/150K/1.5M/15M/150M/200M/2B)");
+
+        // === 7. Strict Table Choice whitelist: unchecking 1M (bit 10 = Bet 500K) NEVER enters bit 10 ===
+        int maskNo1M = (1 << 12) | (1 << 13) | (1 << 14) | (1 << 15); // 2M (Bet 1M) .. 10M (Bet 5M)
+        boolean hitBit10 = false;
+        for (int r = 0; r < 25; r++) {
+            SmartAutoQueueBrain.Decision dNo1M = SmartAutoQueueBrain.decideV21(
+                    0, maskNo1M, 29_899_449L, 100, false, false, true, false, 12,
+                    29_899_449L, 0, 0, 8, (r == 0 ? 0 : r), r, 29_899_449L, false, (r == 0));
+            if (dNo1M.tier == 10 || (maskNo1M & (1 << dNo1M.tier)) == 0) hitBit10 = true;
+        }
+        check(!hitBit10, "Unchecking 1M (Bet 500K) strictly obeys Table Choice whitelist across Warmup/PROBE/STRIKE");
+        check(SmartAutoQueueBrain.getHudSummary(0).contains("(Bet "), "HUD summary shows both Prize and Bet: " + SmartAutoQueueBrain.getHudSummary(0));
+
+        // === 8. Cross-process Reset Break sync: :lbcore reset clears P00 winStreak & near-cap dailyMatches ===
+        AqTuner.resetForTest();
+        StealthConfig.sessionLimitEnabled = true;
+        StealthConfig.sessionMaxMatches = 9;
+        StealthConfig.dailyMatchCap = 30;
+        StealthConfig.antiStreakMax = 4;
+        StealthConfig.dailyMatches = 26;
+        StealthConfig.save();
+        // Simulate 3 wins in P00 -> winStreak=3, dailyMatches=29 (1 away from both STREAK COOL and DAILY CAP!)
+        for (int w = 0; w < 3; w++) {
+            AqTuner.recordFullOutcomeAt(0, 12, true, GameMemoryProbe.BREAK_OURS, false, false,
+                    SmartAutoQueueBrain.MODE_STRIKE, t + 100_000L + w * 20_000L);
+        }
+        check(StealthConfig.curWinStreak == 3 && StealthConfig.dailyMatches == 29,
+                "Pre-reset state: winStreak=3, dailyMatches=29");
+        // Simulate :lbcore tapping Reset Break (updates disk file ONLY, without touching P00's AqTuner.winStreak directly!)
+        StealthConfig.resetSessionAndCooldown();
+        // Bump mtime cleanly to mirror cross-process write seconds later
+        File cfgFile = StealthConfig.configFile();
+        cfgFile.setLastModified(System.currentTimeMillis() + 5000L);
+        // Simulate P00 still thinking it has old cachedMtime by winning 1 match directly in P00
+        AqTuner.recordFullOutcomeAt(0, 12, true, GameMemoryProbe.BREAK_OURS, false, false,
+                SmartAutoQueueBrain.MODE_STRIKE, t + 200_000L);
+        String afterWinJson = AqTuner.tuneAt(rawCfg, t + 200_500L);
+        check("".equals(StealthConfig.pauseReason) && afterWinJson.contains("\"enabled\":true"),
+                "Winning 1 match after cross-process Reset Break keeps enabled:true (pauseReason=" + StealthConfig.pauseReason + ")");
+        check(StealthConfig.curWinStreak == 1 && StealthConfig.dailyMatches == 1,
+                "Cross-process sync yields curWinStreak=1, dailyMatches=1 (got " + StealthConfig.curWinStreak + "/" + StealthConfig.dailyMatches + ")");
+
+        System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
+        if (fail > 0) System.exit(1);
+    }
+}
+'''
+
+with tempfile.TemporaryDirectory(prefix="v23_audit_") as td:
+    td_path = Path(td)
+    cls_dir = td_path / "cls"
+    data_dir = td_path / "data"
+    cls_dir.mkdir()
+    data_dir.mkdir()
+    harness_java = td_path / "V23ApexAudit.java"
+    harness_java.write_text(HARNESS, encoding="utf-8")
+
+    srcs = [
+        HUMANIZER,
+        DUMPER / "StealthConfig.java",
+        DUMPER / "GameMemoryProbe.java",
+        DUMPER / "AutoPlayHumanizer.java",
+        DUMPER / "SmartAutoQueueBrain.java",
+        DUMPER / "AqTuner.java",
+        harness_java,
+    ]
+    r1 = subprocess.run([
+        str(JAVAC), "-source", "8", "-target", "8",
+        "-cp", str(ANDROID_JAR),
+        "-d", str(cls_dir), *[str(s) for s in srcs]
+    ], capture_output=True, text=True)
+    if r1.returncode != 0:
+        print("JAVAC FAILED:\n", r1.stdout, r1.stderr)
+        sys.exit(r1.returncode)
+
+    r2 = subprocess.run([
+        str(JAVA), "-cp", f"{cls_dir};{ANDROID_JAR}",
+        "V23ApexAudit", str(data_dir)
+    ], capture_output=True, text=True)
+    print(r2.stdout)
+    if r2.stderr:
+        print(r2.stderr, file=sys.stderr)
+    sys.exit(r2.returncode)
