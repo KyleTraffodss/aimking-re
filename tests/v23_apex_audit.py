@@ -116,14 +116,34 @@ public class V23ApexAudit {
         check(dShield.mode == SmartAutoQueueBrain.MODE_SHIELD && dShield.tier <= 3,
                 "Opponent-break turn still cleanly enters cheap SHIELD (got " + dShield.tierLabel + ")");
 
-        // === 3. Instant SHIELD escape if we unexpectedly got OUR break on a cheap SHIELD table ===
+        // === 3. SHIELD Wait-for-Opp-Break guard (holds SHIELD up to 4 burns until opponent breaks, then STRIKE!) ===
         SmartAutoQueueBrain.recordMatchV21(0, 1, true, GameMemoryProbe.BREAK_OURS, false, false, false,
                 false, false, 6, 14, 14, 19_000_000L, 33_000_100L, SmartAutoQueueBrain.MODE_SHIELD);
-        SmartAutoQueueBrain.Decision dEscape = SmartAutoQueueBrain.decideV21(
+        SmartAutoQueueBrain.Decision dHold = SmartAutoQueueBrain.decideV21(
                 0, mask20kTo10m, 33_000_100L, 100, false, false, true, true, 12,
-                33_000_100L, 2, 0, 6, 15, 15, 19_000_000L, true, false);
-        check(dEscape.mode != SmartAutoQueueBrain.MODE_SHIELD,
-                "Getting OUR break on a SHIELD table forces immediate escape from SHIELD next match (got mode=" + dEscape.mode + ")");
+                33_000_100L, 2, 0, 6, 15, 15, 19_000_000L, false, false);
+        check(dHold.mode == SmartAutoQueueBrain.MODE_SHIELD && dHold.tier <= 3,
+                "SHIELD Wait-for-Opp-Break guard holds cheap SHIELD when we unexpectedly got OUR break (got mode=" + dHold.mode + ")");
+
+        // Once opponent finally takes their break on cheap SHIELD table, next match immediately fires STRIKE!
+        SmartAutoQueueBrain.recordMatchV21(0, 0, false, GameMemoryProbe.BREAK_OPPONENT, false, false, false,
+                false, false, 6, 15, 15, 19_000_000L, 33_000_050L, SmartAutoQueueBrain.MODE_SHIELD);
+        SmartAutoQueueBrain.Decision dStrikeAfterBurn = SmartAutoQueueBrain.decideV21(
+                0, mask20kTo10m, 33_000_050L, 100, false, false, true, true, 12,
+                33_000_050L, 0, 1, 6, 16, 16, 19_000_000L, false, false);
+        check(dStrikeAfterBurn.mode == SmartAutoQueueBrain.MODE_STRIKE,
+                "Opponent break on SHIELD immediately unlocks STRIKE on big table (got mode=" + dStrikeAfterBurn.mode + ")");
+
+        // Hard 4-burn safety valve: 4 consecutive OUR breaks in SHIELD escapes SHIELD cleanly (never infinite loop)
+        for (int b = 0; b < 4; b++) {
+            SmartAutoQueueBrain.recordMatchV21(0, 0, true, GameMemoryProbe.BREAK_OURS, false, false, false,
+                    false, false, 6, 16 + b, 16 + b, 19_000_000L, 33_000_100L, SmartAutoQueueBrain.MODE_SHIELD);
+        }
+        SmartAutoQueueBrain.Decision dEscape4 = SmartAutoQueueBrain.decideV21(
+                0, mask20kTo10m, 33_000_100L, 100, false, false, true, true, 12,
+                33_000_100L, 4, 0, 6, 20, 20, 19_000_000L, false, false);
+        check(dEscape4.mode != SmartAutoQueueBrain.MODE_SHIELD,
+                "Hard 4-burn safety valve escapes SHIELD if server gives 4 OUR breaks in a row (got mode=" + dEscape4.mode + ")");
 
         // === 4. Anti-Single-Table-Lock test (30.78M bankroll, 12% Risk Cap, 12 consecutive STRIKE matches) ===
         SmartAutoQueueBrain.resetForTest();
@@ -245,7 +265,7 @@ public class V23ApexAudit {
         StealthConfig.reload(true);
         check(StealthConfig.smartRiskPct == 0, "Risk Cap OFF (0) persists without clamping back to 2%");
 
-        SmartAutoQueueBrain.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
         SmartAutoQueueBrain.recordMatchV21(0, 0, true, GameMemoryProbe.BREAK_OPPONENT,
                 false, false, false, false, false, 10, 1, 1, 32_000_000L, 32_000_000L, SmartAutoQueueBrain.MODE_SHIELD);
         int bigMask = (1 << 15) | (1 << 17) | (1 << 18) | (1 << 19); // 10M (Bet 5M), 20M (Bet 10M), 30M (Bet 15M), 50M (Bet 25M)
@@ -271,6 +291,45 @@ public class V23ApexAudit {
                 32_000_000L, 0, 0, 10, 1, 1, 32_000_000L, false, false);
         check(dOff35.effectiveRiskPct == 35.0 && SmartAutoQueueBrain.entryFee(0, dOff35.tier) <= 11_200_000L,
                 "Risk Cap OFF (0) still respects native Coin Limit 35% (got risk=" + dOff35.effectiveRiskPct + ", tier=" + dOff35.tierLabel + ")");
+
+        // === 10. Audited Bug #1 & #2 regressions: Heatmap clears on Reset reload + GameMemoryProbe oppTurn start ===
+        SmartAutoQueueBrain.resetForTest();
+        for (int k = 0; k < 4; k++) {
+            SmartAutoQueueBrain.recordMatchV21(0, 13, false, GameMemoryProbe.BREAK_OPPONENT, true, true, false,
+                    true, false, 22, k, k, 30_000_000L, 25_000_000L, SmartAutoQueueBrain.MODE_STRIKE);
+        }
+        check(SmartAutoQueueBrain.isHourTierHot(0, 22, 13), "Pre-reset heatmap marks (hour=22, tier=13) HOT");
+        // Simulate cross-process Reset AI Brain writing empty heatmap file, then reload(true) in P00
+        File bf = new File(tmpDir, "aq_brain_s" + StealthConfig.getActiveSlot() + ".properties");
+        java.io.FileOutputStream bfOut = new java.io.FileOutputStream(bf, false);
+        bfOut.write("g8.matches=0\nhud.tier=-1\n".getBytes("UTF-8"));
+        bfOut.close();
+        SmartAutoQueueBrain.reload(true);
+        check(!SmartAutoQueueBrain.isHourTierHot(0, 22, 13), "Cross-process Reset AI Brain clears stale P00 RAM heatmap cells");
+
+        final int[] probeOppTurns = new int[] { 0 };
+        final boolean[] probeCue = new boolean[] { true };
+        GameMemoryProbe.setTestBackendForTest(new GameMemoryProbe.TestBackend() {
+            public GameMemoryProbe.MatchSnapshot sample(long nowMs) {
+                GameMemoryProbe.MatchSnapshot s = new GameMemoryProbe.MatchSnapshot();
+                s.probeAvailable = true;
+                s.inActiveGame = true;
+                s.myTurns = 1;
+                s.oppTurns = probeOppTurns[0];
+                s.cueEnabled = probeCue[0];
+                s.lastPlayerSide = GameMemoryProbe.BREAK_OURS;
+                s.turnDurationSec = 30.0;
+                s.playerRemainingSec = 25.0;
+                return s;
+            }
+        });
+        GameMemoryProbe.pollIfDue(t + 300_000L, true);
+        check(GameMemoryProbe.isMyTurnNow(), "GameMemoryProbe detects our turn when cueEnabled=true");
+        // Turn switches to opponent (oppTurns increments 0->1, cueEnabled=false, lastPlayer still points to us until opp shoots)
+        probeCue[0] = false;
+        probeOppTurns[0] = 1;
+        GameMemoryProbe.pollIfDue(t + 301_000L, true);
+        check(!GameMemoryProbe.isMyTurnNow(), "GameMemoryProbe immediately drops isMyTurnNow=false when oppTurns increments");
 
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

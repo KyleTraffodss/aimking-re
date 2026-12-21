@@ -632,12 +632,13 @@ public final class SmartAutoQueueBrain {
         st.prevTier = st.lastTier;
         st.lastTier = tier;
 
-        // 5. Update Strike meta-controller & burn counter
+        // 5. Update Strike meta-controller & SHIELD Wait-for-Opp-Break burn counter
         if (decisionMode == MODE_SHIELD) {
-            // If we unexpectedly got OUR break on a cheap SHIELD burn table, exit SHIELD immediately next match
-            if (gotBreak == GameMemoryProbe.BREAK_OURS) {
-                st.consecutiveBurns = 2;
+            if (gotBreak == GameMemoryProbe.BREAK_OPPONENT) {
+                // Opponent spent their break on our cheap SHIELD table -> clear burn count so next match fires STRIKE!
+                st.consecutiveBurns = 0;
             } else {
+                // Still waiting for opponent's break on cheap SHIELD table (bounded by max 4 burns in decideV21)
                 st.consecutiveBurns++;
             }
         } else {
@@ -778,9 +779,16 @@ public final class SmartAutoQueueBrain {
             effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.8, Math.min((double) userCoinPct, 50.0));
         }
 
-        // Choose tactical mode: Break-Preserving WR Governor + Warmup + STRIKE / SHIELD / PROBE
+        // Choose tactical mode: Break-Preserving WR Governor + Warmup + SHIELD Wait-for-Opp-Break + STRIKE / PROBE
         int mode;
+        double pAfterOpp = clamp(st.altAfterOppA / (st.altAfterOppA + st.altAfterOppB), 0.03, 0.97);
+        int refBreak = (st.provisionalBreak != GameMemoryProbe.BREAK_UNKNOWN)
+                ? st.provisionalBreak : st.lastBreak;
         boolean strongOurBreak = breakTrickOn && pMyBreak >= 0.62;
+        boolean waitForOppBreakInShield = breakTrickOn
+                && pAfterOpp >= 0.62
+                && st.consecutiveBurns < 4
+                && (pMyBreak <= 0.38 || (refBreak == GameMemoryProbe.BREAK_OURS && pMyBreak <= 0.48));
         boolean wrGovernorTriggered = wrGovOn
                 && !strongOurBreak
                 && st.consecutiveBurns < 1
@@ -795,7 +803,8 @@ public final class SmartAutoQueueBrain {
             if (!riskCapOff) {
                 effectiveRiskPct = Math.min(effectiveRiskPct * 0.35, 4.0);
             }
-        } else if (breakTrickOn && pMyBreak <= 0.38 && st.consecutiveBurns < 2) {
+        } else if (waitForOppBreakInShield) {
+            // Wait cheaply on SHIELD (100..5K) until opponent spends their break (max 4 burns safety cap)
             mode = MODE_SHIELD;
         } else if (strongOurBreak || (!breakTrickOn && pMyBreak >= 0.45)) {
             mode = MODE_STRIKE;
@@ -1109,6 +1118,10 @@ public final class SmartAutoQueueBrain {
         }
         BufferedReader br = null;
         try {
+            // Clear sparse heatmaps before loading so cross-process Reset AI Brain (which omits empty g8.hm=)
+            // never leaves stale pre-reset cheater cells behind in P00 RAM!
+            clearHeatmap(STATE_8BALL);
+            clearHeatmap(STATE_9BALL);
             br = new BufferedReader(new FileReader(f));
             String line;
             while ((line = br.readLine()) != null) {
@@ -1293,6 +1306,15 @@ public final class SmartAutoQueueBrain {
         int n = Math.min(dst.length, parts.length);
         for (int i = 0; i < n; i++) {
             dst[i] = Math.max(0, Integer.parseInt(parts[i].trim()));
+        }
+    }
+
+    private static void clearHeatmap(ModeState st) {
+        for (int h = 0; h < 24; h++) {
+            for (int t = 0; t < st.numTiers; t++) {
+                st.hrTierPlays[h][t] = 0;
+                st.hrTierCheats[h][t] = 0;
+            }
         }
     }
 

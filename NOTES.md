@@ -1,6 +1,7 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
 > **Harness / Model Handoff Rule:** Read this file at the start of any session and append a dated entry after every code, build, or device change. Keep entries factual, concise, and grounded in verified binary/test output.
+> **Permanent Git Commit Rule (User-Approved):** ALWAYS `git commit` and `git push origin main` after every verified code, test, build, or documentation change, and update the corresponding GitHub Release APK (`gh release upload <tag> <apk> --clobber`) whenever an APK is rebuilt.
 
 ---
 
@@ -11,7 +12,7 @@
 - **Latest Build & Release:** `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `aimking.keystore` pass `android` alias `aimking`).
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `546` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `552` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -34,6 +35,7 @@
 9. **ALWAYS preserve `AqTuner.effectiveConfigVersion(J)J` in `classes.dex` (`com/engine/e/OoOOoOooo.liIllLL`)**: ARM64 disassembly (`0x2298cc..0x229900`) proved `libcrashlytics.so` SKIPS JSON re-parsing whenever `configVersion == [x20+0x2ef0]`. Without bumping `configVersion` when `AqTuner.tune()` changes `tables8BallMask` or `"enabled":false`, native repeats the same table forever and ignores pause flags until manual toggle/reset.
 10. **ALWAYS sync cross-process `:lbcore` ↔ `P00` state before mutating/saving in `P00`**: UI actions (`Reset Break`, `Reset AI Brain`, slot switch, Stealth toggles) write to disk from `:lbcore`, while `AqTuner.recordFullOutcomeAt()` and `tuneAt()` execute in `P00`. Always call `StealthConfig.reloadIfDiskChanged(nowMs)` + `SmartAutoQueueBrain.reloadIfDiskChanged(nowMs)` and sync `AqTuner.winStreak` / `lossStreak` from `StealthConfig.curWinStreak` / `curLossStreak` before any `P00` state mutation or save.
 11. **ALWAYS filter 8-Ball `allowedMask` with `SmartAutoQueueBrain.REGULAR_MASK_8BALL` (`0x000EF56F`)**: excludes the 7 special/Pro/Event tiers (`bit 4 M95/15K`, `bit 7 M28/150K`, `bit 11 M96/1.5M`, `bit 16 M97/15M`, `bit 20 M29/150M`, `bit 21 M716/200M`, `bit 22 M717/2B`) unless the user explicitly checks solely special tables.
+12. **ALWAYS commit & push every verified change (`origin/main`) and update GitHub Release APK (`--clobber`)**: permanent user-approved workflow across all models/harnesses so project history never drifts.
 
 ---
 
@@ -60,6 +62,17 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-21` — `v23-apex` upgrade (`SHIELD Wait-for-Opp-Break Guard` + full codebase audit fixes + permanent Git commit rule)
+- **Full 7-module Java audit findings fixed:**
+  1. `SmartAutoQueueBrain.reloadAt()` did not clear `hrTierPlays`/`hrTierCheats` before parsing, allowing stale pre-reset cheater heatmap cells to survive cross-process `Reset AI Brain` (observed live in `aq_brain_s2.properties`). Fixed via `clearHeatmap()` before reload.
+  2. `GameMemoryProbe.pollIfDue()` updated `maxOppTurns` before evaluating `snap.oppTurns > maxOppTurns` (tautologically `false`), keeping `curIsMyTurn = true` at opponent turn start until opponent shot. Fixed by capturing `prevMaxOppTurns` beforehand.
+  3. `AqTuner.tuneAt()` armed `lobbyLockAtMs` even when raw native JSON had `"enabled":false`, risking false `slowQueue` inflation while AutoQueue was toggled OFF. Guarded with `!cfg.contains("\"enabled\":false")`.
+- **Feature added:**
+  - `SmartAutoQueueBrain.java`: implemented **SHIELD Wait-for-Opp-Break Guard** (`pAfterOpp >= 0.62`, holds cheap `SHIELD` up to max `4` consecutive burns when we unexpectedly get OUR break on `100..5K`, immediately resets `consecutiveBurns = 0` and fires big-table `STRIKE` the moment opponent takes their break on `SHIELD`, and auto-escapes at `4` burns so it can never loop forever).
+  - `AGENTS.md`, `GEMINI.md`, `NOTES.md`: enshrined permanent mandatory `git commit` + `git push origin main` + Release APK upload rule.
+  - `tests/v23_apex_audit.py`: added regression tests for SHIELD wait-for-opp-break / 4-burn escape, heatmap reset reload, and `GameMemoryProbe` opponent-turn transition (`552` total checks).
+- **Verification:** `python tests/run_all_audits.py` passed `552/552` (`41` v23 + `438` v22 + `25` v21 + `48` v20; `8.261 us/tick`; Monte Carlo `20/20` profitable, `0/20` ruined, avg `17.28M`); `python build_v23.py` built & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); `adb install -r AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` on `Y5JRRKIRSSEYRKMV`).
 
 ### `2026-12-21` — `v23-apex` feature (`Risk Cap: 50%` & `Risk Cap: OFF`)
 - **Changed:**

@@ -675,7 +675,7 @@ public final class AqTuner {
                     pinnedGameType = gameType;
                     pinnedMask = origMask;
                     pinnedAtMs = nowMs;
-                    if (!inMatch) {
+                    if (!inMatch && !cfg.contains("\"enabled\":false")) {
                         lobbyLockAtMs = nowMs;
                     }
                 }

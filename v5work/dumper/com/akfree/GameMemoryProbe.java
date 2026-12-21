@@ -312,6 +312,7 @@ public final class GameMemoryProbe {
             lastPlayerWins = snap.playerWins;
             lastOpponentWins = snap.opponentWins;
 
+            int prevMaxOppTurns = maxOppTurns;
             if (snap.myTurns > maxMyTurns) maxMyTurns = snap.myTurns;
             if (snap.oppTurns > maxOppTurns) maxOppTurns = snap.oppTurns;
             if (snap.shotId > maxShotId) maxShotId = snap.shotId;
@@ -333,8 +334,9 @@ public final class GameMemoryProbe {
             }
 
             // Determine active turn side & track exact turn-start clock + opponent shot cadence
+            boolean oppTurnJustIncremented = (!snap.cueEnabled && snap.oppTurns > prevMaxOppTurns);
             boolean nowMyTurn = snap.cueEnabled
-                    || (snap.lastPlayerSide == BREAK_OURS && snap.myTurns > 0 && !(!snap.cueEnabled && snap.oppTurns > maxOppTurns));
+                    || (snap.lastPlayerSide == BREAK_OURS && snap.myTurns > 0 && !oppTurnJustIncremented);
             if (snap.lastPlayerSide == BREAK_OPPONENT && !snap.cueEnabled) {
                 nowMyTurn = false;
             }
