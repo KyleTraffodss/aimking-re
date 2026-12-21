@@ -37,6 +37,11 @@ public final class SmartAutoQueueBrain {
 
     public static final int NUM_8BALL = 23;
     public static final int NUM_9BALL = 9;
+    // Verified from libcrashlytics.so @ 0x585cc8: 16 standard unlocked 8-Ball tiers (M1..M17).
+    // Excludes the 7 special/Pro/Event tiers (bit 4 M95/15K, bit 7 M28/150K, bit 11 M96/1.5M,
+    // bit 16 M97/15M, bit 20 M29/150M, bit 21 M716/200M, bit 22 M717/2B) that trigger
+    // "Selected tables are not unlocked for this account" when selected on standard accounts.
+    public static final int REGULAR_MASK_8BALL = 0x000EF56F;
     public static final int SAFE_MASK_8BALL = 63; // bits 0..5 (100..20K)
     public static final int CHEAP_BURN_MASK_8BALL = 15; // bits 0..3 (100, 200, 1K, 5K -> fees 50..2.5K)
     public static final int CHEAP_BURN_MASK_9BALL = 3;  // bits 0..1 (100, 500)
@@ -413,10 +418,27 @@ public final class SmartAutoQueueBrain {
         }
         String modeTag = (hudMode == MODE_STRIKE) ? "STRIKE"
                 : ((hudMode == MODE_SHIELD) ? "SHIELD" : "PROBE");
-        return modeTag + " -> " + tierLabel(gt, hudTier)
+        String tblTag = tierLabel(gt, hudTier);
+        if (gt == GAME_8BALL) {
+            tblTag = tblTag + " (Bet " + formatFeeShort(entryFee(gt, hudTier)) + ")";
+        }
+        return modeTag + " -> " + tblTag
                 + "  |  Brk: " + Math.round(hudPBreak * 100.0) + "%"
                 + "  |  Alt: " + altPct + "%"
                 + "  |  Den: " + denials;
+    }
+
+    private static String formatFeeShort(long fee) {
+        if (fee >= 1_000_000_000L) {
+            return (fee % 1_000_000_000L == 0L) ? ((fee / 1_000_000_000L) + "B") : String.format("%.1fB", fee / 1e9);
+        }
+        if (fee >= 1_000_000L) {
+            return (fee % 1_000_000L == 0L) ? ((fee / 1_000_000L) + "M") : String.format("%.1fM", fee / 1e6);
+        }
+        if (fee >= 1_000L) {
+            return (fee % 1_000L == 0L) ? ((fee / 1_000L) + "K") : String.format("%.1fK", fee / 1e3);
+        }
+        return String.valueOf(fee);
     }
 
     /** Returns live UEBA Stealth Heat + Shadow-Pool Canary + 20G WR line for Stealth tab. */
@@ -698,9 +720,16 @@ public final class SmartAutoQueueBrain {
 
         int allowedMask = userMask & fullMask;
         if (allowedMask == 0) allowedMask = fullMask;
+        if (gameType == GAME_8BALL) {
+            // Filter out 7 special/locked tiers (15K, 150K, 1.5M, 15M, 150M, 200M, 2B) unless user ONLY checked special tiers
+            int regularAllowed = allowedMask & REGULAR_MASK_8BALL;
+            if (regularAllowed != 0) {
+                allowedMask = regularAllowed;
+            }
+        }
         if (safeLowMid && gameType == GAME_8BALL) {
-            int clamped = allowedMask & SAFE_MASK_8BALL;
-            allowedMask = (clamped != 0) ? clamped : SAFE_MASK_8BALL;
+            int clamped = allowedMask & (SAFE_MASK_8BALL & REGULAR_MASK_8BALL);
+            allowedMask = (clamped != 0) ? clamped : (SAFE_MASK_8BALL & REGULAR_MASK_8BALL);
         }
         if (userCoinPct <= 0 || userCoinPct > 100) userCoinPct = 100;
         if (baseRiskPct < 2) baseRiskPct = 6;
@@ -1007,6 +1036,22 @@ public final class SmartAutoQueueBrain {
     /** Cross-process mtime-cached reload so :lbcore UI stays in sync with 8BP process. */
     public static synchronized boolean reload(boolean force) {
         return reloadAt(force, System.currentTimeMillis());
+    }
+
+    /** Unthrottled single-stat mtime check: reads disk ONLY if another process (:lbcore) modified the file. */
+    public static synchronized boolean reloadIfDiskChanged(long now) {
+        int curSlot = StealthConfig.getActiveSlot();
+        if (!loaded || curSlot != loadedSlot) {
+            return reloadAt(true, now);
+        }
+        File f = brainFile();
+        if (!f.exists() && curSlot == 1) {
+            File legacy = legacyBrainFile();
+            if (legacy.exists()) f = legacy;
+        }
+        if (!f.exists()) return false;
+        if (f.lastModified() == cachedMtime) return false;
+        return reloadAt(true, now);
     }
 
     /** Clock-injectable cross-process mtime-cached reload; returns true if disk file changed. */

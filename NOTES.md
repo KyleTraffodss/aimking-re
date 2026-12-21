@@ -58,12 +58,23 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-21` — `v23-apex` fix (`REGULAR_MASK_8BALL` locked-table filter, cross-process `Reset Break` sync, HUD Prize+Bet)
+- **Root causes verified:**
+  1. `libcrashlytics.so @ 0x585cc8` has 7 special/Pro/Event 8-Ball tiers (`bit 4 M95/15K`, `bit 7 M28/150K`, `bit 11 M96/1.5M`, `bit 16 M97/15M`, `bit 20 M29/150M`, `bit 21 M716/200M`, `bit 22 M717/2B`). Selecting any of these (especially `bit 11 M96/1.5M` during Warmup on 30M bankroll) triggered `"Autoqueue Already stopped. Selected tables are not unlocked for this account."`.
+  2. AimKing `Table Choice` buttons show **Prize Pool**, not Bet (`Bet = Prize / 2`): button `500K` (bit 9) is Bet `250K`, while button `1M` (bit 10) is Bet `500K`.
+  3. Cross-process desync between `:lbcore` (`InGameStealthUi` `Reset Break` / `Reset AI Brain`) and `P00` (`AqTuner.winStreak` / `lossStreak` / `SmartAutoQueueBrain` RAM state) plus `dailyMatches >= dailyMatchCap - 2` not resetting on `Reset Break` could immediately trigger `STREAK COOL` / `DAILY CAP` / `SHADOW POOL` (`"enabled":false`) right after a win.
+- **Changed:**
+  - `SmartAutoQueueBrain.java`: added `REGULAR_MASK_8BALL = 0x000EF56F` filter in `decideV21()` (fallback only if user checks solely special tables), added `reloadIfDiskChanged(long)`, and updated `getHudSummary()` to display both Prize and Bet (e.g. `STRIKE -> 2M (Bet 1M)`).
+  - `StealthConfig.java`: added `reloadIfDiskChanged(long)` and updated `resetSessionAndCooldown()` to clear `dailyMatches` when within 2 matches of `dailyMatchCap` and reset `dayStartCoins` when >=80% of `dailyProfitCapCoins`.
+  - `AqTuner.java`: called `StealthConfig.reloadIfDiskChanged` + `SmartAutoQueueBrain.reloadIfDiskChanged` at the top of `recordFullOutcomeAt()`, synced `winStreak`/`lossStreak` from `StealthConfig.curWinStreak`/`curLossStreak` on every reload, and applied `REGULAR_MASK_8BALL` in legacy safe mode.
+- **Verification:** `540/540` offline checks (`29` v23 + `438` v22 + `25` v21 + `48` v20; `4.545 us/tick`; Monte Carlo `20/20` profitable, `0/20` ruined, avg `19.09M`); rebuilt & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, `zipalign` + `apksigner verify` exit `0`). Not yet installed on device (phone unplugged).
+
 ### `2026-12-21` — `v23-apex` critical fix (`effectiveConfigVersion` native cache-buster)
 - **Root cause proven via ARM64 disassembly (`libcrashlytics.so @ 0x2298cc..0x229900`):** `NJchetoAutoQueueEngine::tick` compares `arg2` (`long configVersion` = `p1` from `OoOOoOooo.liIllLL`) against `[x20 + 0x2ef0]` and branches to `0x229954` (skipping `bl 0x228944` JSON parsing!) whenever `configVersion` is unchanged. Because `p1` only incremented when the user tapped AimKing's native UI, every dynamic table switch (`STRIKE <-> SHIELD`, multi-tier rotation) and every stealth pause (`"enabled":false` for `STREAK COOL` / `SHADOW POOL`) from `AqTuner.tune()` was ignored by native until manual reset — explaining repeated 8x `200`, 5x `5M`, and 3x `1M` streaks!
 - **Changed:**
   - `AqTuner.java`: added `trackEmitted()` (`emittedCfgEpoch++` only when emitted JSON changes) + `effectiveConfigVersion(long baseVersion)`.
   - `build_v23.py`: patched `com/engine/e/OoOOoOooo.smali` inside `classes.dex` to pass `AqTuner.effectiveConfigVersion(p1)` into `nativeAutoQueueTick` (`v2, v3`) and asserted `effectiveConfigVersion` in `classes.dex`.
-- **Verification:** `534/534` offline checks (`23` v23 including cache-busting contract tests + `438` v22 + `25` v21 + `48` v20; `4.747 us/tick`); rebuilt & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, `zipalign` + `apksigner verify` exit `0`). Not yet installed on phone (user actively playing).
+- **Verification:** `534/534` offline checks (`23` v23 including cache-busting contract tests + `438` v22 + `25` v21 + `48` v20; `4.747 us/tick`); rebuilt & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, `zipalign` + `apksigner verify` exit `0`), installed on `Y5JRRKIRSSEYRKMV` at `2026-12-21 08:08:23` (`Success`, exit `0`).
 
 ### `2026-12-21` — `v23-apex` fix (`Multi-Tier Rotation & SlowQueue Guard`)
 - **Root cause observed on OPPO CPH2637 (`aq_brain_s2.properties`):**

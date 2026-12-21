@@ -233,6 +233,26 @@ public final class StealthConfig {
         reload(force, System.currentTimeMillis());
     }
 
+    /** Unthrottled single-stat mtime check: reloads immediately ONLY if another process (:lbcore) modified the file. */
+    public static synchronized boolean reloadIfDiskChanged(long now) {
+        syncActiveSlotFromVault(true, now);
+        File f = configFile();
+        if (!f.exists() && activeSlot == 1) {
+            File legacy = legacyConfigFile();
+            if (legacy.exists()) f = legacy;
+        }
+        if (!f.exists()) {
+            rolloverDayIfNeeded(now);
+            return false;
+        }
+        if (cachedMtime != -1L && f.lastModified() == cachedMtime) {
+            rolloverDayIfNeeded(now);
+            return false;
+        }
+        reload(true, now);
+        return true;
+    }
+
     /** Reloads from disk only if file mtime changed (stat throttled to once per 2.5s unless forced). */
     public static synchronized void reload(boolean force, long now) {
         syncActiveSlotFromVault(force, now);
@@ -435,11 +455,11 @@ public final class StealthConfig {
         if (lastCoins > 0L) {
             sessionPeakCoins = lastCoins;
         }
-        if (dailyMatchCap > 0 && dailyMatches >= dailyMatchCap) {
+        if (dailyMatchCap > 0 && dailyMatches >= Math.max(1, dailyMatchCap - 2)) {
             dailyMatches = 0;
         }
         if (dailyProfitCapCoins > 0L && dayStartCoins > 0L && lastCoins > 0L
-                && (lastCoins - dayStartCoins) >= dailyProfitCapCoins) {
+                && (lastCoins - dayStartCoins) * 5L >= dailyProfitCapCoins * 4L) {
             dayStartCoins = lastCoins;
         }
         save();

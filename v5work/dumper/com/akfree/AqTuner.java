@@ -335,8 +335,12 @@ public final class AqTuner {
             int decisionMode,
             long nowMs) {
         ensureLoaded();
-        StealthConfig.reload(false, nowMs);
+        // Pull any cross-process Reset Break / Reset AI Brain / UI toggle from :lbcore immediately before recording!
+        StealthConfig.reloadIfDiskChanged(nowMs);
+        SmartAutoQueueBrain.reloadIfDiskChanged(nowMs);
         StealthConfig.rolloverDayIfNeeded(nowMs);
+        winStreak = StealthConfig.curWinStreak;
+        lossStreak = StealthConfig.curLossStreak;
 
         if (won) {
             winStreak++;
@@ -506,6 +510,9 @@ public final class AqTuner {
 
     private static synchronized boolean isPausedForStealth(long nowMs) {
         StealthConfig.reload(false, nowMs);
+        // Keep P00 streak counters in sync with :lbcore Reset Break / slot switches
+        winStreak = StealthConfig.curWinStreak;
+        lossStreak = StealthConfig.curLossStreak;
         if (StealthConfig.isDailyCapReached(nowMs)) {
             StealthConfig.pauseReason = "DAILY CAP";
             return true;
@@ -718,8 +725,8 @@ public final class AqTuner {
             }
 
             int origMask = extractJsonInt(cfg, PAT_8BALL_MASK, -1);
-            int capMask = hotHour ? ULTRA_SAFE_MASK : SAFE_MASK_8BALL;
-            int defaultMask = hotHour ? ULTRA_SAFE_MASK : 31;
+            int capMask = (hotHour ? ULTRA_SAFE_MASK : SAFE_MASK_8BALL) & SmartAutoQueueBrain.REGULAR_MASK_8BALL;
+            int defaultMask = (hotHour ? ULTRA_SAFE_MASK : 31) & SmartAutoQueueBrain.REGULAR_MASK_8BALL;
             int candidateMask;
             if (origMask == -1 || origMask == 8388607) {
                 candidateMask = defaultMask;
