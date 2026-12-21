@@ -46,6 +46,48 @@ Local/offline reverse-engineering, physics calibration, dynamic native AutoPlay 
    - **Table Choice:** check mid-to-high direct-pot tables matching your bankroll (e.g. `20K`–`10M` or `20M`; avoid `50M` Berlin unless bankroll is large and you accept bank-8-ball risk).
    - **Stealth tab:** `Smart AI: ON`, `BrkTrick: ON`, `Burn: 100-5K`, `Risk Cap: 12%`, `Human AP: ON`, `WR Gov: ON`, `PoolGrd: ON`, `Warmup: ON`, `Stop-Loss: 25%`, `Anti-Stk: 4W`, `Tilt: ON`, `CheatHr: ON`, `Sess: 9 gms`, `Break: 15-30m`, `Daily: 30`.
    - For your main account (`Acc 1`), enable `Stable ID: ON` and tap **`Use Real ID`** once.
+5. **Important `Table Choice` Note:** AimKing's `Table Choice` checkboxes display **Prize Pool**, not entry fee (`Bet = Prize / 2`): e.g. `500K` = Bet `250K`, `1M` = Bet `500K`, `2M` = Bet `1M`, `5M` = Bet `2.5M`, `10M` = Bet `5M`. The Stealth HUD shows both (`STRIKE -> 2M (Bet 1M)`).
+
+---
+
+## Stealth Tab Complete Reference
+
+All Stealth settings and counters are isolated per Account Vault slot (`Acc 1`–`Acc 3`). Active cooldown timers (`BREAK`, `TILT BREAK`, `SHADOW POOL`, `STOP-LOSS`, `STREAK COOL`) persist via wall-clock timestamps on disk, so **they continue counting down even if you close AimKing and 8BP**. Whenever any pause is active, the sidebar tab turns amber (`Stealth !`) and auto-refreshes when reopened.
+
+### 1. Status & Quick Actions (`STEALTH PRO`)
+- **Status Badge (`READY` / pause reason):** Shows `READY` when AutoQueue is allowed, or the active pause reason + live countdown.
+- **`Cap <=20K: ON/OFF`:** Hard-caps 8-Ball selection to `100..20K` prize tables.
+- **`Reset Break`:** Immediately clears any active cooldown (`BREAK`, `TILT BREAK`, `SHADOW POOL`, `STOP-LOSS`, `STREAK COOL`), resets win/loss streaks, clears the Shadow-Pool canary, and resets near-cap daily counters.
+
+### 2. Apex AI & Human Stealth (`v23`)
+- **`Smart AI: ON/OFF`:** Enables the adaptive EV/Kelly AutoQueue engine. Uses your checked `Table Choice` buttons as a strict whitelist and automatically excludes the 7 special/locked 8-Ball tiers (`15K`, `150K`, `1.5M`, `15M`, `150M`, `200M`, `2B`) unless you only check special tiers.
+- **`BrkTrick: ON/OFF`:** Break-cycle steering. Plays high-EV tables (`STRIKE`) when `P(My Break)` is high (`>= 62%`), and drops to `SHIELD` when opponent's break is expected (`<= 38%`). Includes the **Wait-for-Opp-Break Guard** (holds `SHIELD` up to 4 burns until the opponent actually takes their break, then immediately fires `STRIKE`).
+- **`Burn: 100-5K / Mask`:** In `SHIELD` mode, `100-5K` burns opponent break turns cheaply on `100..5K` tables; `Mask` restricts `SHIELD` to the cheapest table checked in `Table Choice`.
+- **`WR Gov: ON/OFF`:** Break-Preserving Win-Rate Governor — cools high UEBA `Heat` / `20G WR` by shifting non-break turns into `SHIELD` without wasting strong our-break turns.
+- **`PoolGrd: ON/OFF`:** Shadow-Pool Canary — monitors recent 1-turn opponent denials, fast losses, and slow queues (`22–65s`); pauses 45m (`SHADOW POOL`) if score `>= 75%`. Turning `PoolGrd: OFF` immediately clears an active `SHADOW POOL` pause.
+- **`Warmup: ON/OFF`:** Starts Match #1 of a fresh session in cautious `PROBE` mode (`<= 4%` risk, bypassed if `Risk Cap: OFF`).
+- **`Human AP: ON/OFF`:** Clock-aware analytical think pauses (`0.55–4.5s`), `MIRROR HUMAN` cadence matching, `COUNTER-BOT` fast clear (`< 1.65s/shot` opponents), and `<= 9.5s` `CLUTCH` anti-timeout release.
+- **`AutoSpin: AUTO/LOCK`:** Dynamically adjusts native `Random Spin %` and `Fast Mode` based on remaining shot clock and opponent profile, restoring your exact baseline after every turn/match.
+- **`3D Overlay: ON/OFF`:** Toggles the opt-in GLES 3.00 trajectory overlay (takes effect next match).
+- **`Risk Cap: 6% / 12% / 20% / 35% / 50% / OFF`:** Caps max entry fee as a percentage of your coin balance (scaled dynamically by Smooth Kelly). Setting **`OFF`** disables Smart Kelly / Warmup / PROBE fee caps so AutoQueue obeys AimKing's native `Coin Limit %` and `Table Choice` directly.
+- **`Reset AI Brain`:** Clears learned break-cycle priors, per-tier EV, UEBA windows, and the `24×23` cheater heatmap for the active slot.
+
+### 3. Account Vault & Coherent ID
+- **`Acc 1` / `Acc 2` / `Acc 3`:** Switches between 3 isolated account slots (separate Stealth settings, AI brain, stats, and device ID).
+- **`Stable ID: ON/OFF`:** Keeps a persistent device fingerprint per slot instead of randomizing every launch.
+- **`Use Real ID`:** Binds the active slot to your physical phone's real device identity.
+- **`Rotate ID`:** Generates a new coherent `{model, board, codename, brand}` profile for the active slot (only use when switching to a different 8BP account, never mid-session on the same account).
+
+### 4. Session, Break & Bankroll Guards
+- **`Sess: OFF / 6 / 9 / 12 gms` & `Break: OFF / 10-20m / 15-30m / 20-40m`:** Automatically pauses for a randomized break after `N` matches in a session.
+- **`Daily: OFF / 20 / 30 / 50`:** Hard daily match cap (pauses `DAILY CAP` until midnight rollover or `Reset Break`).
+- **`Profit Cap: OFF / 50K / 200K / 500K / 1M / 5M`:** Stops AutoQueue once daily net profit reaches the target (`PROFIT CAP`).
+- **`Stop-Loss: OFF / 15% / 25% / 40%`:** Pauses (`STOP-LOSS`, 20–35m) if coins drop by the chosen percentage from session peak (evaluated pre-escrow, with Legendary Cue cashback losses properly tracked). Setting `OFF` clears an active `STOP-LOSS` pause.
+
+### 5. Anti-Streak & Cheater Shield
+- **`Anti-Stk: OFF / 3W / 4W / 5W / 6W`:** Pauses (`STREAK COOL`, 8–15m) after `N` consecutive wins. Setting `OFF` clears an active `STREAK COOL` pause.
+- **`Tilt: ON/OFF`:** Pauses (`TILT BREAK`, 25–40m) after **2 consecutive losses in `STRIKE` or `PROBE` mode** (regardless of table prize size, e.g. `100K`, `200K`, `1M`, or `10M`). Deliberate cheap losses in `SHIELD` mode do **not** count toward `Tilt`. Setting `Tilt: OFF` immediately clears an active `TILT BREAK` pause.
+- **`CheatHr: ON/OFF`:** Caps 8-Ball entry fee `<= 250K` (`500K` prize) during hours locally flagged as cheater-dense.
 
 ---
 
