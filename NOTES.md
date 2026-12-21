@@ -39,6 +39,7 @@
 12. **ALWAYS commit & push every verified change (`origin/main`) and update GitHub Release APK (`--clobber`)**: permanent user-approved workflow across all models/harnesses so project history never drifts.
 13. **ALWAYS isolate each test scenario's storage directory in `tests/`**: pass a dedicated sub-directory to `StealthConfig.setBaseDirForTest(subDir)` and call `SmartAutoQueueBrain.resetBrain()` for every new scenario so persisted `.properties` files never leak `totalWins`/`dayStartCoins`/`altAfterOpp` across tests.
 14. **ALWAYS distinguish escrow, Legendary Cue cashback (`< 1.45x` fee), and real WIN payout (`>= 1.45x` fee) in `AqTuner.observeTickAt()`**: never classify a partial coin refund after a loss as a WIN, never evaluate `STOP-LOSS` against post-escrow balance on fallback loss detection, and exclude valid table entry fees (`identifyTierFromFee >= 0`) from the `>5x`/`<0.2x` account-switch detector.
+15. **ALWAYS enforce the Post-Match Outcome Barrier during loss-grace transitions (`AqTuner.tuneAt()`)**: whenever `inMatch` is true and `GameMemoryProbe` reports match end (`didOpponentWinCounterIncrement()` or `vanishedAt > 0L` within `<= 15s`), hold native AutoQueue with `"enabled":false` inside `if (inMatch)` (zero overhead while `!inMatch`) until `recordFullOutcomeAt()` records the match and updates quarantine/mask — preventing native from re-entering a stale or just-quarantined table during `LOBBY_LOSS_GRACE_MS`.
 
 ---
 
