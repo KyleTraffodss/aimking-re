@@ -48,7 +48,7 @@ public final class InGameStealthUi {
     private static final long[] PROFIT_CAPS = new long[] { 0L, 50_000L, 200_000L, 500_000L, 1_000_000L, 5_000_000L };
     private static final int[] STOP_LOSS_PCTS = new int[] { 0, 15, 25, 40 };
     private static final int[] ANTI_STREAK_CAPS = new int[] { 0, 3, 4, 5, 6 };
-    private static final int[] RISK_CAPS = new int[] { 6, 12, 20, 35 };
+    private static final int[] RISK_CAPS = new int[] { 6, 12, 20, 35, 50, 0 };
 
     // Palette matched to AimKing's dark/gold in-game AutoQueue panel
     private static final int COL_PANEL_BG = 0xFF0E131B;
@@ -937,8 +937,10 @@ public final class InGameStealthUi {
                 btnOverlay3d.setText("3D Overlay: " + (ovOn ? "ON" : "OFF"));
                 stylePill(ctx, btnOverlay3d, ovOn);
 
-                btnRiskCap.setText("Risk Cap: " + StealthConfig.smartRiskPct + "%");
-                stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled);
+                btnRiskCap.setText(StealthConfig.smartRiskPct > 0
+                        ? ("Risk Cap: " + StealthConfig.smartRiskPct + "%")
+                        : "Risk Cap: OFF");
+                stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled && StealthConfig.smartRiskPct > 0);
 
                 tvIdentity.setText(callHumanizerSummary(ctx));
                 int activeSlot = callHumanizerActiveSlot(ctx);

@@ -234,6 +234,44 @@ public class V23ApexAudit {
         check(StealthConfig.curWinStreak == 1 && StealthConfig.dailyMatches == 1,
                 "Cross-process sync yields curWinStreak=1, dailyMatches=1 (got " + StealthConfig.curWinStreak + "/" + StealthConfig.dailyMatches + ")");
 
+        // === 9. Risk Cap 50% and Risk Cap OFF (0) contract & persistence ===
+        StealthConfig.smartRiskPct = 50;
+        StealthConfig.save();
+        StealthConfig.reload(true);
+        check(StealthConfig.smartRiskPct == 50, "Risk Cap 50% persists across StealthConfig reload");
+
+        StealthConfig.smartRiskPct = 0;
+        StealthConfig.save();
+        StealthConfig.reload(true);
+        check(StealthConfig.smartRiskPct == 0, "Risk Cap OFF (0) persists without clamping back to 2%");
+
+        SmartAutoQueueBrain.resetForTest();
+        SmartAutoQueueBrain.recordMatchV21(0, 0, true, GameMemoryProbe.BREAK_OPPONENT,
+                false, false, false, false, false, 10, 1, 1, 32_000_000L, 32_000_000L, SmartAutoQueueBrain.MODE_SHIELD);
+        int bigMask = (1 << 15) | (1 << 17) | (1 << 18) | (1 << 19); // 10M (Bet 5M), 20M (Bet 10M), 30M (Bet 15M), 50M (Bet 25M)
+        // At 32M coins with Risk Cap 50% -> feeLimit = 16M -> can unlock 30M prize (Bet 15M), never 50M prize (Bet 25M)
+        SmartAutoQueueBrain.Decision d50 = SmartAutoQueueBrain.decideV21(
+                0, bigMask, 32_000_000L, 100, false, false, true, true, 50,
+                32_000_000L, 0, 0, 10, 1, 1, 32_000_000L, false, false);
+        check(d50.effectiveRiskPct >= 49.0 && d50.effectiveRiskPct <= 50.0,
+                "Risk Cap 50% reaches full 50% (not silently capped at 40%), got " + d50.effectiveRiskPct);
+        check(SmartAutoQueueBrain.entryFee(0, d50.tier) <= 16_000_000L,
+                "Risk Cap 50% on 32M stays <= 16M fee (got " + d50.tierLabel + ")");
+
+        // At 32M coins with Risk Cap OFF (0) & Coin Limit 100% -> effectiveRiskPct=100% -> 50M prize (Bet 25M) is eligible!
+        SmartAutoQueueBrain.Decision dOff = SmartAutoQueueBrain.decideV21(
+                0, (1 << 19), 32_000_000L, 100, false, false, true, true, 0,
+                32_000_000L, 0, 0, 10, 0, 0, 32_000_000L, true, true);
+        check(dOff.effectiveRiskPct == 100.0 && dOff.tier == 19,
+                "Risk Cap OFF (0) obeys userCoinPct=100% directly even during Warmup/WRGov (got risk=" + dOff.effectiveRiskPct + ", tier=" + dOff.tierLabel + ")");
+
+        // Risk Cap OFF (0) still obeys AimKing's native Coin Limit % (e.g. userCoinPct=35% -> feeLimit=11.2M -> 20M prize / Bet 10M)
+        SmartAutoQueueBrain.Decision dOff35 = SmartAutoQueueBrain.decideV21(
+                0, bigMask, 32_000_000L, 35, false, false, true, true, 0,
+                32_000_000L, 0, 0, 10, 1, 1, 32_000_000L, false, false);
+        check(dOff35.effectiveRiskPct == 35.0 && SmartAutoQueueBrain.entryFee(0, dOff35.tier) <= 11_200_000L,
+                "Risk Cap OFF (0) still respects native Coin Limit 35% (got risk=" + dOff35.effectiveRiskPct + ", tier=" + dOff35.tierLabel + ")");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

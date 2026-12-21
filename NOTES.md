@@ -11,7 +11,7 @@
 - **Latest Build & Release:** `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `aimking.keystore` pass `android` alias `aimking`).
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `540` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `546` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -60,6 +60,14 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-21` — `v23-apex` feature (`Risk Cap: 50%` & `Risk Cap: OFF`)
+- **Changed:**
+  - `InGameStealthUi.java`: expanded `RISK_CAPS` cycle to `{ 6, 12, 20, 35, 50, 0 }` and updated button label/style to display `Risk Cap: OFF` when `smartRiskPct == 0`.
+  - `StealthConfig.java`: preserved `smartRiskPct == 0` (`OFF`) across reload instead of clamping `<= 0` back to `2%`.
+  - `SmartAutoQueueBrain.java`: raised active cap ceiling from `40%` to `50%`, bypassed Smart Kelly / Warmup / PROBE fee slicing when `baseRiskPct <= 0` (directly obeying native `userCoinPct` Coin Limit), and raised `hud.risk` reload clamp to `100%`.
+  - `tests/v23_apex_audit.py`: added 6 regression assertions verifying `50%` & `0` (`OFF`) persistence, full `50%` cap reachability, `OFF` honoring `userCoinPct=100%` and `userCoinPct=35%`.
+- **Verification:** `python tests/run_all_audits.py` passed `546/546` (`35` v23 + `438` v22 + `25` v21 + `48` v20; `3.068 us/tick`; Monte Carlo `20/20` profitable, `0/20` ruined, avg `19.09M`); `python build_v23.py` built & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`). Not installed on device yet (user playing).
 
 ### `2026-12-21` — `v23-apex` fix (`REGULAR_MASK_8BALL` locked-table filter, cross-process `Reset Break` sync, HUD Prize+Bet)
 - **Root causes verified:**

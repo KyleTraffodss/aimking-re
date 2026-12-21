@@ -732,8 +732,11 @@ public final class SmartAutoQueueBrain {
             allowedMask = (clamped != 0) ? clamped : (SAFE_MASK_8BALL & REGULAR_MASK_8BALL);
         }
         if (userCoinPct <= 0 || userCoinPct > 100) userCoinPct = 100;
-        if (baseRiskPct < 2) baseRiskPct = 6;
-        if (baseRiskPct > 50) baseRiskPct = 50;
+        boolean riskCapOff = (baseRiskPct <= 0);
+        if (!riskCapOff) {
+            if (baseRiskPct < 2) baseRiskPct = 6;
+            if (baseRiskPct > 50) baseRiskPct = 50;
+        }
 
         double pMyBreak = predictNextMyBreakProb(gameType);
         int heat = computeStealthHeat(gameType, sessionMatches, dailyMatches, dayStartCoins, coins);
@@ -767,7 +770,13 @@ public final class SmartAutoQueueBrain {
             riskMult = 0.48;
         }
 
-        double effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.8, Math.min((double) userCoinPct, 40.0));
+        double effectiveRiskPct;
+        if (riskCapOff) {
+            // Risk Cap OFF (0): obey AimKing's Coin Limit % directly with no Smart Kelly cap
+            effectiveRiskPct = (double) userCoinPct;
+        } else {
+            effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.8, Math.min((double) userCoinPct, 50.0));
+        }
 
         // Choose tactical mode: Break-Preserving WR Governor + Warmup + STRIKE / SHIELD / PROBE
         int mode;
@@ -781,16 +790,20 @@ public final class SmartAutoQueueBrain {
             // Cool down suspicious UEBA Win-Rate / Heat cheaply WITHOUT wasting our own high-EV break!
             mode = MODE_SHIELD;
         } else if (warmupOn && sessionMatches == 0) {
-            // Natural cold-start warmup on Match #1 of a fresh session
+            // Natural cold-start warmup on Match #1 of a fresh session (respects Risk Cap OFF if disabled)
             mode = MODE_PROBE;
-            effectiveRiskPct = Math.min(effectiveRiskPct * 0.35, 4.0);
+            if (!riskCapOff) {
+                effectiveRiskPct = Math.min(effectiveRiskPct * 0.35, 4.0);
+            }
         } else if (breakTrickOn && pMyBreak <= 0.38 && st.consecutiveBurns < 2) {
             mode = MODE_SHIELD;
         } else if (strongOurBreak || (!breakTrickOn && pMyBreak >= 0.45)) {
             mode = MODE_STRIKE;
         } else {
             mode = MODE_PROBE;
-            effectiveRiskPct = Math.min(effectiveRiskPct * 0.55, 6.0);
+            if (!riskCapOff) {
+                effectiveRiskPct = Math.min(effectiveRiskPct * 0.55, Math.max(6.0, baseRiskPct * 0.50));
+            }
         }
 
         Decision out;
@@ -1118,7 +1131,7 @@ public final class SmartAutoQueueBrain {
                 } else if ("hud.pBrk".equals(k)) {
                     hudPBreak = clamp(Double.parseDouble(v), 0.0, 1.0);
                 } else if ("hud.risk".equals(k)) {
-                    hudRiskPct = clamp(Double.parseDouble(v), 1.0, 50.0);
+                    hudRiskPct = clamp(Double.parseDouble(v), 1.0, 100.0);
                 } else if ("hud.heat".equals(k)) {
                     hudHeat = Math.max(0, Math.min(100, Integer.parseInt(v)));
                 } else if ("hud.pool".equals(k)) {
