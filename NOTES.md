@@ -12,7 +12,7 @@
 - **Latest Build & Release:** `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `aimking.keystore` pass `android` alias `aimking`).
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `552` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `561` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -62,6 +62,18 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-21` — `v23-apex` deep-audit hardening (Legendary Cue cashback loss bug, escrow STOP-LOSS, high-stake entry, SHIELD lossStreak, instant guard-OFF unpause, `Stealth !` badge)
+- **Root cause observed on OPPO CPH2637 (`11:21` after 2 losses without break):**
+  1. `stopLossPct=25` paused AutoQueue (`pauseReason=STOP-LOSS`, 25m) after dropping from peak `38.36M` -> `27.96M` (`-27.1%`), with no sidebar indicator outside the Stealth tab.
+  2. **Legendary Cue cashback misclassified as WIN:** losing `tier 17` (`20M` prize / `Bet 10M`) refunded `~21%` (`+2.098M` -> `27.96M`), which `AqTuner.observeTickAt()` treated as a WIN (`delta > 1.0`), poisoning `g8.winOppA[17]` (`1.0 -> 1.92`) and `curWinStreak=1`.
+- **Additional 5 real bugs fixed during persistent full-codebase audit:**
+  3. `AqTuner.observeTickAt()` fallback `completedPrevLoss` evaluated `STOP-LOSS` using post-escrow `coinsLong` instead of pre-bet `coinsLong + absFee`.
+  4. `AqTuner.observeTickAt()` `>5x`/`<0.2x` account-switch detector could falsely treat high-stake `>80%` match entries (e.g. `25M` Berlin on `29M` with `Risk Cap: OFF`) as an account switch. Excluded valid table entry fees via `identifyTierFromFee`.
+  5. `AqTuner.recordFullOutcomeAt()` incremented `lossStreak` on deliberate cheap `MODE_SHIELD` burn losses (`100..5K`), risking `0.82x` Kelly penalty and 1-real-loss `TILT BREAK`.
+  6. `AqTuner.tuneAt()` now invalidates `pinnedTier` whenever resuming from `memoPaused`.
+  7. `InGameStealthUi.java`: turning `Stop-Loss`, `Anti-Stk`, `Tilt`, or `PoolGrd` OFF now immediately clears its active pause cooldown; sidebar tab shows amber `"Stealth !"` whenever any Stealth pause is active. Also cleared `provisionalBreak` on fresh reset reload in `SmartAutoQueueBrain.reloadAt()`.
+- **Verification:** `python tests/run_all_audits.py` passed `561/561` (`50` v23 + `438` v22 + `25` v21 + `48` v20; `4.159 us/tick`; Monte Carlo `20/20` profitable, `0/20` ruined, avg `17.28M`); `python build_v23.py` built & verified `AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); `adb install -r AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` on `Y5JRRKIRSSEYRKMV`).
 
 ### `2026-12-21` — `v23-apex` upgrade (`SHIELD Wait-for-Opp-Break Guard` + full codebase audit fixes + permanent Git commit rule)
 - **Full 7-module Java audit findings fixed:**

@@ -331,6 +331,109 @@ public class V23ApexAudit {
         GameMemoryProbe.pollIfDue(t + 301_000L, true);
         check(!GameMemoryProbe.isMyTurnNow(), "GameMemoryProbe immediately drops isMyTurnNow=false when oppTurns increments");
 
+        // === 11. Legendary Cue Cashback on LOSS vs Real WIN + Escrow STOP-LOSS + High-Stake Entry + SHIELD Tilt ===
+        GameMemoryProbe.setTestBackendForTest(null);
+        File dir11a = new File(tmpDir, "s11a"); dir11a.mkdirs();
+        StealthConfig.setBaseDirForTest(dir11a.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.antiStreakMax = 0;
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.shadowPoolGuard = false;
+        StealthConfig.save();
+
+        double[] tick = new double[15];
+        long lt = t + 400_000L;
+        // 11a. Legendary Cue 21% cashback (+2.098M) after 10M bet MUST record LOSS, never WIN!
+        tick[6] = 35_864_222.0;
+        AqTuner.jitterAt(tick, lt);
+        tick[6] = 25_864_222.0; // -10M bet (tier 17 / 20M prize)
+        AqTuner.jitterAt(tick, lt + 2_000L);
+        tick[6] = 27_962_721.0; // +2.098M Legendary Cue cashback on LOSS after 25s
+        AqTuner.jitterAt(tick, lt + 27_000L);
+        check(StealthConfig.totalLosses == 1 && StealthConfig.totalWins == 0,
+                "Legendary Cue 21% cashback (+2.1M on 10M bet) records LOSS, never fake WIN (W=" + StealthConfig.totalWins + ", L=" + StealthConfig.totalLosses + ")");
+        check(StealthConfig.curLossStreak == 1 && StealthConfig.curWinStreak == 0,
+                "Cashback LOSS updates curLossStreak=1, curWinStreak=0");
+
+        // 11b. Real WIN payout (+19.4M on 10M bet after rental tax) MUST record WIN!
+        tick[6] = 17_962_721.0; // -10M bet
+        AqTuner.jitterAt(tick, lt + 40_000L);
+        tick[6] = 37_362_721.0; // +19.4M win payout (1.94x fee)
+        AqTuner.jitterAt(tick, lt + 70_000L);
+        check(StealthConfig.totalWins == 1 && StealthConfig.curWinStreak == 1,
+                "Real 1.94x win payout records WIN cleanly (W=" + StealthConfig.totalWins + ")");
+
+        // 11c. Escrowed bet on fallback completedPrevLoss must NOT falsely trigger STOP-LOSS!
+        File dir11c = new File(tmpDir, "s11c"); dir11c.mkdirs();
+        StealthConfig.setBaseDirForTest(dir11c.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.antiStreakMax = 0;
+        StealthConfig.stopLossPct = 25;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.shadowPoolGuard = false;
+        StealthConfig.save();
+        long st = t + 600_000L;
+        tick[6] = 40_000_000.0; // peak = 40M
+        AqTuner.jitterAt(tick, st);
+        tick[6] = 37_500_000.0; // Match 1: -2.5M bet (6.25% drawdown)
+        AqTuner.jitterAt(tick, st + 2_000L);
+        tick[6] = 27_500_000.0; // Match 2 starts 30s later (-10M bet escrowed!) -> fallback loss of Match 1 only
+        AqTuner.jitterAt(tick, st + 32_000L);
+        check("".equals(StealthConfig.pauseReason),
+                "Escrowed Match-2 bet (-10M) does NOT falsely trip STOP-LOSS for 6.25% Match-1 loss (reason=" + StealthConfig.pauseReason + ")");
+
+        // 11d. High-stake >80% bet entry (25M Berlin on 29M coins) must NOT falsely trigger account switch!
+        File dir11d = new File(tmpDir, "s11d"); dir11d.mkdirs();
+        StealthConfig.setBaseDirForTest(dir11d.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.save();
+        long bt = t + 800_000L;
+        tick[6] = 29_000_000.0;
+        AqTuner.jitterAt(tick, bt);
+        tick[6] = 4_000_000.0; // -25M Berlin entry fee (< 0.2 * 29M!)
+        AqTuner.jitterAt(tick, bt + 3_000L);
+        check(StealthConfig.dayStartCoins == 29_000_000L,
+                "25M Berlin entry on 29M coins is NOT misread as account switch (dayStart=" + StealthConfig.dayStartCoins + ")");
+        tick[6] = 52_000_000.0; // +48M Berlin win payout
+        AqTuner.jitterAt(tick, bt + 35_000L);
+        check(StealthConfig.totalWins == 1,
+                "High-stake Berlin match tracked end-to-end and recorded WIN (W=" + StealthConfig.totalWins + ")");
+
+        // 11e. Cheap SHIELD burn loss does NOT inflate lossStreak or cause 1-real-loss TILT BREAK!
+        File dir11e = new File(tmpDir, "s11e"); dir11e.mkdirs();
+        StealthConfig.setBaseDirForTest(dir11e.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.tiltWalkAwayEnabled = true;
+        StealthConfig.shadowPoolGuard = false;
+        StealthConfig.save();
+        long tt = t + 950_000L;
+        AqTuner.recordFullOutcomeAt(0, 0, false, GameMemoryProbe.BREAK_OPPONENT, false, false,
+                SmartAutoQueueBrain.MODE_SHIELD, tt);
+        check(StealthConfig.curLossStreak == 0 && "".equals(StealthConfig.pauseReason),
+                "Deliberate SHIELD burn loss keeps curLossStreak=0");
+        AqTuner.recordFullOutcomeAt(0, 13, false, GameMemoryProbe.BREAK_OPPONENT, false, false,
+                SmartAutoQueueBrain.MODE_STRIKE, tt + 20_000L);
+        check(StealthConfig.curLossStreak == 1 && "".equals(StealthConfig.pauseReason),
+                "1 real STRIKE loss after SHIELD burn does NOT trigger TILT BREAK (reason=" + StealthConfig.pauseReason + ")");
+        AqTuner.recordFullOutcomeAt(0, 13, false, GameMemoryProbe.BREAK_OPPONENT, false, false,
+                SmartAutoQueueBrain.MODE_STRIKE, tt + 40_000L);
+        check("TILT BREAK".equals(StealthConfig.pauseReason),
+                "2 consecutive real STRIKE losses cleanly trigger TILT BREAK (reason=" + StealthConfig.pauseReason + ")");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

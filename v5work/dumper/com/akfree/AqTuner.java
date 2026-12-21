@@ -347,7 +347,10 @@ public final class AqTuner {
             lossStreak = 0;
             StealthConfig.totalWins++;
         } else {
-            lossStreak++;
+            // Intentional cheap SHIELD burn losses (100..5K) do not inflate Tilt / Kelly lossStreak
+            if (decisionMode != SmartAutoQueueBrain.MODE_SHIELD) {
+                lossStreak++;
+            }
             winStreak = 0;
             StealthConfig.totalLosses++;
         }
@@ -619,7 +622,7 @@ public final class AqTuner {
                 return trackEmitted(memoOutCfg);
             }
 
-            if (flagsChanged) {
+            if (flagsChanged || memoPaused) {
                 pinnedTier = -1;
             }
 
@@ -918,8 +921,11 @@ public final class AqTuner {
             return;
         }
 
-        // Detect account switch in lobby (>5x sudden coin jump/drop while not in a match)
-        if (!inMatch && (curCoin > lastKnownCoin * 5.0 || curCoin < lastKnownCoin * 0.2)) {
+        // Detect account switch in lobby (>5x sudden coin jump/drop while not in a match),
+        // excluding valid high-stake table entry deductions (e.g. 25M Berlin on 29M coins with Risk Cap OFF!)
+        boolean looksLikeTableEntry = (delta < -1.0)
+                && SmartAutoQueueBrain.identifyTierFromFee(Math.round(-delta), currentGameType) >= 0;
+        if (!inMatch && !looksLikeTableEntry && (curCoin > lastKnownCoin * 5.0 || curCoin < lastKnownCoin * 0.2)) {
             lastKnownCoin = curCoin;
             StealthConfig.reload(false, nowMs);
             StealthConfig.dayStartCoins = coinsLong;
@@ -936,10 +942,11 @@ public final class AqTuner {
             long absFee = Math.round(-delta);
             int feeTier = SmartAutoQueueBrain.identifyTierFromFee(absFee, currentGameType);
 
-            // Fallback loss detector if probe was unavailable when previous match ended
+            // Fallback loss detector if probe was unavailable when previous match ended.
+            // Evaluate STOP-LOSS against pre-bet balance (coinsLong + absFee), NOT post-escrow balance!
             boolean completedPrevLoss = inMatch && (nowMs - matchStartMs) >= 15000L;
-            syncCoinBaselines(coinsLong, nowMs, !completedPrevLoss);
             if (completedPrevLoss) {
+                syncCoinBaselines(coinsLong + absFee, nowMs, false);
                 int brk = GameMemoryProbe.getLatchedBreak();
                 int myTurns = GameMemoryProbe.getMaxMyTurns();
                 long durMs = nowMs - matchStartMs;
@@ -950,6 +957,11 @@ public final class AqTuner {
                 AutoPlayHumanizer.onMatchEnded();
                 recordFullOutcomeAt(activeMatchGameType, resolveActiveTier(), false, brk,
                         wasDenial, fastCheaterLoss, activeMatchMode, nowMs);
+                // Store current escrowed coin balance cleanly without re-tripping stop-loss
+                StealthConfig.lastCoins = coinsLong;
+                StealthConfig.save();
+            } else {
+                syncCoinBaselines(coinsLong, nowMs, true);
             }
 
             inMatch = true;
@@ -966,28 +978,60 @@ public final class AqTuner {
             GameMemoryProbe.beginMatch();
             lastKnownCoin = curCoin;
         } else {
-            // Coins increased: normal match WIN
-            boolean completedWin = inMatch && (nowMs - matchStartMs) >= 12000L;
-            syncCoinBaselines(coinsLong, nowMs, !completedWin);
-            if (completedWin) {
+            // Coins increased: distinguish real match WIN (~1.70x-2.00x entry fee) from
+            // Legendary Cue / VIP cashback on LOSS (~5%-100% entry fee refund)!
+            boolean completedMatch = inMatch && (nowMs - matchStartMs) >= 12000L;
+            boolean isLegendaryLossCashback = completedMatch
+                    && activeMatchFee > 0L
+                    && delta < (double) activeMatchFee * 1.45;
+            if (isLegendaryLossCashback) {
                 GameMemoryProbe.pollIfDue(nowMs, true);
-                int brk = GameMemoryProbe.getLatchedBreak();
-                int tier = resolveActiveTier();
-                // Even if we BEAT a Cheto bot, still record bot presence into the (Hour x Tier) heatmap!
-                boolean oppWasBot = GameMemoryProbe.isOpponentBotProfile();
-                inMatch = false;
-                AutoPlayHumanizer.onMatchEnded();
-                recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, oppWasBot,
-                        activeMatchMode, nowMs);
-            } else if (!inMatch && lastLobbyLossAtMs > 0L
-                    && (nowMs - lastLobbyLossAtMs) <= 10000L
-                    && lastLobbyLossFee > 0L
-                    && delta >= (double) lastLobbyLossFee * 1.5) {
-                // Rare slow-network payout after lobby grace expired: record compensating win cleanly
-                lastLobbyLossAtMs = 0L;
-                int brk = GameMemoryProbe.getLatchedBreak();
-                recordFullOutcomeAt(lastLobbyLossGameType, lastLobbyLossTier, true, brk, false, false,
-                        activeMatchMode, nowMs);
+                boolean lossConfirmed = !GameMemoryProbe.isProbeAvailable()
+                        || GameMemoryProbe.didOpponentWinCounterIncrement()
+                        || GameMemoryProbe.getGameVanishedAtMs() > 0L
+                        || (delta >= (double) activeMatchFee * 0.03 && delta <= (double) activeMatchFee * 1.08);
+                syncCoinBaselines(coinsLong, nowMs, !lossConfirmed);
+                if (lossConfirmed) {
+                    int brk = GameMemoryProbe.getLatchedBreak();
+                    int myTurns = GameMemoryProbe.getMaxMyTurns();
+                    long durMs = nowMs - matchStartMs;
+                    boolean wasDenial = (brk == GameMemoryProbe.BREAK_OPPONENT && myTurns == 0);
+                    boolean suspectedCheat = GameMemoryProbe.isOpponentBotProfile()
+                            || (wasDenial && durMs < 60000L)
+                            || (durMs < 48000L && myTurns <= 1);
+                    int tier = resolveActiveTier();
+                    lastLobbyLossAtMs = nowMs;
+                    lastLobbyLossFee = activeMatchFee;
+                    lastLobbyLossTier = tier;
+                    lastLobbyLossGameType = activeMatchGameType;
+                    inMatch = false;
+                    AutoPlayHumanizer.onMatchEnded();
+                    recordFullOutcomeAt(activeMatchGameType, tier, false, brk, wasDenial,
+                            suspectedCheat, activeMatchMode, nowMs);
+                }
+            } else {
+                boolean completedWin = completedMatch;
+                syncCoinBaselines(coinsLong, nowMs, !completedWin);
+                if (completedWin) {
+                    GameMemoryProbe.pollIfDue(nowMs, true);
+                    int brk = GameMemoryProbe.getLatchedBreak();
+                    int tier = resolveActiveTier();
+                    // Even if we BEAT a Cheto bot, still record bot presence into the (Hour x Tier) heatmap!
+                    boolean oppWasBot = GameMemoryProbe.isOpponentBotProfile();
+                    inMatch = false;
+                    AutoPlayHumanizer.onMatchEnded();
+                    recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, oppWasBot,
+                            activeMatchMode, nowMs);
+                } else if (!inMatch && lastLobbyLossAtMs > 0L
+                        && (nowMs - lastLobbyLossAtMs) <= 10000L
+                        && lastLobbyLossFee > 0L
+                        && delta >= (double) lastLobbyLossFee * 1.45) {
+                    // Rare slow-network payout after lobby grace expired: record compensating win cleanly
+                    lastLobbyLossAtMs = 0L;
+                    int brk = GameMemoryProbe.getLatchedBreak();
+                    recordFullOutcomeAt(lastLobbyLossGameType, lastLobbyLossTier, true, brk, false, false,
+                            activeMatchMode, nowMs);
+                }
             }
             lastKnownCoin = curCoin;
         }

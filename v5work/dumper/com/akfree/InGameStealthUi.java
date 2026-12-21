@@ -157,6 +157,13 @@ public final class InGameStealthUi {
             refreshers.add(new Runnable() {
                 public void run() {
                     hideUnusedNativeControls(root);
+                    if (addedTab instanceof TextView) {
+                        String st = AqTuner.getStatusText();
+                        boolean paused = !"READY".equals(st);
+                        TextView tv = (TextView) addedTab;
+                        tv.setText(paused ? "Stealth !" : "Stealth");
+                        tv.setTextColor(paused ? COL_AMBER_TXT : COL_GOLD);
+                    }
                 }
             });
             refreshAll.run();
@@ -279,13 +286,14 @@ public final class InGameStealthUi {
         final Runnable updateTabStyle = new Runnable() {
             public void run() {
                 boolean on = stealthActive[0];
+                boolean paused = !"READY".equals(AqTuner.getStatusText());
                 if (on) {
                     tabBtn.setBackground(roundBox(ctx, COL_PILL_ON_BG, COL_PILL_ON_BD, 8, 1));
-                    tabBtn.setTextColor(COL_GOLD);
                 } else {
                     tabBtn.setBackground(roundBox(ctx, COL_CARD_BG, COL_CARD_BORDER, 8, 1));
-                    tabBtn.setTextColor(COL_GOLD);
                 }
+                tabBtn.setText(paused ? "Stealth !" : "Stealth");
+                tabBtn.setTextColor(paused ? COL_AMBER_TXT : COL_GOLD);
                 for (int i = 0; i < nativeTabs.size(); i++) {
                     nativeTabs.get(i).setAlpha(on ? 0.55f : 1.0f);
                 }
@@ -684,6 +692,10 @@ public final class InGameStealthUi {
             public void onClick(View v) {
                 StealthConfig.reload(true);
                 StealthConfig.shadowPoolGuard = !StealthConfig.shadowPoolGuard;
+                if (!StealthConfig.shadowPoolGuard && "SHADOW POOL".equals(StealthConfig.pauseReason)) {
+                    StealthConfig.cooldownUntilMs = 0L;
+                    StealthConfig.pauseReason = "";
+                }
                 StealthConfig.save();
                 refreshAll.run();
             }
@@ -833,6 +845,10 @@ public final class InGameStealthUi {
             public void onClick(View v) {
                 StealthConfig.reload(true);
                 StealthConfig.stopLossPct = nextInCycle(STOP_LOSS_PCTS, StealthConfig.stopLossPct);
+                if (StealthConfig.stopLossPct == 0 && "STOP-LOSS".equals(StealthConfig.pauseReason)) {
+                    StealthConfig.cooldownUntilMs = 0L;
+                    StealthConfig.pauseReason = "";
+                }
                 StealthConfig.save();
                 refreshAll.run();
             }
@@ -842,6 +858,10 @@ public final class InGameStealthUi {
             public void onClick(View v) {
                 StealthConfig.reload(true);
                 StealthConfig.antiStreakMax = nextInCycle(ANTI_STREAK_CAPS, StealthConfig.antiStreakMax);
+                if (StealthConfig.antiStreakMax == 0 && "STREAK COOL".equals(StealthConfig.pauseReason)) {
+                    StealthConfig.cooldownUntilMs = 0L;
+                    StealthConfig.pauseReason = "";
+                }
                 StealthConfig.save();
                 refreshAll.run();
             }
@@ -851,6 +871,10 @@ public final class InGameStealthUi {
             public void onClick(View v) {
                 StealthConfig.reload(true);
                 StealthConfig.tiltWalkAwayEnabled = !StealthConfig.tiltWalkAwayEnabled;
+                if (!StealthConfig.tiltWalkAwayEnabled && "TILT BREAK".equals(StealthConfig.pauseReason)) {
+                    StealthConfig.cooldownUntilMs = 0L;
+                    StealthConfig.pauseReason = "";
+                }
                 StealthConfig.save();
                 refreshAll.run();
             }

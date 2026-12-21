@@ -1153,6 +1153,8 @@ public final class SmartAutoQueueBrain {
                     hudWr20 = Integer.parseInt(v);
                 }
             }
+            if (STATE_8BALL.totalMatches == 0) STATE_8BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
+            if (STATE_9BALL.totalMatches == 0) STATE_9BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
             cachedMtime = mt;
             return true;
         } catch (Throwable ignored) {
