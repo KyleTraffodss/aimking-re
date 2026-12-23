@@ -951,6 +951,8 @@ def simulate_shot(
         speed = lo_speed + p * (hi_speed - lo_speed)
         vxs[cue_idx] = math.cos(angle_rad) * speed
         vys[cue_idx] = math.sin(angle_rad) * speed
+    else:
+        speed = math.hypot(vxs[cue_idx], vys[cue_idx])
 
     has_areas = len(table.physics_areas) > 0
     mode_3d = use_3d_spin or has_areas or (spin_input is not None)
@@ -1143,32 +1145,39 @@ def simulate_shot(
                 continue
 
             # Cushion reflection with realistic corner & side pocket jaw openings
+            # (uncaptured balls reaching outer jaw depth bounce back instead of escaping the table)
             if _abs(nx_p) > max_x or _abs(ny_p) > max_y:
                 in_corner_jaw = _abs(nx_p) > corner_x_open and _abs(ny_p) > corner_y_open
                 in_side_jaw = _abs(nx_p) < side_x_open
-                if not in_corner_jaw:
+                jaw_y_lim = table.half_h + 2.0 if in_side_jaw else table.half_h
+                hit_x_wall = (not in_corner_jaw) or (_abs(nx_p) > table.half_w)
+                hit_y_wall = (not in_corner_jaw and not in_side_jaw) or (_abs(ny_p) > jaw_y_lim)
+                if hit_x_wall:
                     if nx_p < -max_x and vx < 0.0:
-                        nx_p = -max_x
+                        nx_p = -table.half_w if in_corner_jaw else -max_x
                         vy, vx, szs[i] = _apply_axis_cushion_impulse(vy, vx, szs[i], r, e_cush, mu_slide)
                         if vx < 0.0:
                             vx = -vx
                     elif nx_p > max_x and vx > 0.0:
-                        nx_p = max_x
-                        vy, vx, szs[i] = _apply_axis_cushion_impulse(vy, vx, szs[i], r, e_cush, mu_slide)
+                        nx_p = table.half_w if in_corner_jaw else max_x
+                        vt_new, vx, szs[i] = _apply_axis_cushion_impulse(-vy, vx, szs[i], r, e_cush, mu_slide)
+                        vy = -vt_new
                         if vx > 0.0:
                             vx = -vx
 
-                    if not in_side_jaw:
-                        if ny_p < -max_y and vy < 0.0:
-                            ny_p = -max_y
-                            vx, vy, szs[i] = _apply_axis_cushion_impulse(vx, vy, szs[i], r, e_cush, mu_slide)
-                            if vy < 0.0:
-                                vy = -vy
-                        elif ny_p > max_y and vy > 0.0:
-                            ny_p = max_y
-                            vx, vy, szs[i] = _apply_axis_cushion_impulse(vx, vy, szs[i], r, e_cush, mu_slide)
-                            if vy > 0.0:
-                                vy = -vy
+                if hit_y_wall:
+                    if ny_p < -max_y and vy < 0.0:
+                        ny_p = -jaw_y_lim if (in_corner_jaw or in_side_jaw) else -max_y
+                        vt_new, vn_new, szs[i] = _apply_axis_cushion_impulse(-vx, -vy, szs[i], r, e_cush, mu_slide)
+                        vx = -vt_new
+                        vy = -vn_new
+                        if vy < 0.0:
+                            vy = -vy
+                    elif ny_p > max_y and vy > 0.0:
+                        ny_p = jaw_y_lim if (in_corner_jaw or in_side_jaw) else max_y
+                        vx, vy, szs[i] = _apply_axis_cushion_impulse(vx, vy, szs[i], r, e_cush, mu_slide)
+                        if vy > 0.0:
+                            vy = -vy
 
             xs[i] = nx_p
             ys[i] = ny_p

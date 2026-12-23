@@ -32,14 +32,26 @@ def table_spec_from_frame(frame: dict) -> TableSpec:
     if isinstance(bounds, list) and len(bounds) == 4:
         w, h = float(bounds[2]), float(bounds[3])
         if 200.0 <= w <= 300.0 and 100.0 <= h <= 160.0:
+            new_half_w = 0.5 * w
+            new_half_h = 0.5 * h
+            dw = new_half_w - spec.half_w
+            dh = new_half_h - spec.half_h
+            pockets = tuple(
+                Vec2(
+                    pk.x + (dw if pk.x > 0.0 else (-dw if pk.x < 0.0 else 0.0)),
+                    pk.y + (dh if pk.y > 0.0 else (-dh if pk.y < 0.0 else 0.0)),
+                )
+                for pk in spec.pockets
+            )
             spec = TableSpec(
-                half_w=0.5 * w,
-                half_h=0.5 * h,
+                half_w=new_half_w,
+                half_h=new_half_h,
                 ball_radius=spec.ball_radius,
                 pocket_radius=spec.pocket_radius,
                 corner_jaw=spec.corner_jaw,
                 side_jaw=spec.side_jaw,
-                pockets=spec.pockets,
+                pockets=pockets,
+                physics_areas=spec.physics_areas,
             )
     return spec
 

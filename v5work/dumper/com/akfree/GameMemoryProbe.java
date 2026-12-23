@@ -522,6 +522,7 @@ public final class GameMemoryProbe {
             return true;
         } catch (Throwable t) {
             unsafeObj = null;
+            StealthConfig.recordError("probe.unsafe", t);
             return false;
         }
     }

@@ -13,7 +13,7 @@
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `587` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `590` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -67,6 +67,14 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-23` — Production Hardening & Doc Hygiene Pass (Error Telemetry, Stale Comments, `HANDOFF.md` Sync, Production vs Experimental Boundary)
+- **Changed:**
+  - **Non-blocking error telemetry:** added `StealthConfig.recordError(String tag, Throwable t)` (`errCount` + `<=80`-char `lastErr`, persisted in `stealth_cfg_s*.properties`, cleared on `resetSessionAndCooldown()`, zero crash risk) and wired critical catch blocks in `StealthConfig`, `AqTuner`, `SmartAutoQueueBrain`, `AutoPlayHumanizer`, and `GameMemoryProbe`; surfaced `Errs=` in `tools/live_monitor.py`.
+  - **Removed contradictory stale comments:** fixed `AqTuner.java` header (`tableSelection=0 -> tableSelection=1`), `smarter_aim/autoqueue_planner.py` docstring (`out[3]`/`out[14]` semantics verified from ARM64 disassembly), and `SmartAutoQueueBrain.java` save header (`v22 -> v23`).
+  - **Honest production vs experimental labeling & heuristic caveats:** synced `HANDOFF.md` fully to `v23-apex` (removed stale `v19`/`v22` sections and pre-reorganization paths), explicitly labeled `SmarterAimEngine.java` (direct-shot Java subset) & `ShotOverlayController.java` (opt-in GLES scaffold) as experimental/partial across Javadocs, `README.md`, and `HANDOFF.md`, and clarified that `UEBA Heat`/`ShadowPool`/`WR Gov` are local risk heuristics and offline Monte Carlo validates internal logic consistency rather than guaranteeing live profit or ban immunity.
+  - **Committed clean Python tooling updates:** `build_v23.py` (`--api 26`, temp `cls3`, `_require`), `tools/live_monitor.py` (9-Ball, `Flat` cap display, `Errs` telemetry, safe parsing), and `smarter_aim/` (`physics.py`, `planner.py`, `verify_live_frame.py`, `calibrate.py`, `autoqueue_planner.py`).
+  - `tests/v23_apex_audit.py`: added 3 regression checks (`14e`) for `StealthConfig.recordError` sanitization, persistence, and reset (`590/590` total checks).
 
 ### `2026-12-23` — `v23-apex` Flat Anti-All-In Ceilings (`Flat 50% / 65% / 75%`) + Full 17-File Codebase Audit Fixes
 - **Live OPPO CPH2637 log analysis (`08:34–11:03 WIB`, Slot 1 Guest):**

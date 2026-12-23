@@ -4,7 +4,11 @@ Based on verified `nativeAutoQueueTick` parameters (`libcrashlytics.so` `0x165d0
 `HANDOFF.md`):
 - Input config fields: `tables8BallMask`, `tables9BallMask`, `coinTargetMillions`,
   `maximumTable8Ball`, `tableSelection`.
-- Output: 19 doubles (delay at indices 3 and 14, coin target at 6 and 12).
+- Output: 19 doubles (`out[3]` = native `Handler.postDelayed` tick interval in ms [20ms AutoPlay /
+  50ms lobby scroll], `out[6]` = live coin balance, `out[12]` = tracked coins, `out[13]` = coin
+  target, `out[14]` = internal signed int — never mutate `out[3]` or `out[14]`).
+  Note: this Python module is an offline research/simulation scheduler; the active Android engine
+  lives in `v5work/dumper/com/akfree/SmartAutoQueueBrain.java` + `AqTuner.java`.
 
 Anti-cheater & humanization design:
 - Human-like right-skewed log-normal inter-match delays kept strictly within `35–120 s`.
@@ -238,8 +242,10 @@ class DiverseAutoQueueScheduler:
         """Produce a patched `nativeAutoQueueTick` JSON config reflecting `decision`."""
         cfg = dict(base_cfg)
         cfg["tables8BallMask"] = decision.tables_mask
-        cfg["tables9BallMask"] = min(15, int(cfg.get("tables9BallMask", 15)))
-        cfg["maximumTable8Ball"] = decision.selected_tier
+        cfg["tables9BallMask"] = int(cfg.get("tables9BallMask", 511)) & 0x1FF
+        cfg["maximumTable8Ball"] = 0
+        cfg["lowerSteps8BallMin"] = 0
+        cfg["lowerSteps8BallMax"] = 0
         cfg["coinTargetMillions"] = self.profile.coin_target_millions
         cfg["tableSelection"] = 1
         return cfg
@@ -249,6 +255,7 @@ class DiverseAutoQueueScheduler:
             "matches_played": self.matches_played,
             "win_streak": self.win_streak,
             "loss_streak": self.loss_streak,
+            "last_was_cheater": self.last_was_cheater,
             "recent_tiers": self.recent_tiers,
             "tier_stats": {str(k): asdict(v) for k, v in self.tier_stats.items()},
         }
@@ -262,6 +269,7 @@ class DiverseAutoQueueScheduler:
         self.matches_played = int(data.get("matches_played", 0))
         self.win_streak = int(data.get("win_streak", 0))
         self.loss_streak = int(data.get("loss_streak", 0))
+        self.last_was_cheater = bool(data.get("last_was_cheater", False))
         self.recent_tiers = [int(x) for x in data.get("recent_tiers", [])]
         self.tier_stats = {
             int(k): TierStats(**v) for k, v in data.get("tier_stats", {}).items()

@@ -16,8 +16,8 @@ import java.util.regex.Pattern;
  *    GameManager +0x740/+0x744 turn counters for exact break & denial detection).
  *  - Detects losses IMMEDIATELY upon returning to the lobby via GameMemoryProbe (eliminating the
  *    1-match-late loss bug where the next match started before break parity updated).
- *  - Fixes native JSON command semantics verified via ARM64 disassembly (0x230864): sets
- *    tables8BallMask=(1<<tier), tableSelection=0, maximumTable8Ball=0, lowerSteps8BallMin/Max=0.
+ *  - Fixes native JSON command semantics verified via ARM64 disassembly (0x2294f8 & 0x230864): sets
+ *    tables8BallMask=(1<<tier), tableSelection=1 (Random Tables), maximumTable8Ball=0, lowerSteps8BallMin/Max=0.
  *  - Enforces Session Limit Break, Daily Match Cap, Daily Profit Cap, Bankroll Stop-Loss,
  *    Anti-Streak Cooling, Tilt & Walk-Away, and Cheater-Hour Shield via "enabled":false.
  *  - Never mutates out[3] or out[14] (preserving native 20ms AutoPlay / 50ms lobby tick cadence).
@@ -271,7 +271,8 @@ public final class AqTuner {
                     if (idx >= 0 && idx < NUM_TIERS) quarantineUntil[idx] = Integer.parseInt(v);
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            StealthConfig.recordError("aq.loadStats", t);
         } finally {
             try { if (br != null) br.close(); } catch (Throwable ignored) {}
         }
@@ -294,7 +295,8 @@ public final class AqTuner {
             }
             o = new FileOutputStream(statsFile(), false);
             o.write(sb.toString().getBytes("UTF-8"));
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            StealthConfig.recordError("aq.saveStats", t);
         } finally {
             try { if (o != null) o.close(); } catch (Throwable ignored) {}
         }
@@ -824,6 +826,7 @@ public final class AqTuner {
             memoTier = tier;
             return trackEmitted(s);
         } catch (Throwable t) {
+            StealthConfig.recordError("aq.tune", t);
             return cfg;
         }
     }
@@ -1142,7 +1145,9 @@ public final class AqTuner {
         try {
             if (out == null || out.length < 15) return;
             observeTickAt(out, nowMs);
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            StealthConfig.recordError("aq.jitter", t);
+        }
     }
 
     public static synchronized void resetCooldownAndSession() {

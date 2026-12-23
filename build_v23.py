@@ -12,6 +12,7 @@ Pipeline:
 5. Repack, zipalign -f -p 4, sign with aimking.keystore, and apksigner verify --verbose.
 """
 from pathlib import Path
+import os
 import shutil
 import struct
 import subprocess
@@ -46,9 +47,14 @@ GESTURE_ORIG = 0x1E6A1001
 GESTURE_PATCHED_1S = 0x1E6E1001
 
 
+def _require(cond: bool, msg: str) -> None:
+    if not cond:
+        raise RuntimeError(msg)
+
+
 def run(cmd):
     print("+", " ".join(str(c) for c in cmd), flush=True)
-    res = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    res = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if res.stdout.strip():
         print(res.stdout.strip())
     if res.stderr.strip():
@@ -85,13 +91,13 @@ def patch_classes_dex(raw_dex: bytes, work: Path, hum_smali_dir: Path | None) ->
         for f in hum_smali_dir.glob("Humanizer*.smali"):
             shutil.copy2(f, target_dir / f.name)
             copied += 1
-        assert copied >= 1, "No Humanizer*.smali copied"
+        _require(copied >= 1, "No Humanizer*.smali copied")
         print(f"[PATCH] classes.dex: replaced {copied} Humanizer smali file(s)")
 
     # Patch com/engine/e/OoOOoOooo.smali so nativeAutoQueueTick's configVersion (v2/v3 = p1)
     # tracks AqTuner.effectiveConfigVersion(J)J -> busts libcrashlytics.so @ 0x2298e0 cache on every table/pause change!
     oo_smali = sm_dir / "com" / "engine" / "e" / "OoOOoOooo.smali"
-    assert oo_smali.is_file(), f"Missing {oo_smali}"
+    _require(oo_smali.is_file(), f"Missing {oo_smali}")
     src = oo_smali.read_text(encoding="utf-8")
     if "AqTuner;->effectiveConfigVersion(J)J" not in src:
         needle = (
@@ -101,7 +107,7 @@ def patch_classes_dex(raw_dex: bytes, work: Path, hum_smali_dir: Path | None) ->
         )
         # Support both LF and CRLF line endings from baksmali
         norm = src.replace("\r\n", "\n")
-        assert needle in norm, "Expected AqTuner.tune + move-wide/from16 v2, p1 pattern not found in OoOOoOooo.smali"
+        _require(needle in norm, "Expected AqTuner.tune + move-wide/from16 v2, p1 pattern not found in OoOOoOooo.smali")
         repl = needle + (
             "\n    invoke-static {v2, v3}, Lcom/akfree/AqTuner;->effectiveConfigVersion(J)J\n\n"
             "    move-result-wide v2\n"
@@ -111,14 +117,12 @@ def patch_classes_dex(raw_dex: bytes, work: Path, hum_smali_dir: Path | None) ->
     else:
         print("[PATCH] classes.dex: OoOOoOooo.liIllLL already has effectiveConfigVersion hook")
 
-    run([JAVA, "-cp", SMALI_JAR, SMALI_MAIN, "a", sm_dir, "-o", out_dex])
+    run([JAVA, "-cp", SMALI_JAR, SMALI_MAIN, "a", "--api", "26", sm_dir, "-o", out_dex])
     return out_dex.read_bytes()
 
 
 def build_classes3_dex(work: Path) -> bytes:
-    out_cls = DUMPER_DIR / "out"
-    if out_cls.exists():
-        shutil.rmtree(out_cls)
+    out_cls = work / "cls3"
     out_cls.mkdir(parents=True, exist_ok=True)
     javas = sorted((DUMPER_DIR / "com" / "akfree").glob("*.java"))
     run([JAVAC, "-source", "8", "-target", "8", "-bootclasspath", ANDROID_JAR, "-d", out_cls, *javas])
@@ -152,14 +156,15 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="ak_v23_"))
     try:
         new_dex3 = build_classes3_dex(work)
-        assert b"Lcom/akfree/AutoPlayHumanizer;" in new_dex3, "classes3.dex missing AutoPlayHumanizer"
-        assert b"AutoSpin:" in new_dex3, "classes3.dex missing v23 AutoSpin UI toggle"
-        assert b"APEX AI & HUMAN STEALTH" in new_dex3, "classes3.dex missing v23 UI header"
-        assert b"OOOOOo00" in new_dex3 and b"i1LI1LI" in new_dex3, "classes3.dex missing native autopilot fields"
+        _require(b"Lcom/akfree/AutoPlayHumanizer;" in new_dex3, "classes3.dex missing AutoPlayHumanizer")
+        _require(b"AutoSpin:" in new_dex3, "classes3.dex missing v23 AutoSpin UI toggle")
+        _require(b"APEX AI & HUMAN STEALTH" in new_dex3, "classes3.dex missing v23 UI header")
+        _require(b"OOOOOo00" in new_dex3 and b"i1LI1LI" in new_dex3, "classes3.dex missing native autopilot fields")
 
+        hum_newer = HUMANIZER_JAVA.is_file() and (HUMANIZER_JAVA.stat().st_mtime > src_apk.stat().st_mtime)
         with zipfile.ZipFile(src_apk, "r") as zin:
             raw_dex1 = zin.read("classes.dex")
-            need_hum = rebuild_dex1 or (b"bindRealDevice" not in raw_dex1)
+            need_hum = rebuild_dex1 or hum_newer or (b"bindRealDevice" not in raw_dex1)
             need_cfg_ver = rebuild_dex1 or (b"effectiveConfigVersion" not in raw_dex1)
             if not need_hum and not need_cfg_ver:
                 new_dex1 = raw_dex1
@@ -167,11 +172,11 @@ def main() -> int:
             else:
                 hum_smali_dir = build_humanizer_smali(work) if need_hum else None
                 new_dex1 = patch_classes_dex(raw_dex1, work, hum_smali_dir)
-                assert b"bindRealDevice" in new_dex1, "classes.dex missing bindRealDevice"
-                assert b"effectiveConfigVersion" in new_dex1, "classes.dex missing effectiveConfigVersion hook"
+                _require(b"bindRealDevice" in new_dex1, "classes.dex missing bindRealDevice")
+                _require(b"effectiveConfigVersion" in new_dex1, "classes.dex missing effectiveConfigVersion hook")
 
             new_dex2 = zin.read("classes2.dex")
-            assert b"Lcom/akfree/InGameStealthUi;" in new_dex2, "classes2.dex missing InGameStealthUi hook"
+            _require(b"Lcom/akfree/InGameStealthUi;" in new_dex2, "classes2.dex missing InGameStealthUi hook")
             new_so = patch_gesture_so(zin.read("lib/arm64-v8a/libcrashlytics.so"))
 
             unsigned_apk = work / "unsigned.apk"
@@ -179,10 +184,8 @@ def main() -> int:
             with zipfile.ZipFile(unsigned_apk, "w") as zout:
                 has_dex3 = False
                 for item in zin.infolist():
-                    if item.filename.startswith("META-INF/") and (
-                        item.filename.endswith(".SF")
-                        or item.filename.endswith(".RSA")
-                        or item.filename.endswith(".MF")
+                    if item.filename.startswith("META-INF/") and item.filename.endswith(
+                        (".SF", ".RSA", ".DSA", ".EC", ".MF")
                     ):
                         continue
                     if item.filename == "classes.dex":
@@ -199,15 +202,24 @@ def main() -> int:
                 if not has_dex3:
                     zout.writestr("classes3.dex", new_dex3, compress_type=zipfile.ZIP_DEFLATED)
 
+        signed_apk = work / "signed.apk"
         run([ZIPALIGN, "-f", "-p", "4", unsigned_apk, aligned_apk])
         run([
             APKSIGNER, "sign",
             "--ks", KEYSTORE, "--ks-pass", "pass:android",
             "--ks-key-alias", "aimking", "--key-pass", "pass:android",
-            "--out", OUT_APK, aligned_apk,
+            "--out", signed_apk, aligned_apk,
         ])
-        run([ZIPALIGN, "-c", "-p", "4", OUT_APK])
-        run([APKSIGNER, "verify", "--verbose", OUT_APK])
+        run([ZIPALIGN, "-c", "-p", "4", signed_apk])
+        run([APKSIGNER, "verify", "--verbose", signed_apk])
+        tmp_out = RELEASES_DIR / f".{OUT_APK.name}.tmp"
+        shutil.copy2(signed_apk, tmp_out)
+        os.replace(tmp_out, OUT_APK)
+        signed_idsig = Path(f"{signed_apk}.idsig")
+        if signed_idsig.is_file():
+            tmp_idsig = RELEASES_DIR / f".{OUT_APK.name}.idsig.tmp"
+            shutil.copy2(signed_idsig, tmp_idsig)
+            os.replace(tmp_idsig, Path(f"{OUT_APK}.idsig"))
         print(f"[OK] Built & verified {OUT_APK} ({OUT_APK.stat().st_size / 1e6:.2f} MB)")
     finally:
         shutil.rmtree(work, ignore_errors=True)

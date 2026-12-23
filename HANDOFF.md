@@ -1,18 +1,22 @@
 # HANDOFF — AimKing 8BP App Analysis
 
-**Date:** 2026-12-20
+**Date:** 2026-12-23
 **Project:** `aim`
-**Goal:** Analyze the AimKing 3.6.8 app, understand its native libraries and saved settings, and build a local/offline version with improved behavior and privacy.
+**Goal:** Analyze the AimKing 3.6.8 app, understand its native libraries and saved settings, and maintain a reproducible local/offline `v23-apex` build with adaptive AutoQueue/AutoPlay telemetry and clean documentation.
 
 ---
 
 ## 1. Current state (verified)
 
-### 1.1 Device
-- **Physical phone:** `Y5JRRKIRSSEYRKMV` (OPPO CPH2637, Android 16, non-root).
-- **Emulator:** stopped (was the earlier test env).
-- **Installed build on phone:** Latest `AimKing-free-v19-stealth-signed.apk` (`27.40 MB`, `0x2a10d4=0x1e6a1001`, `out[3]`/`out[14]` untouched, installed via `adb install -r` at `2026-12-20 19:51:13`; `humanizer_vault.properties` and `stealth_cfg.properties` intact). Ready for live in-game verification of Random Spin and AutoQueue table scrolling.
-- **Package:** `com.xxxx.seconding` v3.6.8 (AimKing01).
+### 1.1 Device & Active Production Build
+- **Physical phone:** `Y5JRRKIRSSEYRKMV` / wireless ADB `192.168.18.186:40405` (OPPO CPH2637, Android 16, non-root).
+- **Emulator:** stopped (historical test env).
+- **Active build:** `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, signed with `tools/aimking.keystore`, verified with `zipalign -c -p 4` + `apksigner verify --verbose`, synced to GitHub Release `v23-apex`). See `NOTES.md` for latest commit & device SHA-256.
+- **Package:** `com.xxxx.seconding` v3.6.8 (`versionCode=368`, AimKing01).
+- **Production vs Experimental boundary:**
+  - **Production (active in `v23-apex` APK):** `Humanizer` (`classes.dex`), `AqTuner`, `SmartAutoQueueBrain`, `StealthConfig`, `GameMemoryProbe`, `AutoPlayHumanizer`, `InGameStealthUi` (`classes3.dex`), plus PC read-only monitor `tools/live_monitor.py`.
+  - **Experimental / Research only (NOT active in production aiming loop):** `SmarterAimEngine.java` (lightweight direct-shot Java subset; lacks bank shots / `find_best_fit` / `CustomPhysicsLoader` from PC `smarter_aim/`), `ShotOverlayController.java` + `ShotOverlayRenderer.java` (opt-in GLES 3.00 scaffold, not wired into live frame loop), `research/aimking-clone` (separate screen-color prototype), and `scripts/legacy/` (archived historical scripts using pre-reorganization paths).
+- **Heuristic & Testing Caveat:** `UEBA Heat`, `ShadowPool`, `WR Gov`, and `Two-Speed Break` are local risk-management and pacing heuristics (not a replica of Miniclip's server). The offline JVM regression suite (`tests/run_all_audits.py`) and Monte Carlo simulation validate deterministic logic consistency and prevent regressions; they do **not** prove real-world profit, anti-cheat undetectability, or ban immunity.
 
 ### 1.2 Builds (all signed, installable; workspace cleaned up from 4.99 GB -> ~698 MB)
 | File | What it is |
@@ -140,64 +144,52 @@
 
 ---
 
-## 4. Key files
+## 4. Key files (Post-Reorganization Layout)
 
 | Path | Purpose |
 |------|---------|
-| `patch.py` | Main patch pipeline (v4) |
-| `patch_gesture.py` | Gesture timeout patch (0.25 → 1.0) |
-| `decrypt_eball.py` | Double-Base64 decode of eball_nativedata |
-| `frida_eball_hook.py` | Frida hook for LiLl1LILl/OOO00oo00oO |
-| `dumps/dump_75a001d000.so` | Decoded libgame (81.7 MB) |
-| `dumps/symbols.txt` | libgame symbols (7.759) |
-| `dumps/decrypted_strings.txt` | 107 decoded libcrashlytics strings |
-| `dumps/gesture_analysis.md` | Gesture analysis |
-| `dumps/eball_analysis.md` | eball analysis |
-| `v5work/smali1`, `v5work/smali2` | Baksmali output |
-| `v5work/dumper/com/akfree/` | Helper class sources |
-| `aimking.keystore` | Signing keystore (pass: android, alias: aimking) |
-| `ak/lib/arm64-v8a/libcrashlytics.so` | Main native library (obfuscated) |
-| `ak/lib/arm64-v8a/libcrashlytics-tranpoline.so` | Protector/VM |
+| `build_v23.py` | Active reproducible `v23-apex` APK build pipeline (supports `--rebuild-dex1`) |
+| `releases/AimKing-free-v23-apex-signed.apk` | Current signed `v23-apex` APK (`27.43 MB`, gitignored binary; uploaded to GitHub Release) |
+| `v5work/dumper/com/akfree/` | Active `classes3.dex` Java sources (`AqTuner`, `SmartAutoQueueBrain`, `StealthConfig`, `GameMemoryProbe`, `AutoPlayHumanizer`, `InGameStealthUi`, + experimental `SmarterAimEngine`/`ShotOverlay*`) |
+| `tools/Humanizer.java` | Persistent 3-slot Account Vault (`classes.dex`) |
+| `tools/live_monitor.py` | Read-only live PC ADB telemetry dashboard (`--once` / `--interval 5`) |
+| `tools/aimking.keystore` | Signing keystore (pass: `android`, alias: `aimking`, gitignored) |
+| `tests/run_all_audits.py` | Offline regression, hot-path benchmark & synthetic Monte Carlo suite (`v20`–`v23`) |
+| `smarter_aim/` | PC Python physics calibration, shot planner (`bank` + `find_best_fit`), and offline research scheduler |
+| `research/dumps/` | Decoded `libgame` symbols, 107 decoded `libcrashlytics` strings, `gesture_analysis.md`, `eball_analysis.md`, `balloffsets_layout.md` |
+| `research/rea-analysis/REPORT.md` | Verified static reverse engineering report for `AimKing-3.6.8-r372.apk` |
+| `research/unpacked/` | Gitignored unpacked binaries (`libcrashlytics.so`, `libcrashlytics-tranpoline.so`, `libgame_dump.so`) |
+| `scripts/legacy/` | Archived pre-reorganization scripts (`patch.py`, `build_v16..v22.py`, Frida hooks; not maintained) |
+| `NOTES.md` | Authoritative chronological changelog & 16 Hard Binary Invariants |
 
 ---
 
-## 5. How to rebuild
+## 5. How to rebuild & verify
 
 ```bash
-# v23-apex (latest Apex Mastermind: dynamic native AutoPlay autopilot + Break-Preserving WR Gov + Smooth Kelly + Clean UI)
+# Run full offline regression, benchmark & synthetic Monte Carlo suite
+python tests/run_all_audits.py
+
+# Build & sign v23-apex APK (add --rebuild-dex1 whenever tools/Humanizer.java changes)
 python build_v23.py
+python build_v23.py --rebuild-dex1
 
-# v22-human (previous build)
-python build_v22.py
-
-# v21-ultimate (previous build)
-python build_v21.py
-
-# v19-stealth (currently installed on phone)
-python build_v19.py
-python build_v19.py --fast-dex3
-
-# v4 (base)
-python patch.py AimKing-3.6.8-r372.apk --out AimKing-free-v4.apk
+# Install on connected phone (USB or wireless ADB) and watch live read-only telemetry
+adb install -r releases/AimKing-free-v23-apex-signed.apk
+python tools/live_monitor.py --interval 5
 ```
 
 ---
 
 ## 6. Next steps (priority order)
 
-1. **On-device verification of `AimKing-free-v22-human-signed.apk`** (once phone is plugged in via USB):
-   - `adb install -r AimKing-free-v22-human-signed.apk`
-   - Open AimKing -> 8BP -> floating 8-ball icon -> **AutoQueue** -> **Stealth** tab: verify `Human AP: ON`, `3D Overlay: OFF`, live `AP / Opp` telemetry line, and isolated `Acc 1 / Acc 2 / Acc 3` switching.
-   - Play 2–3 AutoQueue + AutoPlay matches to verify natural `1–4.5s` analytical pauses, zero timeouts (instant clutch release if clock nears `9.5s`), natural `3–13s` inter-match lobby breather (`PACE Ns`), and live Break-Cycle `STRIKE` / `SHIELD` steering.
-2. **External admin panels (skipped)** — PHP panels (`403 ip_blocked`) and PocketBase superuser auth belong to external third-party servers and are out of scope for offline/local device testing.
+1. **Real-match telemetry validation of `v23-apex`:** run live sessions with `Risk Cap: Flat 50% / 65% / 75%` and monitor via `python tools/live_monitor.py --interval 5` to confirm `WR Gov` anti-loop, `20K` progression, and `Errs=0` error telemetry in live gameplay.
+2. **External admin panels (out of scope):** PHP panels (`403 ip_blocked`) and PocketBase superuser auth belong to external third-party servers and are out of scope for offline/local device work.
 
 ---
 
 ## 7. Notes
 
-- **Phone:** `Y5JRRKIRSSEYRKMV` (non-root). Emulator stopped.
-- **Frida gadget:** `Java.perform` crashes; use native-only hooks.
-- **v4** = stable main build (no tuner/UI/logger).
-- **v15** = v4 + AutoQueue safe/big UI + EballLogger.
-- **libgame** decoded dump available; physics functions via reflection table.
-- **eball_nativedata** = double-Base64 → 208 bytes, stored as-is.
+- **Phone:** OPPO CPH2637 (`Y5JRRKIRSSEYRKMV` / wireless ADB, Android 16 non-root).
+- **Frida gadget:** `Java.perform` crashes on Android 16 + MultiDroid/nmmedit; use native-only hooks or in-process `GameMemoryProbe`.
+- **Hard invariants:** Always read `NOTES.md` §2 (all 16 Hard Invariants) before editing `AqTuner`, `SmartAutoQueueBrain`, `AutoPlayHumanizer`, or `build_v23.py`.

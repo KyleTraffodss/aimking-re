@@ -76,6 +76,8 @@ public final class StealthConfig {
     public static volatile int totalLosses = 0;
     public static volatile int curWinStreak = 0;
     public static volatile int curLossStreak = 0;
+    public static volatile int errorCount = 0;
+    public static volatile String lastError = "";
 
     // 24 local-hour buckets (persisted as comma-separated ints)
     public static final int[] hourMatches = new int[24];
@@ -152,6 +154,8 @@ public final class StealthConfig {
         totalLosses = 0;
         curWinStreak = 0;
         curLossStreak = 0;
+        errorCount = 0;
+        lastError = "";
         for (int i = 0; i < 24; i++) {
             hourMatches[i] = 0;
             hourCheats[i] = 0;
@@ -327,6 +331,8 @@ public final class StealthConfig {
                 else if ("totalLosses".equals(k)) totalLosses = clampInt(parseIntSafe(v, 0), 0, 1000000);
                 else if ("curWinStreak".equals(k)) curWinStreak = clampInt(parseIntSafe(v, 0), 0, 1000);
                 else if ("curLossStreak".equals(k)) curLossStreak = clampInt(parseIntSafe(v, 0), 0, 1000);
+                else if ("errCount".equals(k)) errorCount = clampInt(parseIntSafe(v, 0), 0, 1000000);
+                else if ("lastErr".equals(k)) lastError = v;
                 else if ("hourMatches".equals(k)) parseCsv24(v, hourMatches);
                 else if ("hourCheats".equals(k)) parseCsv24(v, hourCheats);
             }
@@ -334,7 +340,8 @@ public final class StealthConfig {
                 cooldownMaxMinutes = cooldownMinMinutes;
             }
             cachedMtime = mt;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            recordError("cfg.reload", t);
         } finally {
             try { if (br != null) br.close(); } catch (Throwable ignored) {}
         }
@@ -401,6 +408,10 @@ public final class StealthConfig {
             sb.append("totalLosses=").append(totalLosses).append('\n');
             sb.append("curWinStreak=").append(curWinStreak).append('\n');
             sb.append("curLossStreak=").append(curLossStreak).append('\n');
+            sb.append("errCount=").append(errorCount).append('\n');
+            if (lastError != null && lastError.length() > 0) {
+                sb.append("lastErr=").append(lastError).append('\n');
+            }
             sb.append("hourMatches=").append(formatCsv24(hourMatches)).append('\n');
             sb.append("hourCheats=").append(formatCsv24(hourCheats)).append('\n');
 
@@ -421,7 +432,8 @@ public final class StealthConfig {
             }
             cachedMtime = target.lastModified();
             lastStatMs = System.currentTimeMillis();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            recordError("cfg.save", t);
         } finally {
             try { if (o != null) o.close(); } catch (Throwable ignored) {}
         }
@@ -457,6 +469,8 @@ public final class StealthConfig {
         pauseReason = "";
         curWinStreak = 0;
         curLossStreak = 0;
+        errorCount = 0;
+        lastError = "";
         if (lastCoins > 0L) {
             sessionPeakCoins = lastCoins;
         }
@@ -468,6 +482,26 @@ public final class StealthConfig {
             dayStartCoins = lastCoins;
         }
         save();
+    }
+
+    /**
+     * Lightweight, crash-proof error recorder for caught Throwables on critical I/O, reflection,
+     * and memory-probe paths so silent failures are observable via live_monitor.py without ever
+     * crashing 8 Ball Pool.
+     */
+    public static synchronized void recordError(String tag, Throwable t) {
+        try {
+            errorCount++;
+            String cls = (t != null) ? t.getClass().getSimpleName() : "Err";
+            String msg = (t != null && t.getMessage() != null) ? t.getMessage() : "";
+            String combined = ((tag != null && tag.length() > 0) ? (tag + ": ") : "") + cls
+                    + (msg.length() > 0 ? (": " + msg) : "");
+            combined = combined.replace('\r', ' ').replace('\n', ' ').trim();
+            if (combined.length() > 80) {
+                combined = combined.substring(0, 80);
+            }
+            lastError = combined;
+        } catch (Throwable ignored) {}
     }
 
     private static boolean parseBool(String v) {

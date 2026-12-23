@@ -9,9 +9,11 @@ import android.view.WindowManager;
 import java.io.File;
 
 /**
- * Click-through GLES 3.00 overlay controller hosting ShotOverlayRenderer + SmarterAimEngine.
- * Opt-in via /sdcard/Android/data/com.xxxx.seconding/files/enable_custom_overlay.txt so it
- * adds zero overhead when using AimKing's native overlay.
+ * Experimental opt-in GLES 3.00 overlay scaffold hosting ShotOverlayRenderer + SmarterAimEngine.
+ *
+ * Status: scaffold only — not automatically wired into the live 8BP frame loop; AimKing's native
+ * libcrashlytics.so overlay remains the active production renderer. Opt-in via
+ * /sdcard/Android/data/com.xxxx.seconding/files/enable_custom_overlay.txt (zero overhead when OFF).
  */
 public final class ShotOverlayController {
     private static final String FLAG_FILE =

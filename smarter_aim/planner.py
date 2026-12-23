@@ -251,12 +251,15 @@ def _verify_candidate(
 
         bank_penalty = 0.0 if geo.shot_type == "direct" else 22.0
         leave_bonus = max(0.0, 20.0 - 0.12 * next_dist) if next_dist is not None else 10.0
+        own_extra = sum(1 for n in sim.potted_balls if n != geo.target.number and n in legal_targets)
+        opp_extra = sum(1 for n in sim.potted_balls if n not in legal_targets)
         score = (
             60.0 * geo.cos_cut
             - 0.08 * (geo.cue_dist + geo.obj_dist)
             + leave_bonus
             - bank_penalty
-            + 5.0 * (len(sim.potted_balls) - 1)
+            + 5.0 * own_extra
+            - 8.0 * opp_extra
         )
         cand = ShotCandidate(
             target_ball=geo.target.number,

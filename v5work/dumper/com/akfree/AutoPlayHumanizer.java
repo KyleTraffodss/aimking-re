@@ -104,7 +104,9 @@ public final class AutoPlayHumanizer {
             Field fFast = c.getField("i1LI1LI");
             fFast.setAccessible(true);
             fFastMode = fFast;
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            StealthConfig.recordError("ap.fields", t);
+        }
     }
 
     private static boolean readMasterFlag() {

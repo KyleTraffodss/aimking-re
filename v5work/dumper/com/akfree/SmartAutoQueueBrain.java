@@ -500,7 +500,7 @@ public final class SmartAutoQueueBrain {
         return score > 100 ? 100 : score;
     }
 
-    /** Computes local UEBA Stealth Heat (0..100) mirroring Miniclip server anomaly scoring. */
+    /** Computes local UEBA Stealth Heat heuristic (0..100) for self-pacing (not a Miniclip server replica). */
     public static synchronized int computeStealthHeat(
             int gameType,
             int sessionMatches,
@@ -1237,7 +1237,8 @@ public final class SmartAutoQueueBrain {
             if (STATE_9BALL.totalMatches == 0) STATE_9BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
             cachedMtime = mt;
             return true;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            StealthConfig.recordError("brain.reload", t);
             return false;
         } finally {
             try { if (br != null) br.close(); } catch (Throwable ignored) {}
@@ -1287,7 +1288,7 @@ public final class SmartAutoQueueBrain {
             File dir = new File(StealthConfig.getBaseDir());
             if (!dir.exists()) dir.mkdirs();
             StringBuilder sb = new StringBuilder(2048);
-            sb.append("# AimKing v22 Human Mastermind Brain Persistent State (Slot ")
+            sb.append("# AimKing v23 Apex Mastermind Brain Persistent State (Slot ")
               .append(StealthConfig.getActiveSlot()).append(")\n");
             sb.append("hud.gt=").append(hudGameType).append('\n');
             sb.append("hud.mode=").append(hudMode).append('\n');
@@ -1318,7 +1319,8 @@ public final class SmartAutoQueueBrain {
             loadedSlot = StealthConfig.getActiveSlot();
             cachedMtime = target.lastModified();
             lastStatMs = System.currentTimeMillis();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            StealthConfig.recordError("brain.save", t);
         } finally {
             try { if (o != null) o.close(); } catch (Throwable ignored) {}
         }

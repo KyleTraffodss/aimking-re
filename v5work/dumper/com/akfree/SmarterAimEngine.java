@@ -6,8 +6,12 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Lightweight Java port of smarter_aim (physics.py + planner.py),
- * calibrated 1:1 against libgame_dump.so ARM64 IMPs and live-verified on OPPO CPH2637.
+ * Experimental / partial lightweight Java subset of smarter_aim (direct shots & 2D/3D ball sim).
+ *
+ * Scope note: unlike the PC research modules in smarter_aim/ (which also implement 1-cushion bank
+ * shots, find_best_fit, and CustomPhysicsLoader areas), this Java class currently plans direct
+ * pots only and is NOT active in the production AimKing aiming path unless opted in via
+ * ShotOverlayController.
  *
  * Coordinate system: centered table space (origin 0,0; +x right, +y up).
  * Live-verified 3D spin convention: pure roll has r*spin_x = +vy, r*spin_y = -vx.

@@ -757,6 +757,23 @@ public class V23ApexAudit {
         check(guardedRem >= 25.0, "Fresh-turn <600ms clock guard ignores stale 2.5s reading (got " + guardedRem + "s)");
         GameMemoryProbe.setTestBackendForTest(null);
 
+        // 14e. Non-blocking error telemetry (StealthConfig.recordError persistence, truncation, and reset)
+        File dir14e = new File(tmpDir, "s14e"); dir14e.mkdirs();
+        StealthConfig.setBaseDirForTest(dir14e.getAbsolutePath());
+        StealthConfig.recordError("cfg.test", new RuntimeException("simulated\nmultiline error payload that is intentionally longer than eighty characters to verify clean truncation"));
+        check(StealthConfig.errorCount == 1 && StealthConfig.lastError.startsWith("cfg.test: RuntimeException:")
+                && StealthConfig.lastError.length() <= 80 && !StealthConfig.lastError.contains("\n"),
+                "recordError captures sanitized <=80-char diagnostic (" + StealthConfig.lastError + ")");
+        StealthConfig.save();
+        StealthConfig.errorCount = 0;
+        StealthConfig.lastError = "";
+        StealthConfig.reload(true);
+        check(StealthConfig.errorCount == 1 && StealthConfig.lastError.startsWith("cfg.test:"),
+                "errCount & lastErr persist across reload for live_monitor.py visibility");
+        StealthConfig.resetSessionAndCooldown();
+        check(StealthConfig.errorCount == 0 && "".equals(StealthConfig.lastError),
+                "resetSessionAndCooldown clears errCount & lastErr cleanly");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

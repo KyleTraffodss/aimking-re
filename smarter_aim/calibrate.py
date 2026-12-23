@@ -253,6 +253,8 @@ class NativePhysicsEmulator:
     def _install_hooks(self) -> None:
         def hook_plt(uc, addr, size, ud):
             name = self.plt_names.get(addr)
+            if name is None:
+                return
             lr = uc.reg_read(UC_ARM64_REG_LR)
             if name == "sqrt":
                 x = _unpack_d(uc.reg_read(UC_ARM64_REG_D0))
@@ -284,8 +286,7 @@ class NativePhysicsEmulator:
             elif name == "__cxa_atexit":
                 uc.reg_write(UC_ARM64_REG_X0, 0)
             else:
-                uc.emu_stop()
-                return
+                raise RuntimeError(f"Unhandled PLT symbol {name!r} at 0x{addr:x}")
             uc.reg_write(UC_ARM64_REG_PC, lr)
 
         # Register ObjC method stubs for Ball / NSArray / NSSet / TableProperties
@@ -352,17 +353,24 @@ class NativePhysicsEmulator:
             self.stub_handlers[addr](uc)
             uc.reg_write(UC_ARM64_REG_PC, lr)
 
-        self.mu.hook_add(UC_HOOK_CODE, hook_plt, begin=0x409B800, end=0x409D000)
+        plt_min = min(self.plt_names) if self.plt_names else 0x409B800
+        plt_max = (max(self.plt_names) + 4) if self.plt_names else 0x409D000
+        self.mu.hook_add(UC_HOOK_CODE, hook_plt, begin=plt_min, end=plt_max)
         self.mu.hook_add(UC_HOOK_CODE, hook_objc, begin=0x3A4FA00, end=0x3A4FA04)
         self.mu.hook_add(UC_HOOK_CODE, hook_objc, begin=0x3A510EC, end=0x3A510F0)
         self.mu.hook_add(UC_HOOK_CODE, hook_stubs, begin=self.STUB_BASE, end=self.STUB_BASE + 0x2000)
 
     def _run_static_initializers(self) -> None:
         # Execute real ARM64 static initializers for Table, TenByFiveTableProperties, and FrictionProperties
-        for entry in (0x036C6D40, 0x036DE6F0, 0x02E46D18):
+        # (Stop 0x02E46D18 at 0x02E4700C once scalar .bss constants finish, before runtime-relocated GBASE writes at 0x02E471B4.)
+        for entry, until in (
+            (0x036C6D40, self.RET_ADDR),
+            (0x036DE6F0, self.RET_ADDR),
+            (0x02E46D18, 0x02E4700C),
+        ):
             self.mu.reg_write(UC_ARM64_REG_SP, self.STACK_BASE + 0x38000)
             self.mu.reg_write(UC_ARM64_REG_LR, self.RET_ADDR)
-            self.mu.emu_start(entry, self.RET_ADDR, count=100000)
+            self.mu.emu_start(entry, until, count=100000)
         # Initialize BallImpulse .bss constants verified at 0x02cbda60..0x02cbded0
         self.mu.mem_write(0x4E59738, struct.pack("<ddd", 0.0, 1.0, 2.0))
         self.mu.mem_write(0x4E59A98, struct.pack("<d", 2.5))
