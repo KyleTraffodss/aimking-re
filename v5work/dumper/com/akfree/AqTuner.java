@@ -855,14 +855,6 @@ public final class AqTuner {
         StealthConfig.reload(false, nowMs);
         StealthConfig.rolloverDayIfNeeded(nowMs);
         boolean dirty = false;
-        // Auto-rebaseline stale peak/dayStart left over from a different account (e.g. 32M main -> 40K Guest)
-        if (!inMatch && coins > 0L && StealthConfig.sessionPeakCoins > 0L
-                && (StealthConfig.sessionPeakCoins > coins * 10L
-                    || (StealthConfig.dayStartCoins > 0L && StealthConfig.dayStartCoins > coins * 10L))) {
-            StealthConfig.dayStartCoins = coins;
-            StealthConfig.sessionPeakCoins = coins;
-            dirty = true;
-        }
         if (StealthConfig.dayStartCoins <= 0L) {
             StealthConfig.dayStartCoins = coins;
             dirty = true;
@@ -890,8 +882,11 @@ public final class AqTuner {
         if (lastKnownCoin <= 0.0) {
             lastKnownCoin = curCoin;
             StealthConfig.reload(false, nowMs);
-            if (StealthConfig.sessionPeakCoins > 0L
-                    && (coinsLong * 5L < StealthConfig.sessionPeakCoins || coinsLong > StealthConfig.sessionPeakCoins * 5L)) {
+            boolean peakMismatch = StealthConfig.sessionPeakCoins > 0L
+                    && (coinsLong * 5L < StealthConfig.sessionPeakCoins || coinsLong > StealthConfig.sessionPeakCoins * 5L);
+            boolean startMismatch = StealthConfig.dayStartCoins > 0L
+                    && (coinsLong * 5L < StealthConfig.dayStartCoins || coinsLong > StealthConfig.dayStartCoins * 5L);
+            if (peakMismatch || startMismatch) {
                 StealthConfig.dayStartCoins = coinsLong;
                 StealthConfig.sessionPeakCoins = coinsLong;
                 StealthConfig.lastCoins = coinsLong;

@@ -13,7 +13,7 @@
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `573` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `574` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -83,6 +83,7 @@
   - `tests/v23_apex_audit.py`: added 9 regression assertions covering all 6 fixes including exact `45.68K` phone-state `20K` selection (`573/573` total checks passing; Monte Carlo avg jumped `17.28M -> 21.51M`, `0/20` ruined; benchmark `4.242 us/tick`).
   - `README.md` & `NOTES.md`: updated docs & added Hard Invariant `#16`.
 - **Verification & Device Install:** `python tests/run_all_audits.py` passed `573/573`; `python build_v23.py` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); uploaded to GitHub Release `v23-apex`; `adb -s 192.168.18.186:40405 install -r releases/AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` via wireless ADB on OPPO CPH2637).
+- **Follow-up Fix (`dayStartCoins` on >90% high-stake table entry):** Removed the `>10x` rebaseline inside `AqTuner.syncCoinBaselines()` (which fired before `inMatch = true` during a valid `50,830 -> 830` `100K`-prize entry and overwrote `dayStartCoins=830`); kept startup mismatch rebaseline (`peakMismatch || startMismatch`) strictly inside `lastKnownCoin <= 0.0` and added regression test `13e` (`574/574` checks).
 
 ### `2026-12-21` — Isolated Commercial Rebrand Prototype (`prototype-rebrand/`)
 - **Added (completely isolated from active AimKing build):**

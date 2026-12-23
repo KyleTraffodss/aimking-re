@@ -643,6 +643,24 @@ public class V23ApexAudit {
                 "Latching opponent break in SHIELD proactively shifts next mask off 100/200 before lobby (" + postLatchJson + ")");
         GameMemoryProbe.setTestBackendForTest(null);
 
+        // 13e. Valid >90% high-stake table entry (50,830 -> 830 on 100K/Bet 50K) must NEVER clobber dayStartCoins or sessionPeakCoins!
+        File dir13e = new File(tmpDir, "s13e"); dir13e.mkdirs();
+        StealthConfig.setBaseDirForTest(dir13e.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.save();
+        long et = t + 2_100_000L;
+        tick[6] = 50_830.0;
+        AqTuner.jitterAt(tick, et);
+        tick[6] = 830.0; // -50,000 exact tier 6 (100K prize) entry fee (98.4% of bankroll!)
+        AqTuner.jitterAt(tick, et + 2_000L);
+        check(StealthConfig.dayStartCoins == 50_830L && StealthConfig.sessionPeakCoins == 50_830L,
+                "Valid 98.4% table entry (50,830 -> 830) preserves dayStartCoins & sessionPeakCoins (dayStart=" + StealthConfig.dayStartCoins + ", peak=" + StealthConfig.sessionPeakCoins + ")");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
