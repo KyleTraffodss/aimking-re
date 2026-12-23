@@ -68,6 +68,16 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-24` — Deep Forensic Analysis of 8 Ball Pool `56.36.3` Anti-Ban Stack (`libanybrainSDK.so` + `libloader.so` + `PlayIntegrity`)
+- **Documented:** `research/re/miniclip_56363_anticheat_analysis.md` (read-only extraction from OPPO CPH2637 `192.168.18.186:42999`, `com.miniclip.eightballpool` `56.36.3` `versionCode=4100`).
+- **Verified Findings:**
+  - **`libwhack.so` does NOT exist in 8BP `56.36.3`** (`0` hits across `base.apk`, `split_config.arm64_v8a.apk`, and `libgame_dump.so`) — `king-mc-3.6.8`'s `nativeInitWCore @ 0x1a922c` hook is legacy/unused on `56.36.3`.
+  - **Miniclip's real `56.36.3` anti-cheat stack has 4 pillars:**
+    1. **`libanybrainSDK.so` (`7.68 MB`, Anybrain AI Biometrics):** streams `MobileTouchEventsProto` (`AnybrainTouchCallback @ 0x30a418`: `deviceName, action, pointerId, x, y, pressure, size`) + live NDK `ASensorManager` **Accelerometer & Gyroscope** (`MobileSensorEventsProto`) per match (`AnybrainStartMatch`/`StopMatch`, `AnybrainSetUserId`) over HTTP/2 to `deeep-storage.anybrain.gg`, controlled by `FeatureABTestManager.mm` (`isAnybrainActive`). **`king-mc-3.6.8` has `0` references to Anybrain** — synthetic AutoPlay touches flow straight into Anybrain while a stationary phone produces zero Accel/Gyro motion.
+    2. **`libloader.so` (`7.65 MB`, Digital.ai/Arxan `antamp_integrity_main_run`):** validates `libgame-*.so` checksums from `assets/a0rjgdfbjd8fhfglkew6/...` + `/proc/` + `checkIsDebuggable` (already bypassed by `king-mc`'s read-only RAM access + `mcore.jar`).
+    3. **Play Integrity (`PlayIntegrityProviderNativeBridge`):** handled by `king-mc`'s `PMSB` (`com.android.vending`) + GMS proxy hooks.
+    4. **Server-side match stats + device/IP linking:** `Humanizer` does not spoof `P00` `ANDROID_ID`/`Build.*`.
+
 ### `2026-12-24` — Deep Offline RE Analysis of Official `king-mc-3.6.8.apk`
 - **Documented:** `research/re/king_mc_368_ori_analysis.md` (complete offline diff of official `c:\Users\acera\Downloads\king-mc-3.6.8.apk` vs `v23-apex`; phone untouched).
 - **Verified Findings:**
