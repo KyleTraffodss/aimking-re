@@ -75,6 +75,7 @@
   - **Honest production vs experimental labeling & heuristic caveats:** synced `HANDOFF.md` fully to `v23-apex` (removed stale `v19`/`v22` sections and pre-reorganization paths), explicitly labeled `SmarterAimEngine.java` (direct-shot Java subset) & `ShotOverlayController.java` (opt-in GLES scaffold) as experimental/partial across Javadocs, `README.md`, and `HANDOFF.md`, and clarified that `UEBA Heat`/`ShadowPool`/`WR Gov` are local risk heuristics and offline Monte Carlo validates internal logic consistency rather than guaranteeing live profit or ban immunity.
   - **Committed clean Python tooling updates:** `build_v23.py` (`--api 26`, temp `cls3`, `_require`), `tools/live_monitor.py` (9-Ball, `Flat` cap display, `Errs` telemetry, safe parsing), and `smarter_aim/` (`physics.py`, `planner.py`, `verify_live_frame.py`, `calibrate.py`, `autoqueue_planner.py`).
   - `tests/v23_apex_audit.py`: added 3 regression checks (`14e`) for `StealthConfig.recordError` sanitization, persistence, and reset (`590/590` total checks).
+- **Device Install & Verification:** `adb install -r releases/AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` via wireless ADB `192.168.18.186:40405` on OPPO CPH2637, `lastUpdateTime=2026-12-23 15:38:17`, SHA-256 `f88ad370e40ca5d954054cb734156f4de2f1779ace2030bba9e5650b4ccf3bf1`).
 
 ### `2026-12-23` — `v23-apex` Flat Anti-All-In Ceilings (`Flat 50% / 65% / 75%`) + Full 17-File Codebase Audit Fixes
 - **Live OPPO CPH2637 log analysis (`08:34–11:03 WIB`, Slot 1 Guest):**
