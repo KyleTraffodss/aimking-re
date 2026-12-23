@@ -82,6 +82,7 @@
   - `tools/live_monitor.py`: added zero-dependency read-only PC live ADB telemetry dashboard (`--once` / `--interval 5`).
   - `tests/v23_apex_audit.py`: added 9 regression assertions covering all 6 fixes including exact `45.68K` phone-state `20K` selection (`573/573` total checks passing; Monte Carlo avg jumped `17.28M -> 21.51M`, `0/20` ruined; benchmark `4.242 us/tick`).
   - `README.md` & `NOTES.md`: updated docs & added Hard Invariant `#16`.
+- **Verification & Device Install:** `python tests/run_all_audits.py` passed `573/573`; `python build_v23.py` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); uploaded to GitHub Release `v23-apex`; `adb -s 192.168.18.186:40405 install -r releases/AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` via wireless ADB on OPPO CPH2637).
 
 ### `2026-12-21` — Isolated Commercial Rebrand Prototype (`prototype-rebrand/`)
 - **Added (completely isolated from active AimKing build):**
