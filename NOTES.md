@@ -68,6 +68,11 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-23` — Human-Readable Indonesian Monitor & Built-in Local Web UI (`tools/live_monitor.py --web`)
+- **Changed:**
+  - `tools/live_monitor.py`: rewrote terminal labels into plain human-readable Indonesian (`Saldo Sekarang`, `Batas Taruhan`, `Strategi Otak`, `Tingkat Panas`, `Risiko Pool Cheater`, `Kondisi Meja`, `Error Sistem`), and added a built-in zero-dependency local Web UI (`--web`, `http://127.0.0.1:8787`, auto-opens browser) featuring live balance & rate cards, active strategy & break-probability meter, per-table matrix, 24-hour activity bar chart, inline SVG live balance sparkline, recent match feed, and clean ADB reconnect banner.
+  - Observed live in-game verification on OPPO CPH2637 (`15:49:39 WIB`, build `f88ad370...`): Slot 1 running `Flat 50% (Anti All-In)`, `53,080` coins (`+12.35K` from `40.73K`), `20K` actively played (`9` plays, `81.7%` own-break WR), `Heat 39/100`, `Pool 0%`, and `Error Sistem: Normal (0)`.
+
 ### `2026-12-23` — Production Hardening & Doc Hygiene Pass (Error Telemetry, Stale Comments, `HANDOFF.md` Sync, Production vs Experimental Boundary)
 - **Changed:**
   - **Non-blocking error telemetry:** added `StealthConfig.recordError(String tag, Throwable t)` (`errCount` + `<=80`-char `lastErr`, persisted in `stealth_cfg_s*.properties`, cleared on `resetSessionAndCooldown()`, zero crash risk) and wired critical catch blocks in `StealthConfig`, `AqTuner`, `SmartAutoQueueBrain`, `AutoPlayHumanizer`, and `GameMemoryProbe`; surfaced `Errs=` in `tools/live_monitor.py`.
