@@ -71,7 +71,10 @@ public final class SmartAutoQueueBrain {
     };
 
     private static final double BREAK_DECAY = 0.94;
+    private static final double BREAK_DECAY_FAST = 0.76;
     private static final double TIER_DECAY = 0.92;
+    private static final double IDLE_DENIAL_RELAX = 0.04;
+    private static final double IDLE_WIN_RELAX = 0.025;
     private static final double DENIAL_EMA_ALPHA = 0.30;
     private static final double STRIKE_EMA_ALPHA = 0.25;
     private static final double DENIAL_QUARANTINE_THRESH = 0.38;
@@ -103,11 +106,15 @@ public final class SmartAutoQueueBrain {
     /** Per-game-type (8-Ball vs 9-Ball) online state. */
     private static final class ModeState {
         final int numTiers;
-        // Bayesian alternation posteriors: prior (4.0, 1.0) -> P(alternate) = 0.80
+        // Bayesian alternation posteriors: slow (0.94 decay) + fast short-window (0.76 decay) for rapid regime-switch detection
         double altAfterMyA = 4.0;
         double altAfterMyB = 1.0;
         double altAfterOppA = 4.0;
         double altAfterOppB = 1.0;
+        double fastAltMyA = 2.0;
+        double fastAltMyB = 0.5;
+        double fastAltOppA = 2.0;
+        double fastAltOppB = 0.5;
         int breakTransitions = 0;
 
         int lastBreak = GameMemoryProbe.BREAK_UNKNOWN;
@@ -163,6 +170,10 @@ public final class SmartAutoQueueBrain {
             altAfterMyB = 1.0;
             altAfterOppA = 4.0;
             altAfterOppB = 1.0;
+            fastAltMyA = 2.0;
+            fastAltMyB = 0.5;
+            fastAltOppA = 2.0;
+            fastAltOppB = 0.5;
             breakTransitions = 0;
             lastBreak = GameMemoryProbe.BREAK_UNKNOWN;
             provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
@@ -363,17 +374,26 @@ public final class SmartAutoQueueBrain {
         }
     }
 
-    /** Computes Bayesian posterior P(next match is OUR break) using observed alternation accuracy. */
+    private static double blendAltProb(double slowA, double slowB, double fastA, double fastB) {
+        double pSlow = clamp(slowA / (slowA + slowB), 0.03, 0.97);
+        double fastMass = fastA + fastB;
+        if (fastMass < 2.2) return pSlow;
+        double pFast = clamp(fastA / fastMass, 0.03, 0.97);
+        double fastWeight = (Math.abs(pFast - pSlow) >= 0.12) ? 0.68 : 0.45;
+        return clamp(fastWeight * pFast + (1.0 - fastWeight) * pSlow, 0.03, 0.97);
+    }
+
+    /** Computes Two-Speed Bayesian posterior P(next match is OUR break) using slow + fast alternation windows. */
     public static synchronized double predictNextMyBreakProb(int gameType) {
         ensureLoaded();
         ModeState st = stateOf(gameType);
         int refBreak = (st.provisionalBreak != GameMemoryProbe.BREAK_UNKNOWN)
                 ? st.provisionalBreak : st.lastBreak;
         if (refBreak == GameMemoryProbe.BREAK_OPPONENT) {
-            return clamp(st.altAfterOppA / (st.altAfterOppA + st.altAfterOppB), 0.03, 0.97);
+            return blendAltProb(st.altAfterOppA, st.altAfterOppB, st.fastAltOppA, st.fastAltOppB);
         }
         if (refBreak == GameMemoryProbe.BREAK_OURS) {
-            double pOppNext = st.altAfterMyA / (st.altAfterMyA + st.altAfterMyB);
+            double pOppNext = blendAltProb(st.altAfterMyA, st.altAfterMyB, st.fastAltMyA, st.fastAltMyB);
             return clamp(1.0 - pOppNext, 0.03, 0.97);
         }
         return 0.50;
@@ -383,9 +403,9 @@ public final class SmartAutoQueueBrain {
     public static synchronized int getBreakAltPct(int gameType) {
         reload(false);
         ModeState st = stateOf(gameType);
-        double a = st.altAfterMyA + st.altAfterOppA;
-        double b = st.altAfterMyB + st.altAfterOppB;
-        return (int) Math.round(100.0 * a / (a + b));
+        double pMy = blendAltProb(st.altAfterMyA, st.altAfterMyB, st.fastAltMyA, st.fastAltMyB);
+        double pOpp = blendAltProb(st.altAfterOppA, st.altAfterOppB, st.fastAltOppA, st.fastAltOppB);
+        return (int) Math.round(50.0 * (pMy + pOpp));
     }
 
     public static synchronized int getDenialsObserved(int gameType) {
@@ -575,15 +595,23 @@ public final class SmartAutoQueueBrain {
         if (tier < 0 || tier >= st.numTiers) tier = 0;
         if (hourOfDay < 0 || hourOfDay >= 24) hourOfDay = 0;
 
-        // 1. Update Bayesian break-cycle alternation model (exponentially decayed for non-stationarity)
+        // 1. Update Two-Speed Bayesian break-cycle alternation model (slow 0.94 + fast 0.76 for instant regime shifts)
         if (gotBreak != GameMemoryProbe.BREAK_UNKNOWN) {
             if (st.lastBreak == GameMemoryProbe.BREAK_OURS) {
-                st.altAfterMyA = st.altAfterMyA * BREAK_DECAY + (gotBreak == GameMemoryProbe.BREAK_OPPONENT ? 1.0 : 0.0);
-                st.altAfterMyB = st.altAfterMyB * BREAK_DECAY + (gotBreak == GameMemoryProbe.BREAK_OURS ? 1.0 : 0.0);
+                double altHit = (gotBreak == GameMemoryProbe.BREAK_OPPONENT) ? 1.0 : 0.0;
+                double altMiss = 1.0 - altHit;
+                st.altAfterMyA = st.altAfterMyA * BREAK_DECAY + altHit;
+                st.altAfterMyB = st.altAfterMyB * BREAK_DECAY + altMiss;
+                st.fastAltMyA = st.fastAltMyA * BREAK_DECAY_FAST + altHit;
+                st.fastAltMyB = st.fastAltMyB * BREAK_DECAY_FAST + altMiss;
                 st.breakTransitions++;
             } else if (st.lastBreak == GameMemoryProbe.BREAK_OPPONENT) {
-                st.altAfterOppA = st.altAfterOppA * BREAK_DECAY + (gotBreak == GameMemoryProbe.BREAK_OURS ? 1.0 : 0.0);
-                st.altAfterOppB = st.altAfterOppB * BREAK_DECAY + (gotBreak == GameMemoryProbe.BREAK_OPPONENT ? 1.0 : 0.0);
+                double altHit = (gotBreak == GameMemoryProbe.BREAK_OURS) ? 1.0 : 0.0;
+                double altMiss = 1.0 - altHit;
+                st.altAfterOppA = st.altAfterOppA * BREAK_DECAY + altHit;
+                st.altAfterOppB = st.altAfterOppB * BREAK_DECAY + altMiss;
+                st.fastAltOppA = st.fastAltOppA * BREAK_DECAY_FAST + altHit;
+                st.fastAltOppB = st.fastAltOppB * BREAK_DECAY_FAST + altMiss;
                 st.breakTransitions++;
             }
             st.lastBreak = gotBreak;
@@ -604,27 +632,53 @@ public final class SmartAutoQueueBrain {
             st.winOppB[tier] = st.winOppB[tier] * 0.96 + (won ? 0.0 : 0.5);
         }
 
-        // 3. Update exact denial / cheater toxicity EMA + 24xN (Hour x Tier) heatmap
+        // 2b. Idle-tier time decay: gently relax stale denialEma & win posteriors on unplayed, unquarantined tiers
+        // so temporarily toxic tables (e.g. 20K after quarantine ends) recover instead of freezing permanently!
+        for (int j = 0; j < st.numTiers; j++) {
+            if (j == tier) continue;
+            if (st.quarantineUntil[j] > st.totalMatches) continue;
+            boolean bankEight = (st.numTiers == NUM_8BALL && j >= 19);
+            double priorDen = bankEight ? 0.24 : ((st.numTiers == NUM_8BALL && j >= 13) ? 0.14 : 0.05);
+            if (st.denialEma[j] > priorDen) {
+                st.denialEma[j] += (priorDen - st.denialEma[j]) * IDLE_DENIAL_RELAX;
+            }
+            double priorMyA = bankEight ? 2.15 : 2.9;
+            double priorMyB = bankEight ? 1.85 : 1.1;
+            double oppPriorWin = (st.numTiers == NUM_8BALL && j >= 12) ? (bankEight ? 0.18 : 0.25) : 0.36;
+            double priorOppA = 4.0 * oppPriorWin;
+            double priorOppB = 4.0 * (1.0 - oppPriorWin);
+            st.winMyA[j] += (priorMyA - st.winMyA[j]) * IDLE_WIN_RELAX;
+            st.winMyB[j] += (priorMyB - st.winMyB[j]) * IDLE_WIN_RELAX;
+            st.winOppA[j] += (priorOppA - st.winOppA[j]) * IDLE_WIN_RELAX;
+            st.winOppB[j] += (priorOppB - st.winOppB[j]) * IDLE_WIN_RELAX;
+        }
+
+        // 3. Update exact denial / cheater toxicity EMA + 24xN (Hour x Tier) heatmap.
+        // Deliberate cheap SHIELD burns (100/200 in 8-Ball, 9B-100 in 9-Ball) absorb opponent's break by design,
+        // so they must NOT quarantine the burn table or falsely inflate ShadowPool / hourCheats!
+        boolean isCheapShieldBurn = (decisionMode == MODE_SHIELD)
+                && ((gameType == GAME_8BALL && tier <= 1) || (gameType == GAME_9BALL && tier == 0));
         boolean toxicEvent = wasDenial || suspectedCheater;
-        if (wasDenial) {
+        if (wasDenial && !isCheapShieldBurn) {
             st.denialsObserved++;
         }
-        st.denialEma[tier] = (1.0 - DENIAL_EMA_ALPHA) * st.denialEma[tier]
-                + DENIAL_EMA_ALPHA * (toxicEvent ? 1.0 : 0.0);
+        double denAlpha = isCheapShieldBurn ? 0.10 : DENIAL_EMA_ALPHA;
+        st.denialEma[tier] = (1.0 - denAlpha) * st.denialEma[tier]
+                + denAlpha * (toxicEvent ? 1.0 : 0.0);
 
         if (st.hrTierPlays[hourOfDay][tier] < 30000) {
             st.hrTierPlays[hourOfDay][tier]++;
         }
-        if (toxicEvent && st.hrTierCheats[hourOfDay][tier] < 30000) {
+        if (toxicEvent && !isCheapShieldBurn && st.hrTierCheats[hourOfDay][tier] < 30000) {
             st.hrTierCheats[hourOfDay][tier]++;
         }
 
         // 4. Push into 20-match UEBA rolling bit-windows (bit 0 = newest)
         st.ringCount20 = Math.min(20, st.ringCount20 + 1);
         st.winRing20 = ((st.winRing20 << 1) | (won ? 1 : 0)) & 0xFFFFF;
-        st.denialRing20 = ((st.denialRing20 << 1) | (wasDenial ? 1 : 0)) & 0xFFFFF;
+        st.denialRing20 = ((st.denialRing20 << 1) | ((wasDenial && !isCheapShieldBurn) ? 1 : 0)) & 0xFFFFF;
         st.ownRunoutRing20 = ((st.ownRunoutRing20 << 1) | (ownRunout ? 1 : 0)) & 0xFFFFF;
-        st.fastLossRing20 = ((st.fastLossRing20 << 1) | ((!won && fastOppLoss) ? 1 : 0)) & 0xFFFFF;
+        st.fastLossRing20 = ((st.fastLossRing20 << 1) | ((!won && fastOppLoss && !isCheapShieldBurn) ? 1 : 0)) & 0xFFFFF;
         st.slowQueueRing20 = ((st.slowQueueRing20 << 1) | (slowQueue ? 1 : 0)) & 0xFFFFF;
 
         st.tierPlays[tier]++;
@@ -650,11 +704,11 @@ public final class SmartAutoQueueBrain {
                     + STRIKE_EMA_ALPHA * (won ? 1.0 : 0.0);
         }
 
-        // 6. Self-protecting quarantine: ban toxic/bleeding tiers for 6..10 matches
+        // 6. Self-protecting quarantine: ban toxic/bleeding tiers for 6..8 matches (never self-quarantine cheap SHIELD burn tables!)
         double pWinMy = st.winMyA[tier] / (st.winMyA[tier] + st.winMyB[tier]);
         boolean heavyDenials = st.denialEma[tier] >= DENIAL_QUARANTINE_THRESH;
         boolean bleedingOwnBreak = st.tierPlays[tier] >= 3 && pWinMy < 0.42;
-        if (heavyDenials || bleedingOwnBreak) {
+        if (!isCheapShieldBurn && (heavyDenials || bleedingOwnBreak)) {
             int duration = heavyDenials ? 8 : 6;
             int until = st.totalMatches + duration;
             if (until > st.quarantineUntil[tier]) {
@@ -781,7 +835,7 @@ public final class SmartAutoQueueBrain {
 
         // Choose tactical mode: Break-Preserving WR Governor + Warmup + SHIELD Wait-for-Opp-Break + STRIKE / PROBE
         int mode;
-        double pAfterOpp = clamp(st.altAfterOppA / (st.altAfterOppA + st.altAfterOppB), 0.03, 0.97);
+        double pAfterOpp = blendAltProb(st.altAfterOppA, st.altAfterOppB, st.fastAltOppA, st.fastAltOppB);
         int refBreak = (st.provisionalBreak != GameMemoryProbe.BREAK_UNKNOWN)
                 ? st.provisionalBreak : st.lastBreak;
         boolean strongOurBreak = breakTrickOn && pMyBreak >= 0.62;
@@ -962,11 +1016,26 @@ public final class SmartAutoQueueBrain {
             double ucb = 0.07 * Math.sqrt(Math.log(st.totalMatches + 2.0) / (st.tierPlays[i] + 1.0));
             double adjRoi = roi + ucb;
 
+            // Micro-Bankroll Ladder (<100K): prevents sub-100K accounts (e.g. 40K-45K Guest) from getting
+            // trapped indefinitely in 1K/5K when a clean step-up tier (like 20K / Bet 10K) is affordable
+            // and has solid own-break win potential!
+            if (gameType == GAME_8BALL && coins > 0L && coins < 100_000L && fee >= coins / 6L
+                    && st.quarantineUntil[i] <= st.totalMatches && !cellHot) {
+                double pWinMyTier = st.winMyA[i] / (st.winMyA[i] + st.winMyB[i]);
+                if (pWinMyTier >= 0.55 && adjRoi > -0.08) {
+                    double ladderFloor = (mode == MODE_STRIKE) ? 0.24 : 0.14;
+                    if (adjRoi < ladderFloor) {
+                        adjRoi = ladderFloor;
+                    }
+                }
+            }
+
             double util;
             if (adjRoi > 0.02) {
-                // Smooth concave CRRA utility (fee^0.38): prioritizes top profitable stakes inside
-                // feeLimit while keeping top 2-3 nearby tiers competitive so AI NEVER locks on 1 table!
-                util = Math.pow((double) fee, 0.38) * adjRoi;
+                // Smooth concave CRRA utility: slightly steeper in STRIKE (0.46) to climb into highest
+                // profitable stakes on our break while preserving Top-3 multi-tier rotation!
+                double feeExp = (mode == MODE_STRIKE) ? 0.46 : 0.38;
+                util = Math.pow((double) fee, feeExp) * adjRoi;
                 // Strong human anti-repetition damping: rotates naturally across top tiers instead of spamming 1 table
                 if (i == st.lastTier) util *= 0.48;
                 if (i == st.lastTier && i == st.prevTier) util *= 0.15;
@@ -1170,6 +1239,10 @@ public final class SmartAutoQueueBrain {
             else if ("altMyB".equals(k)) st.altAfterMyB = Math.max(0.2, Double.parseDouble(v));
             else if ("altOppA".equals(k)) st.altAfterOppA = Math.max(0.2, Double.parseDouble(v));
             else if ("altOppB".equals(k)) st.altAfterOppB = Math.max(0.2, Double.parseDouble(v));
+            else if ("fAltMyA".equals(k)) st.fastAltMyA = Math.max(0.1, Double.parseDouble(v));
+            else if ("fAltMyB".equals(k)) st.fastAltMyB = Math.max(0.1, Double.parseDouble(v));
+            else if ("fAltOppA".equals(k)) st.fastAltOppA = Math.max(0.1, Double.parseDouble(v));
+            else if ("fAltOppB".equals(k)) st.fastAltOppB = Math.max(0.1, Double.parseDouble(v));
             else if ("brkTr".equals(k)) st.breakTransitions = Integer.parseInt(v);
             else if ("lastBrk".equals(k)) st.lastBreak = Integer.parseInt(v);
             else if ("matches".equals(k)) st.totalMatches = Integer.parseInt(v);
@@ -1244,6 +1317,10 @@ public final class SmartAutoQueueBrain {
         sb.append(p).append("altMyB=").append(r3(st.altAfterMyB)).append('\n');
         sb.append(p).append("altOppA=").append(r3(st.altAfterOppA)).append('\n');
         sb.append(p).append("altOppB=").append(r3(st.altAfterOppB)).append('\n');
+        sb.append(p).append("fAltMyA=").append(r3(st.fastAltMyA)).append('\n');
+        sb.append(p).append("fAltMyB=").append(r3(st.fastAltMyB)).append('\n');
+        sb.append(p).append("fAltOppA=").append(r3(st.fastAltOppA)).append('\n');
+        sb.append(p).append("fAltOppB=").append(r3(st.fastAltOppB)).append('\n');
         sb.append(p).append("brkTr=").append(st.breakTransitions).append('\n');
         sb.append(p).append("lastBrk=").append(st.lastBreak).append('\n');
         sb.append(p).append("matches=").append(st.totalMatches).append('\n');

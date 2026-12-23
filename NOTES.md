@@ -13,7 +13,7 @@
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `564` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `573` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -40,6 +40,7 @@
 13. **ALWAYS isolate each test scenario's storage directory in `tests/`**: pass a dedicated sub-directory to `StealthConfig.setBaseDirForTest(subDir)` and call `SmartAutoQueueBrain.resetBrain()` for every new scenario so persisted `.properties` files never leak `totalWins`/`dayStartCoins`/`altAfterOpp` across tests.
 14. **ALWAYS distinguish escrow, Legendary Cue cashback (`< 1.45x` fee), and real WIN payout (`>= 1.45x` fee) in `AqTuner.observeTickAt()`**: never classify a partial coin refund after a loss as a WIN, never evaluate `STOP-LOSS` against post-escrow balance on fallback loss detection, and exclude valid table entry fees (`identifyTierFromFee >= 0`) from the `>5x`/`<0.2x` account-switch detector.
 15. **ALWAYS enforce the Post-Match Outcome Barrier during loss-grace transitions (`AqTuner.tuneAt()`)**: whenever `inMatch` is true and `GameMemoryProbe` reports match end (`didOpponentWinCounterIncrement()` or `vanishedAt > 0L` within `<= 15s`), hold native AutoQueue with `"enabled":false` inside `if (inMatch)` (zero overhead while `!inMatch`) until `recordFullOutcomeAt()` records the match and updates quarantine/mask — preventing native from re-entering a stale or just-quarantined table during `LOBBY_LOSS_GRACE_MS`.
+16. **NEVER let non-table lobby coin spends (`feeTier < 0`, e.g. cue recharge) enter `inMatch = true` or fall back to stale `aq_stats` legacy `lastTier`**: require exact table fee match (`identifyTierFromFee >= 0`) to start match tracking, and require `sawActiveGameThisMatch()` (when `GameMemoryProbe.isProbeAvailable()`) for fallback `completedPrevLoss`.
 
 ---
 
@@ -66,6 +67,21 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-23` — `v23-apex` Live-Telemetry Hardening (20K Unfreeze & Micro-Bankroll Ladder, Two-Speed Break Detector, Anti-Phantom Lobby Spend Guard, SHIELD Isolation, Peak Resync, PC Live Monitor)
+- **Root causes observed across 16m–39m live OPPO CPH2637 Slot 1 Guest session (`06:47–07:26 WIB`, `27.48K -> 45.68K`, matches `#60–#79`):**
+  1. **Phantom `tier 4` (`15K*`) loss from non-table lobby coin spend (Match `#71`, `#79`):** a `-50` / non-table lobby deduction when `pinnedTier == -1` set `inMatch = true` with stale legacy `aq_stats_s1.txt` `lastTier = 4`, triggering fake `<42s` fast-loss (`rFst=1`), `curLossStreak=1`, `denEma[4]=0.338`, and `hourCheats[7]++`.
+  2. **`20K` (`tier 5`, Bet `10K`) permanently frozen on `40K–45.68K` bankroll even with `Risk Cap: OFF`:** stale `denEma[5]=0.459` & `winOpp[5]=23%` never decayed after quarantine expired (`quar[5]=60`), yielding `-11.4%` ROI so `5K` (`+61.5%` ROI) starved `20K` indefinitely.
+  3. **Slow break-regime recovery (`0/9` `STRIKE` matches):** `BREAK_DECAY = 0.94` took 12–15 matches to cross `62%` even during 5/5 (100%) consecutive alternating breaks (`#72–#76`).
+  4. **Wasted break on `tier 1` (`200`) in Match `#74`:** `pinnedTier = 1` wasn't proactively invalidated when `GameMemoryProbe` latched opponent break during `#73`.
+  5. **Cheap `SHIELD` burns (`100` / `200`) self-quarantining `tier 0` (`quar[0]=78`, `denEma[0]=0.609`) and inflating `ShadowPool` / `hourCheats`.**
+  6. **Stale `dayStartCoins` / `sessionPeakCoins = 32,291,189` carried over from previous account onto `45.68K` Guest.**
+- **Changed:**
+  - `SmartAutoQueueBrain.java`: added Two-Speed Bayesian Break Predictor (`0.94` slow + `0.76` fast window `fAltMy/fAltOpp`), idle-tier time decay (`IDLE_DENIAL_RELAX=0.04`, `IDLE_WIN_RELAX=0.025` for unquarantined unplayed tiers), `STRIKE` climb exponent (`0.46` vs `0.38` in `PROBE`) + Micro-Bankroll Ladder (`<100K` clean step-up tier floor so `40K–45K` accounts actively play `20K`), and decoupled cheap `MODE_SHIELD` burns (`8-Ball tier <= 1`, `9-Ball tier == 0`) from quarantine, `denialRing20`, `fastLossRing20`, and `hrTierCheats`.
+  - `AqTuner.java`: added Anti-Phantom Match Guard (`feeTier < 0` lobby spends never start `inMatch` or fallback to legacy `lastTier`; require `sawActiveGameThisMatch()` when probe is available for fallback `completedPrevLoss`), Pre-Lobby `pinnedTier` invalidation when `GameMemoryProbe` latches a new `provisionalBreak`, startup/idle auto-rebaseline of stale `>5x`/`>10x` `dayStartCoins` & `sessionPeakCoins`, and excluded cheap `MODE_SHIELD` burns from `hourCheats` & legacy `emaCheat`/`quarantineUntil`.
+  - `tools/live_monitor.py`: added zero-dependency read-only PC live ADB telemetry dashboard (`--once` / `--interval 5`).
+  - `tests/v23_apex_audit.py`: added 9 regression assertions covering all 6 fixes including exact `45.68K` phone-state `20K` selection (`573/573` total checks passing; Monte Carlo avg jumped `17.28M -> 21.51M`, `0/20` ruined; benchmark `4.242 us/tick`).
+  - `README.md` & `NOTES.md`: updated docs & added Hard Invariant `#16`.
 
 ### `2026-12-21` — Isolated Commercial Rebrand Prototype (`prototype-rebrand/`)
 - **Added (completely isolated from active AimKing build):**

@@ -25,9 +25,10 @@ v5work/dumper/com/*
 v5work/dumper/com/akfree/*
 !v5work/dumper/com/akfree/*.java
 
-# Local SDK/disassembler tools (track only injected Java sources)
+# Local SDK/disassembler tools (track only injected Java & Python tooling sources)
 tools/*
 !tools/*.java
+!tools/*.py
 
 # Python / OS / scratch caches & probe tokens
 __pycache__/

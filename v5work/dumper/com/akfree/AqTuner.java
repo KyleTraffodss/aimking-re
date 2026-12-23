@@ -98,6 +98,7 @@ public final class AqTuner {
     private static int activeMatchTier = -1;
     private static long activeMatchFee = 0L;
     private static int activeMatchMode = SmartAutoQueueBrain.MODE_PROBE;
+    private static int activeMatchLatchedBreak = GameMemoryProbe.BREAK_UNKNOWN;
 
     // Delayed-payout reconciliation guard after lobby-return loss detection
     private static long lastLobbyLossAtMs = 0L;
@@ -148,6 +149,7 @@ public final class AqTuner {
         activeMatchTier = -1;
         activeMatchFee = 0L;
         activeMatchMode = SmartAutoQueueBrain.MODE_PROBE;
+        activeMatchLatchedBreak = GameMemoryProbe.BREAK_UNKNOWN;
         lastLobbyLossAtMs = 0L;
         lastLobbyLossFee = 0L;
         lastLobbyLossTier = -1;
@@ -357,13 +359,18 @@ public final class AqTuner {
         StealthConfig.curWinStreak = winStreak;
         StealthConfig.curLossStreak = lossStreak;
 
-        // Update legacy 0..5 tier arrays only when tier is in 0..5 (keeps Safe Low/Mid clean)
+        // Update legacy 0..5 tier arrays only when tier is in 0..5 (skip deliberate cheap SHIELD burn toxicity!)
+        boolean isCheapShieldBurn = (decisionMode == SmartAutoQueueBrain.MODE_SHIELD)
+                && ((gameType == SmartAutoQueueBrain.GAME_8BALL && tier <= 1)
+                    || (gameType == SmartAutoQueueBrain.GAME_9BALL && tier == 0));
         if (gameType == SmartAutoQueueBrain.GAME_8BALL && tier >= 0 && tier < NUM_TIERS) {
             emaWin[tier] = (1.0 - EMA_ALPHA) * emaWin[tier] + EMA_ALPHA * (won ? 1.0 : 0.0);
-            emaCheat[tier] = (1.0 - EMA_ALPHA) * emaCheat[tier] + EMA_ALPHA * ((suspectedCheater || wasDenial) ? 1.0 : 0.0);
-            if (emaCheat[tier] >= QUARANTINE_THRESH) {
-                int q = matchesPlayed + 6;
-                if (q > quarantineUntil[tier]) quarantineUntil[tier] = q;
+            if (!isCheapShieldBurn) {
+                emaCheat[tier] = (1.0 - EMA_ALPHA) * emaCheat[tier] + EMA_ALPHA * ((suspectedCheater || wasDenial) ? 1.0 : 0.0);
+                if (emaCheat[tier] >= QUARANTINE_THRESH) {
+                    int q = matchesPlayed + 6;
+                    if (q > quarantineUntil[tier]) quarantineUntil[tier] = q;
+                }
             }
         }
 
@@ -389,7 +396,7 @@ public final class AqTuner {
                 decisionMode);
 
         StealthConfig.hourMatches[hr]++;
-        if (suspectedCheater || wasDenial) {
+        if ((suspectedCheater || wasDenial) && !isCheapShieldBurn) {
             StealthConfig.hourCheats[hr]++;
         }
 
@@ -848,6 +855,14 @@ public final class AqTuner {
         StealthConfig.reload(false, nowMs);
         StealthConfig.rolloverDayIfNeeded(nowMs);
         boolean dirty = false;
+        // Auto-rebaseline stale peak/dayStart left over from a different account (e.g. 32M main -> 40K Guest)
+        if (!inMatch && coins > 0L && StealthConfig.sessionPeakCoins > 0L
+                && (StealthConfig.sessionPeakCoins > coins * 10L
+                    || (StealthConfig.dayStartCoins > 0L && StealthConfig.dayStartCoins > coins * 10L))) {
+            StealthConfig.dayStartCoins = coins;
+            StealthConfig.sessionPeakCoins = coins;
+            dirty = true;
+        }
         if (StealthConfig.dayStartCoins <= 0L) {
             StealthConfig.dayStartCoins = coins;
             dirty = true;
@@ -874,7 +889,16 @@ public final class AqTuner {
         long coinsLong = Math.round(curCoin);
         if (lastKnownCoin <= 0.0) {
             lastKnownCoin = curCoin;
-            syncCoinBaselines(coinsLong, nowMs, true);
+            StealthConfig.reload(false, nowMs);
+            if (StealthConfig.sessionPeakCoins > 0L
+                    && (coinsLong * 5L < StealthConfig.sessionPeakCoins || coinsLong > StealthConfig.sessionPeakCoins * 5L)) {
+                StealthConfig.dayStartCoins = coinsLong;
+                StealthConfig.sessionPeakCoins = coinsLong;
+                StealthConfig.lastCoins = coinsLong;
+                StealthConfig.save();
+            } else {
+                syncCoinBaselines(coinsLong, nowMs, true);
+            }
             // Invalidate any pre-coin startup tier pick so real balance immediately steers table selection
             pinnedTier = -1;
             memoTier = -2;
@@ -887,6 +911,13 @@ public final class AqTuner {
                 int brk = GameMemoryProbe.getLatchedBreak();
                 if (brk != GameMemoryProbe.BREAK_UNKNOWN) {
                     SmartAutoQueueBrain.setProvisionalBreak(activeMatchGameType, brk);
+                    if (brk != activeMatchLatchedBreak) {
+                        activeMatchLatchedBreak = brk;
+                        // Pre-lobby pin invalidation: recompute next-match table early so native never re-queues
+                        // onto a stale SHIELD tier and wastes our break if match ends quickly!
+                        pinnedTier = -1;
+                        memoTier = -2;
+                    }
                 }
                 if (activeMatchTier < 0) {
                     int potTier = SmartAutoQueueBrain.identifyTierFromServerPot(
@@ -964,9 +995,19 @@ public final class AqTuner {
             long absFee = Math.round(-delta);
             int feeTier = SmartAutoQueueBrain.identifyTierFromFee(absFee, currentGameType);
 
+            // Anti-Phantom Match Guard: ignore non-table lobby coin spends (e.g. cue recharge, shop item)
+            // so they NEVER set inMatch=true, fallback to stale legacy lastTier (e.g. tier 4), or record fake fastLoss/hourCheats!
+            if (!inMatch && feeTier < 0) {
+                syncCoinBaselines(coinsLong, nowMs, true);
+                lastKnownCoin = curCoin;
+                return;
+            }
+
             // Fallback loss detector if probe was unavailable when previous match ended.
+            // On real Android builds (probe available), require sawActiveGameThisMatch() so a lobby spend can never create a phantom loss.
             // Evaluate STOP-LOSS against pre-bet balance (coinsLong + absFee), NOT post-escrow balance!
-            boolean completedPrevLoss = inMatch && (nowMs - matchStartMs) >= 15000L;
+            boolean hadRealPrevMatch = !GameMemoryProbe.isProbeAvailable() || GameMemoryProbe.sawActiveGameThisMatch();
+            boolean completedPrevLoss = inMatch && hadRealPrevMatch && (nowMs - matchStartMs) >= 15000L;
             if (completedPrevLoss) {
                 syncCoinBaselines(coinsLong + absFee, nowMs, false);
                 int brk = GameMemoryProbe.getLatchedBreak();
@@ -982,18 +1023,30 @@ public final class AqTuner {
                 // Store current escrowed coin balance cleanly without re-tripping stop-loss
                 StealthConfig.lastCoins = coinsLong;
                 StealthConfig.save();
+                if (feeTier < 0) {
+                    inMatch = false;
+                    activeMatchLatchedBreak = GameMemoryProbe.BREAK_UNKNOWN;
+                    lastKnownCoin = curCoin;
+                    return;
+                }
             } else {
                 syncCoinBaselines(coinsLong, nowMs, true);
+                if (feeTier < 0) {
+                    // Non-table coin spend during/before match: do not clobber active match tracking
+                    lastKnownCoin = curCoin;
+                    return;
+                }
             }
 
             inMatch = true;
             matchStartMs = nowMs;
+            activeMatchLatchedBreak = GameMemoryProbe.BREAK_UNKNOWN;
             // Detect abnormally slow matchmaking queue (22s..65s) only when AutoQueue was actively pinning a table
             long qWaitMs = (pinnedTier >= 0 && lobbyLockAtMs > 0L && nowMs > lobbyLockAtMs) ? (nowMs - lobbyLockAtMs) : 0L;
             activeSlowQueue = (qWaitMs >= 22000L && qWaitMs <= 65000L);
             lobbyLockAtMs = 0L;
             activeMatchGameType = currentGameType;
-            activeMatchTier = (feeTier >= 0) ? feeTier : (pinnedTier >= 0 ? pinnedTier : Math.max(0, lastTier));
+            activeMatchTier = feeTier;
             activeMatchFee = absFee;
             activeMatchMode = (pinnedTier >= 0) ? pinnedMode : SmartAutoQueueBrain.MODE_PROBE;
             lastLobbyLossAtMs = 0L;
@@ -1065,7 +1118,9 @@ public final class AqTuner {
                 GameMemoryProbe.getLatchedServerPot(), activeMatchGameType);
         if (potTier >= 0) return potTier;
         if (pinnedTier >= 0) return pinnedTier;
-        return Math.max(0, lastTier);
+        SmartAutoQueueBrain.Decision d = SmartAutoQueueBrain.getLastDecision();
+        if (d != null && d.tier >= 0) return d.tier;
+        return 0;
     }
 
     public static void jitter(double[] out) {

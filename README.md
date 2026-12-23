@@ -13,7 +13,8 @@ Local/offline reverse-engineering, physics calibration, dynamic native AutoPlay 
   - **`MIRROR HUMAN` (`>= 3.2s/shot` human opponent):** blends log-normal rack-complexity thinking pauses (`0.55–4.5s`) toward the opponent's natural cadence with organic `Random Spin %` variation when clock `>= 18s`.
 - **Smart AutoQueue AI (`SmartAutoQueueBrain.java`)**
   - Full awareness of all **23 8-Ball** and **9 9-Ball** tables verified directly from `libcrashlytics.so` (`0x104394` / `0x1043f0`) and native selector (`0x2294f8` / `0x230864`, using `tableSelection = 1` with deterministic 1-bit `tables8BallMask`).
-  - **Bayesian Break-Cycle Steering (`BrkTrick`):** plays high-EV Smooth-Kelly tables on our break (`STRIKE`) and absorbs opponent breaks on cheap burn tables (`SHIELD`). Escapes `SHIELD` immediately if we unexpectedly get our own break.
+  - **Two-Speed Bayesian Break-Cycle Steering (`BrkTrick`):** combines slow (`0.94`) and fast (`0.76`) alternation windows to lock onto alternating server regimes within 4–5 matches, plays high-EV Smooth-Kelly tables on our break (`STRIKE`) with a `<100K` Micro-Bankroll Ladder, and absorbs opponent breaks on cheap burn tables (`SHIELD`, decoupled from self-quarantine & ShadowPool). Proactively invalidates stale `SHIELD` pins as soon as `GameMemoryProbe` latches opponent break mid-match.
+  - **Idle-Tier Toxicity Recovery & Anti-Phantom Spend Guard:** gently decays stale `denialEma` / `winOpp` on unplayed unquarantined tables so recovered tables (like `20K`) never freeze permanently, ignores non-table lobby coin spends (e.g. cue recharge), and auto-rebaselines stale `dayStartCoins`/`sessionPeakCoins` across account switches.
   - **Break-Preserving Win-Rate Governor (`WR Gov`) & Smooth Dynamic Kelly:** cools high UEBA Heat/WR only on non-break turns (never wasting our own high-EV break) and prevents double-penalty risk chokeholds.
   - **Live Bot Heatmap Learning:** records detected Cheto bots into the 24×23 `(Hour × Tier)` heatmap even on **wins** against bots.
 - **Clean In-Game UI (`InGameStealthUi.java`)**
@@ -109,8 +110,8 @@ Output APK is written and verified at `releases/AimKing-free-v23-apex-signed.apk
 - `build_v23.py` — Active reproducible DEX compile, `classes.dex` patch (`effectiveConfigVersion`), binary integrity check, `zipalign`, and `apksigner` pipeline.
 - `releases/` — Built APKs (`AimKing-free-v23-apex-signed.apk`, base `v22`) and `releases/archive/` (stock & legacy builds, gitignored).
 - `v5work/dumper/com/akfree/` — Injected `classes3.dex` sources (`SmartAutoQueueBrain`, `AqTuner`, `AutoPlayHumanizer`, `GameMemoryProbe`, `StealthConfig`, `InGameStealthUi`, `SmarterAimEngine`, `ShotOverlayRenderer`, `ShotOverlayController`).
-- `tools/` — `Humanizer.java` (persistent 3-slot Account Vault), `smali.jar`, `baksmali.jar`, and `aimking.keystore` (binaries gitignored).
-- `tests/` — Permanent offline regression, benchmark, and Monte Carlo suite (`python tests/run_all_audits.py`, `561` checks).
+- `tools/` — `Humanizer.java` (persistent 3-slot Account Vault), `live_monitor.py` (read-only PC live ADB telemetry dashboard), `smali.jar`, `baksmali.jar`, and `aimking.keystore` (binaries gitignored).
+- `tests/` — Permanent offline regression, benchmark, and Monte Carlo suite (`python tests/run_all_audits.py`, `573` checks).
 - `smarter_aim/` — Calibrated Python 3D-spin billiard physics model, shot planner, and Unicorn ARM64 differential calibration suite.
 - `research/` — Static analysis dumps, notes, probes (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`) and gitignored unpacked binaries (`unpacked/{ak,apk,lib}/`).
 - `scripts/legacy/` — Archived historical `build_v16..v22.py`, `patch*.py`, and Frida/decryption scripts.

@@ -492,6 +492,157 @@ public class V23ApexAudit {
         check(!nextJson.contains("\"tables8BallMask\":" + (1 << 15)),
                 "Next emitted mask NEVER re-enters quarantined tier 15 (" + nextJson + ")");
 
+        // === 13. Live-Telemetry Revisions (Two-Speed Break, 20K Unfreeze/Ladder, SHIELD Isolation, Anti-Phantom, Peak Resync, Pre-Lobby Pin) ===
+        // 13a. Two-Speed Bayesian Break Detector: after 50/50 random history, 4 consecutive alternating breaks rapidly unlock STRIKE (>=62%)!
+        File dir13 = new File(tmpDir, "s13"); dir13.mkdirs();
+        StealthConfig.setBaseDirForTest(dir13.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        // Inject 12 non-alternating / random breaks so slow posterior hovers near ~50%
+        for (int i = 0; i < 12; i++) {
+            int brk = (i % 4 < 2) ? GameMemoryProbe.BREAK_OURS : GameMemoryProbe.BREAK_OPPONENT;
+            SmartAutoQueueBrain.recordMatchV21(0, 3, true, brk, false, false, false, false, false,
+                    7, i, i, 40_000L, 42_000L, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        // Now server switches back to clean alternation: 5 alternating transitions (-1, +1, -1, +1, -1)
+        int[] altSeq = new int[] {
+            GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS,
+            GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS, GameMemoryProbe.BREAK_OPPONENT
+        };
+        for (int i = 0; i < altSeq.length; i++) {
+            SmartAutoQueueBrain.recordMatchV21(0, 3, true, altSeq[i], false, false, false, false, false,
+                    7, 12 + i, 12 + i, 40_000L, 45_000L, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        double pFastRegime = SmartAutoQueueBrain.predictNextMyBreakProb(0);
+        check(pFastRegime >= 0.62,
+                "Two-Speed Bayesian Break Detector unlocks STRIKE (>=62%) within 5 alternating transitions (got " + String.format("%.3f", pFastRegime) + ")");
+
+        // 13b. Exact OPPO 45.68K Guest State: idle-tier decay + Micro-Bankroll Ladder unfreezes 20K (tier 5, Bet 10K)!
+        File dir13b = new File(tmpDir, "s13b"); dir13b.mkdirs();
+        StealthConfig.setBaseDirForTest(dir13b.getAbsolutePath());
+        SmartAutoQueueBrain.resetForTest();
+        SmartAutoQueueBrain.setSeedForTest(2401L);
+        // Reproduce exact stale tier 5 (20K) state from phone log (denEma=0.459, winMy=63.6%, winOpp=23%, quar expired)
+        File bf13b = new File(dir13b, "aq_brain_s1.properties");
+        String phoneBrain =
+                "g8.altMyA=8.75\ng8.altMyB=6.994\ng8.altOppA=9.185\ng8.altOppB=6.058\n"
+              + "g8.fAltMyA=3.4\ng8.fAltMyB=0.7\ng8.fAltOppA=3.6\ng8.fAltOppB=0.6\n"
+              + "g8.lastBrk=-1\ng8.matches=79\ng8.lastTier=3\ng8.prevTier=2\n"
+              + "g8.winMyA=4.406,7.573,7.573,8.002,4.06,3.375,2.9\n"
+              + "g8.winMyB=2.491,0.565,0.565,1.623,3.483,1.931,1.1\n"
+              + "g8.winOppA=2.957,4.41,4.095,7.255,1.274,1.219,1.325\n"
+              + "g8.winOppB=4.801,3.348,3.251,2.12,3.706,4.087,3.355\n"
+              + "g8.denEma=0.609,0.147,0.097,0.017,0.338,0.459,0.335\n"
+              + "g8.plays=12,15,14,25,8,4,1\ng8.quar=78,0,46,0,0,60,0\n";
+        java.io.FileOutputStream out13b = new java.io.FileOutputStream(bf13b, false);
+        out13b.write(phoneBrain.getBytes("UTF-8"));
+        out13b.close();
+        SmartAutoQueueBrain.reload(true);
+        int mask45k = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6); // 100..100K regular
+        int picked20k = 0;
+        for (int s = 0; s < 12; s++) {
+            SmartAutoQueueBrain.Decision d20k = SmartAutoQueueBrain.decideV21(
+                    0, mask45k, 45_680L, 100, false, false, true, true, 0,
+                    45_680L, 0, 0, 7, 10, 10, 40_000L, false, false);
+            if (d20k.tier == 5) picked20k++;
+        }
+        check(picked20k >= 4,
+                "45.68K Guest with Risk Cap OFF actively selects 20K (tier 5) instead of starving at 5K (picked20k=" + picked20k + "/12)");
+        // Verify idle-tier decay lowers tier 5 denialEma over 10 matches played on tier 3
+        for (int m = 0; m < 10; m++) {
+            SmartAutoQueueBrain.recordMatchV21(0, 3, true, GameMemoryProbe.BREAK_OURS, false, false, false, false, false,
+                    7, 80 + m, 80 + m, 40_000L, 48_000L, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        String decayedText = new String(java.nio.file.Files.readAllBytes(bf13b.toPath()), "UTF-8");
+        double den5After = 1.0;
+        for (String line : decayedText.split("\n")) {
+            if (line.startsWith("g8.denEma=")) {
+                den5After = Double.parseDouble(line.substring(10).split(",")[5]);
+            }
+        }
+        check(den5After < 0.35, "Idle-tier time decay relaxes stale 20K denEma (0.459 -> " + den5After + ")");
+
+        // 13c. Cheap SHIELD burn denials on tier 0 (100) do NOT self-quarantine tier 0 or inflate ShadowPool / hourCheats!
+        File dir13c = new File(tmpDir, "s13c"); dir13c.mkdirs();
+        StealthConfig.setBaseDirForTest(dir13c.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.shadowPoolGuard = true;
+        StealthConfig.save();
+        for (int b = 0; b < 4; b++) {
+            AqTuner.recordFullOutcomeAt(0, 0, false, GameMemoryProbe.BREAK_OPPONENT, true, true,
+                    SmartAutoQueueBrain.MODE_SHIELD, t + 1_500_000L + b * 20_000L);
+        }
+        check(SmartAutoQueueBrain.getQuarantinedCount(0) == 0,
+                "Cheap SHIELD burn denials on 100 never self-quarantine tier 0 (quarCount=" + SmartAutoQueueBrain.getQuarantinedCount(0) + ")");
+        check(SmartAutoQueueBrain.computeShadowPoolScore(0) == 0 && "".equals(StealthConfig.pauseReason),
+                "Cheap SHIELD burn denials never falsely inflate ShadowPool score (pool=" + SmartAutoQueueBrain.computeShadowPoolScore(0) + ")");
+
+        // 13d. Anti-Phantom Match Guard + Startup 32M->45K Baseline Auto-Resync + Pre-Lobby provisionalBreak Pin Invalidation!
+        File dir13d = new File(tmpDir, "s13d"); dir13d.mkdirs();
+        StealthConfig.setBaseDirForTest(dir13d.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.dayStartCoins = 32_291_189L;
+        StealthConfig.sessionPeakCoins = 32_291_189L;
+        StealthConfig.lastCoins = 32_291_189L;
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.tiltWalkAwayEnabled = true;
+        StealthConfig.save();
+        long dt = t + 1_800_000L;
+        tick[6] = 45_680.0; // Startup on Guest 45.68K with stale 32.29M peak on disk
+        AqTuner.jitterAt(tick, dt);
+        check(StealthConfig.dayStartCoins == 45_680L && StealthConfig.sessionPeakCoins == 45_680L,
+                "Startup auto-rebaselines stale 32M peak down to Guest 45.68K (peak=" + StealthConfig.sessionPeakCoins + ")");
+        // Spend -150 coins in lobby (cue recharge — NOT any valid table fee!) then wait 30s and enter real 5K match (-2500)
+        tick[6] = 45_530.0; // -150 cue recharge
+        AqTuner.jitterAt(tick, dt + 2_000L);
+        tick[6] = 43_030.0; // -2500 real 5K match entry 30s later
+        AqTuner.jitterAt(tick, dt + 32_000L);
+        check(StealthConfig.totalLosses == 0 && StealthConfig.curLossStreak == 0,
+                "Non-table -150 lobby spend (cue recharge) NEVER records phantom tier-4 loss (L=" + StealthConfig.totalLosses + ")");
+
+        // Pre-lobby pin invalidation: inside SHIELD (tier 1), when probe latches opponent break (-1), tuneAt shifts off tier 1 immediately!
+        AqTuner.resetCooldownAndSession();
+        StealthConfig.sessionWarmupEnabled = false;
+        StealthConfig.sessionMatches = 2;
+        StealthConfig.smartRiskPct = 0;
+        StealthConfig.save();
+        final boolean[] inGame13d = new boolean[] { true };
+        GameMemoryProbe.setTestBackendForTest(new GameMemoryProbe.TestBackend() {
+            public GameMemoryProbe.MatchSnapshot sample(long nowMs) {
+                GameMemoryProbe.MatchSnapshot s = new GameMemoryProbe.MatchSnapshot();
+                s.probeAvailable = true;
+                s.inActiveGame = inGame13d[0];
+                s.myTurns = 0;
+                s.oppTurns = 1;
+                s.serverPot = 200;
+                s.cueEnabled = false;
+                s.lastPlayerSide = GameMemoryProbe.BREAK_OPPONENT;
+                return s;
+            }
+        });
+        SmartAutoQueueBrain.resetBrain();
+        // Put brain in SHIELD state (after OUR break) so initial pin is cheap tier 0/1
+        SmartAutoQueueBrain.recordMatchV21(0, 3, true, GameMemoryProbe.BREAK_OURS, false, false, true, false, false,
+                7, 2, 2, 45_000L, 45_000L, SmartAutoQueueBrain.MODE_STRIKE);
+        String raw13d = "{\"tables8BallMask\":" + mask45k
+                + ",\"gameType\":0,\"tableSelection\":1,\"maximumTable8Ball\":0,\"lowerSteps8BallMin\":0,\"lowerSteps8BallMax\":0"
+                + ",\"tables9BallMask\":511,\"coinPercentage\":100,\"enabled\":true}";
+        String preShieldJson = AqTuner.tuneAt(raw13d, dt + 40_000L);
+        check(preShieldJson.contains("\"tables8BallMask\":1") || preShieldJson.contains("\"tables8BallMask\":2")
+                || preShieldJson.contains("\"tables8BallMask\":4") || preShieldJson.contains("\"tables8BallMask\":8"),
+                "Pre-break pin enters cheap SHIELD table (" + preShieldJson + ")");
+        // Enter tier 1 (-100) and poll GameMemoryProbe -> latches BREAK_OPPONENT -> invalidates SHIELD pin!
+        tick[6] = 42_930.0;
+        AqTuner.jitterAt(tick, dt + 41_000L);
+        AqTuner.jitterAt(tick, dt + 42_000L);
+        String postLatchJson = AqTuner.tuneAt(raw13d, dt + 42_100L);
+        check(!postLatchJson.contains("\"tables8BallMask\":1") && !postLatchJson.contains("\"tables8BallMask\":2"),
+                "Latching opponent break in SHIELD proactively shifts next mask off 100/200 before lobby (" + postLatchJson + ")");
+        GameMemoryProbe.setTestBackendForTest(null);
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run all AimKing v20-v23 offline regression, benchmark, and Monte Carlo audits (540 checks)."""
+"""Run all AimKing v20-v23 offline regression, benchmark, and Monte Carlo audits (573 checks)."""
 from pathlib import Path
 import subprocess
 import sys
