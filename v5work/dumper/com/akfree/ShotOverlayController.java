@@ -90,13 +90,9 @@ public final class ShotOverlayController {
                                 SmarterAimEngine.TableSpec table,
                                 float originX, float originY, float pxPerCm) {
         if (!attached || renderer == null || glView == null) return;
-        // Human-first shot planning: prefer natural 0-cushion shots first to minimize opponent reports,
-        // falling back to 1-cushion banks only when no direct pot is available.
+        // Plan top direct shot with full simulated cue & target ball trajectories recorded for GLES overlay
         java.util.List<SmarterAimEngine.ShotCandidate> shots =
-                SmarterAimEngine.planBestShots(balls, legalTargets, table, 1, false);
-        if (shots.isEmpty()) {
-            shots = SmarterAimEngine.planBestShots(balls, legalTargets, table, 1, true);
-        }
+                SmarterAimEngine.planBestShots(balls, legalTargets, table, 1, true);
         if (shots.isEmpty()) {
             renderer.setFrame(new ShotOverlayRenderer.Polyline[0], new ShotOverlayRenderer.BallMarker[0]);
             glView.requestRender();

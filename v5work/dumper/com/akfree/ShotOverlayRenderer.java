@@ -61,6 +61,8 @@ public final class ShotOverlayRenderer implements GLSurfaceView.Renderer {
     private int uBallViewport, uBallCenter, uBallRadius, uBallEncodedNum, uBallColor, uBallAnimTime, uBallGlow;
 
     private FloatBuffer quadBuf;
+    private FloatBuffer lineBuf;
+    private int lineBufCapFloats = 0;
     private volatile Polyline[] polylines = new Polyline[0];
     private volatile BallMarker[] markers = new BallMarker[0];
     private long startMs = SystemClock.uptimeMillis();
@@ -155,8 +157,14 @@ public final class ShotOverlayRenderer implements GLSurfaceView.Renderer {
         if (pl == null || pl.xy == null || pl.xy.length < 4) return;
         int pts = pl.xy.length / 2;
         int segs = pts - 1;
-        // 4 vertices per segment, 5 floats per vertex (cx, cy, ex, ey, distAlong)
-        FloatBuffer vb = ByteBuffer.allocateDirect(segs * 4 * 5 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        // 4 vertices per segment, 5 floats per vertex (cx, cy, ex, ey, distAlong); reuse direct buffer on GL thread
+        int needFloats = segs * 4 * 5;
+        if (lineBuf == null || lineBufCapFloats < needFloats) {
+            lineBufCapFloats = Math.max(needFloats, 256);
+            lineBuf = ByteBuffer.allocateDirect(lineBufCapFloats * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        }
+        FloatBuffer vb = lineBuf;
+        vb.clear();
         float totalLen = 0f;
         for (int s = 0; s < segs; s++) {
             float x0 = pl.xy[s * 2], y0 = pl.xy[s * 2 + 1];

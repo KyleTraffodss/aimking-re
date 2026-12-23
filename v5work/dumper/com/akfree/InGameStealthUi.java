@@ -48,7 +48,7 @@ public final class InGameStealthUi {
     private static final long[] PROFIT_CAPS = new long[] { 0L, 50_000L, 200_000L, 500_000L, 1_000_000L, 5_000_000L };
     private static final int[] STOP_LOSS_PCTS = new int[] { 0, 15, 25, 40 };
     private static final int[] ANTI_STREAK_CAPS = new int[] { 0, 3, 4, 5, 6 };
-    private static final int[] RISK_CAPS = new int[] { 6, 12, 20, 35, 50, 0 };
+    private static final int[] RISK_CAPS = new int[] { 6, 12, 20, 35, 50, -50, -65, -75, 0 };
 
     // Palette matched to AimKing's dark/gold in-game AutoQueue panel
     private static final int COL_PANEL_BG = 0xFF0E131B;
@@ -798,6 +798,12 @@ public final class InGameStealthUi {
         btnRotateId.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String summary = callHumanizerRotate(ctx);
+                StealthConfig.reload(true);
+                StealthConfig.dayStartCoins = 0L;
+                StealthConfig.sessionPeakCoins = 0L;
+                StealthConfig.sessionMatches = 0;
+                StealthConfig.save();
+                SmartAutoQueueBrain.resetBreakCycle();
                 refreshAll.run();
                 toast(ctx, "Rotated " + summary);
             }
@@ -999,10 +1005,11 @@ public final class InGameStealthUi {
                 btnOverlay3d.setText("3D Overlay: " + (ovOn ? "ON" : "OFF"));
                 stylePill(ctx, btnOverlay3d, ovOn);
 
-                btnRiskCap.setText(StealthConfig.smartRiskPct > 0
-                        ? ("Risk Cap: " + StealthConfig.smartRiskPct + "%")
-                        : "Risk Cap: OFF");
-                stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled && StealthConfig.smartRiskPct > 0);
+                int rCap = StealthConfig.smartRiskPct;
+                String riskLabel = (rCap > 0) ? ("Risk Cap: " + rCap + "%")
+                        : (rCap < 0 ? ("Risk Cap: Flat " + (-rCap) + "%") : "Risk Cap: OFF");
+                btnRiskCap.setText(riskLabel);
+                stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled && rCap != 0);
 
                 tvIdentity.setText(callHumanizerSummary(ctx));
                 int activeSlot = callHumanizerActiveSlot(ctx);

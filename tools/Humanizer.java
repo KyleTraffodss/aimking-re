@@ -123,7 +123,7 @@ public final class Humanizer {
         if (s == 0L) s = 1L;
         Random r = new Random(s);
         slotSeed[slot] = s;
-        slotProfIdx[slot] = Math.abs(r.nextInt()) % PROFILES.length;
+        slotProfIdx[slot] = r.nextInt(PROFILES.length);
     }
 
     private static synchronized void ensureLoaded(Context ctx) {
@@ -133,7 +133,7 @@ public final class Humanizer {
                 long s = new SecureRandom().nextLong();
                 if (s == 0L) s = 1L;
                 ephemeralSeed = s;
-                ephemeralProfIdx = Math.abs(new Random(s).nextInt()) % PROFILES.length;
+                ephemeralProfIdx = new Random(s).nextInt(PROFILES.length);
             }
             return;
         }
@@ -189,7 +189,7 @@ public final class Humanizer {
             if (seed != 0L) {
                 int idx = findProfileIndexByModel(model);
                 if (idx < 0) {
-                    idx = Math.abs(new Random(seed).nextInt()) % PROFILES.length;
+                    idx = new Random(seed).nextInt(PROFILES.length);
                 }
                 slotSeed[1] = seed;
                 slotProfIdx[1] = idx;

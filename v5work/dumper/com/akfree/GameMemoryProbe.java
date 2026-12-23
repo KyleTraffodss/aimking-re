@@ -195,8 +195,13 @@ public final class GameMemoryProbe {
 
     public static synchronized double getRemainingTurnSec(long nowMs) {
         if (!curIsMyTurn || myTurnStartMs <= 0L) return curTurnDurationSec;
-        double localRem = Math.max(0.0, curTurnDurationSec - ((nowMs - myTurnStartMs) / 1000.0));
+        long elapsedMs = Math.max(0L, nowMs - myTurnStartMs);
+        double localRem = Math.max(0.0, curTurnDurationSec - (elapsedMs / 1000.0));
         if (curRemainingTurnSec > 0.25 && curRemainingTurnSec <= curTurnDurationSec) {
+            // Guard first 600ms of a fresh turn against stale previous-turn low clock readings (<10s)
+            if (elapsedMs < 600L && curRemainingTurnSec < 10.0) {
+                return localRem;
+            }
             return Math.min(localRem, curRemainingTurnSec);
         }
         return localRem;

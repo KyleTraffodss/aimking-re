@@ -661,6 +661,102 @@ public class V23ApexAudit {
         check(StealthConfig.dayStartCoins == 50_830L && StealthConfig.sessionPeakCoins == 50_830L,
                 "Valid 98.4% table entry (50,830 -> 830) preserves dayStartCoins & sessionPeakCoins (dayStart=" + StealthConfig.dayStartCoins + ", peak=" + StealthConfig.sessionPeakCoins + ")");
 
+        // === 14. Flat Anti-All-In Ceilings (-50 / -65 / -75) + WR Gov Anti-Loop + Full-Audit Bug Fixes ===
+        File dir14 = new File(tmpDir, "s14"); dir14.mkdirs();
+        StealthConfig.setBaseDirForTest(dir14.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        int[] flatVals = new int[] { -50, -65, -75 };
+        for (int fv : flatVals) {
+            StealthConfig.smartRiskPct = fv;
+            StealthConfig.save();
+            StealthConfig.reload(true);
+            check(StealthConfig.smartRiskPct == fv, "Flat Risk Cap (" + fv + ") persists across reload cleanly");
+        }
+        int maskUpTo200k = (1 << 3) | (1 << 5) | (1 << 6) | (1 << 8); // 5K, 20K (10K), 100K (50K), 200K (100K)
+        // At 100,730 coins (exact rungkad scenario!), ALL 3 flat ceilings MUST block 200K (Bet 100K = 99.3% all-in!) while keeping exact flat % even during Warmup/PROBE
+        SmartAutoQueueBrain.Decision dF50 = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 100_730L, 100, false, false, true, true, -50,
+                100_730L, 0, 2, 10, 0, 0, 100_730L, false, true);
+        SmartAutoQueueBrain.Decision dF65 = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 100_730L, 100, false, false, true, true, -65,
+                100_730L, 0, 2, 10, 0, 0, 100_730L, false, true);
+        SmartAutoQueueBrain.Decision dF75 = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 100_730L, 100, false, false, true, true, -75,
+                100_730L, 0, 2, 10, 0, 0, 100_730L, false, true);
+        check(dF50.effectiveRiskPct == 50.0 && dF50.tier != 8,
+                "Flat 50% at 100.7K blocks 200K all-in and stays flat 50% in Warmup/lossStreak (risk=" + dF50.effectiveRiskPct + ", tier=" + dF50.tierLabel + ")");
+        check(dF65.effectiveRiskPct == 65.0 && dF65.tier != 8,
+                "Flat 65% at 100.7K blocks 200K all-in and stays flat 65% (risk=" + dF65.effectiveRiskPct + ", tier=" + dF65.tierLabel + ")");
+        check(dF75.effectiveRiskPct == 75.0 && dF75.tier != 8,
+                "Flat 75% at 100.7K blocks 200K all-in and stays flat 75% (risk=" + dF75.effectiveRiskPct + ", tier=" + dF75.tierLabel + ")");
+        // At 135,000 coins: Flat 75% (101.25K cap) unlocks 200K (Bet 100K), while Flat 65% (87.75K) still blocks 200K
+        SmartAutoQueueBrain.Decision dF75Unlock = SmartAutoQueueBrain.decideV21(
+                0, (1 << 8), 135_000L, 100, false, false, true, true, -75,
+                135_000L, 0, 0, 10, 1, 1, 135_000L, false, false);
+        SmartAutoQueueBrain.Decision dF65StillCap = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 135_000L, 100, false, false, true, true, -65,
+                135_000L, 0, 0, 10, 1, 1, 135_000L, false, false);
+        check(dF75Unlock.tier == 8 && dF65StillCap.tier != 8,
+                "At 135K: Flat 75% unlocks 200K (Bet 100K) while Flat 65% stays <= 100K (Bet 50K)");
+        // Flat modes still respect native userCoinPct if userCoinPct < flatPct
+        SmartAutoQueueBrain.Decision dF75User40 = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 135_000L, 40, false, false, true, true, -75,
+                135_000L, 0, 0, 10, 1, 1, 135_000L, false, false);
+        check(dF75User40.effectiveRiskPct == 40.0, "Flat 75% obeys lower native Coin Limit 40% (got " + dF75User40.effectiveRiskPct + ")");
+
+        // 14b. WR Gov Anti-Loop (reproduces 11:03 phone log: wr20=85%, heat=78, pMyBreak=0.333, after 1 SHIELD match MUST escape!)
+        SmartAutoQueueBrain.resetForTest();
+        for (int i = 0; i < 12; i++) {
+            // Non-alternating opponent breaks + wins -> wr20=100%, pAfterOpp low (<0.40)
+            SmartAutoQueueBrain.recordMatchV21(0, 3, true, GameMemoryProbe.BREAK_OPPONENT,
+                    false, false, false, false, false, 11, i, i, 730L, 40_730L, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        // Match 13: WR Gov fires 1 SHIELD cool match -> completed as MODE_SHIELD with BREAK_OPPONENT
+        SmartAutoQueueBrain.Decision dWr1 = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 40_730L, 100, false, false, true, true, -50,
+                40_730L, 5, 0, 11, 12, 12, 730L, true, false);
+        check(dWr1.mode == SmartAutoQueueBrain.MODE_SHIELD, "WR Gov cools 1 match in SHIELD when WR=100% & pMyBreak<62%");
+        SmartAutoQueueBrain.recordMatchV21(0, 0, true, GameMemoryProbe.BREAK_OPPONENT,
+                false, false, false, false, false, 11, 13, 13, 730L, 40_780L, SmartAutoQueueBrain.MODE_SHIELD);
+        // Immediately after 1 completed SHIELD match, WR Gov MUST NOT trap back-to-back into SHIELD!
+        SmartAutoQueueBrain.Decision dWr2 = SmartAutoQueueBrain.decideV21(
+                0, maskUpTo200k, 40_780L, 100, false, false, true, true, -50,
+                40_780L, 6, 0, 11, 14, 14, 730L, true, false);
+        check(dWr2.mode != SmartAutoQueueBrain.MODE_SHIELD,
+                "WR Gov escapes SHIELD after 1 cool match instead of infinite 100/200 loop (got mode=" + dWr2.mode + ", tier=" + dWr2.tierLabel + ")");
+
+        // 14c. AutoPlayHumanizer releases held pause immediately when remainingTurnSec drops <= 11.5s
+        FullNativeGate gate14 = new FullNativeGate();
+        AutoPlayHumanizer.setTestGateForTest(gate14);
+        long ht = t + 2_500_000L;
+        AutoPlayHumanizer.onMatchTickV23(ht, true, true, true, 1, 2, 1, 25.0, 50, false, 5.0);
+        check(!gate14.ap && AutoPlayHumanizer.isHoldingPause(), "Starts think pause normally at 25s");
+        AutoPlayHumanizer.onMatchTickV23(ht + 100L, true, true, true, 1, 2, 1, 11.2, 50, false, 5.0);
+        check(gate14.ap && !AutoPlayHumanizer.isHoldingPause(), "Releases held think pause immediately once clock <= 11.5s safety floor");
+        AutoPlayHumanizer.onMatchEnded();
+
+        // 14d. GameMemoryProbe guards first 600ms of fresh turn against stale <10s previous-turn clock
+        GameMemoryProbe.setTestBackendForTest(new GameMemoryProbe.TestBackend() {
+            public GameMemoryProbe.MatchSnapshot sample(long nowMs) {
+                GameMemoryProbe.MatchSnapshot s = new GameMemoryProbe.MatchSnapshot();
+                s.probeAvailable = true;
+                s.inActiveGame = true;
+                s.myTurns = 2;
+                s.oppTurns = 1;
+                s.shotId = 5;
+                s.cueEnabled = true;
+                s.lastPlayerSide = GameMemoryProbe.BREAK_OURS;
+                s.turnDurationSec = 30.0;
+                s.playerRemainingSec = 2.5; // stale low reading from previous turn!
+                return s;
+            }
+        });
+        GameMemoryProbe.pollIfDue(ht + 10_000L, true);
+        double guardedRem = GameMemoryProbe.getRemainingTurnSec(ht + 10_100L);
+        check(guardedRem >= 25.0, "Fresh-turn <600ms clock guard ignores stale 2.5s reading (got " + guardedRem + "s)");
+        GameMemoryProbe.setTestBackendForTest(null);
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }

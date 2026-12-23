@@ -123,6 +123,7 @@ public final class SmartAutoQueueBrain {
         int lastTier = -1;
         int prevTier = -1;
         int lastDecisionMode = MODE_PROBE;
+        int lastRecordedMode = MODE_PROBE;
         int consecutiveBurns = 0;
 
         // Meta-adaptation: tracks how well our Strike bets are performing
@@ -181,6 +182,7 @@ public final class SmartAutoQueueBrain {
             lastTier = -1;
             prevTier = -1;
             lastDecisionMode = MODE_PROBE;
+            lastRecordedMode = MODE_PROBE;
             consecutiveBurns = 0;
             strikeWinEma = 0.65;
             strikeMatches = 0;
@@ -685,6 +687,7 @@ public final class SmartAutoQueueBrain {
         st.totalMatches++;
         st.prevTier = st.lastTier;
         st.lastTier = tier;
+        st.lastRecordedMode = decisionMode;
 
         // 5. Update Strike meta-controller & SHIELD Wait-for-Opp-Break burn counter
         if (decisionMode == MODE_SHIELD) {
@@ -787,8 +790,11 @@ public final class SmartAutoQueueBrain {
             allowedMask = (clamped != 0) ? clamped : (SAFE_MASK_8BALL & REGULAR_MASK_8BALL);
         }
         if (userCoinPct <= 0 || userCoinPct > 100) userCoinPct = 100;
-        boolean riskCapOff = (baseRiskPct <= 0);
-        if (!riskCapOff) {
+        boolean riskCapOff = (baseRiskPct == 0);
+        boolean flatRiskCap = (baseRiskPct < 0);
+        int flatCapPct = flatRiskCap ? Math.max(10, Math.min(95, -baseRiskPct)) : 0;
+        boolean bypassDynamicRisk = riskCapOff || flatRiskCap;
+        if (!bypassDynamicRisk) {
             if (baseRiskPct < 2) baseRiskPct = 6;
             if (baseRiskPct > 50) baseRiskPct = 50;
         }
@@ -829,6 +835,9 @@ public final class SmartAutoQueueBrain {
         if (riskCapOff) {
             // Risk Cap OFF (0): obey AimKing's Coin Limit % directly with no Smart Kelly cap
             effectiveRiskPct = (double) userCoinPct;
+        } else if (flatRiskCap) {
+            // Flat Anti-All-In Ceiling (-50 / -65 / -75): fixed max bet % without Kelly/Warmup/PROBE slicing
+            effectiveRiskPct = Math.min((double) flatCapPct, (double) userCoinPct);
         } else {
             effectiveRiskPct = clamp(baseRiskPct * riskMult, 1.8, Math.min((double) userCoinPct, 50.0));
         }
@@ -843,8 +852,10 @@ public final class SmartAutoQueueBrain {
                 && pAfterOpp >= 0.62
                 && st.consecutiveBurns < 4
                 && (pMyBreak <= 0.38 || (refBreak == GameMemoryProbe.BREAK_OURS && pMyBreak <= 0.48));
+        // Never allow WR Gov to trap consecutive matches in SHIELD back-to-back after a completed SHIELD cool match!
         boolean wrGovernorTriggered = wrGovOn
                 && !strongOurBreak
+                && st.lastRecordedMode != MODE_SHIELD
                 && st.consecutiveBurns < 1
                 && ((st.ringCount20 >= 10 && wr20 >= 72) || heat >= 72);
 
@@ -852,9 +863,9 @@ public final class SmartAutoQueueBrain {
             // Cool down suspicious UEBA Win-Rate / Heat cheaply WITHOUT wasting our own high-EV break!
             mode = MODE_SHIELD;
         } else if (warmupOn && sessionMatches == 0) {
-            // Natural cold-start warmup on Match #1 of a fresh session (respects Risk Cap OFF if disabled)
+            // Natural cold-start warmup on Match #1 of a fresh session (bypassed for Risk Cap OFF / Flat)
             mode = MODE_PROBE;
-            if (!riskCapOff) {
+            if (!bypassDynamicRisk) {
                 effectiveRiskPct = Math.min(effectiveRiskPct * 0.35, 4.0);
             }
         } else if (waitForOppBreakInShield) {
@@ -864,7 +875,7 @@ public final class SmartAutoQueueBrain {
             mode = MODE_STRIKE;
         } else {
             mode = MODE_PROBE;
-            if (!riskCapOff) {
+            if (!bypassDynamicRisk) {
                 effectiveRiskPct = Math.min(effectiveRiskPct * 0.55, Math.max(6.0, baseRiskPct * 0.50));
             }
         }
@@ -1248,6 +1259,7 @@ public final class SmartAutoQueueBrain {
             else if ("matches".equals(k)) st.totalMatches = Integer.parseInt(v);
             else if ("lastTier".equals(k)) st.lastTier = Integer.parseInt(v);
             else if ("prevTier".equals(k)) st.prevTier = Integer.parseInt(v);
+            else if ("lastMode".equals(k)) st.lastRecordedMode = Integer.parseInt(v);
             else if ("burns".equals(k)) st.consecutiveBurns = Integer.parseInt(v);
             else if ("stkEma".equals(k)) st.strikeWinEma = clamp(Double.parseDouble(v), 0.05, 0.99);
             else if ("stkN".equals(k)) st.strikeMatches = Integer.parseInt(v);
@@ -1326,6 +1338,7 @@ public final class SmartAutoQueueBrain {
         sb.append(p).append("matches=").append(st.totalMatches).append('\n');
         sb.append(p).append("lastTier=").append(st.lastTier).append('\n');
         sb.append(p).append("prevTier=").append(st.prevTier).append('\n');
+        sb.append(p).append("lastMode=").append(st.lastRecordedMode).append('\n');
         sb.append(p).append("burns=").append(st.consecutiveBurns).append('\n');
         sb.append(p).append("stkEma=").append(r3(st.strikeWinEma)).append('\n');
         sb.append(p).append("stkN=").append(st.strikeMatches).append('\n');

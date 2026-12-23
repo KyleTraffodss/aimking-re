@@ -70,7 +70,7 @@ All Stealth settings and counters are isolated per Account Vault slot (`Acc 1`�
 - **`Human AP: ON/OFF`:** Clock-aware analytical think pauses (`0.55–4.5s`), `MIRROR HUMAN` cadence matching, `COUNTER-BOT` fast clear (`< 1.65s/shot` opponents), and `<= 9.5s` `CLUTCH` anti-timeout release.
 - **`AutoSpin: AUTO/LOCK`:** Dynamically adjusts native `Random Spin %` and `Fast Mode` based on remaining shot clock and opponent profile, restoring your exact baseline after every turn/match.
 - **`3D Overlay: ON/OFF`:** Toggles the opt-in GLES 3.00 trajectory overlay (takes effect next match).
-- **`Risk Cap: 6% / 12% / 20% / 35% / 50% / OFF`:** Caps max entry fee as a percentage of your coin balance (scaled dynamically by Smooth Kelly). Setting **`OFF`** disables Smart Kelly / Warmup / PROBE fee caps so AutoQueue obeys AimKing's native `Coin Limit %` and `Table Choice` directly.
+- **`Risk Cap: 6% / 12% / 20% / 35% / 50% / Flat 50% / Flat 65% / Flat 75% / OFF`:** Positive caps (`6%–50%`) scale dynamically via Smooth Kelly, Warmup, and `PROBE` safety slicing. **`Flat 50% / 65% / 75%`** enforce a hard anti-all-in ceiling across all modes without Kelly/Warmup/PROBE reductions (still obeying lower native `Coin Limit %`). **`OFF`** disables all Smart risk caps so AutoQueue obeys AimKing's native `Coin Limit %` and `Table Choice` directly.
 - **`Reset AI Brain`:** Clears learned break-cycle priors, per-tier EV, UEBA windows, and the `24×23` cheater heatmap for the active slot.
 
 ### 3. Account Vault & Coherent ID
@@ -111,7 +111,7 @@ Output APK is written and verified at `releases/AimKing-free-v23-apex-signed.apk
 - `releases/` — Built APKs (`AimKing-free-v23-apex-signed.apk`, base `v22`) and `releases/archive/` (stock & legacy builds, gitignored).
 - `v5work/dumper/com/akfree/` — Injected `classes3.dex` sources (`SmartAutoQueueBrain`, `AqTuner`, `AutoPlayHumanizer`, `GameMemoryProbe`, `StealthConfig`, `InGameStealthUi`, `SmarterAimEngine`, `ShotOverlayRenderer`, `ShotOverlayController`).
 - `tools/` — `Humanizer.java` (persistent 3-slot Account Vault), `live_monitor.py` (read-only PC live ADB telemetry dashboard), `smali.jar`, `baksmali.jar`, and `aimking.keystore` (binaries gitignored).
-- `tests/` — Permanent offline regression, benchmark, and Monte Carlo suite (`python tests/run_all_audits.py`, `573` checks).
+- `tests/` — Permanent offline regression, benchmark, and Monte Carlo suite (`python tests/run_all_audits.py`, `587` checks).
 - `smarter_aim/` — Calibrated Python 3D-spin billiard physics model, shot planner, and Unicorn ARM64 differential calibration suite.
 - `research/` — Static analysis dumps, notes, probes (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`) and gitignored unpacked binaries (`unpacked/{ak,apk,lib}/`).
 - `scripts/legacy/` — Archived historical `build_v16..v22.py`, `patch*.py`, and Frida/decryption scripts.

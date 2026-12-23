@@ -13,7 +13,7 @@
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `574` deterministic checks + hot-path benchmark + Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `587` deterministic checks + hot-path benchmark + Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -67,6 +67,22 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-23` — `v23-apex` Flat Anti-All-In Ceilings (`Flat 50% / 65% / 75%`) + Full 17-File Codebase Audit Fixes
+- **Live OPPO CPH2637 log analysis (`08:34–11:03 WIB`, Slot 1 Guest):**
+  - Rebounded from `730 -> 40,730` coins across `59` matches (`48W / 11L`, `81.4%` WR) with `Risk Cap: 50%`; confirmed `20K` (`tier 5`) actively played (`+2` wins in hour 10, `denEma[5]` dropped `0.459 -> 0.050`), zero phantom `tier 4` losses (`plays[4]` unchanged at `8`), and zero `tier 0` self-quarantine.
+  - Uncovered a live **`WR Gov` infinite `SHIELD` loop** (`11:03` state: `wr20=85%`, `heat=78`, `pBrk=0.333`, `lastTier=1`, `prevTier=0`, `burns=0`): when `WR Gov` sent a match to `SHIELD` and opponent broke, `consecutiveBurns` reset to `0`, immediately re-triggering `wrGovernorTriggered` back-to-back on `100`/`200` indefinitely.
+- **Full 17-file zero-exception audit fixes + feature:**
+  1. **Flat Anti-All-In Risk Cap (`Flat 50% / 65% / 75%`):** encoded as `-50`, `-65`, `-75` in `StealthConfig.smartRiskPct`, exposed in `InGameStealthUi.RISK_CAPS` (`6%..50% -> Flat 50% / 65% / 75% -> OFF`), and enforced in `SmartAutoQueueBrain.decideV21()` (fixed max bet % without Kelly/Warmup/PROBE slicing, while blocking 99% all-in bets and obeying lower native `userCoinPct`).
+  2. **`SmartAutoQueueBrain.java`:** persisted `lastRecordedMode` (`g8.lastMode`) and guarded `wrGovernorTriggered` with `st.lastRecordedMode != MODE_SHIELD` so `WR Gov` cools at most 1 match before returning to EV tables.
+  3. **`ShotOverlayController.java`:** fixed inverted `recordPaths` flag in `planBestShots(..., false)` that returned `null` cue/target trajectory arrays for the GLES 3D overlay.
+  4. **`ShotOverlayRenderer.java`:** replaced per-frame `ByteBuffer.allocateDirect()` in `drawPolyline()` with a reusable growable direct `FloatBuffer` on the GL thread.
+  5. **`InGameStealthUi.java`:** made `Rotate ID` reset `dayStartCoins`, `sessionPeakCoins`, `sessionMatches`, and `SmartAutoQueueBrain.resetBreakCycle()` (matching `Use Real ID`).
+  6. **`AqTuner.java`:** invalidated `pinnedTier` on non-match lobby coin changes (`>= 50` coins from Victory Boxes/gifts/spends) so table eligibility updates immediately.
+  7. **`AutoPlayHumanizer.java`:** released held think pauses immediately if `remainingTurnSec <= SAFE_THINK_FLOOR_SEC` (`11.5s`).
+  8. **`GameMemoryProbe.java`:** guarded the first `600ms` of a fresh turn against stale `< 10.0s` previous-turn clock readings (`+0x698`).
+  9. **`tools/Humanizer.java`:** replaced `Math.abs(r.nextInt()) % PROFILES.length` (`Integer.MIN_VALUE` negative-index trap) with `r.nextInt(PROFILES.length)` and rebuilt `classes.dex` (`--rebuild-dex1`).
+- **Verification:** `python tests/run_all_audits.py` passed `587/587` (`76` v23 + `438` v22 + `25` v21 + `48` v20; `4.105 us/tick`; Monte Carlo `21.51M` avg, `19/20` profitable, `0/20` ruined); `python build_v23.py --rebuild-dex1` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`). Not installed on device yet (user requested coding first).
 
 ### `2026-12-23` — `v23-apex` Live-Telemetry Hardening (20K Unfreeze & Micro-Bankroll Ladder, Two-Speed Break Detector, Anti-Phantom Lobby Spend Guard, SHIELD Isolation, Peak Resync, PC Live Monitor)
 - **Root causes observed across 16m–39m live OPPO CPH2637 Slot 1 Guest session (`06:47–07:26 WIB`, `27.48K -> 45.68K`, matches `#60–#79`):**

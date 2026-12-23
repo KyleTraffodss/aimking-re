@@ -41,7 +41,7 @@ public final class StealthConfig {
     public static volatile boolean smartAutoQueueEnabled = true; // EV/UCB1 + Kelly 23-table engine
     public static volatile boolean smartBreakSteering = true;    // Strike on My-Break / Shield on Opp-Break
     public static volatile boolean smartBurnCheap = true;        // Shield uses 100..5K (else mask min)
-    public static volatile int smartRiskPct = 12;                // Strike Kelly risk cap % (0=OFF, 6/12/20/35/50)
+    public static volatile int smartRiskPct = 12;                // Strike Kelly risk cap % (0=OFF, 6/12/20/35/50 dynamic, -50/-65/-75 flat anti-all-in)
 
     // --- v21 Ultimate Stealth Brain (UEBA Heat, WR Governor, Shadow-Pool Canary, Warmup) ---
     public static volatile boolean winRateGovernor = true;       // Keeps rolling 20G WR in human 56-66% zone
@@ -301,7 +301,9 @@ public final class StealthConfig {
                 else if ("smartBurnCheap".equals(k)) smartBurnCheap = parseBool(v);
                 else if ("smartRiskPct".equals(k)) {
                     int r = parseIntSafe(v, 12);
-                    smartRiskPct = (r <= 0) ? 0 : clampInt(r, 2, 50);
+                    if (r == 0) smartRiskPct = 0;
+                    else if (r < 0) smartRiskPct = -clampInt(-r, 10, 95);
+                    else smartRiskPct = clampInt(r, 2, 50);
                 }
                 else if ("winRateGovernor".equals(k)) winRateGovernor = parseBool(v);
                 else if ("shadowPoolGuard".equals(k)) shadowPoolGuard = parseBool(v);

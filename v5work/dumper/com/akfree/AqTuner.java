@@ -994,6 +994,10 @@ public final class AqTuner {
             // so they NEVER set inMatch=true, fallback to stale legacy lastTier (e.g. tier 4), or record fake fastLoss/hourCheats!
             if (!inMatch && feeTier < 0) {
                 syncCoinBaselines(coinsLong, nowMs, true);
+                if (absFee >= 50L) {
+                    pinnedTier = -1;
+                    memoTier = -2;
+                }
                 lastKnownCoin = curCoin;
                 return;
             }
@@ -1101,6 +1105,10 @@ public final class AqTuner {
                     int brk = GameMemoryProbe.getLatchedBreak();
                     recordFullOutcomeAt(lastLobbyLossGameType, lastLobbyLossTier, true, brk, false, false,
                             activeMatchMode, nowMs);
+                } else if (!inMatch && delta >= 50.0) {
+                    // Lobby coin gift / box / spin increased balance: re-evaluate table eligibility immediately
+                    pinnedTier = -1;
+                    memoTier = -2;
                 }
             }
             lastKnownCoin = curCoin;

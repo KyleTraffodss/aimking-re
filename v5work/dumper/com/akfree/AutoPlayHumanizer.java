@@ -358,9 +358,9 @@ public final class AutoPlayHumanizer {
             }
         }
 
-        // 4. Release pause once analytical thinking window completes
+        // 4. Release pause once analytical thinking window completes or clock enters safety reserve (<=11.5s)
         if (weHoldPause) {
-            if (nowMs >= resumeAtMs) {
+            if (nowMs >= resumeAtMs || remainingTurnSec <= SAFE_THINK_FLOOR_SEC) {
                 writeMasterFlag(true);
                 weHoldPause = false;
                 lastStateTag = (oppIsBot ? "COUNTER-BOT" : "AIMING") + " (" + Math.round(remainingTurnSec) + "s)";
