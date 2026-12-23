@@ -285,16 +285,17 @@ public final class AutoPlayHumanizer {
             savedUserFastMode = readFastModeFlag();
         }
 
-        // 1. HARD CLUTCH ANTI-TIMEOUT SAFETY (<= 9.5s): release AP immediately, zero Random Spin, enable Fast Mode!
+        // 1. HARD CLUTCH ANTI-TIMEOUT SAFETY (<= 9.5s): release AP immediately & zero Random Spin,
+        //    but NEVER auto-enable native Fast Mode (instant robotic shots are a high-risk server signal).
         if (remainingTurnSec <= CLUTCH_RELEASE_SEC) {
             if (weHoldPause) {
                 writeMasterFlag(true);
                 weHoldPause = false;
             }
-            applyNativeAutopilot(nativeAutopilotEnabled, 0, true);
+            applyNativeAutopilot(nativeAutopilotEnabled, 0, savedUserFastMode);
             prevWasMyTurn = true;
             prevShotId = shotId;
-            lastStateTag = String.format("CLUTCH %.1fs%s", remainingTurnSec, nativeAutopilotEnabled ? " FAST" : "");
+            lastStateTag = String.format("CLUTCH %.1fs", remainingTurnSec);
             return;
         }
 
@@ -303,9 +304,9 @@ public final class AutoPlayHumanizer {
         boolean targetFast = savedUserFastMode;
         if (nativeAutopilotEnabled) {
             if (oppIsBot) {
-                // Counter-Bot mode: eliminate spin delay & clear the rack quickly before bot gets a turn
-                targetSpin = 0;
-                targetFast = true;
+                // Against fast opponent: trim excessive spin delay slightly, but NEVER force Fast Mode=true
+                targetSpin = Math.min(savedUserSpinPct, 10);
+                targetFast = savedUserFastMode;
             } else if (remainingTurnSec <= SAFE_SPIN_FLOOR_SEC) {
                 // Clock caution (9.5s..14.5s): disable Random Spin so shot finishes with comfortable margin
                 targetSpin = 0;
@@ -320,7 +321,7 @@ public final class AutoPlayHumanizer {
                 } else {
                     targetSpin = savedUserSpinPct;
                 }
-                targetFast = false;
+                targetFast = savedUserFastMode;
             }
             applyNativeAutopilot(true, targetSpin, targetFast);
         } else {
@@ -406,10 +407,10 @@ public final class AutoPlayHumanizer {
         }
 
         if (oppIsBot) {
-            // Against a Cheto bot: short natural micro-pause (0.40s..0.85s) so we win fast without timing out
+            // Against a fast/bot opponent: brisk but still plausible human cadence (1.15s..1.95s) — never sub-second robotic speed
             double surplusSec = remainingTurnSec - SAFE_THINK_FLOOR_SEC;
             if (surplusSec < 2.0) return 0L;
-            double sec = 0.45 + RNG.nextDouble() * 0.40;
+            double sec = 1.15 + RNG.nextDouble() * 0.80;
             return Math.round(sec * 1000.0);
         }
 

@@ -35,9 +35,7 @@ public final class InGameStealthUi {
     private static final String TAG_TAB = "akfree_stealth_tab_v19";
     private static final String TAG_PANEL = "akfree_stealth_panel_v19";
 
-    // Verified res IDs from line_view_autoqueue.xml & line_view_account.xml (unused/overridden by Smart AI or vendor links)
-    private static final int ID_TABLE_SEL_GROUP = 0x7f0a0074;   // Highest Table / Random Tables radio box
-    private static final int ID_MAX_TABLE_BOX   = 0x7f0a0084;   // Maximum Table + Tables Below Highest box
+    // Verified res IDs from line_view_account.xml (vendor reseller/Telegram links only; Table Choice stays 100% visible)
     private static final int ID_ACC_LINKS_TAB   = 0x7f0a0033;   // Vendor "Links" tab (Resellers / Telegram)
     private static final int ID_ACC_RESELLERS   = 0x7f0a0301;   // Official Resellers button
     private static final int ID_ACC_TELEGRAM    = 0x7f0a0304;   // Telegram Channel button
@@ -445,24 +443,13 @@ public final class InGameStealthUi {
     }
 
     /**
-     * Cleanly hides native AimKing UI sections that are superseded by Smart AI (Highest/Random Table
-     * selector, Maximum Table, Tables Below Highest) and vendor reseller/Telegram links without
-     * removing view IDs (preventing any NPE in native nmmedit handlers).
+     * Cleanly hides vendor reseller/Telegram links in the Account tab without removing view IDs.
+     * NEVER hides native Table Choice controls (0x7f0a0074 / 0x7f0a0084): after Clear Data, native
+     * defaults to Highest Table with the table-checkbox list GONE until Random Tables is tapped.
      */
     private static void hideUnusedNativeControls(ViewGroup autoQueueRoot) {
         try {
             if (autoQueueRoot == null) return;
-            boolean smartOn = StealthConfig.smartAutoQueueEnabled;
-            View selGrp = autoQueueRoot.findViewById(ID_TABLE_SEL_GROUP);
-            if (selGrp != null) {
-                int want = smartOn ? View.GONE : View.VISIBLE;
-                if (selGrp.getVisibility() != want) selGrp.setVisibility(want);
-            }
-            View maxBox = autoQueueRoot.findViewById(ID_MAX_TABLE_BOX);
-            if (maxBox != null) {
-                int want = smartOn ? View.GONE : View.VISIBLE;
-                if (maxBox.getVisibility() != want) maxBox.setVisibility(want);
-            }
             // Hide vendor "Links" / Resellers / Telegram buttons in the sibling Account tab if mounted in the same root
             View top = autoQueueRoot.getRootView();
             if (top != null) {

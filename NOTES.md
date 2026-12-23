@@ -60,13 +60,23 @@
 - `GameManager` ivars: `+0x400` `_opponentCueData.cueId`, `+0x404` `cueLevel`, `+0x430` `mTable`, `+0x500` `mVisualCue` (`+0x3ff` `mEnabled`), `+0x558` `mPlayer`, `+0x560` `mOpponent`, `+0x568` `_gameGeneration`, `+0x598` `_numberOfpottedBalls`, `+0x654` `mPlayerWins`, `+0x658` `mOpponentWins`, `+0x670` `_serverPot`, `+0x678` `mOpponentWinStreak`, `+0x680` `mCurrentTurnDuration` (`double`), `+0x698` `_playerGameTime.remaining` (`double`), `+0x6b4` `mCurrentShotId`, `+0x738` `mLastPlayer`, `+0x740` `mPlayersTurnNumber` (write site `0x02dd9d60`), `+0x744` `mOpponentTurnNumber` (write site `0x02ddad18`).
 
 ### UI Resource IDs (`line_view_autoqueue.xml` / `line_view_account.xml`)
-- `0x7f0a0074`: `Highest Table / Random Tables` selector container (hidden when `Smart AI: ON`).
-- `0x7f0a0084`: `Maximum Table + Tables Below Highest` container (hidden when `Smart AI: ON`).
+- `0x7f0a0074`: `Highest Table / Random Tables` selector container (**kept visible** so `Table Choice` never turns blank after Clear Data).
+- `0x7f0a0084`: `Maximum Table + Tables Below Highest` container (**kept visible**).
 - `0x7f0a0033` / `0x7f0a0301` / `0x7f0a0304`: Account `Links` tab, `Official Resellers`, `Telegram Channel` (hidden).
 
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-24` — Fix Blank `Table Choice` After Clear Data + Remove Auto `Fast Mode` Exposure + Forensic Diff vs Official `king-mc-3.6.8.apk`
+- **Root Causes Fixed:**
+  1. **Blank `Table Choice` panel after Clear Data (`InGameStealthUi.java`):** `hideUnusedNativeControls()` hid `0x7f0a0074` (`Highest Table / Random Tables`) and `0x7f0a0084` (`Maximum Table`) whenever `smartAutoQueueEnabled=true`; after Clear Data, native AimKing defaults to `Highest Table` with the table-checkbox list (`0x7f0a0099`) `View.GONE`, leaving `Table Choice` completely blank. Removed hiding of `0x7f0a0074` / `0x7f0a0084` (keeping only vendor reseller/Telegram links hidden) and added a static regression guard in `tests/v23_apex_audit.py`.
+  2. **High-risk Auto `Fast Mode = true` & sub-second `0.45s` bot cadence (`AutoPlayHumanizer.java`):** removed automatic `Fast Mode = true` activation in both `CLUTCH (<=9.5s)` and `oppIsBot` modes (strictly preserving `savedUserFastMode`), and raised `oppIsBot` thinking pause from `0.45s..0.85s` to natural brisk human pacing (`1.15s..1.95s`) with `Spin <= 10%` instead of hard `0`.
+- **Forensic Comparison vs Original `king-mc-3.6.8.apk`:**
+  - `assets/sdk/mcore.jar` (`7.21 MB`), `assets/android-devices.db`, and `libcrashlytics32.so` are byte-identical to official.
+  - `lib/arm64-v8a/libcrashlytics.so` is packed in official (`5.78 MB`) vs unpacked memory dump in cracked (`8.93 MB`); `libcrashlytics-tranpoline.so` has 95 patched nmmedit VM bytes; cracked DEX adds `com.zaka.king.ZakaAuth`/`ZakaShield` and bypasses online `NJchetoGameData::initUserData` server payloads.
+  - Verified `com.akfree.Humanizer` is only called by AimKing auth (`PalAuthClient`/`ZakaAuth`), NOT by 8 Ball Pool — it does not spoof 8BP hardware/OS fingerprints.
+- **Verification:** `python tests/run_all_audits.py` passed (`80` v23 + `438` v22 + `25` v21 + `48` v20 = `591` checks + static `Table Choice` guard, exit `0`); `python build_v23.py` succeeded (`27.43 MB`, SHA-256 `d30b650b6a363141a3aa01ca87ac7efdb3720c312da1dbd2b7d49c35345626ec`, exit `0`); installed via USB ADB (`Y5JRRKIRSSEYRKMV`) with byte-for-byte SHA-256 match (`MATCH=True`).
 
 ### `2026-12-23` — Human-Readable Indonesian Monitor & Built-in Local Web UI (`tools/live_monitor.py --web`)
 - **Changed:**

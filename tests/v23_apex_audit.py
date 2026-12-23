@@ -64,24 +64,25 @@ public class V23ApexAudit {
         check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "Think window completed -> AutoPlay released");
         check(gate.spinPct == 0, "Caution clock (13.0s <= 14.5s) zeros Random Spin % to prevent spin stall");
 
-        // 1c. HARD CLUTCH (8.8s <= 9.5s): releases AP immediately, zeros Random Spin, enables emergency Fast Mode!
+        // 1c. HARD CLUTCH (8.8s <= 9.5s): releases AP immediately & zeros Random Spin, NEVER auto-enables Fast Mode!
         AutoPlayHumanizer.onMatchTickV23(t + 5200L, true, true, true, 3, 6, 1, 8.8, 60, false, 5.5);
         check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "CLUTCH releases AutoPlay immediately");
-        check(gate.spinPct == 0 && gate.fastMode, "CLUTCH forces Random Spin=0 and emergency Fast Mode=true");
-        check(AutoPlayHumanizer.getStatusTag().contains("CLUTCH") && AutoPlayHumanizer.getStatusTag().contains("FAST"),
-                "CLUTCH HUD displays FAST: " + AutoPlayHumanizer.getStatusTag());
+        check(gate.spinPct == 0 && !gate.fastMode, "CLUTCH forces Random Spin=0 while keeping Fast Mode OFF");
+        check(AutoPlayHumanizer.getStatusTag().contains("CLUTCH") && !AutoPlayHumanizer.getStatusTag().contains("FAST"),
+                "CLUTCH HUD shows CLUTCH without auto-FAST: " + AutoPlayHumanizer.getStatusTag());
 
         // 1d. End of turn / match restores user's EXACT original Random Spin % (25) and Fast Mode (false)!
         AutoPlayHumanizer.onMatchEnded();
         check(gate.spinPct == 25 && !gate.fastMode && gate.ap,
                 "onMatchEnded() restores user's original spin=25, fast=false, ap=true");
 
-        // 1e. COUNTER-BOT mode (opponent detected <1.65s/shot bot): compresses pause <= 850ms, Spin=0, Fast=true!
+        // 1e. COUNTER-BOT mode (opponent detected <1.65s/shot bot): brisk human cadence (1.15s..1.95s), Spin<=10, Fast=false!
         AutoPlayHumanizer.onMatchTickV23(t + 20_000L, true, true, true, 4, 3, 1, 27.0, 20, true, 1.15);
-        check(gate.spinPct == 0 && gate.fastMode, "COUNTER-BOT forces Spin=0 & Fast Mode=true");
+        check(gate.spinPct <= 10 && !gate.fastMode, "COUNTER-BOT trims Spin<=10 and NEVER forces Fast Mode=true");
         check(AutoPlayHumanizer.getStatusTag().startsWith("CBOT"), "HUD shows CBOT: " + AutoPlayHumanizer.getStatusTag());
-        AutoPlayHumanizer.onMatchTickV23(t + 20_950L, true, true, true, 4, 3, 1, 26.0, 20, true, 1.15);
-        check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "COUNTER-BOT releases within <= 900ms");
+        check(!gate.ap && AutoPlayHumanizer.isHoldingPause(), "COUNTER-BOT still holds natural human pause >= 1.15s");
+        AutoPlayHumanizer.onMatchTickV23(t + 22_050L, true, true, true, 4, 3, 1, 25.0, 20, true, 1.15);
+        check(gate.ap && !AutoPlayHumanizer.isHoldingPause(), "COUNTER-BOT releases cleanly within <= 2.0s");
         AutoPlayHumanizer.onMatchEnded();
         check(gate.spinPct == 25 && !gate.fastMode, "Restores user settings cleanly after COUNTER-BOT match");
 
@@ -814,4 +815,20 @@ with tempfile.TemporaryDirectory(prefix="v23_audit_") as td:
     print(r2.stdout)
     if r2.stderr:
         print(r2.stderr, file=sys.stderr)
-    sys.exit(r2.returncode)
+    if r2.returncode != 0:
+        sys.exit(r2.returncode)
+
+    # Regression guard: InGameStealthUi must NEVER hide Table Choice native controls (0x7f0a0074 / 0x7f0a0084)
+    ui_src = (DUMPER / "InGameStealthUi.java").read_text(encoding="utf-8")
+    for forbidden in ("ID_TABLE_SEL_GROUP", "ID_MAX_TABLE_BOX", "0x7f0a0074", "0x7f0a0084"):
+        if forbidden in ui_src and "View.GONE" in ui_src:
+            # Allow only inside comments; reject any active constant/findViewById usage
+            active_lines = [
+                ln for ln in ui_src.splitlines()
+                if forbidden in ln and not ln.strip().startswith("*") and not ln.strip().startswith("//")
+            ]
+            if active_lines:
+                print(f"[FAIL] InGameStealthUi.java must not hide native Table Choice control ({forbidden}): {active_lines}")
+                sys.exit(1)
+    print("[PASS] Static regression guard: InGameStealthUi preserves native Table Choice controls after Clear Data")
+    sys.exit(0)
