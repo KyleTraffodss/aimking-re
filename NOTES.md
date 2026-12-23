@@ -68,6 +68,12 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-24` — Deep Offline RE Analysis of Official `king-mc-3.6.8.apk`
+- **Documented:** `research/re/king_mc_368_ori_analysis.md` (complete offline diff of official `c:\Users\acera\Downloads\king-mc-3.6.8.apk` vs `v23-apex`; phone untouched).
+- **Verified Findings:**
+  - `assets/sdk/mcore.jar` (`7.21 MB`, Excelliance `com.excelliance.kxqp` virtual sandbox + `libkxqpplatform.so`), `assets/android-devices.db` (`34,056` rows, `com.jaredrummler.android.device` UI lookup only — not a spoofer), GLSL shaders, and `libcrashlytics32.so` are **100% byte-identical** to official.
+  - Only **6 official core classes** in `classes2.dex` were modified by the crack (`WelcomeActivity.applyLocalVipAndOffsets` injecting a hardcoded 376-char double-Base64 / 208-byte `eball_nativedata` blob, `APBaseActivity`, `auto/IIi1i`, `utils/OoOOoOooo.IliI()` version check forced `true`, `view/ilI1I`, plus our `MainApp` hook), alongside **95 bytes** in `libcrashlytics-tranpoline.so` `.rodata` (`nmmedit` VM bytecode) and an unpacked `8.93 MB` `libcrashlytics.so` memory dump (vs `5.78 MB` packed official).
+
 ### `2026-12-24` — Fix Blank `Table Choice` After Clear Data + Remove Auto `Fast Mode` Exposure + Forensic Diff vs Official `king-mc-3.6.8.apk`
 - **Root Causes Fixed:**
   1. **Blank `Table Choice` panel after Clear Data (`InGameStealthUi.java`):** `hideUnusedNativeControls()` hid `0x7f0a0074` (`Highest Table / Random Tables`) and `0x7f0a0084` (`Maximum Table`) whenever `smartAutoQueueEnabled=true`; after Clear Data, native AimKing defaults to `Highest Table` with the table-checkbox list (`0x7f0a0099`) `View.GONE`, leaving `Table Choice` completely blank. Removed hiding of `0x7f0a0074` / `0x7f0a0084` (keeping only vendor reseller/Telegram links hidden) and added a static regression guard in `tests/v23_apex_audit.py`.
