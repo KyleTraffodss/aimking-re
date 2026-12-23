@@ -277,6 +277,7 @@ with tempfile.TemporaryDirectory(prefix="v22_audit_") as td:
         DUMPER / "StealthConfig.java",
         DUMPER / "GameMemoryProbe.java",
         DUMPER / "AutoPlayHumanizer.java",
+        DUMPER / "P00FortressShield.java",
         DUMPER / "SmartAutoQueueBrain.java",
         DUMPER / "AqTuner.java",
         DUMPER / "SmarterAimEngine.java",

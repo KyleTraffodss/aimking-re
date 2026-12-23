@@ -638,6 +638,16 @@ public final class InGameStealthUi {
         aRow.addView(btnTiltBreak, rowBtnLp(ctx, 0.95f, 5));
         aRow.addView(btnCheaterHr, rowBtnLp(ctx, 1.0f, 5));
         c4.addView(aRow);
+
+        LinearLayout fRow = row(ctx);
+        ((LinearLayout.LayoutParams) fRow.getLayoutParams()).topMargin = dp(ctx, 6);
+        final TextView btnAnybrain = pillButton(ctx);
+        final TextView btnP00Id = pillButton(ctx);
+        final TextView btnAging = pillButton(ctx);
+        fRow.addView(btnAnybrain, rowBtnLp(ctx, 1.05f, 0));
+        fRow.addView(btnP00Id, rowBtnLp(ctx, 0.95f, 5));
+        fRow.addView(btnAging, rowBtnLp(ctx, 1.0f, 5));
+        c4.addView(fRow);
         page.addView(c4);
 
         // --- Click Listeners (all persist immediately via StealthConfig.save()) ---
@@ -789,10 +799,38 @@ public final class InGameStealthUi {
                 StealthConfig.dayStartCoins = 0L;
                 StealthConfig.sessionPeakCoins = 0L;
                 StealthConfig.sessionMatches = 0;
+                StealthConfig.accountActiveDays = 1;
                 StealthConfig.save();
                 SmartAutoQueueBrain.resetBreakCycle();
                 refreshAll.run();
                 toast(ctx, "Rotated " + summary);
+            }
+        });
+
+        btnAnybrain.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.anybrainShieldEnabled = !StealthConfig.anybrainShieldEnabled;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnP00Id.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.p00IdentitySpoofEnabled = !StealthConfig.p00IdentitySpoofEnabled;
+                StealthConfig.save();
+                refreshAll.run();
+            }
+        });
+
+        btnAging.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                StealthConfig.reload(true);
+                StealthConfig.accountAgingEnabled = !StealthConfig.accountAgingEnabled;
+                StealthConfig.save();
+                refreshAll.run();
             }
         });
 
@@ -952,8 +990,9 @@ public final class InGameStealthUi {
                 String sessStr = breakActive
                         ? (StealthConfig.sessionMatches + "/" + StealthConfig.sessionMaxMatches)
                         : (StealthConfig.sessionMatches + "/OFF");
-                String dayStr = StealthConfig.dailyMatchCap > 0
-                        ? (StealthConfig.dailyMatches + "/" + StealthConfig.dailyMatchCap)
+                int effDayCap = StealthConfig.effectiveDailyCap();
+                String dayStr = effDayCap > 0
+                        ? (StealthConfig.dailyMatches + "/" + effDayCap)
                         : (StealthConfig.dailyMatches + "/OFF");
                 String profStr = formatSignedCoins(AqTuner.getDailyProfitCoins());
                 tvStat2.setText("Sess: " + sessStr + "  |  Daily: " + dayStr + "  |  Today: " + profStr);
@@ -1017,10 +1056,21 @@ public final class InGameStealthUi {
                         : "Break: OFF");
                 stylePill(ctx, btnBreakRange, breakActive);
 
-                btnDailyCap.setText(StealthConfig.dailyMatchCap > 0
-                        ? ("Daily: " + StealthConfig.dailyMatchCap)
+                btnDailyCap.setText(effDayCap > 0
+                        ? ("Daily: " + effDayCap)
                         : "Daily: OFF");
-                stylePill(ctx, btnDailyCap, StealthConfig.dailyMatchCap > 0);
+                stylePill(ctx, btnDailyCap, effDayCap > 0);
+
+                btnAnybrain.setText("Anybrain: " + (StealthConfig.anybrainShieldEnabled ? "MUTE" : "OFF"));
+                stylePill(ctx, btnAnybrain, StealthConfig.anybrainShieldEnabled);
+
+                btnP00Id.setText("P00 ID: " + (StealthConfig.p00IdentitySpoofEnabled ? "SPOOF" : "REAL"));
+                stylePill(ctx, btnP00Id, StealthConfig.p00IdentitySpoofEnabled);
+
+                btnAging.setText(StealthConfig.accountAgingEnabled
+                        ? ("Aging: D" + StealthConfig.accountActiveDays)
+                        : "Aging: OFF");
+                stylePill(ctx, btnAging, StealthConfig.accountAgingEnabled);
 
                 btnProfitCap.setText(StealthConfig.dailyProfitCapCoins > 0L
                         ? ("Profit Cap: " + formatCoins(StealthConfig.dailyProfitCapCoins))

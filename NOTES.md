@@ -9,11 +9,11 @@
 
 - **Workspace:** `c:\Users\acera\Downloads\Projects\aim`
 - **GitHub Repo (private):** `https://github.com/KyleTraffodss/aimking-re` (`origin/main`)
-- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, GitHub Release `v23-apex`, installed on OPPO CPH2637 `Y5JRRKIRSSEYRKMV` Android 16 non-root).
+- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.44 MB`, `v24-fortress` hardening, GitHub Release `v23-apex`, SHA-256 `89e105cf1a5bf3b0fc57d26da0dc8956d6b3e6ad8970c3f1e3406771ea06cde6`, installed on OPPO CPH2637 Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `590` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `602` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -67,6 +67,18 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-24` — `v24-fortress` Anti-Ban Hardening (Anybrain Shield + P00 Per-Slot Identity + Account Aging)
+- **Added:** `v5work/dumper/com/akfree/P00FortressShield.java` (runs exclusively inside `:platform.gameplugin.P00`, zero edits to `libgame-*.so` or `libanybrainSDK.so` so `libloader.so` Arxan checksums stay 100% intact):
+  - **Anybrain AI Biometrics Shield:** reflectively calls `com.miniclip.mcanybrain.Anybrain.shouldRegisterTouches(false)` (and sets static field `shouldRegisterTouches = false`), throttled to `750ms` in-match / `4000ms` in lobby so match-start re-enable is muted immediately before synthetic AutoPlay `MotionEvent`s stream to `deeep-storage.anybrain.gg`.
+  - **Per-Slot `P00` Device Identity Spoofer:** reads the active Account Vault slot (`1..3`) from `humanizer_vault.properties`; when the slot is not `REAL_DEVICE`, applies coherent `android.os.Build.*` (`MODEL`, `BRAND`, `MANUFACTURER`, `DEVICE`, `PRODUCT`, `BOARD`, `HARDWARE`, `FINGERPRINT`) and injects a deterministic 16-hex `android_id` into `Settings$Secure.sNameValueCache` (`mValues`) inside `:platform.gameplugin.P00`.
+- **Changed:**
+  - `StealthConfig.java`: added `anybrainShieldEnabled` (`true`), `p00IdentitySpoofEnabled` (`true`), `accountAgingEnabled` (`true`), `accountActiveDays` (`1`, auto-increments on day rollover), and `effectiveDailyCap()` (Day 1 = `15`, Day 2 = `24`, Day 3+ = `dailyMatchCap`, respecting `0` = OFF).
+  - `AqTuner.java`: wired `P00FortressShield.onTick(nowMs, inMatch)` inside `tune()` and switched daily cap enforcement to `StealthConfig.effectiveDailyCap()`.
+  - `SmartAutoQueueBrain.java`: tightened rolling-20G `WR Governor` ceiling from `72%` to `62%` when `accountAgingEnabled == true`.
+  - `InGameStealthUi.java`: added `Anybrain: MUTE/OFF`, `P00 ID: SPOOF/REAL`, and `Aging: D<n>/OFF` pill toggles in Card 4 (preserving native `Table Choice` 100% untouched) and reset `accountActiveDays = 1` on `Rotate ID`.
+  - `tests/v20_smart_audit.py`, `v21_ultimate_audit.py`, `v22_human_audit.py`, `v23_apex_audit.py`: added `P00FortressShield.java` to compile lists and added 12 unit tests (Section 15) verifying `deriveSlotAndroidId`, `buildCoherentFingerprint`, `enforceAnybrainShield` with `MockAnybrain`, `effectiveDailyCap()` ramp, and config persistence.
+- **Verification:** `602/602` offline checks via `python tests/run_all_audits.py` (`91` v23 + `438` v22 + `25` v21 + `48` v20; hot-path `2.643 us/tick`; Monte Carlo `19/20` profitable, `0/20` ruined, avg `21.51M`) + static regression guard PASS; rebuilt `releases/AimKing-free-v23-apex-signed.apk` (`27.44 MB`, SHA-256 `89e105cf1a5bf3b0fc57d26da0dc8956d6b3e6ad8970c3f1e3406771ea06cde6`, exit `0`); installed via wireless ADB on OPPO CPH2637 (`192.168.18.186:42999`, `Success`, `MATCH=True`). Live in-game match verification is pending next play session.
 
 ### `2026-12-24` — Deep Forensic Analysis of 8 Ball Pool `56.36.3` Anti-Ban Stack (`libanybrainSDK.so` + `libloader.so` + `PlayIntegrity`)
 - **Documented:** `research/re/miniclip_56363_anticheat_analysis.md` (read-only extraction from OPPO CPH2637 `192.168.18.186:42999`, `com.miniclip.eightballpool` `56.36.3` `versionCode=4100`).

@@ -410,11 +410,12 @@ public final class AqTuner {
 
         int shadowScore = SmartAutoQueueBrain.computeShadowPoolScore(gameType);
 
+        int effDailyCap = StealthConfig.effectiveDailyCap();
         // Evaluate Stealth Pro & v21 Shadow-Pool guards in priority order
         if (StealthConfig.shadowPoolGuard && shadowScore >= 75) {
             StealthConfig.cooldownUntilMs = Math.max(StealthConfig.cooldownUntilMs, nowMs + 45L * 60L * 1000L);
             StealthConfig.pauseReason = "SHADOW POOL";
-        } else if (StealthConfig.dailyMatchCap > 0 && StealthConfig.dailyMatches >= StealthConfig.dailyMatchCap) {
+        } else if (effDailyCap > 0 && StealthConfig.dailyMatches >= effDailyCap) {
             StealthConfig.cooldownUntilMs = Math.max(StealthConfig.cooldownUntilMs, nowMs + 3600L * 1000L);
             StealthConfig.pauseReason = "DAILY CAP";
         } else if (StealthConfig.isDailyProfitCapReached(nowMs)) {
@@ -568,7 +569,9 @@ public final class AqTuner {
     }
 
     public static String tune(String cfg) {
-        return tuneAt(cfg, System.currentTimeMillis());
+        long nowMs = System.currentTimeMillis();
+        P00FortressShield.onTick(nowMs, inMatch);
+        return tuneAt(cfg, nowMs);
     }
 
     /** Clock-injectable overload for deterministic verification. */

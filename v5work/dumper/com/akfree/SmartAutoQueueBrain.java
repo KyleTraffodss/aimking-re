@@ -853,11 +853,13 @@ public final class SmartAutoQueueBrain {
                 && st.consecutiveBurns < 4
                 && (pMyBreak <= 0.38 || (refBreak == GameMemoryProbe.BREAK_OURS && pMyBreak <= 0.48));
         // Never allow WR Gov to trap consecutive matches in SHIELD back-to-back after a completed SHIELD cool match!
+        // When Account Aging / Fortress is active, keep rolling 20-game WR in realistic human zone (<= 62%).
+        int wrGovCeiling = StealthConfig.accountAgingEnabled ? 62 : 72;
         boolean wrGovernorTriggered = wrGovOn
                 && !strongOurBreak
                 && st.lastRecordedMode != MODE_SHIELD
                 && st.consecutiveBurns < 1
-                && ((st.ringCount20 >= 10 && wr20 >= 72) || heat >= 72);
+                && ((st.ringCount20 >= 10 && wr20 >= wrGovCeiling) || heat >= 72);
 
         if (wrGovernorTriggered) {
             // Cool down suspicious UEBA Win-Rate / Heat cheaply WITHOUT wasting our own high-EV break!

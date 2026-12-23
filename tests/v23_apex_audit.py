@@ -14,6 +14,7 @@ import com.akfree.AqTuner;
 import com.akfree.AutoPlayHumanizer;
 import com.akfree.GameMemoryProbe;
 import com.akfree.Humanizer;
+import com.akfree.P00FortressShield;
 import com.akfree.SmartAutoQueueBrain;
 import com.akfree.StealthConfig;
 import java.io.File;
@@ -775,8 +776,71 @@ public class V23ApexAudit {
         check(StealthConfig.errorCount == 0 && "".equals(StealthConfig.lastError),
                 "resetSessionAndCooldown clears errCount & lastErr cleanly");
 
+        // 15. v24 Fortress Anti-Ban Shield (Anybrain mute, P00 per-slot identity, Account Aging)
+        P00FortressShield.resetForTest();
+        String aid1 = P00FortressShield.deriveSlotAndroidId("deadbeef01", "SM-A546E");
+        String aid1b = P00FortressShield.deriveSlotAndroidId("deadbeef01", "SM-A546E");
+        String aid2 = P00FortressShield.deriveSlotAndroidId("cafebabe02", "CPH2477");
+        check(aid1.length() == 16 && aid1.matches("[0-9a-f]{16}") && aid1.equals(aid1b),
+                "deriveSlotAndroidId returns deterministic 16-char lowercase hex (" + aid1 + ")");
+        check(!aid1.equals(aid2), "deriveSlotAndroidId isolates different Account Vault slots");
+
+        String fp = P00FortressShield.buildCoherentFingerprint("OPPO", "OP565BL1", "CPH2477");
+        check(fp.startsWith("OPPO/OP565BL1/OP565BL1:") && fp.contains("CPH2477") && fp.endsWith(":user/release-keys"),
+                "buildCoherentFingerprint produces coherent Build.FINGERPRINT (" + fp + ")");
+
+        MockAnybrain.shouldRegisterTouches = true;
+        boolean muted1 = P00FortressShield.enforceAnybrainShield(t + 3_000_000L, MockAnybrain.class);
+        check(muted1 && !MockAnybrain.shouldRegisterTouches && "MUTED".equals(P00FortressShield.getAnybrainStatus())
+                && P00FortressShield.getAnybrainSuppressCount() == 1,
+                "enforceAnybrainShield mutes Anybrain.shouldRegisterTouches cleanly without native binary edits");
+        MockAnybrain.shouldRegisterTouches = true; // simulate match start re-enabling touch capture
+        boolean muted2 = P00FortressShield.enforceAnybrainShield(t + 3_001_000L, MockAnybrain.class);
+        check(muted2 && !MockAnybrain.shouldRegisterTouches && P00FortressShield.getAnybrainSuppressCount() == 2,
+                "enforceAnybrainShield re-mutes Anybrain if match start flips shouldRegisterTouches back to true");
+        P00FortressShield.resetForTest();
+
+        File dir15 = new File(tmpDir, "s15"); dir15.mkdirs();
+        StealthConfig.setBaseDirForTest(dir15.getAbsolutePath());
+        StealthConfig.dailyMatchCap = 30;
+        StealthConfig.accountAgingEnabled = true;
+        StealthConfig.accountActiveDays = 1;
+        check(StealthConfig.effectiveDailyCap() == 15, "Account Aging Day 1 caps daily matches at 15 (got " + StealthConfig.effectiveDailyCap() + ")");
+        StealthConfig.accountActiveDays = 2;
+        check(StealthConfig.effectiveDailyCap() == 24, "Account Aging Day 2 caps daily matches at 24 (got " + StealthConfig.effectiveDailyCap() + ")");
+        StealthConfig.accountActiveDays = 3;
+        check(StealthConfig.effectiveDailyCap() == 30, "Account Aging Day 3+ unlocks full dailyMatchCap=30 (got " + StealthConfig.effectiveDailyCap() + ")");
+        StealthConfig.accountAgingEnabled = false;
+        StealthConfig.accountActiveDays = 1;
+        check(StealthConfig.effectiveDailyCap() == 30, "Disabling Account Aging restores full dailyMatchCap=30");
+        StealthConfig.accountAgingEnabled = true;
+        StealthConfig.dailyMatchCap = 0;
+        check(StealthConfig.effectiveDailyCap() == 0, "dailyMatchCap=0 (OFF) stays 0 even when Account Aging is ON");
+
+        // Persistence of v24 Fortress keys across save/reload
+        StealthConfig.anybrainShieldEnabled = false;
+        StealthConfig.p00IdentitySpoofEnabled = false;
+        StealthConfig.accountAgingEnabled = false;
+        StealthConfig.accountActiveDays = 4;
+        StealthConfig.save();
+        StealthConfig.anybrainShieldEnabled = true;
+        StealthConfig.p00IdentitySpoofEnabled = true;
+        StealthConfig.accountAgingEnabled = true;
+        StealthConfig.accountActiveDays = 1;
+        StealthConfig.reload(true);
+        check(!StealthConfig.anybrainShieldEnabled && !StealthConfig.p00IdentitySpoofEnabled
+                && !StealthConfig.accountAgingEnabled && StealthConfig.accountActiveDays == 4,
+                "v24 Fortress keys persist cleanly across save/reload");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    static class MockAnybrain {
+        public static boolean shouldRegisterTouches = true;
+        public static void shouldRegisterTouches(boolean enabled) {
+            shouldRegisterTouches = enabled;
+        }
     }
 }
 '''
@@ -796,6 +860,7 @@ with tempfile.TemporaryDirectory(prefix="v23_audit_") as td:
         DUMPER / "GameMemoryProbe.java",
         DUMPER / "AutoPlayHumanizer.java",
         DUMPER / "SmartAutoQueueBrain.java",
+        DUMPER / "P00FortressShield.java",
         DUMPER / "AqTuner.java",
         harness_java,
     ]

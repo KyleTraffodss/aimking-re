@@ -50,7 +50,13 @@ public final class StealthConfig {
 
     // --- v22/v23 Human & Apex Mastermind (Clock-Aware AP + Native Spin/Fast Autopilot) ---
     public static volatile boolean humanAutoPlayEnabled = true;  // Analytical pauses + hard anti-timeout clutch
-    public static volatile boolean smartNativeAutoPlay = true;   // Dynamic Random Spin % & Fast Mode autopilot
+    public static volatile boolean smartNativeAutoPlay = true;   // Dynamic Random Spin % autopilot (never auto-Fast)
+
+    // --- v24 Fortress Anti-Ban Shield (Anybrain Mute + P00 Identity Spoof + Account Aging) ---
+    public static volatile boolean anybrainShieldEnabled = true;   // Mutes Anybrain.shouldRegisterTouches in P00
+    public static volatile boolean p00IdentitySpoofEnabled = true; // Spoofs Build.* & Settings.Secure android_id in P00
+    public static volatile boolean accountAgingEnabled = true;     // Day 1 <=15, Day 2 <=24, WR Gov <=62%
+    public static volatile int accountActiveDays = 1;              // Increments per calendar day on this slot
 
     // --- v19 Bankroll & Profit Guards (persistent) ---
     public static volatile long dailyProfitCapCoins = 0L;    // 0 = OFF; UI cycles 0, 50K, 200K, 500K, 1M, 5M
@@ -134,6 +140,10 @@ public final class StealthConfig {
         sessionWarmupEnabled = true;
         humanAutoPlayEnabled = true;
         smartNativeAutoPlay = true;
+        anybrainShieldEnabled = true;
+        p00IdentitySpoofEnabled = true;
+        accountAgingEnabled = true;
+        accountActiveDays = 1;
 
         dailyProfitCapCoins = 0L;
         stopLossPct = 0;
@@ -314,6 +324,10 @@ public final class StealthConfig {
                 else if ("sessionWarmupEnabled".equals(k)) sessionWarmupEnabled = parseBool(v);
                 else if ("humanAutoPlayEnabled".equals(k)) humanAutoPlayEnabled = parseBool(v);
                 else if ("smartNativeAutoPlay".equals(k)) smartNativeAutoPlay = parseBool(v);
+                else if ("anybrainShieldEnabled".equals(k)) anybrainShieldEnabled = parseBool(v);
+                else if ("p00IdentitySpoofEnabled".equals(k)) p00IdentitySpoofEnabled = parseBool(v);
+                else if ("accountAgingEnabled".equals(k)) accountAgingEnabled = parseBool(v);
+                else if ("accountActiveDays".equals(k)) accountActiveDays = clampInt(parseIntSafe(v, 1), 1, 3650);
                 else if ("dailyProfitCapCoins".equals(k)) dailyProfitCapCoins = Math.max(0L, parseLongSafe(v, 0L));
                 else if ("stopLossPct".equals(k)) stopLossPct = clampInt(parseIntSafe(v, 0), 0, 90);
                 else if ("antiStreakMax".equals(k)) antiStreakMax = clampInt(parseIntSafe(v, 4), 0, 20);
@@ -351,6 +365,9 @@ public final class StealthConfig {
     public static synchronized boolean rolloverDayIfNeeded(long nowMs) {
         int today = currentDayKey(nowMs);
         if (dayKey != today) {
+            if (dayKey != 0 && dailyMatches > 0) {
+                accountActiveDays = Math.min(3650, accountActiveDays + 1);
+            }
             dayKey = today;
             dailyMatches = 0;
             dayStartCoins = lastCoins;
@@ -391,6 +408,10 @@ public final class StealthConfig {
             sb.append("sessionWarmupEnabled=").append(sessionWarmupEnabled).append('\n');
             sb.append("humanAutoPlayEnabled=").append(humanAutoPlayEnabled).append('\n');
             sb.append("smartNativeAutoPlay=").append(smartNativeAutoPlay).append('\n');
+            sb.append("anybrainShieldEnabled=").append(anybrainShieldEnabled).append('\n');
+            sb.append("p00IdentitySpoofEnabled=").append(p00IdentitySpoofEnabled).append('\n');
+            sb.append("accountAgingEnabled=").append(accountAgingEnabled).append('\n');
+            sb.append("accountActiveDays=").append(accountActiveDays).append('\n');
             sb.append("dailyProfitCapCoins=").append(dailyProfitCapCoins).append('\n');
             sb.append("stopLossPct=").append(stopLossPct).append('\n');
             sb.append("antiStreakMax=").append(antiStreakMax).append('\n');
@@ -444,9 +465,22 @@ public final class StealthConfig {
         return (cooldownUntilMs - nowMs + 999L) / 1000L;
     }
 
+    /**
+     * Effective daily match cap honoring Account Aging (Day 1 <= 15, Day 2 <= 24, Day 3+ = dailyMatchCap).
+     * Returns 0 if user explicitly turned dailyMatchCap OFF (0).
+     */
+    public static synchronized int effectiveDailyCap() {
+        if (dailyMatchCap <= 0) return 0;
+        if (!accountAgingEnabled) return dailyMatchCap;
+        if (accountActiveDays <= 1) return Math.min(dailyMatchCap, 15);
+        if (accountActiveDays == 2) return Math.min(dailyMatchCap, 24);
+        return dailyMatchCap;
+    }
+
     public static synchronized boolean isDailyCapReached(long nowMs) {
         rolloverDayIfNeeded(nowMs);
-        return dailyMatchCap > 0 && dailyMatches >= dailyMatchCap;
+        int cap = effectiveDailyCap();
+        return cap > 0 && dailyMatches >= cap;
     }
 
     public static synchronized boolean isDailyProfitCapReached(long nowMs) {
