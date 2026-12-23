@@ -82,7 +82,7 @@
   7. **`AutoPlayHumanizer.java`:** released held think pauses immediately if `remainingTurnSec <= SAFE_THINK_FLOOR_SEC` (`11.5s`).
   8. **`GameMemoryProbe.java`:** guarded the first `600ms` of a fresh turn against stale `< 10.0s` previous-turn clock readings (`+0x698`).
   9. **`tools/Humanizer.java`:** replaced `Math.abs(r.nextInt()) % PROFILES.length` (`Integer.MIN_VALUE` negative-index trap) with `r.nextInt(PROFILES.length)` and rebuilt `classes.dex` (`--rebuild-dex1`).
-- **Verification:** `python tests/run_all_audits.py` passed `587/587` (`76` v23 + `438` v22 + `25` v21 + `48` v20; `4.105 us/tick`; Monte Carlo `21.51M` avg, `19/20` profitable, `0/20` ruined); `python build_v23.py --rebuild-dex1` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`). Not installed on device yet (user requested coding first).
+- **Verification:** `python tests/run_all_audits.py` passed `587/587` (`76` v23 + `438` v22 + `25` v21 + `48` v20; `4.105 us/tick`; Monte Carlo `21.51M` avg, `19/20` profitable, `0/20` ruined); `python build_v23.py --rebuild-dex1` built & verified `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, exit `0`); uploaded to GitHub Release `v23-apex`; `adb install -r releases/AimKing-free-v23-apex-signed.apk` succeeded (`Success`, exit `0` via wireless ADB `192.168.18.186:40405` on OPPO CPH2637).
 
 ### `2026-12-23` — `v23-apex` Live-Telemetry Hardening (20K Unfreeze & Micro-Bankroll Ladder, Two-Speed Break Detector, Anti-Phantom Lobby Spend Guard, SHIELD Isolation, Peak Resync, PC Live Monitor)
 - **Root causes observed across 16m–39m live OPPO CPH2637 Slot 1 Guest session (`06:47–07:26 WIB`, `27.48K -> 45.68K`, matches `#60–#79`):**
