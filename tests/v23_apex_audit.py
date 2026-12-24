@@ -862,8 +862,63 @@ public class V23ApexAudit {
                 && "A1+AID".equals(StealthConfig.fortressIdentityStatus),
                 "Cross-process fortressAb/fortressId telemetry persists cleanly for UI & live_monitor.py");
 
+        // 15b. v24 Fortress Deep Ban-Vector Patches (Miniclip Charon GAID spoof, Release-matched Fingerprint, Safe-Play Lock)
+        String gaid1 = P00FortressShield.deriveSlotGaid("deadbeef01", "SM-A546E");
+        String gaid1b = P00FortressShield.deriveSlotGaid("deadbeef01", "SM-A546E");
+        String gaid2 = P00FortressShield.deriveSlotGaid("cafebabe02", "CPH2477");
+        check(gaid1.matches("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+                && gaid1.equals(gaid1b) && !gaid1.equals(gaid2),
+                "deriveSlotGaid produces deterministic RFC-4122 UUIDv4 isolated per Vault slot (" + gaid1 + ")");
+
+        P00FortressShield.resetForTest();
+        MockCharonSystemUtils.initialized = false;
+        MockCharonSystemUtils.uniqueID = "";
+        boolean gaidOk = P00FortressShield.enforceCharonGaidSpoof(t + 3_010_000L, gaid1, MockCharonSystemUtils.class);
+        check(gaidOk && MockCharonSystemUtils.initialized && gaid1.equals(MockCharonSystemUtils.uniqueID)
+                && P00FortressShield.isGaidVerified(),
+                "enforceCharonGaidSpoof pre-sets SystemUtils.initialized=true & uniqueID=slotGaid");
+        MockCharonSystemUtils.uniqueID = "real-banned-phone-gaid-0000";
+        boolean gaidReOk = P00FortressShield.enforceCharonGaidSpoof(t + 3_011_000L, gaid1, MockCharonSystemUtils.class);
+        check(gaidReOk && gaid1.equals(MockCharonSystemUtils.uniqueID),
+                "enforceCharonGaidSpoof overwrites late-arriving real GAID cleanly");
+        P00FortressShield.resetForTest();
+
+        String fp16 = P00FortressShield.buildCoherentFingerprintForRelease("samsung", "a54x", "SM-A546E", "16");
+        check(fp16.contains(":16/BP2A.250605.031/") && fp16.endsWith(":user/release-keys"),
+                "buildCoherentFingerprintForRelease aligns Build.FINGERPRINT with Android 16 Build.VERSION.RELEASE (" + fp16 + ")");
+
+        SafePlayTestGate safeGate = new SafePlayTestGate();
+        safeGate.ap = true;
+        safeGate.fastMode = true;       // dangerous accidental Fast Mode ON
+        safeGate.realGesture = false;   // dangerous accidental Real Gesture OFF
+        AutoPlayHumanizer.setTestGateForTest(safeGate);
+        AutoPlayHumanizer.onMatchTickV23(t + 3_020_000L, true, true, true, 1, 2, 1, 24.0, 40, false, 4.0);
+        check(!safeGate.fastMode && safeGate.realGesture,
+                "Fortress Safe-Play Lock forces FastMode=false & RealGesture=true during Human AutoPlay");
+        AutoPlayHumanizer.onMatchEnded();
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    static final class SafePlayTestGate implements AutoPlayHumanizer.SafePlayGate {
+        boolean ap = true;
+        int spinPct = 20;
+        boolean fastMode = false;
+        boolean realGesture = true;
+        public boolean readAutoPlayEnabled() { return ap; }
+        public void writeAutoPlayEnabled(boolean enabled) { ap = enabled; }
+        public int readRandomSpinPct() { return spinPct; }
+        public void writeRandomSpinPct(int pct) { spinPct = pct; }
+        public boolean readFastMode() { return fastMode; }
+        public void writeFastMode(boolean fast) { fastMode = fast; }
+        public boolean readRealGesture() { return realGesture; }
+        public void writeRealGesture(boolean enabled) { realGesture = enabled; }
+    }
+
+    static class MockCharonSystemUtils {
+        public static boolean initialized = false;
+        public static String uniqueID = "";
     }
 
     static class MockAnybrain {

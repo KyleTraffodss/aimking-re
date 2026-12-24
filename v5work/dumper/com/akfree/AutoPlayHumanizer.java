@@ -41,6 +41,12 @@ public final class AutoPlayHumanizer {
         void writeFastMode(boolean fast);
     }
 
+    /** Optional v24 Fortress test gate also covering Global Mode / Real Gesture (LOO/lI1I1I1.liIiLIlLil). */
+    public interface SafePlayGate extends NativeControlGate {
+        boolean readRealGesture();
+        void writeRealGesture(boolean enabled);
+    }
+
     private static volatile FlagGate testGate = null;
     private static final Random RNG = new Random();
 
@@ -48,6 +54,7 @@ public final class AutoPlayHumanizer {
     private static Field fAutoPlayMaster = null;
     private static Field fRandomSpinPct = null;
     private static Field fFastMode = null;
+    private static Field fRealGesture = null;
 
     // Runtime state machine
     private static boolean weHoldPause = false;
@@ -104,6 +111,12 @@ public final class AutoPlayHumanizer {
             Field fFast = c.getField("i1LI1LI");
             fFast.setAccessible(true);
             fFastMode = fFast;
+
+            try {
+                Field fGesture = c.getField("liIiLIlLil");
+                fGesture.setAccessible(true);
+                fRealGesture = fGesture;
+            } catch (Throwable ignored) {}
         } catch (Throwable t) {
             StealthConfig.recordError("ap.fields", t);
         }
@@ -162,6 +175,38 @@ public final class AutoPlayHumanizer {
         ensureFields();
         if (fFastMode == null) return;
         try { fFastMode.setBoolean(null, fast); } catch (Throwable ignored) {}
+    }
+
+    private static boolean readRealGestureFlag() {
+        FlagGate g = testGate;
+        if (g instanceof SafePlayGate) return ((SafePlayGate) g).readRealGesture();
+        if (g != null) return true;
+        ensureFields();
+        if (fRealGesture == null) return true;
+        try { return fRealGesture.getBoolean(null); } catch (Throwable ignored) { return true; }
+    }
+
+    private static void writeRealGestureFlag(boolean enabled) {
+        FlagGate g = testGate;
+        if (g instanceof SafePlayGate) { ((SafePlayGate) g).writeRealGesture(enabled); return; }
+        if (g != null) return;
+        ensureFields();
+        if (fRealGesture == null) return;
+        try { fRealGesture.setBoolean(null, enabled); } catch (Throwable ignored) {}
+    }
+
+    /**
+     * v24 Fortress Safe-Play Lock: while Human AutoPlay is active, NEVER permit instant robotic
+     * Fast Mode (i1LI1LI=true) or direct non-gesture shots (liIiLIlLil=false), even if ticked in native UI.
+     */
+    private static void enforceFortressSafePlayLock(boolean humanActive) {
+        if (!humanActive) return;
+        if (readFastModeFlag()) {
+            writeFastModeFlag(false);
+        }
+        if (!readRealGestureFlag()) {
+            writeRealGestureFlag(true);
+        }
     }
 
     private static void restoreNativeOverridesIfNeeded() {
@@ -282,8 +327,9 @@ public final class AutoPlayHumanizer {
         // Snapshot user's baseline Random Spin % & Fast Mode before first override on this turn
         if (nativeAutopilotEnabled && !nativeOverrideActive) {
             savedUserSpinPct = readSpinPct();
-            savedUserFastMode = readFastModeFlag();
+            savedUserFastMode = featureEnabled ? false : readFastModeFlag();
         }
+        enforceFortressSafePlayLock(featureEnabled);
 
         // 1. HARD CLUTCH ANTI-TIMEOUT SAFETY (<= 9.5s): release AP immediately & zero Random Spin,
         //    but NEVER auto-enable native Fast Mode (instant robotic shots are a high-risk server signal).
