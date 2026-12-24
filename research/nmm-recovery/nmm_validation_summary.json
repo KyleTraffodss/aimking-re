@@ -1,0 +1,9 @@
+{
+  "apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "trampoline_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "mapped_native_declarations": 1412,
+  "errors": [],
+  "registration_count": 298,
+  "ordinary_jni_classes": 5,
+  "ordinary_jni_declarations": 41
+}
