@@ -950,8 +950,53 @@ public class V23ApexAudit {
                 "Main 8BP process with resolved Anybrain class DOES publish telemetry");
         P00FortressShield.resetForTest();
 
+        // 15f. REAL restoration: spoofed ANDROID_ID cache and all three GAID channels must not retain fake identities
+        P00FortressShield.resetForTest();
+        File dir15f = new File(tmpDir, "s15f_real_restore"); dir15f.mkdirs();
+        StealthConfig.setBaseDirForTest(dir15f.getAbsolutePath());
+        Humanizer.setBaseDirForTest(dir15f.getAbsolutePath());
+        MockSettingsSecureCache secureCache = new MockSettingsSecureCache();
+        secureCache.mValues.put("android_id", "fake-slot-android-id");
+        secureCache.mValues.put("default_input_method", "physical-input-method");
+        secureCache.mGenerationTrackers.put("android_id", "generation-sentinel");
+        check(P00FortressShield.clearSettingsSecureAndroidIdCacheForTest(secureCache),
+                "REAL cache restoration removes spoofed android_id from Settings$NameValueCache.mValues");
+        check(!secureCache.mValues.containsKey("android_id") && !secureCache.mGenerationTrackers.containsKey("android_id")
+                && "physical-input-method".equals(secureCache.mValues.get("default_input_method")),
+                "REAL cache restoration evicts generation tracking while preserving unrelated secure settings");
+        check(!P00FortressShield.clearSettingsSecureAndroidIdCacheForTest(secureCache),
+                "REAL cache restoration is idempotent after the fake value is already gone");
+
+        MockCharonSystemUtils.initialized = false;
+        MockCharonSystemUtils.uniqueID = "physical-charon-gaid";
+        MockCocojava.mAdvertisingID = "physical-cocojava-gaid";
+        MockGoliathWrapper.reset();
+        MockGoliathWrapper.instance.advertisingID = "physical-goliath-gaid";
+        P00FortressShield.enforceCharonGaidSpoof(t + 3_060_000L, gaid1, MockCharonSystemUtils.class);
+        P00FortressShield.enforceCocojavaGaidSpoof(t + 3_060_100L, gaid1, MockCocojava.class);
+        P00FortressShield.enforceGoliathSpoof(t + 3_060_200L, gaid1, 2, MockGoliathWrapper.class);
+        check(gaid1.equals(MockCharonSystemUtils.uniqueID) && gaid1.equals(MockCocojava.mAdvertisingID)
+                && gaid1.equals(MockGoliathWrapper.instance.advertisingID), "Precondition: all three GAID channels are spoofed before REAL restoration");
+        Humanizer.bindRealDevice(null);
+        P00FortressShield.applyP00IdentityIfNeeded(t + 3_060_300L);
+        check("physical-charon-gaid".equals(MockCharonSystemUtils.uniqueID) && !MockCharonSystemUtils.initialized
+                && "physical-cocojava-gaid".equals(MockCocojava.mAdvertisingID),
+                "Use Real ID restores the captured physical Charon/cocojava GAID values and initialization state");
+        check("physical-goliath-gaid".equals(MockGoliathWrapper.instance.advertisingID)
+                && MockGoliathWrapper.instance.isLimitAdTrackingEnabled
+                && "mcgoliath_info.goliath".equals(MockGoliathWrapper.goliathFile),
+                "Use Real ID restores the captured physical Goliath GAID, ad-limit flag, and cache filename");
+        check("REAL".equals(P00FortressShield.getIdentityStatus()),
+                "Use Real ID publishes REAL identity status after complete physical-identity restoration");
+        P00FortressShield.resetForTest();
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    static class MockSettingsSecureCache {
+        public final java.util.Map<Object, Object> mValues = new java.util.HashMap<Object, Object>();
+        public final java.util.Map<Object, Object> mGenerationTrackers = new java.util.HashMap<Object, Object>();
     }
 
     static class MockArxanOverlay {
@@ -1079,6 +1124,24 @@ with tempfile.TemporaryDirectory(prefix="v23_audit_") as td:
         print(r2.stderr, file=sys.stderr)
     if r2.returncode != 0:
         sys.exit(r2.returncode)
+
+    # Regression guard: real-identity restoration must evict the spoofed Settings.Secure cache and restore all GAID channels
+    shield_src = (DUMPER / "P00FortressShield.java").read_text(encoding="utf-8")
+    if shield_src.count("clearInjectedSettingsSecureAndroidId();") < 1:
+        print("[FAIL] restoreRealBuildIfSaved() must clear the spoofed Settings.Secure cache")
+        sys.exit(1)
+    for required_restore in (
+        "snapshotCharonRealIdentity();",
+        "snapshotCocoRealIdentity();",
+        "snapshotGoliathRealIdentity();",
+        "fCharonUniqueId.set(null, savedCharonUniqueId)",
+        "fCocoAdvId.set(null, savedCocoGaid)",
+        "fGoliathAdvId.set(inst, savedGoliathGaid)",
+    ):
+        if required_restore not in shield_src:
+            print(f"[FAIL] Missing real-identity snapshot/restore contract: {required_restore}")
+            sys.exit(1)
+    print("[PASS] Static regression guard: real-identity restoration covers the secure cache and all 3 GAID channels")
 
     # Regression guard: InGameStealthUi must NEVER hide Table Choice native controls (0x7f0a0074 / 0x7f0a0084)
     ui_src = (DUMPER / "InGameStealthUi.java").read_text(encoding="utf-8")

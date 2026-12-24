@@ -41,6 +41,7 @@
 14. **ALWAYS distinguish escrow, Legendary Cue cashback (`< 1.45x` fee), and real WIN payout (`>= 1.45x` fee) in `AqTuner.observeTickAt()`**: never classify a partial coin refund after a loss as a WIN, never evaluate `STOP-LOSS` against post-escrow balance on fallback loss detection, and exclude valid table entry fees (`identifyTierFromFee >= 0`) from the `>5x`/`<0.2x` account-switch detector.
 15. **ALWAYS enforce the Post-Match Outcome Barrier during loss-grace transitions (`AqTuner.tuneAt()`)**: whenever `inMatch` is true and `GameMemoryProbe` reports match end (`didOpponentWinCounterIncrement()` or `vanishedAt > 0L` within `<= 15s`), hold native AutoQueue with `"enabled":false` inside `if (inMatch)` (zero overhead while `!inMatch`) until `recordFullOutcomeAt()` records the match and updates quarantine/mask — preventing native from re-entering a stale or just-quarantined table during `LOBBY_LOSS_GRACE_MS`.
 16. **NEVER let non-table lobby coin spends (`feeTier < 0`, e.g. cue recharge) enter `inMatch = true` or fall back to stale `aq_stats` legacy `lastTier`**: require exact table fee match (`identifyTierFromFee >= 0`) to start match tracking, and require `sawActiveGameThisMatch()` (when `GameMemoryProbe.isProbeAvailable()`) for fallback `completedPrevLoss`.
+17. **REAL identity restoration must be complete**: before the first spoof, snapshot physical Charon initialization/GAID, cocojava GAID, Goliath GAID/ad-limit/cache filename. On `P00 ID: REAL` or `Use Real ID`, restore those original values, clear spoofed `Settings.Secure.android_id` from `mValues` and its generation trackers, and never merely null `activeFakeAndroidId`/`activeFakeGaid` while leaving injected identifiers behind.
 
 ---
 
@@ -67,6 +68,13 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-24` — `v24-fortress` REAL Identity Restoration Fix (Secure Cache + All 3 GAID Channels)
+- **Root cause (source audit after importing Antigravity session):** `restoreRealBuildIfSaved()` only restored `Build.*`/`goliathFile`; toggles `P00 ID: REAL` and `Use Real ID` merely nulled active fake pointers. The spoofed `Settings.Secure.android_id` stayed in `mValues`, and Charon/cocojava/Goliath kept the fake GAID instead of the captured physical values.
+- **Changed:** `P00FortressShield.java` now snapshots physical Charon initialization/unique GAID, cocojava GAID, and Goliath GAID/ad-limit/cache filename before the first spoof; restores them for REAL or spoof-off; removes spoofed `Settings.Secure.android_id` from `mValues` plus generation trackers; uses the same restoration path during process-init spoof-off; resets those snapshots for isolated tests. `resetForTest()` also clears `realBuildSaved` and saved build fields.
+- **Regression coverage:** `tests/v23_apex_audit.py` Section `15f` adds seven assertions covering mocked Settings cache eviction/idempotence/preservation, precondition that all 3 GAID channels are spoofed, and full SPOOF → REAL restoration of Charon initialization & GAID, cocojava GAID, Goliath GAID/ad-limit/cache filename, and status `REAL`. A static guard checks all three snapshot/restore contracts.
+- **Verification:** `python tests/run_all_audits.py` exit `0` — **625/625** checks (`114` v23 + `438` v22 + `25` v21 + `48` v20), static REAL/GAID restoration guard PASS, static `Table Choice` guard PASS, hot-path `3.722 us/tick`, synthetic Monte Carlo `19/20` profitable with `0/20` ruined.
+- **Not built / not device-verified:** current worktree lacks `releases/AimKing-free-v22-human-signed.apk`, `releases/archive/AimKing-free-v21-ultimate-signed.apk`, `tools/smali.jar`, `tools/baksmali.jar`, and `tools/aimking.keystore`, so no signed APK was produced. The known wireless ADB target was unreachable (`10060`) and no device/game test was run.
 
 ### `2026-12-24` — Antigravity IDE Session Inventory & Main `aim` Conversation Import
 - **Added:** `research/antigravity-import/aim-session.db` — consistent SQLite snapshot of the principal Antigravity conversation titled `Project Review And Analysis Summary`, workspace `aim`, cascade ID `68e5bf48-6d6c-45d4-ae8c-e57f980c07c6`, trajectory ID `bf029473-6ff1-4d35-a935-497ba1778b58`. The backup folds the original WAL into one independent database (`64,159,744` bytes, SHA-256 `8841890fd7c09c66503167d870938a121b7aa6fdbcbc816d3a8531132641eb55`).

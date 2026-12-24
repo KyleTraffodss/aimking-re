@@ -90,6 +90,17 @@ public final class P00FortressShield {
     private static volatile boolean realBuildSaved = false;
     private static final String[] savedRealBuildValues = new String[BUILD_FIELD_NAMES.length];
 
+    // Original physical identifiers captured before the first spoof so REAL restores do not retain fake IDs.
+    private static volatile boolean charonRealSaved = false;
+    private static String savedCharonUniqueId = null;
+    private static Boolean savedCharonInitialized = null;
+    private static volatile boolean cocoRealSaved = false;
+    private static String savedCocoGaid = null;
+    private static volatile boolean goliathRealSaved = false;
+    private static String savedGoliathGaid = null;
+    private static Boolean savedGoliathLimitAd = null;
+    private static String savedGoliathFile = null;
+
     private static volatile boolean processChecked = false;
     private static volatile boolean isGamePluginProcess = false;
     private static volatile boolean watchdogStarted = false;
@@ -155,6 +166,17 @@ public final class P00FortressShield {
 
     public static synchronized void resetForTest() {
         processChecked = false;
+        realBuildSaved = false;
+        for (int i = 0; i < savedRealBuildValues.length; i++) savedRealBuildValues[i] = null;
+        charonRealSaved = false;
+        savedCharonUniqueId = null;
+        savedCharonInitialized = null;
+        cocoRealSaved = false;
+        savedCocoGaid = null;
+        goliathRealSaved = false;
+        savedGoliathGaid = null;
+        savedGoliathLimitAd = null;
+        savedGoliathFile = null;
         isGamePluginProcess = false;
         watchdogStarted = false;
         bootStartedMs = 0L;
@@ -346,6 +368,7 @@ public final class P00FortressShield {
             if (StealthConfig.p00IdentitySpoofEnabled) {
                 applyP00IdentityIfNeeded(now);
             } else {
+                restoreRealBuildIfSaved();
                 activeFakeAndroidId = null;
                 activeFakeGaid = null;
                 identityStatus = "OFF";
@@ -681,6 +704,7 @@ public final class P00FortressShield {
             if (cls == null || fCharonUniqueId == null) {
                 return false;
             }
+            snapshotCharonRealIdentity();
             if (fCharonInit != null) {
                 try { fCharonInit.setBoolean(null, true); } catch (Throwable ignored) {}
             }
@@ -727,6 +751,7 @@ public final class P00FortressShield {
             if (cls == null || fCocoAdvId == null) {
                 return false;
             }
+            snapshotCocoRealIdentity();
             Object cur = fCocoAdvId.get(null);
             if (!fakeGaid.equals(cur)) {
                 fCocoAdvId.set(null, fakeGaid);
@@ -777,6 +802,7 @@ public final class P00FortressShield {
             if (cls == null || fGoliathInstance == null || fGoliathAdvId == null) {
                 return false;
             }
+            snapshotGoliathRealIdentity();
             if (fGoliathFile != null && activeSlot >= 1 && activeSlot <= 3) {
                 String slotFile = "mcgoliath_info_s" + activeSlot + ".goliath";
                 if (!slotFile.equals(fGoliathFile.get(null))) {
@@ -799,6 +825,46 @@ public final class P00FortressShield {
             StealthConfig.recordError("fortress.gol", t);
             return false;
         }
+    }
+
+    private static void snapshotCharonRealIdentity() {
+        if (charonRealSaved || fCharonUniqueId == null) return;
+        try {
+            Object cur = fCharonUniqueId.get(null);
+            savedCharonUniqueId = (cur instanceof String) ? (String) cur : null;
+        } catch (Throwable ignored) {}
+        if (fCharonInit != null) {
+            try { savedCharonInitialized = fCharonInit.getBoolean(null); } catch (Throwable ignored) {}
+        }
+        charonRealSaved = true;
+    }
+
+    private static void snapshotCocoRealIdentity() {
+        if (cocoRealSaved || fCocoAdvId == null) return;
+        try {
+            Object cur = fCocoAdvId.get(null);
+            savedCocoGaid = (cur instanceof String) ? (String) cur : null;
+        } catch (Throwable ignored) {}
+        cocoRealSaved = true;
+    }
+
+    private static void snapshotGoliathRealIdentity() {
+        if (goliathRealSaved || fGoliathInstance == null || fGoliathAdvId == null) return;
+        try {
+            Object inst = fGoliathInstance.get(null);
+            Object cur = (inst != null) ? fGoliathAdvId.get(inst) : null;
+            savedGoliathGaid = (cur instanceof String) ? (String) cur : null;
+            if (inst != null && fGoliathLimitAd != null) {
+                savedGoliathLimitAd = fGoliathLimitAd.getBoolean(inst);
+            }
+        } catch (Throwable ignored) {}
+        if (fGoliathFile != null) {
+            try {
+                Object cur = fGoliathFile.get(null);
+                savedGoliathFile = (cur instanceof String) ? (String) cur : null;
+            } catch (Throwable ignored) {}
+        }
+        goliathRealSaved = true;
     }
 
     private static void cacheAnybrainMembers(Class<?> cls) {
@@ -1177,15 +1243,89 @@ public final class P00FortressShield {
     }
 
     private static void restoreRealBuildIfSaved() {
-        if (!realBuildSaved) return;
-        for (int i = 0; i < BUILD_FIELD_NAMES.length; i++) {
-            if (savedRealBuildValues[i] != null) {
-                setStaticStringField("android.os.Build", BUILD_FIELD_NAMES[i], savedRealBuildValues[i]);
+        // REAL must also clear spoofed provider/cache values, not just Build.* fields.
+        activeFakeAndroidId = null;
+        activeFakeGaid = null;
+        clearInjectedSettingsSecureAndroidId();
+
+        if (realBuildSaved) {
+            for (int i = 0; i < BUILD_FIELD_NAMES.length; i++) {
+                if (savedRealBuildValues[i] != null) {
+                    setStaticStringField("android.os.Build", BUILD_FIELD_NAMES[i], savedRealBuildValues[i]);
+                }
             }
         }
-        if (fGoliathFile != null) {
+        if (charonRealSaved) {
+            try { fCharonUniqueId.set(null, savedCharonUniqueId); } catch (Throwable ignored) {}
+            if (fCharonInit != null && savedCharonInitialized != null) {
+                try { fCharonInit.setBoolean(null, savedCharonInitialized.booleanValue()); } catch (Throwable ignored) {}
+            }
+        }
+        if (cocoRealSaved) {
+            try { fCocoAdvId.set(null, savedCocoGaid); } catch (Throwable ignored) {}
+        }
+        if (goliathRealSaved) {
+            try {
+                Object inst = (fGoliathInstance != null) ? fGoliathInstance.get(null) : null;
+                if (inst != null) {
+                    fGoliathAdvId.set(inst, savedGoliathGaid);
+                    if (fGoliathLimitAd != null && savedGoliathLimitAd != null) {
+                        fGoliathLimitAd.setBoolean(inst, savedGoliathLimitAd.booleanValue());
+                    }
+                }
+            } catch (Throwable ignored) {}
+            if (fGoliathFile != null) {
+                try { fGoliathFile.set(null, savedGoliathFile); } catch (Throwable ignored) {}
+            }
+        } else if (fGoliathFile != null) {
             try { fGoliathFile.set(null, "mcgoliath_info.goliath"); } catch (Throwable ignored) {}
         }
+        androidIdVerified = false;
+        charonGaidVerified = false;
+        cocoGaidVerified = false;
+        goliathGaidVerified = false;
+    }
+
+    private static void clearInjectedSettingsSecureAndroidId() {
+        try {
+            Class<?> sec = Class.forName("android.provider.Settings$Secure");
+            Field fCache = findDeclaredField(sec, "sNameValueCache");
+            if (fCache != null) {
+                clearSettingsSecureAndroidIdCache(fCache.get(null));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean clearSettingsSecureAndroidIdCache(Object cache) {
+        if (cache == null) return false;
+        boolean removed = false;
+        try {
+            Field fValues = findDeclaredField(cache.getClass(), "mValues");
+            if (fValues != null) {
+                Object mapObj = fValues.get(cache);
+                if (mapObj instanceof Map) {
+                    synchronized (cache) {
+                        removed = ((Map<Object, Object>) mapObj).remove("android_id") != null;
+                    }
+                }
+            }
+            Field fGenMap = findDeclaredField(cache.getClass(), "mGenerationTrackers");
+            if (fGenMap != null) {
+                Object genObj = fGenMap.get(cache);
+                if (genObj instanceof Map) {
+                    synchronized (cache) {
+                        ((Map<?, ?>) genObj).remove("android_id");
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return removed;
+    }
+
+    /** JVM regression hook: verifies the same cache-clearing logic without Android framework stubs. */
+    public static boolean clearSettingsSecureAndroidIdCacheForTest(Object cache) {
+        return clearSettingsSecureAndroidIdCache(cache);
     }
 
     private static void setStaticStringField(String clsName, String fieldName, String val) {
