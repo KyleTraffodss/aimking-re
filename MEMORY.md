@@ -1,5 +1,10 @@
 # AimKing Working Memory & Evidence Rules
 
+## 2026-12-24 — bounded JniHook census
+- `research/jni-hook/verify.py` was actually run with exit **0**. Four ordinary JniHook declarations (`nativeOffset`, `nativeOffset2`, two `setAccessible` overloads) all have root `code_off=0`; `ReflectCore.set(Class)` has two verified direct invoke-static calls to both overloads. Target operands and encoded code items were independently checked in original root DEX.
+- An exploratory zero-caller result was **wrong** because `DEX.get_methods()` on the installed Androguard provides `MethodIdItem`; final scans use encoded methods from `ClassDefItem.get_methods()`. Static root census does not exclude reflection/generated or runtime usage.
+- Native registrations, implementations and owner module binding remain UNKNOWN. No original method bodies or native registration bindings were recovered. No game/device verification was done. Public NMM source clone succeeded at `7a5802081a97900955dca78689443436e1d694a1`; comparison is ongoing, not evidence of match.
+
 ## Permanent working agreement
 
 - Work in `C:\Users\acera\Downloads\Projects\aim-aim`; do not damage unrelated files or applications. Migration from `C:\Users\acera\Downloads\Projects\aim` is user-requested, but must preserve live Git/worktree integrity and never overwrite divergent work blindly.

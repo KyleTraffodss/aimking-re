@@ -1,5 +1,10 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## 2026-12-24 — bounded JniHook checkpoint
+- Original root-DEX census verifies four `JniHook` ordinary native declarations and two direct calls from `ReflectCore.set(Class)` to both `setAccessible` overloads. `research/jni-hook/verify.py` exits **0** and checks encoded code offsets, method IDs and raw invoke-static bytes. Earlier attempted zero-caller result was invalid use of the method-ID table and is not retained.
+- No native registration, function pointer or original Dalvik/native body was recovered. Registration remains UNKNOWN; no in-game verification was attempted. Companion VM-source research child failed at the model layer with HTTP 403 and produced no project artifacts; parent accepted the failure, not an unverified research conclusion.
+- The public NMM clone under the harness temporary directory was cloned successfully at `7a5802081a97900955dca78689443436e1d694a1`. Source comparisons have not yet been validated and are not part of this JniHook checkpoint. Production/release APK unchanged.
+
 ## Latest River Pilot checkpoint — 2026-12-24
 
 Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, `research/vm-resolver/report.md`, `research/nmm-bridge/REPORT.md`, and `research/guest-unit/REPORT.md` for current evidence. Older content below is historical, not the current state.

@@ -1,0 +1,131 @@
+{
+  "scope": "Exact owner, declaration and direct invoke census in the two original root DEX plus byte-presence checks in the two original ARM64 libraries",
+  "not_proven": [
+    "runtime invocation, reflection, generated/later DEX, or dynamically loaded class usage",
+    "native registration, function pointer association or original Java/Dalvik method bodies",
+    "local absence of a symbol/literal proves absence in dynamically shipped modules"
+  ],
+  "dex": [
+    {
+      "name": "classes.dex",
+      "sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636",
+      "defined_owner_class": true,
+      "declarations": [
+        {
+          "owner": "Lcom/aimline/pro/jnihooklib/JniHook;",
+          "method_name": "<init>",
+          "prototype": "()V",
+          "method_id": 25725,
+          "access": 65537,
+          "code_off": 5272628
+        },
+        {
+          "owner": "Lcom/aimline/pro/jnihooklib/JniHook;",
+          "method_name": "nativeOffset",
+          "prototype": "()V",
+          "method_id": 25726,
+          "access": 281,
+          "code_off": 0
+        },
+        {
+          "owner": "Lcom/aimline/pro/jnihooklib/JniHook;",
+          "method_name": "nativeOffset2",
+          "prototype": "()V",
+          "method_id": 25727,
+          "access": 281,
+          "code_off": 0
+        },
+        {
+          "owner": "Lcom/aimline/pro/jnihooklib/JniHook;",
+          "method_name": "setAccessible",
+          "prototype": "(Ljava/lang/Class;Ljava/lang/reflect/Field;)V",
+          "method_id": 25728,
+          "access": 265,
+          "code_off": 0
+        },
+        {
+          "owner": "Lcom/aimline/pro/jnihooklib/JniHook;",
+          "method_name": "setAccessible",
+          "prototype": "(Ljava/lang/Class;Ljava/lang/reflect/Method;)V",
+          "method_id": 25729,
+          "access": 265,
+          "code_off": 0
+        }
+      ],
+      "direct_invoke_callers": [
+        {
+          "caller_owner": "Lcom/aimline/pro/jnihooklib/ReflectCore;",
+          "caller_method_ref": [
+            "set",
+            "(Ljava/lang/Class;)V"
+          ],
+          "caller_method_id": 25741,
+          "dex_code_byte_offset": 82,
+          "dex_code_unit": 41,
+          "target_method_id": 25729,
+          "invoke": "v5, v4, Lcom/aimline/pro/jnihooklib/JniHook;->setAccessible(Ljava/lang/Class; Ljava/lang/reflect/Method;)V",
+          "invoke_raw_hex": "712081644500"
+        },
+        {
+          "caller_owner": "Lcom/aimline/pro/jnihooklib/ReflectCore;",
+          "caller_method_ref": [
+            "set",
+            "(Ljava/lang/Class;)V"
+          ],
+          "caller_method_id": 25741,
+          "dex_code_byte_offset": 114,
+          "dex_code_unit": 57,
+          "target_method_id": 25728,
+          "invoke": "v5, v4, Lcom/aimline/pro/jnihooklib/JniHook;->setAccessible(Ljava/lang/Class; Ljava/lang/reflect/Field;)V",
+          "invoke_raw_hex": "712080644500"
+        }
+      ],
+      "direct_caller_count": 2,
+      "reflection_or_generated_or_later_dex_unknown": true
+    },
+    {
+      "name": "classes2.dex",
+      "sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a",
+      "defined_owner_class": false,
+      "declarations": [],
+      "direct_invoke_callers": [],
+      "direct_caller_count": 0,
+      "reflection_or_generated_or_later_dex_unknown": true
+    }
+  ],
+  "original_arm64_libraries": [
+    {
+      "name": "lib/arm64-v8a/libcrashlytics.so",
+      "bytes": 5786904,
+      "sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82",
+      "literal_counts": {
+        "com/aimline/pro/jnihooklib/JniHook": 0,
+        "nativeOffset": 0,
+        "nativeOffset2": 0
+      },
+      "not_a_registration_proof": "Even if a literal existed, its presence alone would not establish a registration table or function binding."
+    },
+    {
+      "name": "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+      "bytes": 1403544,
+      "sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+      "literal_counts": {
+        "com/aimline/pro/jnihooklib/JniHook": 0,
+        "nativeOffset": 0,
+        "nativeOffset2": 0
+      },
+      "not_a_registration_proof": "Even if a literal existed, its presence alone would not establish a registration table or function binding."
+    }
+  ],
+  "member_id_is_per_dex": true,
+  "new_original_dalvik_bodies": 0,
+  "android_or_game_verified": false,
+  "summary": {
+    "original_dex_owner_definitions": 1,
+    "native_declarations": 4,
+    "direct_root_and_helper_dex_callers": 2,
+    "ordinary_native_registrations_or_bodies_recovered": 0,
+    "registration_status": "UNKNOWN",
+    "no_negative_runtime_claim": "Static census does not exclude runtime/reflection/generated or nested DEX callers or registration."
+  }
+}

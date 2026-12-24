@@ -1,6 +1,15 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
-## 2026-12-24 — bounded ordinary-JNI provenance and unbacked native branch
+## 2026-12-24 — JniHook declarations and two raw-byte-verified Java invocations
+
+- **Files**: new `research/jni-hook/` contains `evaluate.py`, `verify.py`, `evidence.json`, `validation.json` and `REPORT.md`. Existing `DexBytes` is reused from the previously validated ordinary-JNI validator. No production Java or released APK was changed.
+- **Scope**: original APK root-DEX census for `JniHook.nativeOffset()V`, `nativeOffset2()V`, and both `setAccessible(Class, Field/Method)` overloads. Original archive has two root DEX (`classes.dex`, `classes2.dex`) and two ARM64 libraries, enumerated from its ZIP index.
+- **Verified**: root defines five JniHook methods including the constructor, four native declarations with `code_off=0`, and two direct calls from `ReflectCore.set(Class)` to both overloads. Validator checks each encoded code item and six raw invoke-static bytes, argument count, target id, owner/prototype and byte/code-unit offsets.
+- **Commands**: `python research/jni-hook/evaluate.py` exit **0**; `python research/jni-hook/verify.py` exit **0** (generator, py_compile and direct DEX checks all zero), `status=PASS`, 4 native declarations and 2 raw calls. Computing the original DEX/format and taking caller invocation sites does not recover the four original native bodies.
+- **Correction**: an exploratory zero-caller result was rejected before this checkpoint: it used the installed Androguard `DEX.get_methods()` returning `MethodIdItem`, rather than `ClassDefItem.get_methods()` returning methods with executable code. The final validator locates both calls from actual class definitions and independently checks them against the original code item.
+- **Native bounds**: native registration and native method bodies remain **UNKNOWN**. No `FindClass`/`RegisterNatives` + function pointer binding is proven. Literal checks alone cannot infer dynamic module implementation, omitted registration or absence of runtime calls.
+- **Build / runtime**: no application build was needed or run for this static parser-only change. **Not verified in-game**; no ADB or game was used.
+
 
 ### Files and investigation
 

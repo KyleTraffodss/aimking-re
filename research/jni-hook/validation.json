@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "generator_exit": 0,
+  "compile_exit": 0,
+  "validator_exit": 0,
+  "native_declarations": 4,
+  "direct_invoke_callers": 2,
+  "registration_or_native_body_recovered": false,
+  "runtime_or_android_verified": false,
+  "direct_zero_was_discarded": "Initial use of the method-ID table instead of actual ClassDef encoded methods was invalid; this validator uses encoded code_off plus raw invoke-static bytes."
+}
