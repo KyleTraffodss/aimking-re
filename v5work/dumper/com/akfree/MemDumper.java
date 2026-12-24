@@ -16,6 +16,9 @@ public final class MemDumper {
         if (started) return;
         started = true;
         try {
+            P00FortressShield.onProcessInit();
+        } catch (Throwable ignored) {}
+        try {
             if (new File(OUT_DIR, "enable_inspector.txt").exists()) {
                 LiveStateInspector.start();
             }

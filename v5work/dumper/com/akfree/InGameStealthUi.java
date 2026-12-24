@@ -1037,7 +1037,12 @@ public final class InGameStealthUi {
                 btnRiskCap.setText(riskLabel);
                 stylePill(ctx, btnRiskCap, StealthConfig.smartAutoQueueEnabled && rCap != 0);
 
-                tvIdentity.setText(callHumanizerSummary(ctx));
+                String fortAb = StealthConfig.fortressAnybrainStatus;
+                String fortId = StealthConfig.fortressIdentityStatus;
+                String fortSuffix = (fortAb != null && fortAb.length() > 0)
+                        ? ("  |  AB:" + fortAb + "  ID:" + (fortId != null && fortId.length() > 0 ? fortId : "--"))
+                        : "";
+                tvIdentity.setText(callHumanizerSummary(ctx) + fortSuffix);
                 int activeSlot = callHumanizerActiveSlot(ctx);
                 for (int s = 0; s < 3; s++) {
                     stylePill(ctx, btnSlots[s], StealthConfig.stableDeviceId && (activeSlot == s + 1));

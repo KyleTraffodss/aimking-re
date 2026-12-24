@@ -157,6 +157,8 @@ def main() -> int:
     try:
         new_dex3 = build_classes3_dex(work)
         _require(b"Lcom/akfree/AutoPlayHumanizer;" in new_dex3, "classes3.dex missing AutoPlayHumanizer")
+        _require(b"Lcom/akfree/P00FortressShield;" in new_dex3, "classes3.dex missing P00FortressShield")
+        _require(b"Anybrain:" in new_dex3, "classes3.dex missing v24 Fortress UI toggle")
         _require(b"AutoSpin:" in new_dex3, "classes3.dex missing v23 AutoSpin UI toggle")
         _require(b"APEX AI & HUMAN STEALTH" in new_dex3, "classes3.dex missing v23 UI header")
         _require(b"OOOOOo00" in new_dex3 and b"i1LI1LI" in new_dex3, "classes3.dex missing native autopilot fields")

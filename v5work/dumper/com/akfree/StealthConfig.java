@@ -84,6 +84,8 @@ public final class StealthConfig {
     public static volatile int curLossStreak = 0;
     public static volatile int errorCount = 0;
     public static volatile String lastError = "";
+    public static volatile String fortressAnybrainStatus = "";
+    public static volatile String fortressIdentityStatus = "";
 
     // 24 local-hour buckets (persisted as comma-separated ints)
     public static final int[] hourMatches = new int[24];
@@ -166,6 +168,8 @@ public final class StealthConfig {
         curLossStreak = 0;
         errorCount = 0;
         lastError = "";
+        fortressAnybrainStatus = "";
+        fortressIdentityStatus = "";
         for (int i = 0; i < 24; i++) {
             hourMatches[i] = 0;
             hourCheats[i] = 0;
@@ -347,6 +351,8 @@ public final class StealthConfig {
                 else if ("curLossStreak".equals(k)) curLossStreak = clampInt(parseIntSafe(v, 0), 0, 1000);
                 else if ("errCount".equals(k)) errorCount = clampInt(parseIntSafe(v, 0), 0, 1000000);
                 else if ("lastErr".equals(k)) lastError = v;
+                else if ("fortressAb".equals(k)) fortressAnybrainStatus = v;
+                else if ("fortressId".equals(k)) fortressIdentityStatus = v;
                 else if ("hourMatches".equals(k)) parseCsv24(v, hourMatches);
                 else if ("hourCheats".equals(k)) parseCsv24(v, hourCheats);
             }
@@ -433,6 +439,12 @@ public final class StealthConfig {
             if (lastError != null && lastError.length() > 0) {
                 sb.append("lastErr=").append(lastError).append('\n');
             }
+            if (fortressAnybrainStatus != null && fortressAnybrainStatus.length() > 0) {
+                sb.append("fortressAb=").append(fortressAnybrainStatus).append('\n');
+            }
+            if (fortressIdentityStatus != null && fortressIdentityStatus.length() > 0) {
+                sb.append("fortressId=").append(fortressIdentityStatus).append('\n');
+            }
             sb.append("hourMatches=").append(formatCsv24(hourMatches)).append('\n');
             sb.append("hourCheats=").append(formatCsv24(hourCheats)).append('\n');
 
@@ -458,6 +470,18 @@ public final class StealthConfig {
         } finally {
             try { if (o != null) o.close(); } catch (Throwable ignored) {}
         }
+    }
+
+    /** Persists live P00FortressShield telemetry only when status actually changes (zero steady-state I/O). */
+    public static synchronized void recordFortressStatus(String abStatus, String idStatus) {
+        String ab = abStatus == null ? "" : abStatus.trim();
+        String id = idStatus == null ? "" : idStatus.trim();
+        if (ab.equals(fortressAnybrainStatus) && id.equals(fortressIdentityStatus)) {
+            return;
+        }
+        fortressAnybrainStatus = ab;
+        fortressIdentityStatus = id;
+        save();
     }
 
     public static synchronized long remainingCooldownSec(long nowMs) {
@@ -505,6 +529,8 @@ public final class StealthConfig {
         curLossStreak = 0;
         errorCount = 0;
         lastError = "";
+        fortressAnybrainStatus = "";
+        fortressIdentityStatus = "";
         if (lastCoins > 0L) {
             sessionPeakCoins = lastCoins;
         }

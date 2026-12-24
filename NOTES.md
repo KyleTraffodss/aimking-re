@@ -9,11 +9,11 @@
 
 - **Workspace:** `c:\Users\acera\Downloads\Projects\aim`
 - **GitHub Repo (private):** `https://github.com/KyleTraffodss/aimking-re` (`origin/main`)
-- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.44 MB`, `v24-fortress` hardening, GitHub Release `v23-apex`, SHA-256 `89e105cf1a5bf3b0fc57d26da0dc8956d6b3e6ad8970c3f1e3406771ea06cde6`, installed on OPPO CPH2637 Android 16 non-root).
+- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.44 MB`, `v24-fortress` deep hardening, GitHub Release `v23-apex`, SHA-256 `b2186efcc14a1c03ff70f90434af12bb29db66b2358e388122a06475c069e5c0`, installed on OPPO CPH2637 Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `602` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `605` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -67,6 +67,15 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-24` — `v24-fortress` Deep Hardening Pass (5 Runtime Gaps Closed for Android 16 / 8BP `56.36.3`)
+- **Gaps Found & Patched:**
+  1. **Process-birth boot hook + AutoQueue-OFF coverage (`MemDumper.java` + `P00FortressShield.onProcessInit()`):** previously ran only inside `AqTuner.tune()` (too late for 8BP login `Build.*`/`ANDROID_ID` reads and dead when AutoQueue is OFF). Now fires inside `MainApp.<clinit>()` via `MemDumper.start()` before 8BP `Application.onCreate()` + maintains a lightweight 1.5s daemon watchdog (`P00FortressWatch`) exclusively inside `:platform.gameplugin.P00`.
+  2. **Android 12–16 `IContentProvider` `Proxy` + honest read-back verification (`P00FortressShield.java`):** previously only wrote `mValues` (which Android 12–16 `mGenerationTracker` clears on first cache miss!) and swallowed exceptions. Now wraps `Settings$Secure.sNameValueCache.mProviderHolder.mContentProvider` via `Proxy` intercepting `GET_secure`/`android_id` across Android 8–16, updates `mValues`, and verifies via real `Settings.Secure.getString()` read-back (`A1+AID` vs `A1+BOOT`/`A1+BUILD`, pure-Java reflection so `v20_smart_audit.py` stays `android.jar`-free).
+  3. **Pre-init `Anybrain.init()` kill-switch (`P00FortressShield.java`):** bytecode analysis of `com.miniclip.mcanybrain.Anybrain.init(Activity)` (`classes3.dex`) proved `libanybrainSDK.so` is only loaded when `!initializing && !initialized`. Pre-setting `initialized=true`, `loadedLibrary=false`, `shouldRegisterTouches=false`, and `loadLibraryCountDown.countDown()` prevents `libanybrainSDK.so` (both touch capture AND NDK `ASensorManager` Accel/Gyro streaming) from loading at all (`AB:BLOCKED`), with automatic post-init `shouldRegisterTouches(false)` fallback (`AB:MUTED`).
+  4. **Cross-process live telemetry (`StealthConfig.java`, `InGameStealthUi.java`, `tools/live_monitor.py`):** persisted `fortressAb` and `fortressId` (write-on-change only) and surfaced them in the in-game Stealth tab (`tvIdentity`) and both CLI + Web UI modes of `tools/live_monitor.py`.
+  5. **Immediate `:lbcore` toggle sync + build assertions (`P00FortressShield.java`, `build_v23.py`):** added `StealthConfig.reloadIfDiskChanged(nowMs)` in `onTick()` and `classes3.dex` assertions for `Lcom/akfree/P00FortressShield;` and `Anybrain:`.
+- **Verification:** `python -m py_compile tools/live_monitor.py` exit `0`; `605/605` offline checks via `python tests/run_all_audits.py` (`94` v23 including pre-init `MockAnybrainPreInit`, Android 11–16 `IContentProvider` matcher, and `fortressAb`/`fortressId` persistence + `438` v22 + `25` v21 + `48` v20; hot-path `4.637 us/tick`) + static `Table Choice` guard PASS; rebuilt `releases/AimKing-free-v23-apex-signed.apk` (`27.44 MB`, SHA-256 `b2186efcc14a1c03ff70f90434af12bb29db66b2358e388122a06475c069e5c0`, exit `0`); installed via wireless ADB on OPPO CPH2637 (`192.168.18.186:42999`, `Success`, `MATCH=True`). Live in-game match verification is pending next play session.
 
 ### `2026-12-24` — `v24-fortress` Anti-Ban Hardening (Anybrain Shield + P00 Per-Slot Identity + Account Aging)
 - **Added:** `v5work/dumper/com/akfree/P00FortressShield.java` (runs exclusively inside `:platform.gameplugin.P00`, zero edits to `libgame-*.so` or `libanybrainSDK.so` so `libloader.so` Arxan checksums stay 100% intact):

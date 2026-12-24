@@ -798,6 +798,28 @@ public class V23ApexAudit {
         boolean muted2 = P00FortressShield.enforceAnybrainShield(t + 3_001_000L, MockAnybrain.class);
         check(muted2 && !MockAnybrain.shouldRegisterTouches && P00FortressShield.getAnybrainSuppressCount() == 2,
                 "enforceAnybrainShield re-mutes Anybrain if match start flips shouldRegisterTouches back to true");
+
+        // Pre-init Anybrain kill-switch: prevents libanybrainSDK.so (and ASensorManager Accel/Gyro) from ever loading
+        P00FortressShield.resetForTest();
+        MockAnybrainPreInit.reset();
+        boolean blocked = P00FortressShield.enforceAnybrainShield(t + 3_002_000L, MockAnybrainPreInit.class);
+        check(blocked && MockAnybrainPreInit.initialized && !MockAnybrainPreInit.loadedLibrary
+                && !MockAnybrainPreInit.shouldRegisterTouches
+                && MockAnybrainPreInit.loadLibraryCountDown.getCount() == 0L
+                && "BLOCKED".equals(P00FortressShield.getAnybrainStatus()),
+                "Pre-init Anybrain kill-switch blocks libanybrainSDK.so load + releases CountDownLatch without hang");
+
+        // Android 10-16 IContentProvider proxy matcher (GET_secure + android_id)
+        String m11 = P00FortressShield.matchSettingsSecureAndroidIdCall(
+                "call", new Object[] { "com.miniclip.eightballpool", "GET_secure", "android_id", null }, aid1);
+        String m16 = P00FortressShield.matchSettingsSecureAndroidIdCall(
+                "call", new Object[] { new Object(), "settings", "GET_secure", "android_id", null }, aid1);
+        String mOther = P00FortressShield.matchSettingsSecureAndroidIdCall(
+                "call", new Object[] { new Object(), "settings", "GET_secure", "default_input_method", null }, aid1);
+        String mQuery = P00FortressShield.matchSettingsSecureAndroidIdCall(
+                "query", new Object[] { "GET_secure", "android_id" }, aid1);
+        check(aid1.equals(m11) && aid1.equals(m16) && mOther == null && mQuery == null,
+                "IContentProvider call matcher spoofs GET_secure/android_id on Android 11-16 and ignores other keys/methods");
         P00FortressShield.resetForTest();
 
         File dir15 = new File(tmpDir, "s15"); dir15.mkdirs();
@@ -832,12 +854,41 @@ public class V23ApexAudit {
                 && !StealthConfig.accountAgingEnabled && StealthConfig.accountActiveDays == 4,
                 "v24 Fortress keys persist cleanly across save/reload");
 
+        StealthConfig.recordFortressStatus("BLOCKED", "A1+AID");
+        StealthConfig.fortressAnybrainStatus = "";
+        StealthConfig.fortressIdentityStatus = "";
+        StealthConfig.reload(true);
+        check("BLOCKED".equals(StealthConfig.fortressAnybrainStatus)
+                && "A1+AID".equals(StealthConfig.fortressIdentityStatus),
+                "Cross-process fortressAb/fortressId telemetry persists cleanly for UI & live_monitor.py");
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
 
     static class MockAnybrain {
+        public static boolean initialized = true;
+        public static boolean initializing = false;
+        public static boolean loadedLibrary = true;
         public static boolean shouldRegisterTouches = true;
+        public static void shouldRegisterTouches(boolean enabled) {
+            shouldRegisterTouches = enabled;
+        }
+    }
+
+    static class MockAnybrainPreInit {
+        public static boolean initialized = false;
+        public static boolean initializing = false;
+        public static boolean loadedLibrary = false;
+        public static boolean shouldRegisterTouches = true;
+        public static java.util.concurrent.CountDownLatch loadLibraryCountDown = new java.util.concurrent.CountDownLatch(1);
+        public static void reset() {
+            initialized = false;
+            initializing = false;
+            loadedLibrary = false;
+            shouldRegisterTouches = true;
+            loadLibraryCountDown = new java.util.concurrent.CountDownLatch(1);
+        }
         public static void shouldRegisterTouches(boolean enabled) {
             shouldRegisterTouches = enabled;
         }
