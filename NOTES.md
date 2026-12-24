@@ -1,5 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## One native field-resolver entry decoded statically
+
+- Added `research/vm-frame/analyze_field_meta.py` and `FIELD-METADATA.md`. This decodes one proven native selector (`0x0105=261`) through the exact original instructions and file-backed tables; no Android callback or object is required for these declaration strings.
+- **Arithmetic correction**: temporary base `0x85042c` was wrong; do not use it. Original instructions specify `0x85000 + 0x42c = 0x8542c`, producing actual field entry `0x86068` for selector261. An earlier candidate address `0x851068` was not a recovery result. Existing trace x28 independently corroborates `0x86068`.
+- **Measured entry**: bytes `14010000170500002a010000`; class selector276→1666 yields owner `com/core/loadering/guest/IliL1`; field selector1303 yields `liI1lll11`; type selector298→435 yields `Lcom/core/loadering/guest/Oo0OOo$IIi1i;`. String tables and pointer arithmetic are checked by actual/native assembly and UTF-8 terminators.
+- **Independent consistency**: literal values match pending GetFieldID arguments and root DEX declaration `field_id=30712`, private `0x2`, instance. It doesn't imply native261 == DEX30712. Raw decoded names remain metadata, not observed live class, field value, or Java object. `field-meta-evidence.json` retains all fields.
+- **Validation**: `verify_target_field.py` was rerun successfully before the new decoder; `analyze_field_meta.py` exits **0**, and independently hashes original APK/trampoline before parsing this single entry. No invented global pool count, JNI field ID, GetObjectField result or Android classloader state.
+- **Deliverable boundary**: no original Java/Dalvik body, protected APK, production app or release binary changed. Research-only text/JSON analysis; no device or in-game verification. Full original body recovery remains **0/1412**. Snapshot for field layer includes original owner/name/type and DEX flags, not behavior.
+
 ## Target object-field lookup, real DEX field identity, and ABI helper
 
 - **Native continuation**: added separate bounded target FindClass and class-sentinel field-metadata paths. First unit plus all old modes remain validated. This next resolver has FindClass at `0x127c84` (+0x30), distinct from the older `0x127f70`; both are recognized. Target field path requests `com/core/loadering/guest/IliL1`; callback remains stopped in strict mode.

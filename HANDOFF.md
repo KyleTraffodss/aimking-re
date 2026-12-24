@@ -1,5 +1,11 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## Native resolver entry decode: field pool 261
+- Current correct static base is **0x8542c**; **0x86068** is metadata entry for operand **0x0105 (261)**, with raw bytes `14010000170500002a010000`. Temporary wrong bases/candidate0x85042c or0x851068 must not be reused. Original resolver pointer x28=0x86068 in live native trace confirms the same entry.
+- `analyze_field_meta.py` exits0, checks APK+ELF hashes, source disassembly for class/name/typesig lookup, and matches extracted literals against the prior independently validated callback/prototype and DEX declaration. Class selector **276→1666**, field-name selector **1303**, type selector **298→435** yield owner/name/type exactly: IliL1, `liI1lll11`, `Lcom/core/loadering/guest/Oo0OOo$IIi1i;`.
+- Root DEX remains **fieldID30712**, private0x2, instance—distinct from native pool261. This doesn't make an actual Android jfieldID, field value or object/class context; no Android calls occurred. Lower-level dtype/source memory structures remain only as measured, no whole-pool enumeration or inferred global count.
+- Newartifact `field-meta-evidence.json`, report`FIELD-METADATA.md` preserve region-specific pointers and arithmetic correction. Existing general verifier reruns original byte/DEx paths. Full Java/Dalvik recovery still **0/1412**, noAPKorproduction files changed. Before making pool decoder generic, validate additional entries/bounds using specific binary evidence, not assumptions. Next possible field-helper scope can use metadata while stopping before Get Field Getter returns unknown; avoid claiming initialized classes or real field values.
+
 ## Target object-field metadata and native field-get structure
 - `verify_target_field.py` actual **exit0**: raw bytes/disassembly for the 106-record class boundary and 135-record metadata paths, 26-slot frames, handler mapping, root DEX declaration and exact native JNI helper. Earlier 74/198/226 and 50/59 paths rerun and pass.
 - Metadata before pending GetFieldID: owner **`com/core/loadering/guest/IliL1`**, name **`liI1lll11`**, type **`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`**. FindClass at0x127c84 uses+0x30 like the older0x127f70. Generalized recognition preserves strict stops. The model class-sentinel (`--target-id-boundary`) is permitted only for exactowner and never returns a field ID.

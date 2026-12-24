@@ -1,5 +1,11 @@
 # AimKing Working Memory & Evidence Rules
 
+## Static field entry proof (single native operand 0x105)
+- Native metadata base **0x8542c** (not over-zeroed0x85042c); stride12 gives entry **0x86068**. Wrong interim candidate0x851068 is not accepted. Trace x28 agrees with correct entry address. `analyze_field_meta.py` exit0.
+- Raw entry bytes `14010000170500002a010000`; native lookups yield classselector276→1666=`com/core/loadering/guest/IliL1`, field1303=`liI1lll11`, type298→435=`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`. String table addresses/files provided exact in `field-meta-evidence.json`.
+- Result agrees with original pending GetFieldID arguments and direct root DEX field **30712/private0x2/instance**. Don't conflate input pool261 and DEXfield30712. No runtime jfieldID or fieldvalue exists, no real Android object/class initialized, no rawoffset guessed for JNI classname except from actual metadata instructions.
+- This is a **one-entry static schema/value decoder**, not a permission to decode arbitrary pool indices with guessed counts. Full original Java/Dalvik bodies0/1412, no productionbehavior/networkSDK claim. Fieldobjectreceiver/value unknown. `FIELD-METADATA.md` documents arithmetic correction and bounded input. Existingphase198b2cf already pushed; this metadata decoder awaits its own commit/push.
+
 ## Target object-field operation and actual root DEX field identity
 - Target next operation `0xc0a0` uses source r12 (established from r20 by one explicit opaque NewLocalRef alias), dest r0. Actual **GetObjectField +0x2f8** helper is `0x12f880`, selected through slot0x1537b8. Path requests class `com/core/loadering/guest/IliL1` at0x747f6 through newly identified FindClass callsite **0x127c84**, not only older0x127f70. Strict path stops there at **106 records**.
 - Class-sentinel projection (explicit, conditional on exact owner) reaches **135 records**, stopping before **GetFieldID +0x2f0** at0x127d28. Field name **`liI1lll11`**, type **`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`**. Static counterpart +0x480 is not selected.
