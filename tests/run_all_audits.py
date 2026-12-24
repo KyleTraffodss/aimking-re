@@ -6,6 +6,7 @@ import sys
 
 TESTS_DIR = Path(__file__).resolve().parent
 SUITES = [
+    "build_cache_audit.py",
     "v24_unknown_veto_audit.py",
     "v23_apex_audit.py",
     "v22_human_audit.py",
@@ -22,7 +23,7 @@ def main() -> int:
         if res.returncode != 0:
             print(f"[FAIL] {name} exited with code {res.returncode}", file=sys.stderr)
             return res.returncode
-    print("[OK] All 5 audit suites passed (v24_unknown_veto + v23 + v22 + v21 + v20).")
+    print("[OK] All 6 audit suites passed (build-cache + v24_unknown_veto + v23 + v22 + v21 + v20).")
     return 0
 
 

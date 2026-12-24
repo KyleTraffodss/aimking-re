@@ -11,22 +11,28 @@
 
 ## Verified state — 2026-12-24
 
-- Last completed and pushed commit before current open edits: `02f67cf2cfd6e253a14534c478a4d5b381c21af1`. It restores physical identity channels and validates those changes in offline checks.
+- Latest pushed checkpoint of the feature/baseline: `8ad5e95198e51797c8ee92090a40cff0f1862e43` (verified remotely). `02f67cf` remains the earlier physical-identity restoration commit. The cache, migration evidence, and NMM updates are next pending bookkeeping, not a clean-worktree claim.
 - Current UNKNOWN/veto work: `SmartAutoQueueBrain` prevents UNKNOWN data from training conditional win/break models, invalidates break adjacency after UNKNOWN, persists a consecutive-observation chain, and requires four valid adjacent observations before posterior steering. Four is a local policy choice, not a game/server constant.
 - `AqTuner` rejects blocked/no-valid-table decisions before table-index shifting. A table veto uses a bounded cooldown and `enabled:false`, without emitting a negative one-bit mask. Empty explicit masks and blocked SHIELD/EV fallbacks are rejected. Match-count quarantine is not said to expire while paused.
 - Latest completed regression run: `python tests/run_all_audits.py`, with **666/666 passing** (36 UNKNOWN/veto + 118 Fortress + 438 human + 25 v21 + 49 smart). Synthetic benchmark: 10,000 ticks in 55.91 ms. Synthetic 20×100-match simulation: 19/20 profitable, 0/20 ruined for Smart Brain. These are offline results, not in-game or ban-safety guarantees.
-- `build_v23.py` was repaired to package all generated classes into `classes3.jar` before D8, avoiding Windows command-line length limits. Base APK/tool inputs were copied (without overwriting) into the current project's ignored `releases/` and `tools/` trees. An APK signing run with a 600-second timeout is still outstanding; no current APK hash/release is certified in this memory file yet.
+- `build_v23.py` was repaired to package all generated classes into `classes3.jar` before D8, avoiding Windows command-line length limits. Base APK/tool inputs were copied (without overwriting) into the current project's ignored `releases/` and `tools/` trees. `python build_v23.py` completed with **exit 0**: cached primary `168fa772eb023b5b` matches all input hashes, and current `releases/AimKing-free-v23-apex-signed.apk` (**27,445,991 bytes**, SHA-256 `917e745c7d5818db73e4209b294f72cb86be06e84c3257017bf1d20bc7eebb38`) passed zipalign and v1/v2/v3 verification. Independent `apksigner verify` also returned 0. `tests/build_cache_audit.py` passed **5/5**, including input-mismatch and corruption rejection.
 
 ## Reference-APK evidence and limits
 
 - Unmodified APK reference: `C:\Users\acera\Downloads\king-mc-3.6.8.apk`, SHA-256 `e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd`.
 - Its original ARM64 `libcrashlytics.so` uses `SHT_NOBITS` for major implementation sections. Static reading alone cannot recover those bytes. Loaded equivalent-looking code in a modified APK is not a byte-for-byte substitute for the original.
 - Independently verified packed-header bytes at file offset `0x14ede0` are literal `VMZ3LZM2` (`56 4d 5a 33 4c 5a 4d 32`). Loader recovery is ongoing in delegate threads. Do not call it `VMZ2`, claim complete decoding, or infer an encryption algorithm just from marker names.
-- Actual installed device snapshot previously verified: `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, an older build before current edits. No current build is installed or verified in-game by the ongoing work.
+- Actual installed device snapshot previously verified: `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, an older build before current edits. The offline-built APK SHA-256 is `917e745c7d5818db73e4209b294f72cb86be06e84c3257017bf1d20bc7eebb38`; no new APK is installed or verified in-game. The previous device snapshot remains the older `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`.
+
+## Validated NMM and migration findings — 2026-12-24
+
+- `research/nmm-recovery/` preserves the bounded NMM report, full method/class maps, primary ordinary-JNI map, and validator. Parent re-ran `final_validate.py` with Androguard 4.1.4, exit **0**. It matches **1,412 unique declarations across 298 class registrations**, with zero DEX-versus-map differences. Of those registrations, **no original pre-transform Java/Dalvik method body has been recovered**. Subtracting 1,412 leaves no reconstructed body; the registration itself is not that body.
+- Separate bodiless-native counts are **41 ordinary primary JNI declarations**, **3,787 mcore native declarations**, and the **1,412 NMM declarations**, totaling **5,240**. Do not use the outdated 2,910 number or imply that all 5,240 belong to NMM. `classes.dex` has 692 native/bearing class declarations; classes2 has 761. VM interpreter/registration layouts are established, while method-stream and opcode semantics remain unresolved.
 
 ## Active work / migration guardrails
 
 - Native-loader and protected-Java recovery remain open delegated tracks; accept only measured results and retain unresolved cases explicitly.
 - `C:\Users\acera\Downloads\Projects\aim` is the primary checkout; current `aim-aim` is a linked worktree with branch `acera/aim`. Do not physically delete or overwrite the primary `.git` metadata or break this relationship during the requested migration.
-- Source/destination inventory must classify same files, divergent files, source-only artifacts, ignored build inputs, and retained metadata before relocation. Preserve all existing local work; migrate or classify it explicitly rather than force-copying older versions.
+- Migration measurement: **19,102 copied source-only files**, **56 identical at migration**, and **111 divergent originals kept in `research/migration/primary-conflicting-files.zip`** for **19,269 total source files**. This replaces the earlier 19,104/109 snapshot. Every source digest was compared; newly copied destinations matched at migration, and the archive has valid CRC. Old source is retained while the last loader worker has activity, and no duplicate `com.akfree.AqTuner` exists: direct DEX parsing resolved that only classes3 defines it.
+
 - Temporary ADB/install snapshots and unrelated laptop/application data are not project sources to upload. Commit only relevant, classified project material. Do not commit ignored keystores unless the user specifically authorizes their contents separately.

@@ -19,6 +19,9 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import hashlib
+import json
+import zlib
 
 ROOT = Path(__file__).resolve().parent
 JDK_BIN = Path("C:/Users/acera/tools/jdk/jdk-21.0.13+9/bin")
@@ -77,7 +80,65 @@ def build_humanizer_smali(work: Path) -> Path:
     return sm_dir / "com" / "akfree"
 
 
-def patch_classes_dex(raw_dex: bytes, work: Path, hum_smali_dir: Path | None) -> bytes:
+def _primary_dex_identity(raw_dex: bytes) -> tuple[str, dict[str, str]]:
+    fields = {
+        "base_dex_sha256": hashlib.sha256(raw_dex).hexdigest(),
+        "humanizer_sha256": hashlib.sha256(HUMANIZER_JAVA.read_bytes()).hexdigest(),
+        "builder_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "smali_sha256": hashlib.sha256(SMALI_JAR.read_bytes()).hexdigest(),
+        "baksmali_sha256": hashlib.sha256(BAKSMALI_JAR.read_bytes()).hexdigest(),
+    }
+    key = hashlib.sha256(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return key, fields
+
+
+def _valid_dex(data: bytes) -> bool:
+    return (len(data) >= 0x70
+            and data[:8] in (b"dex\n035\x00", b"dex\n038\x00")
+            and data[12:32] == hashlib.sha1(data[32:]).digest()
+            and struct.unpack_from("<I", data, 8)[0] == (zlib.adler32(data[12:]) & 0xFFFFFFFF))
+
+
+def _read_primary_dex_cached(raw_dex: bytes) -> bytes | None:
+    key, fields = _primary_dex_identity(raw_dex)
+    cache_dir = ROOT / "tools" / "cache"
+    cached_file = cache_dir / f"{key}.dex"
+    sidecar_file = cache_dir / f"{key}.json"
+    if not cached_file.is_file() or not sidecar_file.is_file():
+        return None
+    try:
+        sidecar = json.loads(sidecar_file.read_text(encoding="utf-8"))
+        cached = cached_file.read_bytes()
+    except (OSError, ValueError):
+        return None
+    if sidecar.get("inputs") != fields:
+        return None
+    if not _valid_dex(cached) or sidecar.get("dex_sha256") != hashlib.sha256(cached).hexdigest():
+        return None
+    print(f"[CACHE] Reusing verified primary DEX {key[:16]}")
+    return cached
+
+
+def _write_primary_dex_cache(raw_dex: bytes, patched_dex: bytes) -> None:
+    _require(_valid_dex(patched_dex), "Invalid DEX cannot enter the build cache")
+    key, fields = _primary_dex_identity(raw_dex)
+    cache_dir = ROOT / "tools" / "cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    metadata = {"inputs": fields, "dex_sha256": hashlib.sha256(patched_dex).hexdigest()}
+    sidecar_tmp = cache_dir / f"{key}.json.tmp"
+    sidecar_tmp.write_text(json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8")
+    os.replace(sidecar_tmp, cache_dir / f"{key}.json")
+    dex_tmp = cache_dir / f"{key}.dex.tmp"
+    dex_tmp.write_bytes(patched_dex)
+    os.replace(dex_tmp, cache_dir / f"{key}.dex")
+    print(f"[CACHE] Stored verified primary DEX {key[:16]}")
+
+
+def patch_classes_dex(raw_dex: bytes, work: Path, hum_smali_dir: Path | None, use_cache: bool = True) -> bytes:
+    if use_cache:
+        cached = _read_primary_dex_cached(raw_dex)
+        if cached is not None:
+            return cached
     in_dex = work / "orig_classes.dex"
     sm_dir = work / "smali1"
     out_dex = work / "new_classes.dex"
@@ -119,7 +180,10 @@ def patch_classes_dex(raw_dex: bytes, work: Path, hum_smali_dir: Path | None) ->
         print("[PATCH] classes.dex: OoOOoOooo.liIllLL already has effectiveConfigVersion hook")
 
     run([JAVA, "-cp", SMALI_JAR, SMALI_MAIN, "a", "--api", "26", sm_dir, "-o", out_dex])
-    return out_dex.read_bytes()
+    patched_dex = out_dex.read_bytes()
+    if use_cache:
+        _write_primary_dex_cache(raw_dex, patched_dex)
+    return patched_dex
 
 
 def build_classes3_dex(work: Path) -> bytes:
@@ -175,7 +239,7 @@ def main() -> int:
                 print("[FAST] Reusing verified classes.dex (Humanizer + effectiveConfigVersion)")
             else:
                 hum_smali_dir = build_humanizer_smali(work) if need_hum else None
-                new_dex1 = patch_classes_dex(raw_dex1, work, hum_smali_dir)
+                new_dex1 = patch_classes_dex(raw_dex1, work, hum_smali_dir, use_cache=not rebuild_dex1)
                 _require(b"bindRealDevice" in new_dex1, "classes.dex missing bindRealDevice")
                 _require(b"effectiveConfigVersion" in new_dex1, "classes.dex missing effectiveConfigVersion hook")
 
