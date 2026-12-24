@@ -1,0 +1,12 @@
+url	ref_count	sample_files
+http://schemas.android.com/aapt	21	res/drawable-xhdpi/giftbox_edit_bg.xml;res/drawable/$avd_hide_password__0.xml;res/drawable/$avd_hide_password__1.xml;res/drawable/$avd_hide_password__2.xml
+http://schemas.android.com/apk/res-auto	122	res/animator/design_appbar_state_list_animator.xml;res/animator/mtrl_card_state_list_anim.xml;res/color/abc_btn_colored_text_material.xml;res/color/abc_tint_btn_checkable.xml
+http://schemas.android.com/apk/res/android	765	res/anim/abc_fade_in.xml;res/anim/abc_fade_out.xml;res/anim/abc_grow_fade_in_from_bottom.xml;res/anim/abc_popup_enter.xml
+http://schemas.applovin.com/android/1.0	2	res/layout/allow_permissions.xml;res/layout/toastlayout.xml
+https://aimassists.com	1	res/values/strings.xml
+https://aimassists.com/	1	res/layout/dialog_update.xml
+https://aimgr0-default-rtdb.firebaseio.com	1	res/values/strings.xml
+https://apkcombo.com/aimgr-a-userful-tool/com.brittant.aimgr/download/apk	1	res/layout/dialog_proxy.xml
+https://github.com/vinc3m1	1	res/values/strings.xml
+https://github.com/vinc3m1/RoundedImageView	1	res/values/strings.xml
+https://github.com/vinc3m1/RoundedImageView.git	1	res/values/strings.xml

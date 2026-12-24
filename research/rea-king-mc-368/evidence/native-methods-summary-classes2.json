@@ -1,0 +1,134 @@
+{
+  "dex": "classes2.dex",
+  "smali_files": 4117,
+  "native_method_count": 761,
+  "native_classes": 171,
+  "init_calls": {
+    "classesInit0": 38,
+    "classes2Init0": 133
+  },
+  "init_call_total": 171,
+  "system_load_call_count": 0,
+  "top_packages": [
+    [
+      "com/kongzue/dialogx/dialogs",
+      184
+    ],
+    [
+      "com/xyz/line",
+      145
+    ],
+    [
+      "com/hj/assistpro/utils",
+      141
+    ],
+    [
+      "com/hj/assistpro/activity",
+      136
+    ],
+    [
+      "kotlin/collections",
+      135
+    ],
+    [
+      "okhttp3",
+      110
+    ],
+    [
+      "kotlin",
+      107
+    ],
+    [
+      "retrofit2",
+      91
+    ],
+    [
+      "com/google/firebase/messaging",
+      87
+    ],
+    [
+      "kotlin/jvm/internal",
+      87
+    ],
+    [
+      "kotlin/sequences",
+      85
+    ],
+    [
+      "com/google/gson/internal/bind",
+      69
+    ],
+    [
+      "kotlin/text",
+      68
+    ],
+    [
+      "com/google/firebase/database/core",
+      65
+    ],
+    [
+      "okio",
+      64
+    ],
+    [
+      "com/hjq/permissions",
+      62
+    ],
+    [
+      "lI1I1I1",
+      60
+    ],
+    [
+      "com/google/gson/internal",
+      55
+    ],
+    [
+      "kotlin/reflect",
+      51
+    ],
+    [
+      "com/hj/assistpro/view",
+      49
+    ],
+    [
+      "okhttp3/internal/http2",
+      49
+    ],
+    [
+      "com/kongzue/dialogx/interfaces",
+      47
+    ],
+    [
+      "net/lingala/zip4j/util",
+      44
+    ],
+    [
+      "com/google/firebase/remoteconfig",
+      41
+    ],
+    [
+      "com/google/gson",
+      40
+    ],
+    [
+      "com/kongzue/dialogx/util/views",
+      38
+    ],
+    [
+      "kotlin/io",
+      38
+    ],
+    [
+      "com/google/firebase/database/snapshot",
+      37
+    ],
+    [
+      "com/google/firebase/installations",
+      37
+    ],
+    [
+      "kotlin/ranges",
+      37
+    ]
+  ]
+}

@@ -1,0 +1,103 @@
+key	value
+aimking_main_package_name	com.xxxx.seconding
+antipkg_tipformat	AimKing has detected that <font color=#496afc> %s </font> is installed<br> that App has been blacklisted by 8 ball<br><br> please uninstall it first to ensure security or exit AimKing
+app_name	AimKing
+assist_process	:assist
+banner_adapter_null_error	Adapter为空！请检查下参数
+black_device_tip	This device is in the blacklist...
+clean_tip	Your device has been removed by remote
+common_google_play_services_enable_button	Enable
+common_google_play_services_enable_text	"""%1$s won't work unless you enable Google Play services."""
+common_google_play_services_enable_title	Enable Google Play services
+common_google_play_services_install_button	Install
+common_google_play_services_install_text	"""%1$s won't run without Google Play services, which are missing from your device."""
+common_google_play_services_install_title	Get Google Play services
+common_google_play_services_notification_channel_name	Google Play services availability
+common_google_play_services_notification_ticker	Google Play services error
+common_google_play_services_unknown_issue	%1$s is having trouble with Google Play services. Please try again.
+common_google_play_services_unsupported_text	"""%1$s won't run without Google Play services, which are not supported by your device."""
+common_google_play_services_update_button	Update
+common_google_play_services_update_text	"""%1$s won't run unless you update Google Play services."""
+common_google_play_services_update_title	Update Google Play services
+common_google_play_services_updating_text	"""%1$s won't run without Google Play services, which are currently updating."""
+common_google_play_services_wear_update_text	New version of Google Play services needed. It will update itself shortly.
+enable_feature_message	We highly recommend you to join our Premium to get <b>Unlimited Edition</b> and enable advanced feature: <b>Support King mode</b>.<br>
+error_aim32_eball64	AimKing is 32-bit app， But 8 ball pool is 64-bit app, please install 32-bit 8 ball pool first.
+error_aim64_eball32	AimKing is 64-bit app， But 8 ball pool is 32-bit app, please install 64-bit 8 ball pool first.
+facebook_install_tips	Facebook Login(App Method), please click <font color=#165ae5>CONTINUE</font> Install facebook app first
+facebooklogin_app	FaceBook Login(App Method)
+facebooklogin_quest	We recommend use FaceBook Login(Web Method). when login failed, you can use Facebook Login(App Method) as follow:
+facebooklogin_web	FaceBook Login(Web Method)
+faq1	"""1. AI Mode not working properly?
+Please click ""reset btn or clean aimKing data"
+faq4	"""4. Is Aim Legend safely?
+AimKing is 100% safely,make sure you already uninstall other third-party apps(aimtool,aimtrainer,aimmaster etc)."""
+firebase_database_url	https://aimgr0-default-rtdb.firebaseio.com
+gamestart_exit_content	Please update to the Last AimKing, this version is not be supported!
+gm_backend_unavailable	Guest Manager is unavailable. Please open it from AimKing.
+gm_backup_title	Back up guest account
+gm_current_label	Current account
+gm_empty_hint	Back up the current guest account to create its first backup.
+gm_export_folder_note	A new folder will hold one ZIP per account. Existing files will be kept.
+gm_import_files_note	Select up to 50 ZIPs in this folder. AKRoot and AimKing backup ZIPs are supported.
+gm_import_preview_note	Checked accounts will be <b>added or replaced</b> in your backup library. Older backups are unchecked by default.<br/>Your current game data stays unchanged.
+gm_restore_title	Restore guest account
+gm_storage_detail	"""%1$s
+
+Each ZIP contains guest login data. Keep it private when copying or sharing files."""
+google_play_busy	A Google Play operation is already in progress.
+google_play_caller_still_running	AimKing could not confirm that the game has closed. Close the game, then open Google Play from AimKing.
+google_play_engine_unavailable	The clone engine is unavailable. Please try again.
+google_play_install_failed	AimKing could not install %1$s in the cloned environment. Please try again.
+google_play_missing_gms	Google Play services is unavailable on this device. Install or enable it to use Google Play in AimKing.
+google_play_ok	OK
+google_play_prepare_failed	Google Play could not open in AimKing. Please try again.
+google_play_preparing	Preparing Google Play…
+google_play_remove_failed	AimKing could not remove %1$s from the cloned environment. Please try again.
+google_play_title	Google Play
+google_storage_bucket	aimgr0.appspot.com
+gplay_install	Google Play Game is not installed, click to install.
+gplay_login	How to log in with a Google Account.
+gplay_question	"""Google play login on some phones(only at first time) require force restart AimKing to take effect.
+
+The following is how to Force stop AimKing:"""
+manage_devices	Manage devices
+mtrl_picker_a11y_next_month	Change to next month
+mtrl_picker_a11y_prev_month	Change to previous month
+mtrl_picker_day_of_week_column_header	Column of days: %1$s
+mtrl_picker_navigate_to_year_description	Navigate to year %1$s
+mtrl_picker_text_input_month_abbr	m
+mtrl_picker_text_input_year_abbr	y
+mtrl_picker_toggle_to_year_selection	Tap to switch to selecting a year
+notification_subtitle	Aim Legend is helping you better aim during game play.
+notification_switch_moretip	"""In order to provide best performance
+AimKing need notification bar permission"""
+notification_switch_tip	Please allow AimKing notification bar push
+notify_guide_subtitle	"""during game play,
+you can through the notification panel Exit AimKing"""
+novip_device_desc	If you are a vip and it is the first time to install.<br><br>Please install the Agent Pack, after which the VIP status will be automatically detected.
+official_url	https://aimassists.com
+old_tip_content	You already update to the new main app,please uninstall the old main app first
+permission_float_request	Please allow AimKing <b>Appear on Top</b> Permissions to support <font color=#ff0000>AI Mode</font>.
+premium_auto_lengthen	Auto-Lengthen Guideline During Game Play
+premium_bank_shot	Support Bank Shot & Kick Shot & 4 line
+premium_button_text	$120/YEAR
+premium_feature	Aiming King
+premium_safe	No Ads, 100% Safe, AI Image Recognition, No Hack
+privacy_text	"""Privacy Statement: the screen we captured is only used for AI Image Recognition, It does not collect any user's privacy. You can end the recording from the notification bar at any time."""
+project_id	aimgr0
+proxy_install_tips	To support google payment, please click <font color=#165ae5>CONTINUE</font> Install the Agent App, Then restart AimKing
+proxy_update_tips	Please update the Agent Pack to the latest version, please click <font color=#165ae5>update</font> to Update the Agent Pack
+record_acc_mode	Accelerated Record
+record_noacc_mode	Compatibility Record
+resell_buy_desc	You can buy more <font color=#ff0000>weekly or monthly vip(FCodePro)</font> and resell it to your customers(one vip bind one account).<br><br>It is the same price as custom VIP.<br><br><font color=#ff0000>Weekly VIP(FCodePro)</font> can be activated on up to <font color=#ff0000>%d</font> devices.<br><br><font color=#ff0000>Monthly VIP(FCodePro)</font> can be activated on up to <font color=#ff0000>%d</font> devices.<br><br>You can buy <font color=#ff0000>%d + %d</font> VIPs (FCodePro) at most.
+resell_novip_desc	ReSell Buy Guide:<br><br>1. Buy <font color=#ff0000>monthly vip (FCodePro)</font>.<br><br>2. Register a <font color=#ff0000>new account</font>.<br><br>3. Bind <font color=#ff0000>monthly vip (FCodePro)</font> with <font color=#ff0000>account</font>.<br><br>4. Resell <font color=#ff0000>account</font> to your customer.
+resell_vip_desc	If you want to resell <font color=#ff0000>weekly or monthly vip(FCodePro)</font> to customers,you must login with <font color=#ff0000>Account(which bind vip)</font> first.then you can activate devices for customers.
+setting_title	Aim Legend King
+splash_primary_text	Aim King
+title_text	Aiming King
+try_premium	TRY PREMIUM
+update	UPDATE
+vip_device_desc	vip can be activiated on up to <font color=#edd687>%d</font> device.<br><br>Please note that performing a factory reset may generate a new Device ID, which is intrpreted as a different device.<br><br>You can remove old/unused devices once per month.After removing a device you can activate AimKing on a new device.
+waiting_firebase_db_network	Connecting to google DB server
+waiting_resell_firebase_db_network	Connecting to google Resell DB server

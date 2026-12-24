@@ -1,0 +1,144 @@
+{
+  "target_apk": {
+    "path": "C:\\Users\\acera\\Downloads\\king-mc-3.6.8.apk",
+    "size": 27051632,
+    "sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd"
+  },
+  "zip_entry_count": 1216,
+  "zip_uncompressed_total_bytes": 40045279,
+  "zip_compressed_total_bytes": 26911180,
+  "entries": {
+    "AndroidManifest.xml": {
+      "size": 263896,
+      "compressed_size": 25620,
+      "crc32": "a67db818",
+      "sha256": "2066e837341e55c32ac8f841ffe9fd5a59f201700428688217a56b047c25b9be"
+    },
+    "classes.dex": {
+      "size": 7844452,
+      "compressed_size": 3024532,
+      "crc32": "7414e369",
+      "sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636"
+    },
+    "classes2.dex": {
+      "size": 4850716,
+      "compressed_size": 1753032,
+      "crc32": "1b371b51",
+      "sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a"
+    },
+    "resources.arsc": {
+      "size": 1023684,
+      "compressed_size": 1023684,
+      "crc32": "f848791b",
+      "sha256": "f43b7c47b74fe3070393d23070914ef1b1ee9c30492cf927a7dbbc3e81475844"
+    },
+    "assets/sdk/mcore.jar": {
+      "size": 7218181,
+      "compressed_size": 7089784,
+      "crc32": "46e73fad",
+      "sha256": "cf24993ec23149efafb8bc7962139858ad64e126c264d3bbaaa985d65f5a239c"
+    },
+    "assets/android-devices.db": {
+      "size": 1261568,
+      "compressed_size": 518900,
+      "crc32": "a801206b",
+      "sha256": "26743984675c080899f93361e1fac2af6e8896afe41a4d871b9e1b78a09acbd8"
+    },
+    "assets/line/shot_tracker_ball.frag": {
+      "size": 9692,
+      "compressed_size": 2837,
+      "crc32": "71cac0e9",
+      "sha256": "6c486f5ccbf1355d15eaf7b7b039c9621032ef9b8193aa2e42acaac10525452b"
+    },
+    "assets/line/shot_tracker_ball.vert": {
+      "size": 726,
+      "compressed_size": 432,
+      "crc32": "aae149f2",
+      "sha256": "56eab2512192a2bcc0b17877042b51b536553e25512d6259ddd4c81e73d1d51f"
+    },
+    "assets/line/shot_tracker_line.frag": {
+      "size": 2007,
+      "compressed_size": 777,
+      "crc32": "ee3159a5",
+      "sha256": "6c3778fabed82cf9e3b9ef52e45f4f0ad91a1d043708156e33bfca537aae18b3"
+    },
+    "assets/line/shot_tracker_line.vert": {
+      "size": 548,
+      "compressed_size": 352,
+      "crc32": "e9e70f30",
+      "sha256": "8b41bfd9befff34a0d8eda9b589bc0e5981aa8e90e15b96507cd37996950efdf"
+    },
+    "lib/arm64-v8a/libcrashlytics.so": {
+      "size": 5786904,
+      "compressed_size": 4653615,
+      "crc32": "bec3ffc4",
+      "sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82"
+    },
+    "lib/arm64-v8a/libcrashlytics-tranpoline.so": {
+      "size": 1403544,
+      "compressed_size": 509719,
+      "crc32": "9f593794",
+      "sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0"
+    },
+    "lib/armeabi-v7a/libcrashlytics32.so": {
+      "size": 5015892,
+      "compressed_size": 4504772,
+      "crc32": "b679402b",
+      "sha256": "e686a25b554230b7b00a9a4670264105ea0e8d2b257cbc843a478ec5b0aef798"
+    },
+    "lib/armeabi-v7a/libcrashlytics-tranpoline.so": {
+      "size": 1176816,
+      "compressed_size": 490487,
+      "crc32": "241f900a",
+      "sha256": "0d8e340d2d48d8ac83b5f4a3221d49187d0c0866df00e830678f125a706c95f9"
+    },
+    "META-INF/MANIFEST.MF": {
+      "size": 106730,
+      "compressed_size": 46175,
+      "crc32": "2aa9930a",
+      "sha256": "f85f4c88d184d30f7729c3f3939766f8306637ff931989fb6665794384ef67dd"
+    },
+    "META-INF/AIMASSIS.SF": {
+      "size": 106857,
+      "compressed_size": 47755,
+      "crc32": "cc879818",
+      "sha256": "19253f13b04cf86b656ed7f11cd42fcede8b85016f3757c092d964bbc82e165f"
+    },
+    "META-INF/AIMASSIS.RSA": {
+      "size": 1300,
+      "compressed_size": 1050,
+      "crc32": "6326cbf1",
+      "sha256": "66f37158693dfc891bb553765945aafceb08b78d6aea15c92d8363ea0383703f"
+    }
+  },
+  "decoded_manifest": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\apktool\\AndroidManifest.xml",
+    "size": 224026,
+    "sha256": "0effea8325fc2b6ebb6d2ab9fb84b841d9b4b6b1b0330025278ff2c96c1ce25b"
+  },
+  "decoded_classes_dex": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\dex\\classes.dex",
+    "size": 7844452,
+    "sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636"
+  },
+  "decoded_classes2_dex": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\dex\\classes2.dex",
+    "size": 4850716,
+    "sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a"
+  },
+  "decoded_mcore_jar": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\mcore.jar",
+    "size": 7218181,
+    "sha256": "cf24993ec23149efafb8bc7962139858ad64e126c264d3bbaaa985d65f5a239c"
+  },
+  "decoded_mcore_classes_dex": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\mcore\\classes.dex",
+    "size": 4412892,
+    "sha256": "10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1"
+  },
+  "decoded_mcore_manifest_bin": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\mcore\\AndroidManifest.xml",
+    "size": 1280,
+    "sha256": "60383e235bef71a3ad02276c50db5729b480473e843cbfef44fb10d3fdbac949"
+  }
+}

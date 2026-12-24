@@ -1,0 +1,2636 @@
+{
+  "evidence_format": "rea-king-mc-368 app-behavior static claims",
+  "target_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "method": "Line-checked JADX decompiled Java claims plus XOR-decoded string literal references from decrypted-strings.json. All JADX source paths are under the temporary extraction root C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\jadx\\sources (evidence/decrypted-strings.json records the same relative paths).",
+  "limitations": [
+    "Static decompiled source inspection only; no APK installation, execution, or runtime verification.",
+    "JADX output is virtualized/obfuscated for many classes; absence of code or literals is not evidence of absence of behavior.",
+    "Decoded literals are plaintexts produced from the app's XOR helper; they are data, not proof of runtime execution.",
+    "Line numbers refer to the extracted JADX sources at analysis time, not to original DEX source positions."
+  ],
+  "counts": {
+    "claims": 34,
+    "citations": 214,
+    "decoded_literals": 195,
+    "areas": [
+      "app-entry",
+      "auto-play",
+      "config",
+      "core-process",
+      "data-model",
+      "engine-bridge",
+      "guest-loader",
+      "mcore",
+      "native-cloud",
+      "native-engine",
+      "resell-billing",
+      "resources",
+      "ui-flow",
+      "utils-diagnostics"
+    ]
+  },
+  "claims": [
+    {
+      "id": "entry_app_class",
+      "area": "app-entry",
+      "summary": "MainApp extends MultiDexApplication and implements the guest-manager provider interface; its nested engine callback wires com.engine.* classes into com.aimline.pro.client.core.liI1lll11; static init calls NativeUtil.classesInit0(90); onCreate/findLoadedClass and lifecycle methods are native.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/MainApp.java",
+      "citations": [
+        {
+          "line": 19,
+          "contains": "extends MultiDexApplication implements Oo0OOo.liIiLIlLil",
+          "text": "public class MainApp extends MultiDexApplication implements Oo0OOo.liIiLIlLil {"
+        },
+        {
+          "line": 75,
+          "contains": "class liIiLIlLil extends com.aimline.pro.client.core.liI1lll11.AbstractC0123liI1lll11",
+          "text": "class liIiLIlLil extends com.aimline.pro.client.core.liI1lll11.AbstractC0123liI1lll11 {"
+        },
+        {
+          "line": 86,
+          "contains": "new com.engine.a.lI1I1I1()",
+          "text": "com.aimline.pro.client.core.liI1lll11.liI1lll11().Oo(new com.engine.a.lI1I1I1());"
+        },
+        {
+          "line": 104,
+          "contains": "new com.engine.f.liIiLIlLil()",
+          "text": "com.aimline.pro.client.core.liI1lll11.liI1lll11().ll(new com.engine.f.liIiLIlLil());"
+        },
+        {
+          "line": 114,
+          "contains": "new com.engine.a.OOoOOoO()",
+          "text": "com.aimline.pro.client.core.liI1lll11.liI1lll11().oooO(new com.engine.a.OOoOOoO());"
+        },
+        {
+          "line": 121,
+          "contains": "NativeUtil.classesInit0(90)",
+          "text": "NativeUtil.classesInit0(90);"
+        },
+        {
+          "line": 133,
+          "contains": "findLoadedClass",
+          "text": "public static native void findLoadedClass(ClassLoader classLoader, String str);"
+        },
+        {
+          "line": 146,
+          "contains": "protected native void attachBaseContext(Context context)",
+          "text": "protected native void attachBaseContext(Context context);"
+        },
+        {
+          "line": 159,
+          "contains": "public native Oo0OOo liIiLIlLil()",
+          "text": "public native Oo0OOo liIiLIlLil();"
+        },
+        {
+          "line": 162,
+          "contains": "public native void onCreate()",
+          "text": "public native void onCreate();"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\MainApp.java",
+          "line": 64,
+          "plain": "购买回调：",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{14, -11, 75, -91, 95, -15, 3, -38, 120, -87, 86, -62, 9, -3, 124}, new byte[]{-26, 65})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\MainApp.java",
+          "line": 122,
+          "plain": "MainApp",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-20, -116, -56, -125, -32, -99, -47}, new byte[]{-95, -19})"
+        }
+      ]
+    },
+    {
+      "id": "native_util_loader",
+      "area": "app-entry",
+      "summary": "NativeUtil loads libcrashlytics-tranpoline.so in its static initializer and declares native class initializers classesInit0(int) and classes2Init0(int).",
+      "source_root": "jadx",
+      "source": "com/nmmedit/protect/NativeUtil.java",
+      "citations": [
+        {
+          "line": 6,
+          "contains": "System.loadLibrary(\"crashlytics-tranpoline\")",
+          "text": "System.loadLibrary(\"crashlytics-tranpoline\");"
+        },
+        {
+          "line": 9,
+          "contains": "public static native void classes2Init0(int i)",
+          "text": "public static native void classes2Init0(int i);"
+        },
+        {
+          "line": 11,
+          "contains": "public static native void classesInit0(int i)",
+          "text": "public static native void classesInit0(int i);"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "pro_engine_load_and_init",
+      "area": "native-engine",
+      "summary": "ProNEngine statically loads crashlytics or crashlytics32 depending on IIi1i.ilI1I(); initEngine() builds directory redirects/whitelists and calls nativeInitEngine(); launchEngine() calls nativeLaunchEngine(); many engine entry points are native.",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/ProNEngine.java",
+      "citations": [
+        {
+          "line": 62,
+          "contains": "System.loadLibrary(IIi1i.ilI1I() ? \"crashlytics\" : \"crashlytics32\")",
+          "text": "System.loadLibrary(IIi1i.ilI1I() ? \"crashlytics\" : \"crashlytics32\");"
+        },
+        {
+          "line": 69,
+          "contains": "public static native String abc(String str)",
+          "text": "public static native String abc(String str);"
+        },
+        {
+          "line": 125,
+          "contains": "public static void initEngine(String str)",
+          "text": "public static void initEngine(String str) {"
+        },
+        {
+          "line": 133,
+          "contains": "redirectDirectory(\"/tmp/\"",
+          "text": "redirectDirectory(\"/tmp/\", absolutePath);"
+        },
+        {
+          "line": 158,
+          "contains": "whitelistFile(strTrim)",
+          "text": "whitelistFile(strTrim);"
+        },
+        {
+          "line": 164,
+          "contains": "nativeIORedirect((String) pair.first, (String) pair.second)",
+          "text": "nativeIORedirect((String) pair.first, (String) pair.second);"
+        },
+        {
+          "line": 180,
+          "contains": "nativeInitEngine(",
+          "text": "nativeInitEngine(objArr, apkPath, strIlllLLILl, str, file.getAbsolutePath(), iIl1LlLIi, IIi1i.liI1lll11(), Build.VERSION.SDK_INT, str2, \"\");"
+        },
+        {
+          "line": 206,
+          "contains": "public static void launchEngine(String str)",
+          "text": "public static void launchEngine(String str) {"
+        },
+        {
+          "line": 220,
+          "contains": "nativeLaunchEngine(",
+          "text": "nativeLaunchEngine(apkPath, objArr, liI1lll11.liI1lll11().l1iIi1L1(), liI1lll11.liI1lll11().IlllLLILl(), str, liI1lll11.liI1lll11().liIllLL(GooglePlayServicesUtilLight.GOOGLE_PLAY_GAMES_PACKAGE), IIi1i.liI1lll11(), z, com.aimline.pro.helper"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "pclient_bind_launch",
+      "area": "native-engine",
+      "summary": "PClient hardcodes package com.miniclip.eightballpool, creates a package context, calls ProNEngine.initEngine(str), registers ActivityLifecycleCallbacks on the target Application, and calls ProNEngine.launchEngine(str).",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/PClient.java",
+      "citations": [
+        {
+          "line": 25,
+          "contains": "\"com.miniclip.eightballpool\"",
+          "text": "public static final String f17230liI1lll11 = \"com.miniclip.eightballpool\";"
+        },
+        {
+          "line": 103,
+          "contains": "createPackageContext(str, 3)",
+          "text": "return liI1lll11.liI1lll11().l1iIi1L1().createPackageContext(str, 3);"
+        },
+        {
+          "line": 119,
+          "contains": "ProNEngine.initEngine(str)",
+          "text": "ProNEngine.initEngine(str);"
+        },
+        {
+          "line": 144,
+          "contains": "application.registerActivityLifecycleCallbacks",
+          "text": "application.registerActivityLifecycleCallbacks(new liIiLIlLil(liiilillilOOoOOoO));"
+        },
+        {
+          "line": 145,
+          "contains": "ProNEngine.launchEngine(str)",
+          "text": "ProNEngine.launchEngine(str);"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "splash_update_gate",
+      "area": "ui-flow",
+      "summary": "APSplashActivity static init calls NativeUtil.classes2Init0(40); several lifecycle/UI methods are native; it checks config.update.lI1I1I1 update state, shows a decoded failure toast, and schedules a 2000 ms delayed finish/exit path.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/activity/APSplashActivity.java",
+      "citations": [
+        {
+          "line": 49,
+          "contains": "NativeUtil.classes2Init0(40)",
+          "text": "NativeUtil.classes2Init0(40);"
+        },
+        {
+          "line": 60,
+          "contains": "private native void IL0();",
+          "text": "private native void IL0();"
+        },
+        {
+          "line": 64,
+          "contains": "com.hj.assistpro.config.update.lI1I1I1.liI1lll11().ILiLilLi1()",
+          "text": "if (bool.booleanValue() && com.hj.assistpro.config.update.lI1I1I1.liI1lll11().ILiLilLi1()) {"
+        },
+        {
+          "line": 79,
+          "contains": "private native void Ooo0OoOoOoOo();",
+          "text": "private native void Ooo0OoOoOoOo();"
+        },
+        {
+          "line": 81,
+          "contains": "private native void ilIliILIL();",
+          "text": "private native void ilIliILIL();"
+        },
+        {
+          "line": 95,
+          "contains": "}, 2000L);",
+          "text": "}, 2000L);"
+        },
+        {
+          "line": 98,
+          "contains": "private native void lii1I11i();",
+          "text": "private native void lii1I11i();"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\activity\\APSplashActivity.java",
+          "line": 50,
+          "plain": "APSplashActivity",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{55, 79, 37, 111, 26, 126, 5, 119, 55, 124, 2, 118, 0, 118, 2, 102}, new byte[]{118, 31})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\APSplashActivity.java",
+          "line": 86,
+          "plain": "Cannot connect to google server, app will automatically exit!!",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-22, -60, -57, -53, -58, -47, -119, -58, -58, -53, -57, -64, -54, -47, -119, -47, -58, -123, -50, -54, -58, -62, -59, -64, -119, -42, -52, -41, -33, -64, -37, -119, -119, -60, -39, -43, -119, -46, -64,"
+        }
+      ]
+    },
+    {
+      "id": "welcome_config_wait",
+      "area": "ui-flow",
+      "summary": "WelcomeActivity shows the feature banner texts, waits on the config LiveData (OOO00oo00oO.IL()) with 30,000 ms and 500 ms delayed tasks, displays config/error dialogs when not ready, and checks/connects to the 8 Ball Pool package.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/activity/WelcomeActivity.java",
+      "citations": [
+        {
+          "line": 61,
+          "contains": "MainApp.liI1lll11().i1LI1LI",
+          "text": "MainApp.liI1lll11().i1LI1LI(new Runnable() { // from class: com.hj.assistpro.activity.lILIlLL1Li1"
+        },
+        {
+          "line": 75,
+          "contains": "OOO00oo00oO.IL().f30909ilI1I.OOOOOo00().booleanValue()",
+          "text": "if (!com.hj.assistpro.config.OOO00oo00oO.IL().f30909ilI1I.OOOOOo00().booleanValue()) {"
+        },
+        {
+          "line": 136,
+          "contains": "30000L",
+          "text": "MainApp.liI1lll11().i1LI1LI(new liIiLIlLil(), 30000L);"
+        },
+        {
+          "line": 137,
+          "contains": "OOO00oo00oO.IL().f30909ilI1I.i1LI1LI(this",
+          "text": "com.hj.assistpro.config.OOO00oo00oO.IL().f30909ilI1I.i1LI1LI(this, new androidx.lifecycle.OoOOoOooo() { // from class: com.hj.assistpro.activity.O00O0oOOO"
+        },
+        {
+          "line": 189,
+          "contains": "OoOOoOooo.Oo00(",
+          "text": "if (!com.hj.assistpro.utils.OoOOoOooo.Oo00(this, OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-17, 37, -31, 100, -31, 35, -30, 35, -17, 38, -27, 58, -94, 47, -27, 45, -28, 62, -18, 43, -32, 38, -4, 37, -29, 38}, new byte[]{-116, 74}))) {"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 28,
+          "plain": "WelcomeActivity",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-34, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, -27, -122, -26, -120, -20, -92, -22, -111, -32, -109, -32, -111, -16}, new byte[]{-119, -27})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 78,
+          "plain": "fetch Cfg Error,will automatically exit",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{9, 65, 27, 71, 7, 4, 44, 66, 8, 4, 42, 86, 29, 75, 29, 8, 24, 77, 3, 72, 79, 69, 26, 80, 0, 73, 14, 80, 6, 71, 14, 72, 3, 93, 79, 65, 23, 77, 27}, new byte[]{111, 36})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 103,
+          "plain": "1.Support All Mode Include VENICE",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{126, -127, 28, -38, okio.oO0oOO0Oo0OO.f42795liIiLIlLil, -33, 32, -35, 59, -113, 14, -61, 35, -113, 2, -64, 43, -54, 111, -26, 33, -52, 35, -38, 43, -54, 111, -7, 10, -31, 6, -20, 10}, new byte[]{79, -8"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 104,
+          "plain": "2.Red Circle Marks Goal",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{102, -50, 6, -123, 48, -64, 23, -119, 38, -125, 56, -123, 116, -83, 53, -110, okio.oO0oOO0Oo0OO.f42795liIiLIlLil, -109, 116, -89, 59, -127, 56}, new byte[]{84, -32})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 105,
+          "plain": "3.Goal In One Shot",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{62, 46, 74, 111, 108, 108, 45, 73, 99, 32, 66, 110, 104, 32, 94, 104, 98, 116}, new byte[]{13, 0})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 106,
+          "plain": "4.Hide Record(Hide Guideline)",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-13, 109, -113, 42, -93, 38, -25, 17, -94, 32, -88, 49, -93, 107, -113, 42, -93, 38, -25, 4, -78, 42, -93, 38, -85, 42, -87, 38, -18}, new byte[]{-57, 67})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 107,
+          "plain": "To support Pay Vip,Install Aimgr",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-92, 2, -48, 30, -123, 29, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, 2, -126, 25, -48, 61, -111, 20, -48, 59, -103, 29, -36, 36, -98, 30, -124, 12, -100, 1, -48, 44, -103, 0, -105, 31}, new byt"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 108,
+          "plain": "Don't run Aimgr",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{96, -5, 74, -77, 80, -76, 86, -31, 74, -76, 101, -3, 73, -13, 86}, new byte[]{36, -108})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 109,
+          "plain": "Choose Accept",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{88, -49, 116, -56, 104, -62, 59, -26, 120, -60, 126, -41, 111}, new byte[]{27, -89})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 110,
+          "plain": "Check button to Pay Vip",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{75, -61, 109, -56, 99, -117, 106, -34, 124, -33, 103, -59, 40, -33, 103, -117, 88, -54, 113, -117, 94, -62, 120}, new byte[]{8, -85})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 111,
+          "plain": "Use gift Code 100% safe",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{16, -47, 32, -126, 34, -53, 35, -42, 101, -31, 42, -58, 32, -126, 116, -110, 117, -121, 101, -47, 36, -60, 32}, new byte[]{69, -94})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 112,
+          "plain": "Enjoy it",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-27, -111, -54, -112, -39, -33, -55, -117}, new byte[]{-96, -1})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 135,
+          "plain": "Wait for Fetch Cfg",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{118, -91, 72, -80, 1, -94, 78, -74, 1, -126, 68, -80, 66, -84, 1, -121, 71, -93}, new byte[]{33, -60})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 189,
+          "plain": "com.miniclip.eightballpool",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-17, 37, -31, 100, -31, 35, -30, 35, -17, 38, -27, 58, -94, 47, -27, 45, -28, 62, -18, 43, -32, 38, -4, 37, -29, 38}, new byte[]{-116, 74})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 190,
+          "plain": "Please install 8 ball pool first.",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-56, -66, -3, -77, -21, -73, -72, -69, -10, -95, -20, -77, -12, -66, -72, -22, -72, -80, -7, -66, -12, -14, -24, -67, -9, -66, -72, -76, -15, -96, -21, -90, -74}, new byte[]{-104, -46})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 193,
+          "plain": "Test Run",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-2, 116, -39, 101, -118, 67, -33, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1}, new byte[]{-86, 17})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 195,
+          "plain": "Run 8 ball",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{7, 21, 59, 64, 109, 64, 55, 1, 57, 12}, new byte[]{85, 96})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\WelcomeActivity.java",
+          "line": 201,
+          "plain": "Cancel",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{102, -27, 75, -25, 64, -24}, new byte[]{37, -124})"
+        }
+      ]
+    },
+    {
+      "id": "login_native_cloud",
+      "area": "ui-flow",
+      "summary": "LoginActivity implements a NativeCloud callback, invokes the native-backed O0O00 account/profile helper, and contains decoded bind/login/VIP/logout messages.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/activity/LoginActivity.java",
+      "citations": [
+        {
+          "line": 98,
+          "contains": "implements NativeCloud.liIiLIlLil<Object>",
+          "text": "class II implements NativeCloud.liIiLIlLil<Object> {"
+        },
+        {
+          "line": 109,
+          "contains": "O0O00.liI1lll11().lIL11iiLIL1()",
+          "text": "O0O00.liI1lll11().lIL11iiLIL1();"
+        },
+        {
+          "line": 141,
+          "contains": "IlllLLILl.OoO().iL1l1i1lLliil(",
+          "text": "com.hj.assistpro.data.IlllLLILl.OoO().iL1l1i1lLliil(O0O00.liI1lll11().i1LI1LI(), O0O00.liI1lll11().OOOOOo00(), new liIiLIlLil());"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 131,
+          "plain": "Bind SuccessFul",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-92, 125, -120, 112, -58, 71, -109, 119, -123, 113, -107, 103, -96, 97, -118}, new byte[]{-26, 20})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 145,
+          "plain": "Bind Fail,",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{52, 89, 24, 84, 86, 118, 23, 89, 26, 28}, new byte[]{118, 48})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 162,
+          "plain": "local_flogin",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{65, -36, 78, -46, 65, -20, 75, -33, 66, -44, 68, -35}, new byte[]{45, -77})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 166,
+          "plain": "Login Fail,",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{37, -68, 14, -70, 7, -13, 47, -78, 0, -65, 69}, new byte[]{105, -45})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 363,
+          "plain": "Invalid FLogin",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{107, 114, 84, 125, 78, 117, 70, 60, 100, 80, 77, 123, 75, 114}, new byte[]{34, 28})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 368,
+          "plain": "userName:%s<br>deviceId:%s",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{124, 2, 108, 3, 71, 16, 100, 20, 51, 84, 122, 77, 107, 3, 55, 21, 108, 7, 96, 18, 108, 56, 109, 75, 44, 2}, new byte[]{9, 113})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 426,
+          "plain": "Invalid Vip",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{17, -13, 46, -4, 52, -12, 60, -67, 14, -12, 40}, new byte[]{88, -99})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 428,
+          "plain": "Login Out Successful",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-97, 1, -76, 7, -67, 78, -100, 27, -89, 78, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, 27, -80, 13, -74, 29, -96, 8, -90, 2}, new byte[]{-45, 110})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 435,
+          "plain": "LAT",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-21, 43, -13}, new byte[]{-89, 106})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 436,
+          "plain": "vip",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-67, 46, -69}, new byte[]{-53, 71})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\activity\\LoginActivity.java",
+          "line": 437,
+          "plain": "oid",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-43, 37, -34}, new byte[]{-70, 76})"
+        }
+      ]
+    },
+    {
+      "id": "native_cloud_limits",
+      "area": "native-cloud",
+      "summary": "NativeCloud defines a 20,000 ms default timeout, validates timeouts between 1 and 60,000 ms, exposes NativeReply carriers, and uses a 2-thread ThreadPoolExecutor with a 30 s keepalive, ArrayBlockingQueue(16), and AbortPolicy; timeout paths construct local TIMEOUT errors.",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/cloud/NativeCloud.java",
+      "citations": [
+        {
+          "line": 19,
+          "contains": "f17265liIiLIlLil = 20000",
+          "text": "static final int f17265liIiLIlLil = 20000;"
+        },
+        {
+          "line": 41,
+          "contains": "if (i < 1 || i > 60000)",
+          "text": "if (i < 1 || i > 60000) {"
+        },
+        {
+          "line": 42,
+          "contains": "throw new IllegalArgumentException(\"Timeout must be between 1 and 60000 ms.\")",
+          "text": "throw new IllegalArgumentException(\"Timeout must be between 1 and 60000 ms.\");"
+        },
+        {
+          "line": 49,
+          "contains": "public static final class NativeReply",
+          "text": "public static final class NativeReply {"
+        },
+        {
+          "line": 66,
+          "contains": "public NativeReply(int i, int i2, int i3, boolean z, byte[] bArr)",
+          "text": "public NativeReply(int i, int i2, int i3, boolean z, byte[] bArr) {"
+        },
+        {
+          "line": 87,
+          "contains": "new ThreadPoolExecutor(2, 2, 30L, TimeUnit.SECONDS, new ArrayBlockingQueue(16)",
+          "text": "ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(2, 2, 30L, TimeUnit.SECONDS, new ArrayBlockingQueue(16), new ThreadFactory() { // from class: com.aimline.pro.client.cloud.ilI1I"
+        },
+        {
+          "line": 92,
+          "contains": "new ThreadPoolExecutor.AbortPolicy()",
+          "text": "}, new ThreadPoolExecutor.AbortPolicy());"
+        },
+        {
+          "line": 105,
+          "contains": "liIiLIlLil.TIMEOUT",
+          "text": "throw com.aimline.pro.client.cloud.liIiLIlLil.local(com.aimline.pro.client.cloud.liIiLIlLil.TIMEOUT, 0, 0);"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "config_manager_literals",
+      "area": "config",
+      "summary": "config.OOO00oo00oO exposes the native singleton IL() and native refresh/config methods; it parses a JSON payload into config.lI1I1I1 and sets the update listener, publishes LiveData on success, and contains decoded config keys/hex strings/MAC.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/config/OOO00oo00oO.java",
+      "citations": [
+        {
+          "line": 258,
+          "contains": "public static native OOO00oo00oO IL();",
+          "text": "public static native OOO00oo00oO IL();"
+        },
+        {
+          "line": 265,
+          "contains": "private native void IlllLLILl();",
+          "text": "private native void IlllLLILl();"
+        },
+        {
+          "line": 278,
+          "contains": "private native void LIlilLILiii1();",
+          "text": "private native void LIlilLILiii1();"
+        },
+        {
+          "line": 302,
+          "contains": "private native void OOO00oo00oO();",
+          "text": "private native void OOO00oo00oO();"
+        },
+        {
+          "line": 309,
+          "contains": "private native void OoOOoOooo();",
+          "text": "private native void OoOOoOooo();"
+        },
+        {
+          "line": 315,
+          "contains": "new com.google.gson.OOOOOo00().ILiLilLi1(str, com.hj.assistpro.config.liIiLIlLil.class)",
+          "text": "com.hj.assistpro.config.liIiLIlLil liiilillil2 = (com.hj.assistpro.config.liIiLIlLil) new com.google.gson.OOOOOo00().ILiLilLi1(str, com.hj.assistpro.config.liIiLIlLil.class);"
+        },
+        {
+          "line": 318,
+          "contains": "f30932liI1lll11 = liiilillil2.UPDATE",
+          "text": "com.hj.assistpro.config.update.lI1I1I1.liI1lll11().f30932liI1lll11 = liiilillil2.UPDATE;"
+        },
+        {
+          "line": 321,
+          "contains": "this.f30909ilI1I.lIL11iiLIL1(Boolean.TRUE)",
+          "text": "this.f30909ilI1I.lIL11iiLIL1(Boolean.TRUE);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 97,
+          "plain": "B43083CA6678A00102C4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{57, -65, 72, -69, 67, -72, 56, -54, 77, -67, 76, -77, 58, -69, 75, -70, 75, -71, 56, -65, 61, -51, 62, -55, 66, -78, 76, -71, 56, -69, 78, -50, 56, -55, 75, -69, 58, -49, 67, -67, 74, -69, 57, -49, 78,"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 98,
+          "plain": "RBP",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{107, -121, 105}, new byte[]{57, -59})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 99,
+          "plain": "bean:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{112, 49, 115, 58, 40}, new byte[]{18, 84})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 145,
+          "plain": "fetch Cfg Fail\n",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-7, 78, -21, 72, -9, 11, -36, 77, -8, 11, -39, 74, -10, 71, -107}, new byte[]{-97, 43})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 157,
+          "plain": "B43083CA668A0049DC45FEB9577C05ECB00AD8610B553405ACD0A1BF9267C93",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{76, 21, 61, 17, 54, 18, 77, 96, 56, 23, 54, 96, 62, 17, 58, 24, 74, 98, 58, 20, 72, 100, 76, 24, 59, 22, 57, 98, 62, 20, 75, 98, 76, 17, 62, 96, 74, 25, 56, 16, 62, 99, 59, 20, 61, 21, 62, 20, 79, 98, "
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 162,
+          "plain": "B43083CA6678A0097DC4FFE59972C05ECB00AD6610BD53405ACD0A1BF5267C93",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-66, 96, -49, 100, -60, 103, -65, 21, -54, 98, -53, 108, -67, 100, -52, 109, -53, 16, -65, 96, -70, 18, -71, 97, -59, 109, -53, 102, -65, 100, -55, 17, -65, 22, -52, 100, -67, 16, -54, 98, -51, 100, -6"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 203,
+          "plain": "fetch Cfg Error,will automatically exit",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-115, 79, -97, 73, -125, 10, -88, 76, -116, 10, -82, 88, -103, 69, -103, 6, -100, 67, -121, 70, -53, 75, -98, 94, -124, 71, -118, 94, -126, 73, -118, 70, -121, 83, -53, 79, -109, 67, -97}, new byte[]{-"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 211,
+          "plain": "RBP",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-59, 66, -57}, new byte[]{-105, 0})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 212,
+          "plain": "CFG",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{19, -77, 23}, new byte[]{80, -11})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 241,
+          "plain": "clz",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{56, -102, 33}, new byte[]{91, -10})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 242,
+          "plain": "o_1",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-65, 102, -31}, new byte[]{-48, 57})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\config\\OOO00oo00oO.java",
+          "line": 248,
+          "plain": "BE:B0:7D:30:01:63:BA:F5:E8:24:13:E2:8A:16:3C:4D:AB:F2:DE:A5",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{77, -26, 53, -31, oO0oOO0Oo0OO.f42795liIiLIlLil, -103, 56, -25, 53, -112, oO0oOO0Oo0OO.f42795liIiLIlLil, -103, oO0oOO0Oo0OO.f42795liIiLIlLil, -110, 53, -107, 60, -103, 77, -30, 53, -27, 58, -103, 74, -"
+        }
+      ]
+    },
+    {
+      "id": "config_update_listener",
+      "area": "config",
+      "summary": "config.update.lI1I1I1 is a BroadcastReceiver whose inner Firebase listener stores update.lIiiLIlLil, publishes LiveData TRUE on success and error callbacks, and uses com.aim.appupdate.manager.liIiLIlLil.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/config/update/lI1I1I1.java",
+      "citations": [
+        {
+          "line": 28,
+          "contains": "class lI1I1I1 extends BroadcastReceiver implements ll.liIiLIlLil",
+          "text": "public class lI1I1I1 extends BroadcastReceiver implements ll.liIiLIlLil {"
+        },
+        {
+          "line": 90,
+          "contains": "class liIiLIlLil implements LIlilLILiii1",
+          "text": "class liIiLIlLil implements LIlilLILiii1 {"
+        },
+        {
+          "line": 95,
+          "contains": "public void lI1I1I1(",
+          "text": "public void lI1I1I1(@lLl @com.google.firebase.database.annotations.liIiLIlLil com.google.firebase.database.IIi1i iIi1i) {"
+        },
+        {
+          "line": 96,
+          "contains": "f30932liI1lll11 = (com.hj.assistpro.config.update.liIiLIlLil) iIi1i.l1iIi1L1(com.hj.assistpro.config.update.liIiLIlLil.class)",
+          "text": "lI1I1I1.this.f30932liI1lll11 = (com.hj.assistpro.config.update.liIiLIlLil) iIi1i.l1iIi1L1(com.hj.assistpro.config.update.liIiLIlLil.class);"
+        },
+        {
+          "line": 100,
+          "contains": "f30931ilI1I.ILiLilLi1(Boolean.TRUE)",
+          "text": "lI1I1I1.this.f30931ilI1I.ILiLilLi1(Boolean.TRUE);"
+        },
+        {
+          "line": 104,
+          "contains": "public void liIiLIlLil(",
+          "text": "public void liIiLIlLil(@lLl @com.google.firebase.database.annotations.liIiLIlLil ilI1I ili1i) {"
+        },
+        {
+          "line": 111,
+          "contains": "com.aim.appupdate.manager.liIiLIlLil.IlllLLILl(",
+          "text": "this.f30929OOOOOo00 = com.aim.appupdate.manager.liIiLIlLil.IlllLLILl(MainApp.liI1lll11());"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "resell_data_flow",
+      "area": "resell-billing",
+      "summary": "resell.i1LI1LI static init calls NativeUtil.classes2Init0(34); it reads APData from a Firebase listener, uses a 60,000 ms NativeCloud request, checks status==200 and paymentState/expiryTimeMillis/purchaseState/consumptionState fields, and calls resell callbacks with state codes.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/resell/i1LI1LI.java",
+      "citations": [
+        {
+          "line": 53,
+          "contains": "public void lI1I1I1(",
+          "text": "public void lI1I1I1(@lLl @oOOoOO000.ilI1I com.google.firebase.database.IIi1i iIi1i) {"
+        },
+        {
+          "line": 55,
+          "contains": "f31495LiLl1LILl = (APData) iIi1i.l1iIi1L1(APData.class)",
+          "text": "this.f31487liIiLIlLil.f31495LiLl1LILl = (APData) iIi1i.l1iIi1L1(APData.class);"
+        },
+        {
+          "line": 96,
+          "contains": "NativeUtil.classes2Init0(34)",
+          "text": "NativeUtil.classes2Init0(34);"
+        },
+        {
+          "line": 114,
+          "contains": "NativeCloud.IIi1i.f17266IIi1i.liIiLIlLil(60000)",
+          "text": "com.hj.assistpro.utils.ilI1I.lI1I1I1(107, map, NativeCloud.IIi1i.f17266IIi1i.liIiLIlLil(60000), new NativeCloud.liIiLIlLil() { // from class: com.hj.assistpro.resell.II"
+        },
+        {
+          "line": 158,
+          "contains": "if (iIntValue == 200)",
+          "text": "if (iIntValue == 200) {"
+        },
+        {
+          "line": 202,
+          "contains": "lii1lll11.liIiLIlLil(i)",
+          "text": "lii1lll11.liIiLIlLil(i);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 97,
+          "plain": "RSEM",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{6, 125, 17, 99}, new byte[]{84, 46})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 98,
+          "plain": "pinfo",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{102, -104, 120, -105, 121}, new byte[]{22, -15})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 99,
+          "plain": "Data_Test",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-104, -84, -88, -84, -125, -103, -71, -66, -88}, new byte[]{-36, -51})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 99,
+          "plain": "Data",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-110, -127, -94, -127}, new byte[]{-42, -32})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 131,
+          "plain": "signInAnonymously:success",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{97, 113, 117, 118, 91, 118, 83, 118, 125, 118, 107, 117, 125, 109, 97, 116, 107, 34, 97, 109, 113, 123, 119, 107, 97}, new byte[]{18, 24})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 133,
+          "plain": "eball_data_fb_link",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-70, 8, -66, 6, -77, 53, -69, 11, -85, 11, OOO00oo00oO.f39875liIiLIlLil, 12, -67, 53, -77, 3, -79, 1}, new byte[]{-33, 106})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 157,
+          "plain": "status",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{86, -4, 68, -4, 80, -5}, new byte[]{37, -120})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 159,
+          "plain": "data",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{84, 94, 68, 94}, new byte[]{48, oO0oOO0Oo0OO.f42795liIiLIlLil})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 162,
+          "plain": "paymentState",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{25, -82, 16, -94, 12, -95, 29, -100, 29, -82, 29, -86}, new byte[]{105, -49})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 163,
+          "plain": "expiryTimeMillis",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-57, 65, -46, 80, -48, 64, -10, 80, -49, 92, -17, 80, -50, 85, -53, 74}, new byte[]{-94, 57})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 170,
+          "plain": "expiryTimeMillis:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{99, -9, 118, -26, 116, -10, 82, -26, 107, -22, 75, -26, 106, -29, 111, -4, 60}, new byte[]{6, -113})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 172,
+          "plain": " currentTimeMillis:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{78, 117, 27, 100, 28, 115, 0, 98, 58, OOO00oo00oO.f39873lI1I1I1, 3, 115, 35, OOO00oo00oO.f39873lI1I1I1, 2, 122, 7, 101, 84}, new byte[]{110, 22})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 178,
+          "plain": "purchaseState",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{105, 126, 107, 104, 113, 106, 106, 110, 74, OOO00oo00oO.f39873lI1I1I1, 120, OOO00oo00oO.f39873lI1I1I1, 124}, new byte[]{25, 11})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 179,
+          "plain": "consumptionState",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{65, -13, 76, -17, 87, -15, 82, -24, 75, -13, 76, -49, 86, -3, 86, -7}, new byte[]{34, -100})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 193,
+          "plain": "dataMap:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{73, -102, 89, -102, 96, -102, 93, -63}, new byte[]{45, -5})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 200,
+          "plain": "status:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{18, -34, 0, -34, 20, -39, 91}, new byte[]{97, -86})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\i1LI1LI.java",
+          "line": 211,
+          "plain": "setReSellData success",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-1, -8, -8, -49, -23, -50, -23, -15, -32, -39, -19, -23, -19, -67, -1, -24, -17, -2, -23, -18, -1}, new byte[]{-116, -99})"
+        }
+      ]
+    },
+    {
+      "id": "resell_ilI1I_native",
+      "area": "resell-billing",
+      "summary": "resell.ilI1I static init calls NativeUtil.classes2Init0(129) and contains the RSPC literal; its account/order operations are native.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/resell/ilI1I.java",
+      "citations": [
+        {
+          "line": 22,
+          "contains": "NativeUtil.classes2Init0(129)",
+          "text": "NativeUtil.classes2Init0(129);"
+        },
+        {
+          "line": 62,
+          "contains": "private native void ilI1I(",
+          "text": "private native void ilI1I(String str, String str2, String str3, NativeCloud.liIiLIlLil<Object> liiilillil);"
+        },
+        {
+          "line": 64,
+          "contains": "public static native ilI1I liI1lll11()",
+          "text": "public static native ilI1I liI1lll11();"
+        },
+        {
+          "line": 66,
+          "contains": "public native void OOOOOo00(",
+          "text": "public native void OOOOOo00(liI1lll11 lii1lll11, OnCompleteListener onCompleteListener);"
+        },
+        {
+          "line": 68,
+          "contains": "public native void OoO(",
+          "text": "public native void OoO(liI1lll11 lii1lll11, Map<String, Object> map, OnCompleteListener onCompleteListener);"
+        },
+        {
+          "line": 70,
+          "contains": "public native void i1LI1LI()",
+          "text": "public native void i1LI1LI();"
+        },
+        {
+          "line": 72,
+          "contains": "public native void l1iIi1L1(",
+          "text": "public native void l1iIi1L1(liI1lll11 lii1lll11);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\resell\\ilI1I.java",
+          "line": 23,
+          "plain": "RSPC",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{34, 39, 32, 55}, new byte[]{112, 116})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\resell\\ilI1I.java",
+          "line": 55,
+          "plain": "call handleDataOnce ok",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{123, -62, 116, -49, 56, -53, 121, -51, 124, -49, 125, -25, 121, -41, 121, -20, 118, -64, 125, -125, 119, -56}, new byte[]{24, -93})"
+        }
+      ]
+    },
+    {
+      "id": "resell_state_fields",
+      "area": "resell-billing",
+      "summary": "resell.liI1lll11 is a state holder linking a HashMap, APData, a Firebase DatabaseReference, a Firebase listener, and cmd.proxy.IIi1i.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/resell/liI1lll11.java",
+      "citations": [
+        {
+          "line": 8,
+          "contains": "public class liI1lll11",
+          "text": "public class liI1lll11 {"
+        },
+        {
+          "line": 11,
+          "contains": "public HashMap<String, Object> f31494IIi1i",
+          "text": "public HashMap<String, Object> f31494IIi1i;"
+        },
+        {
+          "line": 14,
+          "contains": "public APData f31495LiLl1LILl",
+          "text": "public APData f31495LiLl1LILl;"
+        },
+        {
+          "line": 17,
+          "contains": "public com.google.firebase.database.OOOOOo00 f31496OOOOOo00",
+          "text": "public com.google.firebase.database.OOOOOo00 f31496OOOOOo00;"
+        },
+        {
+          "line": 20,
+          "contains": "public LIlilLILiii1 f31497OOoOOoO",
+          "text": "public LIlilLILiii1 f31497OOoOOoO;"
+        },
+        {
+          "line": 23,
+          "contains": "public com.hj.assistpro.cmd.proxy.IIi1i f31501liIiLIlLil",
+          "text": "public com.hj.assistpro.cmd.proxy.IIi1i f31501liIiLIlLil;"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "billing_proxy",
+      "area": "resell-billing",
+      "summary": "cmd.proxy.II implements com.hj.assistpro.bill.liIiLIlLil.InterfaceC0244liIiLIlLil, calls NativeUtil.classes2Init0(119), and declares most billing operations as native; decoded keys include super_premium_local_order_data, super_premium_local_activate, and pinfo.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/cmd/proxy/II.java",
+      "citations": [
+        {
+          "line": 14,
+          "contains": "implements com.hj.assistpro.bill.liIiLIlLil.InterfaceC0244liIiLIlLil",
+          "text": "public class II implements com.hj.assistpro.bill.liIiLIlLil.InterfaceC0244liIiLIlLil {"
+        },
+        {
+          "line": 41,
+          "contains": "class BinderC0245II extends com.hj.assistpro.cmd.proxy.liIiLIlLil.lI1I1I1",
+          "text": "class BinderC0245II extends com.hj.assistpro.cmd.proxy.liIiLIlLil.lI1I1I1 {"
+        },
+        {
+          "line": 193,
+          "contains": "NativeUtil.classes2Init0(119)",
+          "text": "NativeUtil.classes2Init0(119);"
+        },
+        {
+          "line": 203,
+          "contains": "public static native void IL(",
+          "text": "public static native void IL(String str, String str2, com.hj.assistpro.bill.liIiLIlLil.lI1I1I1 li1i1i1, com.hj.assistpro.bill.liIiLIlLil.lI1I1I1 li1i1i2);"
+        },
+        {
+          "line": 235,
+          "contains": "public native void IIi1i(Activity activity, String str)",
+          "text": "public native void IIi1i(Activity activity, String str);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\cmd\\proxy\\II.java",
+          "line": 78,
+          "plain": "super_premium_local_order_data",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{12, -41, 15, -57, 13, -3, 15, -48, 26, -49, 22, -41, 18, -3, 19, -51, 28, -61, 19, -3, 16, -48, 27, -57, 13, -3, 27, -61, 11, -61}, new byte[]{OOO00oo00oO.f39873lI1I1I1, -94})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\cmd\\proxy\\II.java",
+          "line": 79,
+          "plain": "super_premium_local_activate",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-68, -103, -65, -119, -67, -77, -65, -98, -86, -127, -90, -103, -94, -77, -93, -125, -84, -115, -93, -77, -82, -113, -69, -123, -71, -115, -69, -119}, new byte[]{-49, -20})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\cmd\\proxy\\II.java",
+          "line": 194,
+          "plain": "pinfo",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-110, -62, -116, -51, -115}, new byte[]{-30, -85})"
+        }
+      ]
+    },
+    {
+      "id": "auto_play_controls",
+      "area": "auto-play",
+      "summary": "auto.IIi1i binds a SwitchButton toggle to auto-play state, reads OOO00oo00oO.IL() config values and APData flags (mIsA1/mIsK/mIsF), and contains decoded preference keys and status texts for per-mode/auto-queue/fast/global/keep-line/first-illegal settings.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/auto/IIi1i.java",
+      "citations": [
+        {
+          "line": 60,
+          "contains": "public void II(SwitchButton switchButton, boolean z)",
+          "text": "public void II(SwitchButton switchButton, boolean z) {"
+        },
+        {
+          "line": 107,
+          "contains": "OOO00oo00oO.IL().Oo0OOo()",
+          "text": "int iOo0OOo = com.hj.assistpro.config.OOO00oo00oO.IL().Oo0OOo();"
+        },
+        {
+          "line": 130,
+          "contains": "mIsA1",
+          "text": "boolean z2 = IlllLLILl.OoO().f30958ilI1I.mIsA1;"
+        },
+        {
+          "line": 131,
+          "contains": "mIsK",
+          "text": "boolean z3 = IlllLLILl.OoO().f30958ilI1I.mIsK;"
+        },
+        {
+          "line": 132,
+          "contains": "mIsF",
+          "text": "boolean z4 = IlllLLILl.OoO().f30958ilI1I.mIsF;"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 27,
+          "plain": "AMG",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-48, 18, -42}, new byte[]{-111, 95})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 62,
+          "plain": "isenable_autoplay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{100, 124, 104, 97, 108, 109, 97, 106, 82, 110, 120, 123, 98, OOO00oo00oO.f39873lI1I1I1, 97, 110, 116}, new byte[]{13, 15})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 66,
+          "plain": "Current GameVersion Not Allow AutoPlay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{37, 72, 20, 79, 3, 83, 18, 29, 33, 92, 11, 88, 48, 88, 20, 78, 15, 82, 8, 29, 40, 82, 18, 29, 39, 81, 10, 82, 17, 29, 39, 72, 18, 82, 54, 81, 7, 68}, new byte[]{102, 61})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 94,
+          "plain": "startTimeMillis",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{100, -125, 118, -123, 99, -93, 126, -102, 114, -70, 126, -101, 123, -98, 100}, new byte[]{23, -9})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 95,
+          "plain": "unknow time",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-15, 85, -17, 85, -21, 76, -92, 79, -19, 86, -31}, new byte[]{-124, 59})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 102,
+          "plain": "Auto-Play <font color=#e0e0e0>Not Available</font>",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-47, 20, -28, 14, -67, 49, -4, 0, -23, 65, -84, 7, -1, 15, -28, 65, -13, 14, -4, 14, -30, 92, -77, 4, -96, 4, -96, 4, -96, 95, -34, 14, -28, 65, -47, 23, -15, 8, -4, 0, -14, 13, -11, 93, -65, 7, -1, 15"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 103,
+          "plain": "<font color=#edd687><b>Waiting for data</b></font>.If the delay is too long, try force stop and retry, or use a USA VPN.",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{103, -79, 52, -71, 47, -9, 56, -72, 55, -72, 41, -22, 120, -78, oO0oOO0Oo0OO.f42795liIiLIlLil, -77, 109, -17, 108, -23, 103, -75, 101, OOO00oo00oO.f39875liIiLIlLil, 58, -66, 47, -66, 53, -80, 123, -79,"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 104,
+          "plain": "Auto-Play <font color=#edd687>Already Available</font>",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-85, -24, -98, -14, -57, -51, -122, -4, -109, -67, -42, -5, -123, -13, -98, -67, -119, -14, -122, -14, -104, -96, -55, -8, -114, -7, -36, -91, -35, -93, -85, -15, -104, -8, -117, -7, -109, -67, -85, -2"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 105,
+          "plain": "Auto-Play <font color=#edd687>Special Available(%s)</font>",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-50, -52, -5, -42, -94, -23, -29, -40, -10, -103, -77, -33, -32, -41, -5, -103, -20, -42, -29, -42, -3, -124, -84, -36, -21, -35, -71, -127, -72, -121, -36, -55, -22, -38, -26, -40, -29, -103, -50, -49"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 106,
+          "plain": "Auto-Play will Available At <font color=#edd687>",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{123, -89, 78, -67, 23, -126, 86, -77, 67, -14, 77, -69, 86, -66, 26, -109, 76, -77, 83, -66, 91, -80, 86, -73, 26, -109, 78, -14, 6, -76, 85, -68, 78, -14, 89, -67, 86, -67, 72, -17, 25, -73, 94, -74, "
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 113,
+          "plain": "isenable_autoplay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-58, 22, -54, 11, -50, 7, -61, 0, -16, 4, -38, 17, -64, 21, -61, 4, -42}, new byte[]{-81, 101})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 125,
+          "plain": "isenable_fastautomode",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{75, 46, 71, 51, 67, oO0oOO0Oo0OO.f42795liIiLIlLil, 78, 56, 125, 59, 67, 46, 86, 60, 87, 41, 77, 48, 77, 57, 71}, new byte[]{34, 93})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 126,
+          "plain": "isenable_autoqueue",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{98, 118, 110, 107, 106, 103, 103, 96, 84, 100, 126, 113, 100, 116, 126, 96, 126, 96}, new byte[]{11, 5})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 127,
+          "plain": "isenable_globalmode",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-43, -81, -39, -78, -35, -66, -48, -71, -29, -69, -48, -77, -34, -67, -48, -79, -45, -72, -39}, new byte[]{-68, -36})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 128,
+          "plain": "isenable_keepline",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-100, -3, -112, -32, -108, -20, -103, -21, -86, -27, -112, -21, -123, -30, -100, -32, -112}, new byte[]{-11, -114})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 129,
+          "plain": "isenable_firstillegal",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-53, 68, -57, 89, -61, 85, -50, 82, -3, 81, -53, 69, -47, 67, -53, 91, -50, 82, -59, 86, -50}, new byte[]{-94, 55})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 158,
+          "plain": "king_aq_",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-92, 31, -95, 17, -112, 23, -66, 41}, new byte[]{-49, 118})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 174,
+          "plain": "Normal",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-56, 48, -12, 50, -25, 51}, new byte[]{-122, 95})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 176,
+          "plain": "Fast",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{11, -69, 62, -82}, new byte[]{77, -38})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 179,
+          "plain": " AutoQueue",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{33, -19, 116, -40, 110, -3, 116, -55, 116, -55}, new byte[]{1, -84})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 182,
+          "plain": " Global",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-21, 118, -89, 94, -87, 80, -89}, new byte[]{-53, 49})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 194,
+          "plain": "isenable_autoplay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{42, 5, 38, 24, 34, 20, 47, 19, 28, 23, 54, 2, 44, 6, 47, 23, 58}, new byte[]{67, 118})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 200,
+          "plain": "isenable_autoplay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-29, 85, -17, 72, -21, 68, -26, 67, -43, 71, -1, 82, -27, 86, -26, 71, -13}, new byte[]{-118, 38})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 201,
+          "plain": "isenable_fastautomode",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-102, -86, -106, -73, -110, -69, -97, -68, -84, -65, -110, -86, -121, -72, -122, -83, -100, -76, -100, -67, -106}, new byte[]{-13, -39})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 202,
+          "plain": "isenable_autoqueue",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-127, 6, -115, 27, -119, 23, -124, 16, -73, 20, -99, 1, -121, 4, -99, 16, -99, 16}, new byte[]{-24, 117})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 203,
+          "plain": "isenable_globalmode",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{45, 35, 33, 62, 37, 50, 40, 53, 27, 55, 40, oO0oOO0Oo0OO.f42795liIiLIlLil, 38, 49, 40, 61, 43, 52, 33}, new byte[]{68, 80})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 214,
+          "plain": "isenable_globalmode",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-29, 125, -17, 96, -21, 108, -26, 107, -43, 105, -26, 97, -24, 111, -26, 99, -27, 106, -17}, new byte[]{-118, 14})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 228,
+          "plain": "1_week",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-56, 96, -114, 90, -100, 84}, new byte[]{-7, oO0oOO0Oo0OO.f42795liIiLIlLil})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 231,
+          "plain": "1_month",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-116, -87, -48, -103, -45, -126, -43}, new byte[]{-67, -10})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 234,
+          "plain": "3_month",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{49, OOO00oo00oO.f39875liIiLIlLil, 111, -80, 108, -85, 106}, new byte[]{2, -33})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 242,
+          "plain": "isenable_autoplay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{16, 46, 28, 51, 24, oO0oOO0Oo0OO.f42795liIiLIlLil, 21, 56, 38, 60, 12, 41, 22, 45, 21, 60, 0}, new byte[]{121, 93})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\auto\\IIi1i.java",
+          "line": 243,
+          "plain": "isenable_autoplay",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-32, 79, -20, 82, -24, 94, -27, 89, -42, 93, -4, 72, -26, 76, -27, 93, -16}, new byte[]{-119, 60})"
+        }
+      ]
+    },
+    {
+      "id": "process_role_classification",
+      "area": "core-process",
+      "summary": "core.liI1lll11 models process roles with enum Server/VAppClient/Main, classifies the current process by package/process name, contains a hidden-API exemption attempt (VMRuntime.setHiddenApiExemptions strings), and delegates to com.aimline.pro.client.core.mc.lI1I1I1.OOOOOo00() when Oo0OOo() is true.",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/core/liI1lll11.java",
+      "citations": [
+        {
+          "line": 81,
+          "contains": "private ilI1I f17332i1LI1LI = ilI1I.Main",
+          "text": "private ilI1I f17332i1LI1LI = ilI1I.Main;"
+        },
+        {
+          "line": 87,
+          "contains": "private enum ilI1I",
+          "text": "private enum ilI1I {"
+        },
+        {
+          "line": 88,
+          "contains": "Server,",
+          "text": "Server,"
+        },
+        {
+          "line": 89,
+          "contains": "VAppClient,",
+          "text": "VAppClient,"
+        },
+        {
+          "line": 90,
+          "contains": "Main",
+          "text": "Main"
+        },
+        {
+          "line": 142,
+          "contains": "if (Oo0OOo())",
+          "text": "if (Oo0OOo()) {"
+        },
+        {
+          "line": 151,
+          "contains": "this.f17332i1LI1LI = ili1i",
+          "text": "this.f17332i1LI1LI = ili1i;"
+        },
+        {
+          "line": 409,
+          "contains": "Class.class.getDeclaredMethod(",
+          "text": "Class cls = (Class) Class.class.getDeclaredMethod(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-124, -47, -112, -16, -125, -45, -121}, new byte[]{-30, -66}), String.class).invoke(null, OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{100, 10, 108, 29, 105,"
+        },
+        {
+          "line": 410,
+          "contains": "Class.class.getDeclaredMethod(",
+          "text": "Method declaredMethod = Class.class.getDeclaredMethod(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{98, -68, 113, -99, 96, -70, 105, -72, 119, -68, 97, -108, 96, -83, 109, -74, 97}, new byte[]{5, -39}), String.class, Class[].class);"
+        },
+        {
+          "line": 411,
+          "contains": "declaredMethod.invoke(cls",
+          "text": "((Method) declaredMethod.invoke(cls, OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-40, -29, -33, -50, -62, -30, -49, -29, -59, -57, -37, -17, -18, -2, -50, -21, -37, -14, -62, -23, -59, -11}, new byte[]{-85, -122}), new Class[]{String[].class}))."
+        },
+        {
+          "line": 445,
+          "contains": "if (Oo0OOo())",
+          "text": "if (Oo0OOo()) {"
+        },
+        {
+          "line": 446,
+          "contains": "com.aimline.pro.client.core.mc.lI1I1I1.OOOOOo00().OoO()",
+          "text": "com.aimline.pro.client.core.mc.lI1I1I1.OOOOOo00().OoO();"
+        },
+        {
+          "line": 448,
+          "contains": "IIiilL1()",
+          "text": "IIiilL1();"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 162,
+          "plain": "detectProcessType processName:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-52, -123, -36, -123, -53, -108, -8, -110, -57, -125, -51, -109, -37, -76, -47, -112, -51, -64, -40, -110, -57, -125, -51, -109, -37, -82, -55, -115, -51, -38}, new byte[]{-88, -32})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 163,
+          "plain": " processType:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{oO0oOO0Oo0OO.f42795liIiLIlLil, 102, 109, 121, 124, 115, 108, 101, 75, 111, 111, 115, 37}, new byte[]{31, 22})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 409,
+          "plain": "forName",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-124, -47, -112, -16, -125, -45, -121}, new byte[]{-30, -66})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 409,
+          "plain": "dalvik.system.VMRuntime",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{100, 10, 108, 29, 105, 0, 46, 24, 121, 24, 116, 14, 109, 69, 86, 38, 82, 30, 110, 31, 105, 6, 101}, new byte[]{0, 107})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 410,
+          "plain": "getDeclaredMethod",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{98, -68, 113, -99, 96, -70, 105, -72, 119, -68, 97, -108, 96, -83, 109, -74, 97}, new byte[]{5, -39})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 411,
+          "plain": "setHiddenApiExemptions",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-40, -29, -33, -50, -62, -30, -49, -29, -59, -57, -37, -17, -18, -2, -50, -21, -37, -14, -62, -23, -59, -11}, new byte[]{-85, -122})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 411,
+          "plain": "getRuntime",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{99, 24, 112, 47, 113, 19, 112, 20, 105, 24}, new byte[]{4, 125})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 443,
+          "plain": "Initializer = NULL",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{22, 3, 54, 25, 54, 12, 51, 4, 37, 8, 45, 77, 98, 77, 17, 56, 19, 33}, new byte[]{95, 109})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 475,
+          "plain": "Could not install UWB feature proxy",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{18, -24, 36, -21, 53, -89, oO0oOO0Oo0OO.f42795liIiLIlLil, -24, 37, -89, 56, -23, 34, -13, 48, -21, 61, -89, 4, -48, 19, -89, 55, -30, 48, -13, 36, -11, 52, -89, 33, -11, 62, -1, 40}, new byte[]{81, -12"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 482,
+          "plain": "Failed to install StartServiceCallerStub",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-91, -60, -118, -55, -122, -63, -61, -47, -116, -123, -118, -53, -112, -47, -126, -55, -113, -123, -80, -47, -126, -41, -105, -10, -122, -41, -107, -52, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 489,
+          "plain": "Could not install restrictions proxy",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{72, 17, 126, 18, 111, 94, 101, 17, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1, 94, 98, 16, 120, 10, 106, 18, 103, 94, 121, 27, 120, 10, 121, 23, 104, 10, 98, 17, 101, 13, 43, 14, 121, 17, 115, 7}, n"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\liI1lll11.java",
+          "line": 496,
+          "plain": "Google identity not ready; waiting for process notification",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-60, -93, -20, -85, -17, -87, -93, -91, -25, -87, -19, -72, -22, -72, -6, -20, -19, -93, -9, -20, -15, -87, -30, -88, -6, -9, -93, -69, -30, -91, -9, -91, -19, -85, -93, -86, -20, -66, -93, -68, -15, -"
+        }
+      ]
+    },
+    {
+      "id": "virtual_process_lookup",
+      "area": "core-process",
+      "summary": "core.lIL11iiLIL1 uses an 8,000 ms timeout, records Process.myPid(), queries mc.OOOOOo00.liIllLL().IIIIil(0) for a SparseArray<HashMap> lookup, and carries decoded VirtualProcess / MA lookup status messages.",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/core/lIL11iiLIL1.java",
+      "citations": [
+        {
+          "line": 27,
+          "contains": "f17308liIiII = 8000",
+          "text": "private static final long f17308liIiII = 8000;"
+        },
+        {
+          "line": 45,
+          "contains": "Process.myPid()",
+          "text": "private final int f17319liIiLIlLil = Process.myPid();"
+        },
+        {
+          "line": 103,
+          "contains": "com.aimline.pro.client.core.mc.OOOOOo00.liIllLL().IIIIil(0)",
+          "text": "SparseArray<HashMap> sparseArrayIIIIil = com.aimline.pro.client.core.mc.OOOOOo00.liIllLL().IIIIil(0);"
+        },
+        {
+          "line": 104,
+          "contains": "lIL11iiLIL1(sparseArrayIIIIil",
+          "text": "final LiLl1LILl liLl1LILlLIL11iiLIL1 = lIL11iiLIL1(sparseArrayIIIIil, this.f17319liIiLIlLil);"
+        },
+        {
+          "line": 157,
+          "contains": "postDelayed(this.f17312OOOOOo00, this.f17309II)",
+          "text": "this.f17310IIi1i.postDelayed(this.f17312OOOOOo00, this.f17309II);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 39,
+          "plain": "VirtualProcess",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-118, -120, -82, -107, -87, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, -80, -79, -82, -114, -65, -124, -81, -110}, new byte[]{-36, -31})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 81,
+          "plain": "waiting for MA",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-109, 116, -115, 97, -115, 123, -125, 53, -126, 122, -106, 53, -87, 84}, new byte[]{-28, 21})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 105,
+          "plain": "MA table unavailable",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-65, -26, -46, -45, -109, -59, -98, -62, -46, -46, -100, -58, -124, -58, -101, -53, -109, -59, -98, -62}, new byte[]{-14, -89})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 105,
+          "plain": "no complete row for this PID",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-110, -60, -36, -56, -109, -58, -116, -57, -103, -33, -103, -117, -114, -60, -117, -117, -102, -60, -114, -117, -120, -61, -107, -40, -36, -5, -75, -17}, new byte[]{-4, -85})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 134,
+          "plain": "could not start lookup worker",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-15, 5, -25, 6, -10, 74, -4, 5, -26, 74, -31, 30, -13, 24, -26, 74, -2, 5, -3, 1, -25, 26, -78, 29, -3, 24, -7, 15, -32}, new byte[]{-110, 106})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 148,
+          "plain": "could not verify the MA identity",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{117, 50, 99, 49, 114, 125, 120, 50, 98, 125, 96, 56, 100, 52, 112, 36, 54, 41, 126, 56, 54, 16, 87, 125, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1, 57, 115, 51, 98, 52, 98, 36}, new byte[]{22, 93})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 192,
+          "plain": "MA lookup failed",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-26, 76, -117, 97, -60, 98, -64, 120, -37, 45, -51, 108, -62, 97, -50, 105}, new byte[]{-85, 13})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 218,
+          "plain": "MA returned the host identity",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-70, -76, -41, -121, -110, -127, -126, -121, -103, -112, -109, -43, -125, -99, -110, -43, -97, -102, -124, -127, -41, -100, -109, -112, -103, -127, -98, -127, -114}, new byte[]{-9, -11})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 225,
+          "plain": "identity conflict: MA=",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{3, -105, 15, -99, 30, -102, 30, -118, 74, -112, 5, -99, 12, -97, 3, -112, 30, -55, 74, -66, 43, -50}, new byte[]{106, -13})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 225,
+          "plain": " Application=",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{78, 90, 30, 107, 2, 114, 13, 122, 26, 114, 1, 117, 83}, new byte[]{110, 27})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 242,
+          "plain": "pkg",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{12, 87, 27}, new byte[]{124, 60})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 243,
+          "plain": "process",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-34, -96, -63, -79, -53, -95, -35}, new byte[]{-82, -46})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\lIL11iiLIL1.java",
+          "line": 257,
+          "plain": "VirtualProcessLookup",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-33, -22, -5, -9, -4, -30, -27, -45, -5, -20, -22, -26, -6, -16, -59, -20, -26, -24, -4, -13}, new byte[]{-119, -125})"
+        }
+      ]
+    },
+    {
+      "id": "mcore_loader_entry",
+      "area": "mcore",
+      "summary": "core.mc.lI1I1I1 is a ServiceConnection helper with native methods and decoded literals mcore and sdk/mcore.jar; its static init calls NativeUtil.classesInit0(138).",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/core/mc/lI1I1I1.java",
+      "citations": [
+        {
+          "line": 16,
+          "contains": "public class lI1I1I1 implements ServiceConnection",
+          "text": "public class lI1I1I1 implements ServiceConnection {"
+        },
+        {
+          "line": 35,
+          "contains": "NativeUtil.classesInit0(138)",
+          "text": "NativeUtil.classesInit0(138);"
+        },
+        {
+          "line": 43,
+          "contains": "public static native lI1I1I1 OOOOOo00()",
+          "text": "public static native lI1I1I1 OOOOOo00();"
+        },
+        {
+          "line": 57,
+          "contains": "public native File II(int i, String str)",
+          "text": "public native File II(int i, String str);"
+        },
+        {
+          "line": 67,
+          "contains": "public native void O0000oO(Application application, Context context)",
+          "text": "public native void O0000oO(Application application, Context context);"
+        },
+        {
+          "line": 75,
+          "contains": "public native PackageInfo i1LI1LI(int i, String str, int i2)",
+          "text": "public native PackageInfo i1LI1LI(int i, String str, int i2);"
+        },
+        {
+          "line": 88,
+          "contains": "public native void onServiceConnected(ComponentName componentName, IBinder iBinder)",
+          "text": "public native void onServiceConnected(ComponentName componentName, IBinder iBinder);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\lI1I1I1.java",
+          "line": 36,
+          "plain": "mcore",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{7, 11, 5, 26, 15}, new byte[]{106, 104})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\lI1I1I1.java",
+          "line": 37,
+          "plain": "sdk/mcore.jar",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-101, 112, -125, 59, -123, 119, -121, 102, -115, 58, -126, 117, -102}, new byte[]{-24, 20})"
+        }
+      ]
+    },
+    {
+      "id": "mcore_classloader_helpers",
+      "area": "mcore",
+      "summary": "core.mc.liIiLIlLil is a native-backed dynamic-loading helper whose static init resolves PathClassLoader/BaseDexClassLoader and ClassLoader findResources/findResource methods and contains the classes.dex literal and a path regex.",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/core/mc/liIiLIlLil.java",
+      "citations": [
+        {
+          "line": 17,
+          "contains": "public class liIiLIlLil",
+          "text": "public class liIiLIlLil {"
+        },
+        {
+          "line": 53,
+          "contains": "NativeUtil.classesInit0(42)",
+          "text": "NativeUtil.classesInit0(42);"
+        },
+        {
+          "line": 62,
+          "contains": "Class.forName(",
+          "text": "f17387ilI1I = Class.forName(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{58, 79, 50, 88, 55, 69, 112, 93, 39, 93, 42, 75, 51, 0, 14, 79, 42, 70, 29, 66, oO0oOO0Oo0OO.f42795liIiLIlLil, 93, 45, 98, 49, 79, 58, 75, 44}, new byte[]{94, 46}));"
+        },
+        {
+          "line": 67,
+          "contains": "Class.forName(",
+          "text": "f17390liI1lll11 = Class.forName(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{12, 66, 4, 85, 1, 72, 70, 80, 17, 80, 28, 70, 5, 13, 42, 66, 27, 70, 44, 70, 16, 96, 4, 66, 27, 80, 36, 76, 9, 71, 13, 81}, new byte[]{104, 35}));"
+        },
+        {
+          "line": 72,
+          "contains": "ClassLoader.class.getDeclaredMethod(",
+          "text": "Method declaredMethod = ClassLoader.class.getDeclaredMethod(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-65, -9, -73, -6, -117, -5, -86, -15, -84, -20, -70, -5, -86}, new byte[]{-39, -98}), String.class);"
+        },
+        {
+          "line": 79,
+          "contains": "ClassLoader.class.getDeclaredMethod(",
+          "text": "Method declaredMethod2 = ClassLoader.class.getDeclaredMethod(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-97, 94, -105, 83, -85, 82, -118, 88, -116, 69, -102, 82}, new byte[]{-7, 55}), String.class);"
+        },
+        {
+          "line": 91,
+          "contains": "public static native Object ILiLilLi1(",
+          "text": "public static native Object ILiLilLi1(String str, String str2, boolean z);"
+        },
+        {
+          "line": 125,
+          "contains": "public static native boolean liIiLIlLil(",
+          "text": "public static native boolean liIiLIlLil(String str, String str2, String str3, ClassLoader classLoader, boolean z, boolean z2);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\liIiLIlLil.java",
+          "line": 59,
+          "plain": "classes.dex",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{44, -19, 46, -14, 60, -28, 60, -81, 43, -28, 55}, new byte[]{79, -127})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\liIiLIlLil.java",
+          "line": 60,
+          "plain": "[\\w%+,./=_-]+",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-127, 61, -83, 68, -15, 77, -12, 78, -25, 62, -9, 60, -15}, new byte[]{-38, 97})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\liIiLIlLil.java",
+          "line": 62,
+          "plain": "dalvik.system.PathClassLoader",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{58, 79, 50, 88, 55, 69, 112, 93, 39, 93, 42, 75, 51, 0, 14, 79, 42, 70, 29, 66, oO0oOO0Oo0OO.f42795liIiLIlLil, 93, 45, 98, 49, 79, 58, 75, 44}, new byte[]{94, 46})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\liIiLIlLil.java",
+          "line": 67,
+          "plain": "dalvik.system.BaseDexClassLoader",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{12, 66, 4, 85, 1, 72, 70, 80, 17, 80, 28, 70, 5, 13, 42, 66, 27, 70, 44, 70, 16, 96, 4, 66, 27, 80, 36, 76, 9, 71, 13, 81}, new byte[]{104, 35})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\liIiLIlLil.java",
+          "line": 72,
+          "plain": "findResources",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-65, -9, -73, -6, -117, -5, -86, -15, -84, -20, -70, -5, -86}, new byte[]{-39, -98})"
+        },
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\liIiLIlLil.java",
+          "line": 79,
+          "plain": "findResource",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-97, 94, -105, 83, -85, 82, -118, 88, -116, 69, -102, 82}, new byte[]{-7, 55})"
+        }
+      ]
+    },
+    {
+      "id": "mcore_bridge_singleton",
+      "area": "mcore",
+      "summary": "core.mc.OOOOOo00 is a native-backed singleton helper (liIllLL()) whose static init calls NativeUtil.classesInit0(0) and whose decoded literal is PMW.",
+      "source_root": "jadx",
+      "source": "com/aimline/pro/client/core/mc/OOOOOo00.java",
+      "citations": [
+        {
+          "line": 23,
+          "contains": "public class OOOOOo00",
+          "text": "public class OOOOOo00 {"
+        },
+        {
+          "line": 41,
+          "contains": "NativeUtil.classesInit0(0)",
+          "text": "NativeUtil.classesInit0(0);"
+        },
+        {
+          "line": 53,
+          "contains": "public static native OOOOOo00 liIllLL()",
+          "text": "public static native OOOOOo00 liIllLL();"
+        },
+        {
+          "line": 55,
+          "contains": "private static native Object oO0oOO0Oo0OO",
+          "text": "private static native Object oO0oOO0Oo0OO(Object obj, String str, Class[] clsArr, Object[] objArr) throws InvocationTargetException;"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\aimline\\pro\\client\\core\\mc\\OOOOOo00.java",
+          "line": 42,
+          "plain": "PMW",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{26, 85, 29}, new byte[]{74, 24})"
+        }
+      ]
+    },
+    {
+      "id": "engine_bridge_bundle",
+      "area": "engine-bridge",
+      "summary": "com.engine.a.OOoOOoO subclasses com.aimline.pro.client.core.IIi1i.liIiLIlLil, calls NativeUtil.classesInit0(123), and declares native Bundle bridge methods.",
+      "source_root": "jadx",
+      "source": "com/engine/a/OOoOOoO.java",
+      "citations": [
+        {
+          "line": 7,
+          "contains": "public class OOoOOoO extends com.aimline.pro.client.core.IIi1i.liIiLIlLil",
+          "text": "public class OOoOOoO extends com.aimline.pro.client.core.IIi1i.liIiLIlLil {"
+        },
+        {
+          "line": 9,
+          "contains": "NativeUtil.classesInit0(123)",
+          "text": "NativeUtil.classesInit0(123);"
+        },
+        {
+          "line": 12,
+          "contains": "private native Bundle IIi1i();",
+          "text": "private native Bundle IIi1i();"
+        },
+        {
+          "line": 14,
+          "contains": "private native Bundle lI1I1I1();",
+          "text": "private native Bundle lI1I1I1();"
+        },
+        {
+          "line": 17,
+          "contains": "public native Bundle liIiLIlLil(Bundle bundle);",
+          "text": "public native Bundle liIiLIlLil(Bundle bundle);"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "engine_webview_client",
+      "area": "engine-bridge",
+      "summary": "com.engine.a.lI1I1I1 subclasses core.liIiLIlLil.C0124liIiLIlLil and implements a WebViewClient whose page/SSL/request callbacks are native; nested classes call NativeUtil.classesInit0(20) and classesInit0(64).",
+      "source_root": "jadx",
+      "source": "com/engine/a/lI1I1I1.java",
+      "citations": [
+        {
+          "line": 23,
+          "contains": "public class lI1I1I1 extends com.aimline.pro.client.core.liIiLIlLil.C0124liIiLIlLil",
+          "text": "public class lI1I1I1 extends com.aimline.pro.client.core.liIiLIlLil.C0124liIiLIlLil {"
+        },
+        {
+          "line": 31,
+          "contains": "class liIiLIlLil extends WebViewClient",
+          "text": "class liIiLIlLil extends WebViewClient {"
+        },
+        {
+          "line": 39,
+          "contains": "NativeUtil.classesInit0(20)",
+          "text": "NativeUtil.classesInit0(20);"
+        },
+        {
+          "line": 50,
+          "contains": "NativeUtil.classesInit0(64)",
+          "text": "NativeUtil.classesInit0(64);"
+        },
+        {
+          "line": 58,
+          "contains": "public native void onPageFinished(WebView webView, String str)",
+          "text": "public native void onPageFinished(WebView webView, String str);"
+        },
+        {
+          "line": 67,
+          "contains": "public native void onReceivedSslError(WebView webView, SslErrorHandler sslErrorHandler, SslError sslError)",
+          "text": "public native void onReceivedSslError(WebView webView, SslErrorHandler sslErrorHandler, SslError sslError);"
+        },
+        {
+          "line": 71,
+          "contains": "public native WebResourceResponse shouldInterceptRequest(WebView webView, WebResourceRequest webResourceRequest)",
+          "text": "public native WebResourceResponse shouldInterceptRequest(WebView webView, WebResourceRequest webResourceRequest);"
+        },
+        {
+          "line": 74,
+          "contains": "public native boolean shouldOverrideUrlLoading(WebView webView, String str)",
+          "text": "public native boolean shouldOverrideUrlLoading(WebView webView, String str);"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "guest_constants_helper",
+      "area": "guest-loader",
+      "summary": "com.core.loadering.guest.ILiLilLi1 calls NativeUtil.classesInit0(112), has a 10,000 ms timeout constant, native file/JSON/archive helpers, and decoded constants GuestManagerRoot, com.miniclip.eightballpool, _akroot/manifest.json, and a UUID regex.",
+      "source_root": "jadx",
+      "source": "com/core/loadering/guest/ILiLilLi1.java",
+      "citations": [
+        {
+          "line": 34,
+          "contains": "f21107liI1lll11 = 10000",
+          "text": "private static final int f21107liI1lll11 = 10000;"
+        },
+        {
+          "line": 44,
+          "contains": "NativeUtil.classesInit0(112)",
+          "text": "NativeUtil.classesInit0(112);"
+        },
+        {
+          "line": 56,
+          "contains": "static native JSONObject IIi1i(File file, File file2, String str, String str2, liIiLIlLil liiilillil, boolean z)",
+          "text": "static native JSONObject IIi1i(File file, File file2, String str, String str2, liIiLIlLil liiilillil, boolean z) throws Exception;"
+        },
+        {
+          "line": 62,
+          "contains": "private static native String ILiLilLi1(byte[] bArr)",
+          "text": "private static native String ILiLilLi1(byte[] bArr);"
+        },
+        {
+          "line": 72,
+          "contains": "public static native JSONObject OOO00oo00oO(File file)",
+          "text": "public static native JSONObject OOO00oo00oO(File file) throws Exception;"
+        },
+        {
+          "line": 94,
+          "contains": "public static native JSONObject lI1I1I1(File file, File file2, String str, String str2, liIiLIlLil liiilillil)",
+          "text": "public static native JSONObject lI1I1I1(File file, File file2, String str, String str2, liIiLIlLil liiilillil) throws Exception;"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\core\\loadering\\guest\\ILiLilLi1.java",
+          "line": 45,
+          "plain": "GuestManagerRoot",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-109, 100, -79, 98, -96, 92, -75, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1, -75, 118, -79, 99, -122, 126, -69, 101}, new byte[]{-44, 17})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiLilLi1.java",
+          "line": 46,
+          "plain": "com.miniclip.eightballpool",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{29, 90, 19, 27, 19, 92, 16, 92, 29, 89, 23, 69, 80, 80, 23, 82, 22, 65, 28, 84, 18, 89, 14, 90, 17, 89}, new byte[]{126, 53})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiLilLi1.java",
+          "line": 47,
+          "plain": "_akroot/manifest.json",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{35, -99, 23, -114, 19, -109, 8, -45, 17, -99, 18, -107, 26, -103, 15, -120, 82, -106, 15, -109, 18}, new byte[]{124, -4})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiLilLi1.java",
+          "line": 48,
+          "plain": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-103, 43, -17, 34, -93, 54, -92, 70, -71, 35, -65, 54, -103, 43, -17, 34, -93, 54, -92, 70, -71, 47, -65, 54, -103, 43, -17, 34, -93, 54, -92, 70, -71, 47, -65, 54, -103, 43, -17, 34, -93, 54, -92, 70,"
+        }
+      ]
+    },
+    {
+      "id": "guest_version_check",
+      "area": "guest-loader",
+      "summary": "guest.IliL1 reads the 8 Ball Pool PackageInfo/versionName via core.liI1lll11 and contains decoded local-request flow messages (GuestManager, ok/error, Guest operation failed, elapsedMs, and backup-folder guidance).",
+      "source_root": "jadx",
+      "source": "com/core/loadering/guest/IliL1.java",
+      "citations": [
+        {
+          "line": 47,
+          "contains": "NativeUtil.classesInit0(47)",
+          "text": "NativeUtil.classesInit0(47);"
+        },
+        {
+          "line": 55,
+          "contains": "private static native lI1I1I1 IIl1ii1LL(JSONObject jSONObject)",
+          "text": "private static native lI1I1I1 IIl1ii1LL(JSONObject jSONObject) throws Exception;"
+        },
+        {
+          "line": 72,
+          "contains": "com.aimline.pro.client.core.liI1lll11.liI1lll11().ooo0oOoo0OO(0,",
+          "text": "PackageInfo packageInfoOoo0oOoo0OO = com.aimline.pro.client.core.liI1lll11.liI1lll11().ooo0oOoo0OO(0, OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-46, 35, -36, 98, -36, 37, -33, 37, -46, 32, -40, 60, -97, 41, -40, 43, -39, 56, -45, 45, -35, 32, "
+        },
+        {
+          "line": 73,
+          "contains": "packageInfoOoo0oOoo0OO == null || (str4 = packageInfoOoo0oOoo0OO.versionName) == null",
+          "text": "if (packageInfoOoo0oOoo0OO == null || (str4 = packageInfoOoo0oOoo0OO.versionName) == null || str4.isEmpty()) {"
+        },
+        {
+          "line": 77,
+          "contains": "Oo00.liIiLIlLil.lI1I1I1(0,",
+          "text": "String path = Oo00.liIiLIlLil.lI1I1I1(0, OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-80, 48, -66, 113, -66, 54, -67, 54, -80, 51, -70, 47, -3, 58, -70, 56, -69, 43, -79, 62, -65, 51, -93, 48, -68, 51}, new byte[]{-45, 95})).getPath();"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 48,
+          "plain": "GuestManager",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{115, 59, 81, 61, 64, 3, 85, 32, 85, 41, 81, 60}, new byte[]{52, 78})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 72,
+          "plain": "com.miniclip.eightballpool",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-46, 35, -36, 98, -36, 37, -33, 37, -46, 32, -40, 60, -97, 41, -40, 43, -39, 56, -45, 45, -35, 32, -63, 35, -34, 32}, new byte[]{-79, 76})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 74,
+          "plain": "Cannot read the 8 Ball Pool version installed in AimKing.",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{102, 14, 75, 1, 74, 27, 5, 29, 64, 14, 65, 79, 81, 7, 64, 79, 29, 79, 103, 14, 73, 3, 5, okio.oO0oOO0Oo0OO.f42795liIiLIlLil, 74, 0, 73, 79, 83, 10, 87, 28, 76, 0, 75, 79, 76, 1, 86, 27, 68, 3, 73, 10, "
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 77,
+          "plain": "com.miniclip.eightballpool",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-80, 48, -66, 113, -66, 54, -67, 54, -80, 51, -70, 47, -3, 58, -70, 56, -69, 43, -79, 62, -65, 51, -93, 48, -68, 51}, new byte[]{-45, 95})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 87,
+          "plain": "ok",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-92, -84}, new byte[]{-53, -57})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 87,
+          "plain": "error",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-57, -73, -48, -86, -48}, new byte[]{-94, -59})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 87,
+          "plain": "Guest operation failed.",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-125, -122, -95, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, -80, -45, -85, -125, -95, -127, -91, -121, -83, -100, -86, -45, -94, -110, -83, -97, -95, -105, -22}, new byte[]{-60, -13})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 96,
+          "plain": "Could not read the local result. Use Refresh to check the backup folder.",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-5, 56, -51, 59, -36, 119, -42, 56, -52, 119, -54, 50, -39, 51, -104, 35, -48, 50, -104, 59, -41, 52, -39, 59, -104, 37, -35, 36, -51, 59, -52, 121, -104, 2, -53, 50, -104, 5, -35, 49, -54, 50, -53, ok"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 99,
+          "plain": "local request returned: success=",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{95, -103, 80, -105, 95, -42, 65, -109, 66, -125, 86, -123, 71, -42, 65, -109, 71, -125, 65, -104, 86, -110, 9, -42, 64, -125, 80, -107, 86, -123, 64, -53}, new byte[]{51, -10})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 101,
+          "plain": ", elapsedMs=",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-23, -78, -96, -2, -92, -30, -74, -9, -95, -33, -74, -81}, new byte[]{-59, -110})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\IliL1.java",
+          "line": 103,
+          "plain": ", error=",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-31, -92, -88, -10, -65, -21, -65, -71}, new byte[]{-51, -124})"
+        }
+      ]
+    },
+    {
+      "id": "guest_restore_helper",
+      "area": "guest-loader",
+      "summary": "guest.ILiiLIILil calls NativeUtil.classesInit0(88) and contains decoded GuestManagerRoot, package, restore-recovery, and version-read literals.",
+      "source_root": "jadx",
+      "source": "com/core/loadering/guest/ILiiLIILil.java",
+      "citations": [
+        {
+          "line": 38,
+          "contains": "NativeUtil.classesInit0(88)",
+          "text": "NativeUtil.classesInit0(88);"
+        },
+        {
+          "line": 47,
+          "contains": "public static native void II() throws IOException;",
+          "text": "public static native void II() throws IOException;"
+        },
+        {
+          "line": 99,
+          "contains": "public static native void liIiII(Context context);",
+          "text": "public static native void liIiII(Context context);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\core\\loadering\\guest\\ILiiLIILil.java",
+          "line": 39,
+          "plain": "GuestManagerRoot",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-89, 102, -123, 96, -108, 94, -127, 125, -127, 116, -123, 97, -78, 124, -113, 103}, new byte[]{-32, 19})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiiLIILil.java",
+          "line": 53,
+          "plain": "com.miniclip.eightballpool",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{42, -114, 36, -49, 36, -120, 39, -120, 42, -115, 32, -111, 103, -124, 32, -122, 33, -107, 43, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, 37, -115, 57, -114, 38, -115}, new byte[]{73, -31})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiiLIILil.java",
+          "line": 55,
+          "plain": "Cannot read the 8 Ball Pool version installed in AimKing.",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-53, 31, -26, 16, -25, 10, -88, 12, -19, 31, -20, 94, -4, 22, -19, 94, -80, 94, -54, 31, -28, 18, -88, 46, -25, 17, -28, 94, -2, 27, -6, 13, -31, 17, -26, 94, -31, 16, -5, 10, -23, 18, -28, 27, -20, 94"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiiLIILil.java",
+          "line": 57,
+          "plain": "unfinished restore found on app initialization; checking recovery",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-75, 98, -90, 101, -82, 101, -77, 100, -91, 104, -32, 126, -91, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1, -76, 99, -78, 105, -32, 106, -81, 121, -82, 104, -32, 99, -82, 44, -95, 124, -80, 44, -87,"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\ILiiLIILil.java",
+          "line": 60,
+          "plain": "restore recovery requires Guest Manager: ",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{101, -28, 100, -11, 120, -13, 114, -95, 101, -28, 116, -18, 97, -28, 101, -8, 55, -13, 114, -16, 98, -24, 101, -28, 100, -95, 80, -12, 114, -14, 99, -95, 90, -32, 121, -32, 112, -28, 101, -69, 55}, new"
+        }
+      ]
+    },
+    {
+      "id": "guest_transfer_framing",
+      "area": "guest-loader",
+      "summary": "guest.II calls NativeUtil.classesInit0(60) and contains decoded transfer framing strings AKROOT-GUEST:2:1:, AKRGST03, AKRGEND3, and hash-like literal c3fff128...; nested native/stream helpers handle JSON/bytes.",
+      "source_root": "jadx",
+      "source": "com/core/loadering/guest/II.java",
+      "citations": [
+        {
+          "line": 156,
+          "contains": "NativeUtil.classesInit0(60)",
+          "text": "NativeUtil.classesInit0(60);"
+        },
+        {
+          "line": 150,
+          "contains": "public native void close() throws IOException;",
+          "text": "public native void close() throws IOException;"
+        },
+        {
+          "line": 152,
+          "contains": "native void lI1I1I1(JSONObject jSONObject, byte[] bArr) throws Exception;",
+          "text": "native void lI1I1I1(JSONObject jSONObject, byte[] bArr) throws Exception;"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\core\\loadering\\guest\\II.java",
+          "line": 157,
+          "plain": "c3fff128fe6218537e4f6b1d028996ad8cacb5c7dcbd1bf56e33f25a27926497",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{29, 69, 24, 16, 24, 71, 76, 78, 24, 19, 72, 68, 79, 78, 75, 69, 73, 19, 74, 16, 72, 20, 79, 18, 78, 68, 70, 79, 71, 64, 31, 18, 70, 21, 31, 21, 28, 67, 29, 65, 26, 21, 28, 18, 79, 20, 24, 67, 72, 19, 7"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\II.java",
+          "line": 158,
+          "plain": "AKROOT-GUEST:2:1:",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{52, -55, 39, -51, 58, -42, 88, -59, 32, -57, 38, -42, 79, -80, 79, -77, 79}, new byte[]{117, -126})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\II.java",
+          "line": 159,
+          "plain": "AKRGST03",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{84, 66, 71, 78, 70, 93, 37, 58}, new byte[]{21, 9})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\II.java",
+          "line": 160,
+          "plain": "AKRGEND3",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-73, -5, -92, -9, -77, -2, -78, -125}, new byte[]{-10, -80})"
+        }
+      ]
+    },
+    {
+      "id": "guest_manager_ui",
+      "area": "guest-loader",
+      "summary": "GuestManagerActivity extends AppCompatActivity and implements LiLl1LILl.IIi1i and Oo0OOo.lI1I1I1; static init calls NativeUtil.classesInit0(144); decoded preference names gm.selection and gm.query are present; several UI/repository operations are native.",
+      "source_root": "jadx",
+      "source": "com/core/loadering/guest/GuestManagerActivity.java",
+      "citations": [
+        {
+          "line": 22,
+          "contains": "public class GuestManagerActivity extends AppCompatActivity implements LiLl1LILl.IIi1i, Oo0OOo.lI1I1I1",
+          "text": "public class GuestManagerActivity extends AppCompatActivity implements LiLl1LILl.IIi1i, Oo0OOo.lI1I1I1 {"
+        },
+        {
+          "line": 134,
+          "contains": "NativeUtil.classesInit0(144)",
+          "text": "NativeUtil.classesInit0(144);"
+        },
+        {
+          "line": 148,
+          "contains": "this.f21039IL.lI1I1I1(li1i1i1.f22611liIiLIlLil)",
+          "text": "this.f21039IL.lI1I1I1(li1i1i1.f22611liIiLIlLil);"
+        },
+        {
+          "line": 153,
+          "contains": "this.f21039IL.liIiLIlLil(list)",
+          "text": "this.f21039IL.liIiLIlLil(list);"
+        },
+        {
+          "line": 162,
+          "contains": "private static native String OOO00O0ooo(String str)",
+          "text": "private static native String OOO00O0ooo(String str);"
+        },
+        {
+          "line": 164,
+          "contains": "private native com.core.loadering.guest.lI1I1I1 Ooo0OoOoOoOo();",
+          "text": "private native com.core.loadering.guest.lI1I1I1 Ooo0OoOoOoOo();"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\core\\loadering\\guest\\GuestManagerActivity.java",
+          "line": 135,
+          "plain": "gm.selection",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{110, -44, 39, -54, 108, -43, 108, -38, 125, -48, 102, -41}, new byte[]{9, -71})"
+        },
+        {
+          "file": "com\\core\\loadering\\guest\\GuestManagerActivity.java",
+          "line": 136,
+          "plain": "gm.query",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-29, -3, -86, -31, -15, -11, -10, -23}, new byte[]{-124, -112})"
+        }
+      ]
+    },
+    {
+      "id": "guest_manager_interface",
+      "area": "guest-loader",
+      "summary": "guest.Oo0OOo is the provider/callback interface implemented by MainApp's liIiLIlLil() native method; it defines the result holder IIi1i and operation callbacks.",
+      "source_root": "jadx",
+      "source": "com/core/loadering/guest/Oo0OOo.java",
+      "citations": [
+        {
+          "line": 9,
+          "contains": "public interface Oo0OOo",
+          "text": "public interface Oo0OOo {"
+        },
+        {
+          "line": 11,
+          "contains": "public static final class IIi1i",
+          "text": "public static final class IIi1i {"
+        },
+        {
+          "line": 45,
+          "contains": "public interface lI1I1I1",
+          "text": "public interface lI1I1I1 {"
+        },
+        {
+          "line": 49,
+          "contains": "public interface liIiLIlLil",
+          "text": "public interface liIiLIlLil {"
+        },
+        {
+          "line": 50,
+          "contains": "Oo0OOo liIiLIlLil();",
+          "text": "Oo0OOo liIiLIlLil();"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "utils_root_check_xor",
+      "area": "utils-diagnostics",
+      "summary": "utils.OoOOoOooo exposes a non-root check reading ApplicationInfo.flags & 2, an XOR helper, and decoded log/crash file names and UI strings (engine change guide, force-stop notice, exit, referral text).",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/utils/OoOOoOooo.java",
+      "citations": [
+        {
+          "line": 603,
+          "contains": "public static boolean LILLIiI1L()",
+          "text": "public static boolean LILLIiI1L() {"
+        },
+        {
+          "line": 606,
+          "contains": "(mainAppLiI1lll11.getApplicationInfo().flags & 2) == 0",
+          "text": "return (mainAppLiI1lll11 == null || (mainAppLiI1lll11.getApplicationInfo().flags & 2) == 0) ? false : true;"
+        },
+        {
+          "line": 612,
+          "contains": "public static String LIlilLILiii1(String str, char c)",
+          "text": "public static String LIlilLILiii1(String str, char c) {"
+        },
+        {
+          "line": 615,
+          "contains": "bytes[i] = (byte) (bytes[i] ^ c);",
+          "text": "bytes[i] = (byte) (bytes[i] ^ c);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 68,
+          "plain": "log.txt",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-69, -13, -80, -78, -93, -28, -93}, new byte[]{-41, -100})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 71,
+          "plain": "last_log.txt",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-86, 99, -75, 118, -103, 110, -87, 101, -24, 118, -66, 118}, new byte[]{-58, 2})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 74,
+          "plain": "crash",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-114, -103, -116, -104, -123}, new byte[]{-19, -21})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 131,
+          "plain": "<font color=#ff0000><b>Important!!!</b></font>. <br><br>After change Engine,to ensure the Old Engine completely exits,you must <font color=#ff0000>manually force-stop AimKing</font><br><br>The following is how to <font color=#ff0000>manually force-stop CarromKing</font>:<br><br><b><font color=#0066cc>Engine Change Guide:</font></b><br><a href='https://streamable.com/iyt3b2'>https://streamable.com/iyt3b2</a>",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{35, -74, 112, -66, 107, -16, 124, -65, 115, -65, 109, -19, 60, -74, 121, -32, 47, -32, 47, -18, 35, -78, 33, -103, 114, -96, 112, -94, 107, -79, 113, -92, 62, -15, 62, -20, 48, -78, 33, -20, 48, -74, 1"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 158,
+          "plain": "This Option Need ForceStop and Restart AimKing",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{10, 108, 55, 119, 126, 75, 46, 112, 55, 107, 48, 36, 16, 97, 59, 96, 126, 66, 49, 118, 61, 97, 13, 112, 49, 116, 126, 101, 48, 96, 126, 86, 59, 119, 42, 101, 44, 112, 126, 69, 55, 105, 21, 109, 48, 99}"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 681,
+          "plain": "Share log file",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-33, -70, -19, -96, -23, -14, -32, -67, -21, -14, -22, -69, -32, -73}, new byte[]{-116, -46})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 877,
+          "plain": "Exit AimKing",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{0, -31, 44, -19, 101, -40, 44, -12, 14, -16, 43, -2}, new byte[]{69, -103})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 1153,
+          "plain": "crash_",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-112, -12, -110, -11, -101, -39}, new byte[]{-13, -122})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\OoOOoOooo.java",
+          "line": 1279,
+          "plain": "\nLet me recommend you this application\n\nthe best aim for 8 ball, 100% anti ban, download: https://aimassists.com\n\n",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-14, 93, -99, 101, -40, 124, -99, 49, -118, 116, -101, 126, -107, 124, -99, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1, -100, 49, -127, 126, -115, 49, -116, 121, -111, 98, -40, 112, -120, 97, -108, "
+        }
+      ]
+    },
+    {
+      "id": "account_profile_constants",
+      "area": "utils-diagnostics",
+      "summary": "utils.O0O00 calls NativeUtil.classes2Init0(50), exposes native-backed account/profile calls, and contains decoded keys MPUE/vip/oid, internal token t8v0x5z6c7f2j4a8s7d6h3k1m9p0q2r5, ui/profile fields, and signed-profile/login error strings.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/utils/O0O00.java",
+      "citations": [
+        {
+          "line": 42,
+          "contains": "NativeUtil.classes2Init0(50)",
+          "text": "NativeUtil.classes2Init0(50);"
+        },
+        {
+          "line": 63,
+          "contains": "public static native O0O00 liI1lll11()",
+          "text": "public static native O0O00 liI1lll11();"
+        },
+        {
+          "line": 69,
+          "contains": "if (i == 200)",
+          "text": "if (i == 200) {"
+        },
+        {
+          "line": 97,
+          "contains": "public native void IlllLLILl(String str, String str2, NativeCloud.liIiLIlLil<HashMap<String, Object>> liiilillil)",
+          "text": "public native void IlllLLILl(String str, String str2, NativeCloud.liIiLIlLil<HashMap<String, Object>> liiilillil);"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 43,
+          "plain": "MPUE",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{65, -87, 89, -68}, new byte[]{12, -7})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 44,
+          "plain": "vip",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-123, 68, -125}, new byte[]{-13, 45})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 45,
+          "plain": "oid",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{67, 101, 72}, new byte[]{44, 12})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 46,
+          "plain": "t8v0x5z6c7f2j4a8s7d6h3k1m9p0q2r5",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-36, 87, -34, 95, -48, 90, -46, 89, -53, 88, -50, 93, -62, 91, -55, 87, -37, 88, -52, 89, -64, 92, -61, 94, -59, 86, -40, 95, -39, 93, -38, 90}, new byte[]{-88, 111})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 70,
+          "plain": "ui",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-127, -82}, new byte[]{-12, -57})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 71,
+          "plain": "profile",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{39, 94, 56, 74, 62, 64, 50}, new byte[]{87, 44})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 73,
+          "plain": "username",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{19, -65, 3, -66, 8, -83, 11, -87}, new byte[]{102, -52})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 73,
+          "plain": "email",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{62, 44, 58, 40, 55}, new byte[]{91, 65})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 82,
+          "plain": "Invalid signed profile",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-123, -7, -70, -10, -96, -2, -88, -73, -65, -2, -85, -7, -87, -13, -20, -25, -66, -8, -86, -2, -96, -14}, new byte[]{-52, -105})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 85,
+          "plain": "message",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-60, 26, -38, 12, -56, 24, -52}, new byte[]{-87, kotlin.jvm.internal.OOO00oo00oO.f39873lI1I1I1})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\utils\\O0O00.java",
+          "line": 85,
+          "plain": "Login failed",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-88, -106, -125, -112, -118, -39, -126, -104, -115, -107, -127, -99}, new byte[]{-28, -7})"
+        }
+      ]
+    },
+    {
+      "id": "firebase_data_model",
+      "area": "data-model",
+      "summary": "data.APData is annotated for Firebase (@OoO) and @Keep; it declares boolean flags mIsA1/mIsB/mIsK/mIsF/mIsQ/mIsG/mIsE/mIsT/mIsALPT, limits/counters, identifiers mOId/mGPI/mEMail/mUName, loop timestamps and mMMap; nested liIiLIlLil uses O0O00.IIi1i annotations TM3/DN/TM1/PDD/GUD/IN/PN/HDB/AT.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/data/APData.java",
+      "citations": [
+        {
+          "line": 9,
+          "contains": "@com.google.firebase.database.OoO",
+          "text": "@com.google.firebase.database.OoO"
+        },
+        {
+          "line": 10,
+          "contains": "@Keep",
+          "text": "@Keep"
+        },
+        {
+          "line": 11,
+          "contains": "public class APData",
+          "text": "public class APData {"
+        },
+        {
+          "line": 12,
+          "contains": "public boolean mIsA1 = false;",
+          "text": "public boolean mIsA1 = false;"
+        },
+        {
+          "line": 21,
+          "contains": "public int mMLimit = 3;",
+          "text": "public int mMLimit = 3;"
+        },
+        {
+          "line": 22,
+          "contains": "public String mOId = \"\";",
+          "text": "public String mOId = \"\";"
+        },
+        {
+          "line": 26,
+          "contains": "public int mSDel = 0;",
+          "text": "public int mSDel = 0;"
+        },
+        {
+          "line": 29,
+          "contains": "public long mLoopFTime = 0;",
+          "text": "public long mLoopFTime = 0;"
+        },
+        {
+          "line": 30,
+          "contains": "public int mLoopAllDel = 1;",
+          "text": "public int mLoopAllDel = 1;"
+        },
+        {
+          "line": 32,
+          "contains": "public Map<String, String> mMMap = new HashMap();",
+          "text": "public Map<String, String> mMMap = new HashMap();"
+        },
+        {
+          "line": 37,
+          "contains": "@O0O00.IIi1i(\"TM3\")",
+          "text": "@O0O00.IIi1i(\"TM3\")"
+        },
+        {
+          "line": 45,
+          "contains": "@O0O00.IIi1i(\"TM1\")",
+          "text": "@O0O00.IIi1i(\"TM1\")"
+        },
+        {
+          "line": 61,
+          "contains": "@O0O00.IIi1i(\"PN\")",
+          "text": "@O0O00.IIi1i(\"PN\")"
+        },
+        {
+          "line": 65,
+          "contains": "@O0O00.IIi1i(\"HDB\")",
+          "text": "@O0O00.IIi1i(\"HDB\")"
+        },
+        {
+          "line": 69,
+          "contains": "@O0O00.IIi1i(\"AT\")",
+          "text": "@O0O00.IIi1i(\"AT\")"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "firebase_data_paths",
+      "area": "data-model",
+      "summary": "data.IlllLLILl contains decoded Firebase/session data literals including eball_data_fb_link, signInAnonymously success/failure, Data/Data_Test, NRData/NRData32, hex keys, and APData field names; much of its logic is virtualized/native.",
+      "source_root": "jadx",
+      "source": "com/hj/assistpro/data/IlllLLILl.java",
+      "citations": [
+        {
+          "line": 110,
+          "contains": "@Override // com.google.firebase.database.LIlilLILiii1",
+          "text": "@Override // com.google.firebase.database.LIlilLILiii1"
+        },
+        {
+          "line": 118,
+          "contains": "NativeUtil.classes2Init0(53)",
+          "text": "NativeUtil.classes2Init0(53);"
+        },
+        {
+          "line": 185,
+          "contains": "public static native IlllLLILl OoO()",
+          "text": "public static native IlllLLILl OoO();"
+        },
+        {
+          "line": 203,
+          "contains": "com.google.firebase.database.II.i1LI1LI",
+          "text": "this.f30952IIi1i = com.google.firebase.database.II.i1LI1LI(com.hj.assistpro.OoOOoOooo.Oo0OOo().IliL1(OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-91, -125, -95, -115, -84, -66, -92, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, -76, kotlin.j"
+        }
+      ],
+      "decoded_literals": [
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 113,
+          "plain": "Connecting to Remote server failed",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-55, -28, -28, -27, -17, -24, -2, -30, -28, -20, -86, -1, -27, -85, -40, -18, -25, -28, -2, -18, -86, -8, -17, -7, -4, -18, -8, -85, -20, -22, -29, -25, -17, -17}, new byte[]{-118, -117})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 119,
+          "plain": "ADB",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-12, 100, -9}, new byte[]{-75, 32})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 120,
+          "plain": "NRData",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{97, -53, 107, -8, 91, -8}, new byte[]{47, -103})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 121,
+          "plain": "NRData32",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{96, 84, 106, 103, 90, 103, 29, 52}, new byte[]{46, 6})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 122,
+          "plain": "Data_Test",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{68, -107, 116, -107, 95, -96, 101, -121, 116}, new byte[]{0, -12})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 122,
+          "plain": "Data",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{47, -47, 31, -47}, new byte[]{107, -80})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 127,
+          "plain": "Current version not allow fetch data",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{96, -31, 81, -26, 70, -6, 87, -76, 85, -15, 81, -25, 74, -5, 77, -76, 77, -5, 87, -76, 66, -8, 79, -5, 84, -76, 69, -15, 87, -9, 75, -76, 71, -11, 87, -11}, new byte[]{35, -108})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 137,
+          "plain": "B43083CA668A0049DC45FEB8577C05ECB00AD8610B553405ACD0A1BF9267C93",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{92, -89, 45, -93, 38, -96, 93, -46, 40, -91, 38, -46, 46, -93, 42, -86, 90, -48, 42, -90, 88, -42, 92, -85, 43, -92, 41, -48, 46, -90, 91, -48, 92, -93, 46, -46, 90, -85, 40, -94, 46, -47, 43, -90, 45,"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 142,
+          "plain": "4DCE7749963B3DB1C88711B8B4C2E4CA47C5C46B0582BA12C371954811F4822",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-86, 120, -35, 121, -87, 11, -86, 5, -89, 10, -83, 126, -83, 120, -36, 13, -35, 4, -90, 11, -81, 13, -36, 4, -36, 8, -35, 14, -37, 8, -35, 125, -86, 11, -35, 9, -35, 8, -88, 126, -82, 9, -90, 14, -36, "
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 158,
+          "plain": "setMainData success",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{113, -85, 118, -125, 99, -89, 108, -118, 99, -70, 99, -18, 113, -69, 97, -83, 103, -67, 113}, new byte[]{2, -50})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 167,
+          "plain": "mLastDelTime",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{69, -81, 73, -112, 92, -89, 77, -113, 124, -118, 69, -122}, new byte[]{40, -29})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 171,
+          "plain": "mMMap",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-118, 44, -86, 0, -105}, new byte[]{-25, 97})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 172,
+          "plain": "mLoopCurDel",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-105, 21, -107, 54, -118, 26, -113, 43, -66, 60, -106}, new byte[]{-6, 89})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 197,
+          "plain": "signInAnonymously:failure",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{62, 112, 42, 119, 4, 119, 12, 119, 34, 119, 52, 116, 34, 108, 62, 117, 52, 35, 43, 120, 36, 117, 56, 107, 40}, new byte[]{77, 25})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 201,
+          "plain": "signInAnonymously:success",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{32, 118, 52, 113, 26, 113, 18, 113, 60, 113, 42, 114, 60, 106, 32, 115, 42, 37, 32, 106, 48, 124, 54, 108, 32}, new byte[]{83, 31})"
+        },
+        {
+          "file": "com\\hj\\assistpro\\data\\IlllLLILl.java",
+          "line": 203,
+          "plain": "eball_data_fb_link",
+          "expr": "OOO00O0ooo.IIi1i.liIiLIlLil(new byte[]{-91, -125, -95, -115, -84, -66, -92, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, -76, kotlin.jvm.internal.OOO00oo00oO.f39875liIiLIlLil, -97, -121, -94, -66, -84, -120, -82, -118}, new byte[]{-64,"
+        }
+      ]
+    },
+    {
+      "id": "firebase_rtdb_resources",
+      "area": "resources",
+      "summary": "Resource highlights expose Firebase RTDB URL https://aimgr0-default-rtdb.firebaseio.com, storage bucket aimgr0.appspot.com, project id aimgr0, and official URL https://aimassists.com.",
+      "source_root": "dossier",
+      "source": "evidence/resource-highlights.tsv",
+      "citations": [
+        {
+          "line": 35,
+          "contains": "https://aimgr0-default-rtdb.firebaseio.com",
+          "text": "firebase_database_url\thttps://aimgr0-default-rtdb.firebaseio.com"
+        },
+        {
+          "line": 58,
+          "contains": "aimgr0.appspot.com",
+          "text": "google_storage_bucket\taimgr0.appspot.com"
+        },
+        {
+          "line": 79,
+          "contains": "https://aimassists.com",
+          "text": "official_url\thttps://aimassists.com"
+        },
+        {
+          "line": 88,
+          "contains": "aimgr0",
+          "text": "project_id\taimgr0"
+        }
+      ],
+      "decoded_literals": []
+    },
+    {
+      "id": "mcore_application_proxy_loader",
+      "area": "mcore",
+      "summary": "mcore's ApplicationProxy statically locates lib/atag/libkxqpplatform.so through the ClassLoader, resolves sibling lib and lib_kxqpplatform directories, copies/provisions lib/armeabi/libkxqpplatform.so and libkxqpplatform_32.so plus assets/libzvmhelper_64.so or libzvmhelper.so, calls System.load on extracted paths, invokes nativeOnLoad, and declares nativeOnLoad as a native method.",
+      "source_root": "mcore_jadx",
+      "source": "com/excelliance/kxqp/platform/ApplicationProxy.java",
+      "citations": [
+        {
+          "line": 83,
+          "contains": "jarFile.getEntry(\"lib/armeabi/libkxqpplatform.so\")",
+          "text": "ZipEntry entry = jarFile.getEntry(\"lib/armeabi/libkxqpplatform.so\");"
+        },
+        {
+          "line": 241,
+          "contains": "classLoader.getResources(\"lib/atag/libkxqpplatform.so\")",
+          "text": "resources = classLoader.getResources(\"lib/atag/libkxqpplatform.so\");"
+        },
+        {
+          "line": 290,
+          "contains": "sb.append(\"lib\")",
+          "text": "sb.append(\"lib\");"
+        },
+        {
+          "line": 292,
+          "contains": "file.getParent() + c2 + \"lib_kxqpplatform\"",
+          "text": "String str3 = file.getParent() + c2 + \"lib_kxqpplatform\";"
+        },
+        {
+          "line": 418,
+          "contains": "System.load(absolutePath)",
+          "text": "System.load(absolutePath);"
+        },
+        {
+          "line": 419,
+          "contains": "nativeOnLoad(str2, absolutePath2)",
+          "text": "nativeOnLoad(str2, absolutePath2);"
+        },
+        {
+          "line": 426,
+          "contains": "zz0.n(str, file.getAbsolutePath(), \"lib/armeabi/libkxqpplatform.so\", \"libkxqpplatform_32.so\")",
+          "text": "zz0.n(str, file.getAbsolutePath(), \"lib/armeabi/libkxqpplatform.so\", \"libkxqpplatform_32.so\");"
+        },
+        {
+          "line": 440,
+          "contains": "String str2 = zM ? \"libzvmhelper_64.so\" : \"libzvmhelper.so\";",
+          "text": "String str2 = zM ? \"libzvmhelper_64.so\" : \"libzvmhelper.so\";"
+        },
+        {
+          "line": 443,
+          "contains": "zz0.n(str, file.getAbsolutePath(), \"assets/\".concat(str2), str2)",
+          "text": "zz0.n(str, file.getAbsolutePath(), \"assets/\".concat(str2), str2);"
+        },
+        {
+          "line": 453,
+          "contains": "System.load(file2.getAbsolutePath())",
+          "text": "System.load(file2.getAbsolutePath());"
+        },
+        {
+          "line": 607,
+          "contains": "public static native void nativeOnLoad(String str, String str2);",
+          "text": "public static native void nativeOnLoad(String str, String str2);"
+        }
+      ],
+      "decoded_literals": []
+    }
+  ]
+}

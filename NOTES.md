@@ -68,6 +68,13 @@
 
 ## 4. Chronological Change Log
 
+### `2026-12-24` — Static RE Dossier for Official `king-mc-3.6.8.apk` (`research/rea-king-mc-368/`)
+- **Added:** `research/rea-king-mc-368/REPORT.md` plus durable evidence files (`evidence/app-behavior-evidence.json/.tsv`, `decrypted-strings.json/.tsv`, `apksigner-verify.txt`, `evidence/native-elf-evidence.json`, `evidence/native-disasm-evidence.txt`, `evidence/dex-headers.json`, `evidence/manifest-summary.json`, `evidence/mcore-evidence.json`, `evidence/assets-evidence.json`, `evidence/zip-inventory.tsv`, etc.).
+- **Verified static facts:** target `27,051,632` bytes SHA-256 `e0826416…` signed v1/v2/v3 by `CN=pro` cert SHA-256 `f134a629…`; manifest `com.xxxx.seconding` 3.6.8 (368), minSdk 21, target/compile 34, 657 components, 38 permissions, 10 plugin namespaces × 10 process slots; 3 DEX files (classes/classes2/mcore) and 10 ELF entries; packed target `libcrashlytics.so`/`libcrashlytics32.so` have `.rodata/.text/.mytext/.plt` as `SHT_NOBITS` at file offset 0, while `libcrashlytics-tranpoline.so` are normal PROGBITS with `JNI_OnLoad`/`vmInterpret`/`cacheInitial`; embedded `assets/sdk/mcore.jar` holds `com.excelliance.kxqp.platform` DEX + `libkxqpplatform.so`/`libzvmhelper*.so`.
+- **Decoded literals:** all `1,829` XOR call sites decoded → `1,163` unique plaintexts, `0` empty, `168` files.
+- **Behavior evidence:** `34` line-checked static claims, `214` JADX source citations, `195` decoded-literal references covering MainApp/NativeUtil/ProNEngine/PClient, Welcome/APSplash/Login, remote config, NativeCloud limits, resell/billing, auto-play, core process/mcore bridge, engine bridge, guest loader, utils/data models; static only, not verified in-game.
+- **Verification:** `build_app_behavior_evidence.py` validation exit `0` (`OK claims=34 citations=214 literals=195`); target APK SHA-256/signature/check evidence recorded; `android-devices.db` `PRAGMA integrity_check=ok` (34,056 rows); no target APK modification/install/execution and no APK build.
+
 ### `2026-12-24` — `v24-fortress` Multi-Process Telemetry Clobber Fix (`P01` `WAIT` vs Main 8BP `BLOCKED`/`SAFE`)
 - **Live Device Finding (`192.168.18.186:42999`):**
   - `stealth_cfg_s1.properties` confirmed the main `com.miniclip.eightballpool` process (`PID 8848`) achieved `fortressAb=BLOCKED`, `fortressOv=SAFE`, `fortressId=A1+AID+3GAID`, `errCount=0`, and `1` completed win.

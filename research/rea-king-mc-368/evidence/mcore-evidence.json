@@ -1,0 +1,519 @@
+{
+  "jar": {
+    "size": 7218181,
+    "sha256": "cf24993ec23149efafb8bc7962139858ad64e126c264d3bbaaa985d65f5a239c",
+    "entries": [
+      {
+        "path": "META-INF/com/android/build/gradle/app-metadata.properties",
+        "size": 56,
+        "compressed_size": 52,
+        "crc32": "ee1298bf",
+        "sha256": "a470f8965c422d001e6d29c63af71d0b06441f6e6e918dfdc5d8e838878d6c5b",
+        "is_dir": false
+      },
+      {
+        "path": "META-INF/version-control-info.textproto",
+        "size": 120,
+        "compressed_size": 118,
+        "crc32": "ec5dfb27",
+        "sha256": "c183bb96d9643435f75e89b40f9d1d2209ee084e01fb51d3f74323c9d5264512",
+        "is_dir": false
+      },
+      {
+        "path": "classes.dex",
+        "size": 4412892,
+        "compressed_size": 1355093,
+        "crc32": "a7eb28fa",
+        "sha256": "10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1",
+        "is_dir": false
+      },
+      {
+        "path": "AndroidManifest.xml",
+        "size": 1280,
+        "compressed_size": 507,
+        "crc32": "36af7681",
+        "sha256": "60383e235bef71a3ad02276c50db5729b480473e843cbfef44fb10d3fdbac949",
+        "is_dir": false
+      },
+      {
+        "path": "resources.arsc",
+        "size": 784,
+        "compressed_size": 784,
+        "crc32": "adf85230",
+        "sha256": "0297586939410255a90d7a8819633ead8c5df12e8f235caa4fc44683e62282b4",
+        "is_dir": false
+      },
+      {
+        "path": "assets/libzvmhelper.so",
+        "size": 184272,
+        "compressed_size": 83133,
+        "crc32": "d5008ddd",
+        "sha256": "9fdc7ee26a3d8d1a69b0f0b1f3c36705d2bc70534a0318bc0872658e6bf34256",
+        "is_dir": false
+      },
+      {
+        "path": "assets/libzvmhelper_64.so",
+        "size": 318000,
+        "compressed_size": 111259,
+        "crc32": "fb4925d6",
+        "sha256": "6d2f67c59bc16793e96a7ed589f476f9c3c13aec03ecf8228b85c4c463c2f866",
+        "is_dir": false
+      },
+      {
+        "path": "lib/x86/libkxqpplatform.so",
+        "size": 6218676,
+        "compressed_size": 2471851,
+        "crc32": "5089f4a1",
+        "sha256": "f41bb3ca9a490970071ccda6e247e692c6950f367a21a7856379e948321cfffc",
+        "is_dir": false
+      },
+      {
+        "path": "lib/atag/libkxqpplatform.so",
+        "size": 0,
+        "compressed_size": 2,
+        "crc32": "00000000",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "is_dir": false
+      },
+      {
+        "path": "lib/armeabi/libkxqpplatform.so",
+        "size": 3531732,
+        "compressed_size": 1472938,
+        "crc32": "fc2030bc",
+        "sha256": "62b481b414a1f0e1109d550e79cd6015fdc8379b43b283403548a0ea061ad7b4",
+        "is_dir": false
+      },
+      {
+        "path": "lib/arm64-v8a/libkxqpplatform.so",
+        "size": 5191192,
+        "compressed_size": 1710615,
+        "crc32": "10871606",
+        "sha256": "befbeb9b8a3e8d48ed3dd520c28a3d0a8120be24099ee2c5fe5e8e957c327283",
+        "is_dir": false
+      },
+      {
+        "path": "META-INF/KXQPPLAT.SF",
+        "size": 1018,
+        "compressed_size": 558,
+        "crc32": "b4bcd1b2",
+        "sha256": "ca6dab466677443e32df107e3eaba40885a94cff64088cb63e81ad5c5205b0f2",
+        "is_dir": false
+      },
+      {
+        "path": "META-INF/KXQPPLAT.RSA",
+        "size": 945,
+        "compressed_size": 642,
+        "crc32": "b76971f5",
+        "sha256": "908c9c1658fb26fde6949d57431e91ae23e386a5e8f65fee88f4d2b0800df75a",
+        "is_dir": false
+      },
+      {
+        "path": "META-INF/MANIFEST.MF",
+        "size": 967,
+        "compressed_size": 519,
+        "crc32": "1eae5cc6",
+        "sha256": "3835baddc4241a5b569d7da670cda8c3fd1e27294a6e057e5ab0d39280a65776",
+        "is_dir": false
+      }
+    ]
+  },
+  "manifest_facts_from_xmltree": {
+    "package": "com.excelliance.kxqp.platform",
+    "versionCode": 130912,
+    "versionName": "1309.12.d",
+    "compileSdkVersion": 34,
+    "minSdkVersion": 16,
+    "targetSdkVersion": 34,
+    "label": "kxqpplatform",
+    "extractNativeLibs": true,
+    "component_declarations": "none in mcore jar manifest (only manifest/uses-sdk/application)"
+  },
+  "dex": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\mcore\\classes.dex",
+    "size": 4412892,
+    "sha256": "10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1",
+    "magic": "dex\n035",
+    "checksum": "af119d88",
+    "string_ids_size": 16410,
+    "type_ids_size": 5076,
+    "proto_ids_size": 3292,
+    "field_ids_size": 7709,
+    "method_ids_size": 18635,
+    "class_defs_size": 4356,
+    "header": {
+      "file_size": 4412892,
+      "header_size": 112,
+      "endian_tag": 305419896,
+      "link_size": 0,
+      "link_off": 0,
+      "map_off": 3724340,
+      "string_ids_size": 16410,
+      "string_ids_off": 112,
+      "type_ids_size": 5076,
+      "type_ids_off": 65752,
+      "proto_ids_size": 3292,
+      "proto_ids_off": 86056,
+      "field_ids_size": 7709,
+      "field_ids_off": 125560,
+      "method_ids_size": 18635,
+      "method_ids_off": 187232,
+      "class_defs_size": 4356,
+      "class_defs_off": 336312,
+      "data_size": 3937188,
+      "data_off": 475704
+    }
+  },
+  "package_counts": {
+    "jadx_com_excelliance": {
+      "total_files": 2060,
+      "top_packages": [
+        [
+          "kxqp/platform",
+          1986
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin",
+          11
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin1",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin2",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin3",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin4",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin5",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin6",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin7",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin8",
+          7
+        ],
+        [
+          "kxqp/platform/proxy/gameplugin9",
+          7
+        ]
+      ]
+    },
+    "mcore_smali": {
+      "total_files": 4356,
+      "top_packages": [
+        [
+          "com/excelliance/kxqp/platform",
+          3398
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin",
+          94
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin1",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin2",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin3",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin4",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin5",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin6",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin7",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin8",
+          77
+        ],
+        [
+          "com/excelliance/kxqp/platform/proxy/gameplugin9",
+          77
+        ],
+        [
+          "android/content/pm",
+          29
+        ],
+        [
+          "android/service/credentials",
+          20
+        ],
+        [
+          "android/security/keystore",
+          17
+        ],
+        [
+          "android/accounts",
+          15
+        ],
+        [
+          "android/os",
+          15
+        ],
+        [
+          "android/content",
+          14
+        ],
+        [
+          "android/service/notification",
+          11
+        ],
+        [
+          "android/app/job",
+          10
+        ],
+        [
+          "android/security/keymaster",
+          9
+        ]
+      ]
+    }
+  },
+  "mcore_native_summary": {
+    "dex": "mcore/classes.dex",
+    "smali_files": 4356,
+    "native_method_count": 3787,
+    "native_classes": 1134,
+    "init_calls": {},
+    "init_call_total": 0,
+    "system_load_call_count": 2,
+    "top_packages": [
+      [
+        "com/excelliance/kxqp/platform",
+        3398
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin",
+        94
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin1",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin2",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin3",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin4",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin5",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin6",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin7",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin8",
+        77
+      ],
+      [
+        "com/excelliance/kxqp/platform/proxy/gameplugin9",
+        77
+      ],
+      [
+        "android/content/pm",
+        29
+      ],
+      [
+        "android/service/credentials",
+        20
+      ],
+      [
+        "android/security/keystore",
+        17
+      ],
+      [
+        "android/accounts",
+        15
+      ],
+      [
+        "android/os",
+        15
+      ],
+      [
+        "android/content",
+        14
+      ],
+      [
+        "android/service/notification",
+        11
+      ],
+      [
+        "android/app/job",
+        10
+      ],
+      [
+        "android/security/keymaster",
+        9
+      ],
+      [
+        "android/hardware/security/keymint",
+        6
+      ],
+      [
+        "android/app",
+        5
+      ],
+      [
+        "android/credentials",
+        5
+      ],
+      [
+        "android/location",
+        4
+      ],
+      [
+        "android/system/keystore2",
+        4
+      ],
+      [
+        "android/database",
+        3
+      ],
+      [
+        "com/android/internal/pm/parsing",
+        2
+      ],
+      [
+        "android/system",
+        1
+      ],
+      [
+        "com/android/internal/pm/pkg/parsing",
+        1
+      ]
+    ]
+  },
+  "application_proxy_static_loader": {
+    "source": "mcore_jadx\\sources\\com\\excelliance\\kxqp\\platform\\ApplicationProxy.java",
+    "static_block_lines": "228-420",
+    "observations": [
+      "looks up resource \"lib/atag/libkxqpplatform.so\" via ClassLoader.getResources/getResource (line 241, 245, 257)",
+      "iterates JarURLConnection -> JarFile ending with .jar (lines 279-283)",
+      "uses sibling dirs \"<jar parent>/lib\" and \"<jar parent>/lib_kxqpplatform\" (lines 285-292)",
+      "expects classes.dex, libkxqpplatform.so, libkxqpplatform.sinfo and copies via zz0/gq helpers when cache is missing/invalid (lines 300-373)",
+      "loads optional libkxqpplatform_32.so on 64-bit when g8.g != null && zz0.M() (lines 422-432)",
+      "extracts and loads assets/libzvmhelper_64.so or assets/libzvmhelper.so depending on zz0.M() (lines 437-457)",
+      "calls System.load(absolutePath) for libkxqpplatform.so and then nativeOnLoad(jarName, dexPath) (lines 418-419)",
+      "has many native methods including attachBaseContext/onCreate/call/nativeInit/nativeOnLoad (lines 435-691)"
+    ]
+  },
+  "proxy_java_files": [
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyM.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyPWD.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyPWDT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyPWM.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin1/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin2/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin3/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin4/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin5/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin6/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin7/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin8/ServiceProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ActivityProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ActivityProxyL.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ActivityProxyLT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ActivityProxyT.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ContentProviderProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ReceiverProxy.java",
+    "com/excelliance/kxqp/platform/proxy/gameplugin9/ServiceProxy.java"
+  ]
+}

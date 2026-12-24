@@ -1,0 +1,152 @@
+{
+  "android_devices_db": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\opencode\\akre\\apktool\\assets\\android-devices.db",
+    "size": 1261568,
+    "sha256": "26743984675c080899f93361e1fac2af6e8896afe41a4d871b9e1b78a09acbd8",
+    "integrity_check": "ok",
+    "tables": [
+      {
+        "name": "devices",
+        "sql": "CREATE TABLE devices (\n_id INTEGER PRIMARY KEY,\nname TEXT,\ncodename TEXT,\nmodel TEXT\n)",
+        "columns": [
+          "_id",
+          "name",
+          "codename",
+          "model"
+        ],
+        "row_count": 34056,
+        "sample": [
+          [
+            1,
+            "",
+            "AD681H",
+            "Smartfren Andromax AD681H"
+          ],
+          [
+            2,
+            "",
+            "FJL21",
+            "FJL21"
+          ],
+          [
+            3,
+            "",
+            "hws7721g",
+            "MediaPad 7 Youth 2"
+          ],
+          [
+            4,
+            "1&1 Puck",
+            "diw362_1u1",
+            "DIW362P 1U1"
+          ],
+          [
+            5,
+            "1&1 TV Box",
+            "diw387_1u1",
+            "DIW387 1U1"
+          ],
+          [
+            6,
+            "DIW387-1&1",
+            "diw387_1u1",
+            "DIW387 1U1"
+          ],
+          [
+            7,
+            "10or_G2",
+            "G2",
+            "10or G2"
+          ],
+          [
+            8,
+            "D",
+            "10or_D",
+            "D"
+          ],
+          [
+            9,
+            "E",
+            "E",
+            "E"
+          ],
+          [
+            10,
+            "G",
+            "G",
+            "G"
+          ]
+        ]
+      }
+    ],
+    "usage_source": "com/jaredrummler/android/device/lI1I1I1.java references asset name \"android-devices.db\""
+  },
+  "shaders": [
+    {
+      "name": "shot_tracker_ball.frag",
+      "size": 9692,
+      "sha256": "6c486f5ccbf1355d15eaf7b7b039c9621032ef9b8193aa2e42acaac10525452b",
+      "version_line": "#version 300 es",
+      "uniforms": [
+        "uniform vec4 color;",
+        "uniform float encodedNumber, animationTime, settledGlow;"
+      ],
+      "ins": [
+        "in vec2 localPoint;"
+      ],
+      "outs": [
+        "out vec4 fragColor;"
+      ]
+    },
+    {
+      "name": "shot_tracker_ball.vert",
+      "size": 726,
+      "sha256": "56eab2512192a2bcc0b17877042b51b536553e25512d6259ddd4c81e73d1d51f",
+      "version_line": "#version 300 es",
+      "uniforms": [
+        "uniform vec2 viewport,center;",
+        "uniform float radius,encodedNumber;"
+      ],
+      "ins": [
+        "layout(location=0) in vec2 corner;"
+      ],
+      "outs": [
+        "out vec2 localPoint;"
+      ]
+    },
+    {
+      "name": "shot_tracker_line.frag",
+      "size": 2007,
+      "sha256": "6c3778fabed82cf9e3b9ef52e45f4f0ad91a1d043708156e33bfca537aae18b3",
+      "version_line": "#version 300 es",
+      "uniforms": [
+        "uniform vec4 coreColor,lineData,effectData;",
+        "uniform float displayScale;"
+      ],
+      "ins": [
+        "in float pathDistance;"
+      ],
+      "outs": [
+        "out vec4 fragColor;"
+      ]
+    },
+    {
+      "name": "shot_tracker_line.vert",
+      "size": 548,
+      "sha256": "8b41bfd9befff34a0d8eda9b589bc0e5981aa8e90e15b96507cd37996950efdf",
+      "version_line": "#version 300 es",
+      "uniforms": [
+        "uniform vec2 viewport;",
+        "uniform float halfWidth;"
+      ],
+      "ins": [
+        "layout(location=0) in vec2 center;",
+        "layout(location=1) in vec2 extrusion;",
+        "layout(location=2) in float distanceAlong;"
+      ],
+      "outs": [
+        "out float pathDistance;"
+      ]
+    }
+  ]
+}

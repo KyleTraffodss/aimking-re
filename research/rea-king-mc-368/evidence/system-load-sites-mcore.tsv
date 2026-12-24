@@ -1,0 +1,3 @@
+dex	class	kind	line	context
+mcore/classes.dex	Lcom/excelliance/kxqp/platform/ApplicationProxy;	load	1187	    goto :goto_21b |  |     .line 531 |     :cond_212 |     sput-object v7, Lcom/excelliance/kxqp/platform/ApplicationProxy;->b:Ljava/lang/String; |  |     .line 532 |     .line 533 |     invoke-static {v4}, Ljava/lang/System;->load(Ljava/lang/String;)V
+mcore/classes.dex	Lcom/excelliance/kxqp/platform/ApplicationProxy;	load	3975	    invoke-virtual {v2}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String; |  |     .line 72 |     .line 73 |     .line 74 |     move-result-object p0 |  |     .line 75 |     invoke-static {p0}, Ljava/lang/System;->load(Ljava/lang/String;)V

@@ -1,0 +1,446 @@
+{
+  "manifest": {
+    "root_tag": "manifest",
+    "package": "com.xxxx.seconding",
+    "versionName": null,
+    "versionCode": null,
+    "compileSdkVersion": "34",
+    "platformBuildVersionCode": "34",
+    "uses_sdk": null,
+    "application_attrs": {
+      "android:allowBackup": "false",
+      "android:appComponentFactory": "androidx.core.app.CoreComponentFactory",
+      "android:extractNativeLibs": "true",
+      "android:icon": "@mipmap/ic_launcher",
+      "android:label": "AimKing01",
+      "android:name": "com.hj.assistpro.MainApp",
+      "android:requestLegacyExternalStorage": "true",
+      "android:supportsRtl": "true",
+      "android:theme": "@style/AppTheme",
+      "android:usesCleartextTraffic": "true"
+    },
+    "application_name": "com.hj.assistpro.MainApp"
+  },
+  "top_level_tags": {
+    "uses-permission": 38,
+    "uses-feature": 1,
+    "supports-screens": 2,
+    "queries": 2,
+    "application": 1
+  },
+  "permission_count": 38,
+  "component_counts": {
+    "receiver": 105,
+    "activity": 328,
+    "service": 115,
+    "provider": 109
+  },
+  "component_total": 657,
+  "exported_counts": {
+    "activity:false": 4,
+    "activity:true": 311,
+    "activity:unspecified": 13,
+    "provider:false": 5,
+    "provider:true": 104,
+    "receiver:false": 3,
+    "receiver:true": 102,
+    "service:false": 8,
+    "service:true": 104,
+    "service:unspecified": 3
+  },
+  "prefix_counts": {
+    "other:com.core.loadering": 2,
+    "com.hj.assistpro": 18,
+    "other:androidx.core.content": 1,
+    "com.aimline.pro": 8,
+    "com.excelliance.kxqp.platform": 612,
+    "other:com.aim.appupdate": 2,
+    "other:com.google.firebase": 7,
+    "other:com.google.android": 7
+  },
+  "launchers": [
+    "com.hj.assistpro.activity.WelcomeActivity"
+  ],
+  "provider_authorities": [
+    "com.xxxx.seconding.fileProvider",
+    "com.xxxx.seconding.fileprovider",
+    "com.xxxx.seconding.firebaseinitprovider",
+    "com.xxxx.seconding.virtual.service.BinderProvider",
+    "com.xxxx.seconding.virtual.service.MainBinderProvider",
+    "com.xxxx.seconding.virtual.service.WXBinderProvider",
+    "com.xxxx.seconding:UIWrapperProvider",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.PluginManagerProvider",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.TrampolineProvider",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin1.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin2.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin3.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin4.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin5.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin6.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin7.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin8.ContentProviderProxy.P09",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P00",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P01",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P02",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P03",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P04",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P05",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P06",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P07",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P08",
+    "com.xxxx.seconding:com.excelliance.kxqp.platform.proxy.gameplugin9.ContentProviderProxy.P09"
+  ],
+  "gameplugin_namespaces": [
+    "gameplugin",
+    "gameplugin1",
+    "gameplugin2",
+    "gameplugin3",
+    "gameplugin4",
+    "gameplugin5",
+    "gameplugin6",
+    "gameplugin7",
+    "gameplugin8",
+    "gameplugin9"
+  ],
+  "gameplugin_processes": [
+    ":platform.gameplugin.P00",
+    ":platform.gameplugin.P01",
+    ":platform.gameplugin.P02",
+    ":platform.gameplugin.P03",
+    ":platform.gameplugin.P04",
+    ":platform.gameplugin.P05",
+    ":platform.gameplugin.P06",
+    ":platform.gameplugin.P07",
+    ":platform.gameplugin.P08",
+    ":platform.gameplugin.P09",
+    ":platform.gameplugin1.P00",
+    ":platform.gameplugin1.P01",
+    ":platform.gameplugin1.P02",
+    ":platform.gameplugin1.P03",
+    ":platform.gameplugin1.P04",
+    ":platform.gameplugin1.P05",
+    ":platform.gameplugin1.P06",
+    ":platform.gameplugin1.P07",
+    ":platform.gameplugin1.P08",
+    ":platform.gameplugin1.P09",
+    ":platform.gameplugin2.P00",
+    ":platform.gameplugin2.P01",
+    ":platform.gameplugin2.P02",
+    ":platform.gameplugin2.P03",
+    ":platform.gameplugin2.P04",
+    ":platform.gameplugin2.P05",
+    ":platform.gameplugin2.P06",
+    ":platform.gameplugin2.P07",
+    ":platform.gameplugin2.P08",
+    ":platform.gameplugin2.P09",
+    ":platform.gameplugin3.P00",
+    ":platform.gameplugin3.P01",
+    ":platform.gameplugin3.P02",
+    ":platform.gameplugin3.P03",
+    ":platform.gameplugin3.P04",
+    ":platform.gameplugin3.P05",
+    ":platform.gameplugin3.P06",
+    ":platform.gameplugin3.P07",
+    ":platform.gameplugin3.P08",
+    ":platform.gameplugin3.P09",
+    ":platform.gameplugin4.P00",
+    ":platform.gameplugin4.P01",
+    ":platform.gameplugin4.P02",
+    ":platform.gameplugin4.P03",
+    ":platform.gameplugin4.P04",
+    ":platform.gameplugin4.P05",
+    ":platform.gameplugin4.P06",
+    ":platform.gameplugin4.P07",
+    ":platform.gameplugin4.P08",
+    ":platform.gameplugin4.P09",
+    ":platform.gameplugin5.P00",
+    ":platform.gameplugin5.P01",
+    ":platform.gameplugin5.P02",
+    ":platform.gameplugin5.P03",
+    ":platform.gameplugin5.P04",
+    ":platform.gameplugin5.P05",
+    ":platform.gameplugin5.P06",
+    ":platform.gameplugin5.P07",
+    ":platform.gameplugin5.P08",
+    ":platform.gameplugin5.P09",
+    ":platform.gameplugin6.P00",
+    ":platform.gameplugin6.P01",
+    ":platform.gameplugin6.P02",
+    ":platform.gameplugin6.P03",
+    ":platform.gameplugin6.P04",
+    ":platform.gameplugin6.P05",
+    ":platform.gameplugin6.P06",
+    ":platform.gameplugin6.P07",
+    ":platform.gameplugin6.P08",
+    ":platform.gameplugin6.P09",
+    ":platform.gameplugin7.P00",
+    ":platform.gameplugin7.P01",
+    ":platform.gameplugin7.P02",
+    ":platform.gameplugin7.P03",
+    ":platform.gameplugin7.P04",
+    ":platform.gameplugin7.P05",
+    ":platform.gameplugin7.P06",
+    ":platform.gameplugin7.P07",
+    ":platform.gameplugin7.P08",
+    ":platform.gameplugin7.P09",
+    ":platform.gameplugin8.P00",
+    ":platform.gameplugin8.P01",
+    ":platform.gameplugin8.P02",
+    ":platform.gameplugin8.P03",
+    ":platform.gameplugin8.P04",
+    ":platform.gameplugin8.P05",
+    ":platform.gameplugin8.P06",
+    ":platform.gameplugin8.P07",
+    ":platform.gameplugin8.P08",
+    ":platform.gameplugin8.P09",
+    ":platform.gameplugin9.P00",
+    ":platform.gameplugin9.P01",
+    ":platform.gameplugin9.P02",
+    ":platform.gameplugin9.P03",
+    ":platform.gameplugin9.P04",
+    ":platform.gameplugin9.P05",
+    ":platform.gameplugin9.P06",
+    ":platform.gameplugin9.P07",
+    ":platform.gameplugin9.P08",
+    ":platform.gameplugin9.P09"
+  ],
+  "components_with_meta_data": [
+    {
+      "type": "provider",
+      "name": "androidx.core.content.FileProvider",
+      "meta_data": [
+        {
+          "name": "android.support.FILE_PROVIDER_PATHS",
+          "resource": "@xml/provider_paths"
+        }
+      ]
+    },
+    {
+      "type": "provider",
+      "name": "com.aim.appupdate.config.AppUpdateFileProvider",
+      "meta_data": [
+        {
+          "name": "android.support.FILE_PROVIDER_PATHS",
+          "resource": "@xml/app_update_file"
+        }
+      ]
+    },
+    {
+      "type": "service",
+      "name": "com.google.firebase.components.ComponentDiscoveryService",
+      "meta_data": [
+        {
+          "name": "com.google.firebase.components:com.google.firebase.functions.FunctionsRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.auth.FirebaseAuthRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.database.DatabaseRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.iid.Registrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        },
+        {
+          "name": "com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar",
+          "value": "com.google.firebase.components.ComponentRegistrar"
+        }
+      ]
+    },
+    {
+      "type": "service",
+      "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+      "meta_data": [
+        {
+          "name": "backend:com.google.android.datatransport.cct.CctBackendFactory",
+          "value": "cct"
+        }
+      ]
+    }
+  ],
+  "application_children_tags": {
+    "receiver": 105,
+    "activity": 328,
+    "service": 115,
+    "provider": 109,
+    "meta-data": 15
+  },
+  "application_meta_data": [
+    {
+      "name": "MUNDO_API_VERSION",
+      "value": "1"
+    },
+    {
+      "name": "permZA",
+      "value": "true"
+    },
+    {
+      "name": "multiFrameworkBundle",
+      "value": "true"
+    },
+    {
+      "name": "UMENG_CHANNEL",
+      "value": "share"
+    },
+    {
+      "name": "mirror.service",
+      "value": "com.phantom.game"
+    },
+    {
+      "name": "mirror.package",
+      "value": "com.tencent.mm"
+    },
+    {
+      "name": "mirror.user",
+      "value": "1"
+    },
+    {
+      "name": "mirror.attribute",
+      "value": "0"
+    },
+    {
+      "name": "mirror.label",
+      "value": "@string/c"
+    },
+    {
+      "name": "mirror.obb",
+      "value": "false"
+    },
+    {
+      "name": "MUNDO_APP_KEY",
+      "value": "MWGQP58CHN22IY2G"
+    },
+    {
+      "name": "MUNDO_API_VERSION",
+      "value": "1"
+    },
+    {
+      "name": "permZA",
+      "value": "true"
+    },
+    {
+      "name": "multiFrameworkBundle",
+      "value": "true"
+    },
+    {
+      "name": "com.google.android.gms.version",
+      "value": "@integer/google_play_services_version"
+    }
+  ],
+  "aapt2_badging_first_line": "package: name='com.xxxx.seconding' versionCode='368' versionName='3.6.8' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'",
+  "sdk_facts_from_aapt2_badging": {
+    "minSdkVersion": "21",
+    "targetSdkVersion": "34"
+  },
+  "note_on_decoded_xml": "apktool decoded AndroidManifest.xml omits uses-sdk/versionCode/versionName attributes; values in this JSON come from aapt2 badging + apktool.yml and REA package evidence"
+}

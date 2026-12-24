@@ -1,0 +1,1830 @@
+file	line	plaintext
+com\aimline\pro\client\core\lI1I1I1.java	47	pkg
+com\aimline\pro\client\core\liI1lll11.java	162	detectProcessType processName:
+com\aimline\pro\client\core\liI1lll11.java	163	 processType:
+com\aimline\pro\client\core\liI1lll11.java	404	L
+com\aimline\pro\client\core\liI1lll11.java	409	forName
+com\aimline\pro\client\core\liI1lll11.java	409	dalvik.system.VMRuntime
+com\aimline\pro\client\core\liI1lll11.java	410	getDeclaredMethod
+com\aimline\pro\client\core\liI1lll11.java	411	setHiddenApiExemptions
+com\aimline\pro\client\core\liI1lll11.java	411	getRuntime
+com\aimline\pro\client\core\liI1lll11.java	411	L
+com\aimline\pro\client\core\liI1lll11.java	443	Initializer = NULL
+com\aimline\pro\client\core\liI1lll11.java	475	Could not install UWB feature proxy
+com\aimline\pro\client\core\liI1lll11.java	482	Failed to install StartServiceCallerStub
+com\aimline\pro\client\core\liI1lll11.java	489	Could not install restrictions proxy
+com\aimline\pro\client\core\liI1lll11.java	496	Google identity not ready; waiting for process notification
+com\aimline\pro\client\core\lIL11iiLIL1.java	39	VirtualProcess
+com\aimline\pro\client\core\lIL11iiLIL1.java	81	waiting for MA
+com\aimline\pro\client\core\lIL11iiLIL1.java	105	MA table unavailable
+com\aimline\pro\client\core\lIL11iiLIL1.java	105	no complete row for this PID
+com\aimline\pro\client\core\lIL11iiLIL1.java	134	could not start lookup worker
+com\aimline\pro\client\core\lIL11iiLIL1.java	148	could not verify the MA identity
+com\aimline\pro\client\core\lIL11iiLIL1.java	192	MA lookup failed
+com\aimline\pro\client\core\lIL11iiLIL1.java	218	MA returned the host identity
+com\aimline\pro\client\core\lIL11iiLIL1.java	225	identity conflict: MA=
+com\aimline\pro\client\core\lIL11iiLIL1.java	225	 Application=
+com\aimline\pro\client\core\lIL11iiLIL1.java	242	pkg
+com\aimline\pro\client\core\lIL11iiLIL1.java	243	process
+com\aimline\pro\client\core\lIL11iiLIL1.java	257	VirtualProcessLookup
+com\aimline\pro\client\core\OOOOOo00.java	12	.virtual.service.MainBinderProvider
+com\aimline\pro\client\core\OOOOOo00.java	21	.virtual.service.WXBinderProvider
+com\aimline\pro\client\core\OOOOOo00.java	25	.virtual.service.BinderProvider
+com\aimline\pro\client\core\mc\ilI1I.java	83	installTime
+com\aimline\pro\client\core\mc\ilI1I.java	84	firstInstallTime
+com\aimline\pro\client\core\mc\ilI1I.java	92	Reusing current SDK version: %s, timestamp: %d
+com\aimline\pro\client\core\mc\ilI1I.java	108	First time install SDK: %s, install timestamp: %d
+com\aimline\pro\client\core\mc\ilI1I.java	124	SDK version changed detected: %s, old timestamp: %d, new timestamp: %d
+com\aimline\pro\client\core\mc\ilI1I.java	129	.json
+com\aimline\pro\client\core\mc\ilI1I.java	301	rw
+com\aimline\pro\client\core\mc\ilI1I.java	305	MaSDKManager
+com\aimline\pro\client\core\mc\ilI1I.java	306	Failed to create file lock
+com\aimline\pro\client\core\mc\ilI1I.java	319	MaSDKManager
+com\aimline\pro\client\core\mc\ilI1I.java	325	MaSDKManager
+com\aimline\pro\client\core\mc\ilI1I.java	326	MaSDKManager initialized successfully
+com\aimline\pro\client\core\mc\lI1I1I1.java	36	mcore
+com\aimline\pro\client\core\mc\lI1I1I1.java	37	sdk/mcore.jar
+com\aimline\pro\client\core\mc\liIiLIlLil.java	59	classes.dex
+com\aimline\pro\client\core\mc\liIiLIlLil.java	60	[\w%+,./=_-]+
+com\aimline\pro\client\core\mc\liIiLIlLil.java	62	dalvik.system.PathClassLoader
+com\aimline\pro\client\core\mc\liIiLIlLil.java	67	dalvik.system.BaseDexClassLoader
+com\aimline\pro\client\core\mc\liIiLIlLil.java	72	findResources
+com\aimline\pro\client\core\mc\liIiLIlLil.java	79	findResource
+com\aimline\pro\client\core\mc\OOOOOo00.java	42	PMW
+com\core\loadering\guest\GuestManagerActivity.java	135	gm.selection
+com\core\loadering\guest\GuestManagerActivity.java	136	gm.query
+com\core\loadering\guest\II.java	83	zip
+com\core\loadering\guest\II.java	84	zip
+com\core\loadering\guest\II.java	157	c3fff128fe6218537e4f6b1d028996ad8cacb5c7dcbd1bf56e33f25a27926497
+com\core\loadering\guest\II.java	158	AKROOT-GUEST:2:1:
+com\core\loadering\guest\II.java	159	AKRGST03
+com\core\loadering\guest\II.java	160	AKRGEND3
+com\core\loadering\guest\IIiilL1.java	28	files
+com\core\loadering\guest\IIiilL1.java	39	GuestManagerRoot
+com\core\loadering\guest\IIiilL1.java	40	restore file attributes: uid=
+com\core\loadering\guest\IIiilL1.java	41	, gid=
+com\core\loadering\guest\IIiilL1.java	42	, context=
+com\core\loadering\guest\IIiilL1.java	46	Cannot determine normal mapped game file ownership.
+com\core\loadering\guest\ILi111L.java	27	restore.json
+com\core\loadering\guest\IliI.java	23	import.json
+com\core\loadering\guest\IliiIiL1lII1.java	21	Documents/
+com\core\loadering\guest\IliiIiL1lII1.java	21	Contents/Documents/
+com\core\loadering\guest\IliiIiL1lII1.java	21	files/Contents/Documents/
+com\core\loadering\guest\ILiiLIILil.java	39	GuestManagerRoot
+com\core\loadering\guest\ILiiLIILil.java	53	com.miniclip.eightballpool
+com\core\loadering\guest\ILiiLIILil.java	55	Cannot read the 8 Ball Pool version installed in AimKing.
+com\core\loadering\guest\ILiiLIILil.java	57	unfinished restore found on app initialization; checking recovery
+com\core\loadering\guest\ILiiLIILil.java	60	restore recovery requires Guest Manager: 
+com\core\loadering\guest\IliL1.java	48	GuestManager
+com\core\loadering\guest\IliL1.java	72	com.miniclip.eightballpool
+com\core\loadering\guest\IliL1.java	74	Cannot read the 8 Ball Pool version installed in AimKing.
+com\core\loadering\guest\IliL1.java	77	com.miniclip.eightballpool
+com\core\loadering\guest\IliL1.java	87	ok
+com\core\loadering\guest\IliL1.java	87	error
+com\core\loadering\guest\IliL1.java	87	Guest operation failed.
+com\core\loadering\guest\IliL1.java	95	request exception: 
+com\core\loadering\guest\IliL1.java	96	Could not read the local result. Use Refresh to check the backup folder.
+com\core\loadering\guest\IliL1.java	99	local request returned: success=
+com\core\loadering\guest\IliL1.java	101	, elapsedMs=
+com\core\loadering\guest\IliL1.java	103	, error=
+com\core\loadering\guest\ILiLilLi1.java	45	GuestManagerRoot
+com\core\loadering\guest\ILiLilLi1.java	46	com.miniclip.eightballpool
+com\core\loadering\guest\ILiLilLi1.java	47	_akroot/manifest.json
+com\core\loadering\guest\ILiLilLi1.java	48	[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+com\core\loadering\guest\O00.java	77	/
+com\core\loadering\guest\O00.java	83	directory
+com\core\loadering\guest\O00.java	84	path
+com\core\loadering\guest\O00.java	88	selectable
+com\core\loadering\guest\O00.java	89	selected
+com\core\loadering\guest\O00.java	117	selected
+com\core\loadering\guest\O00.java	127	selected
+com\core\loadering\guest\O00.java	157	path
+com\core\loadering\guest\O00.java	164	taskId
+com\engine\e\il1LlLIi.java	98	MOTIONEVENTCONFIG_v1
+com\engine\e\IliiIiL1lII1.java	245	com.miniclip.windowmanager.NativeWindowRenderer$NativeWindowView
+com\engine\e\IliiIiL1lII1.java	251	queueEvent
+com\engine\e\liLIILill.java	48	RealGestureBridge
+com\engine\e\liLIILill.java	49	AP2 REAL Java aim arc failed
+com\engine\e\OoOOoOooo.java	127	AQ schema
+com\engine\e\OoOOoOooo.java	143	CONFIG_REJECTED
+com\engine\e\OoOOoOooo.java	234	NATIVE_TICK_FAILED
+com\engine\e\OoOOoOooo.java	243	NATIVE_TICK_FAILED
+com\google\android\gms\internal\firebase_messaging\zzaf.java	23	Cannot encode a second value in the ValueEncoderContext
+com\google\gson\ilI1I.java	31	IDENTITY
+com\google\gson\ilI1I.java	33	UPPER_CAMEL_CASE
+com\google\gson\ilI1I.java	44	UPPER_CAMEL_CASE_WITH_SPACES
+com\google\gson\ilI1I.java	55	LOWER_CASE_WITH_UNDERSCORES
+com\google\gson\ilI1I.java	62	_
+com\google\gson\ilI1I.java	66	LOWER_CASE_WITH_DASHES
+com\google\gson\ilI1I.java	73	-
+com\google\gson\ilI1I.java	77	LOWER_CASE_WITH_DOTS
+com\google\gson\ilI1I.java	84	.
+com\google\gson\liIiLIlLil.java	19	DefaultDateTypeAdapter
+com\google\gson\liIiLIlLil.java	89	Date type must be one of 
+com\google\gson\liIiLIlLil.java	89	, 
+com\google\gson\liIiLIlLil.java	89	, or 
+com\google\gson\liIiLIlLil.java	89	 but was 
+com\google\gson\liIiLIlLil.java	148	DefaultDateTypeAdapter(
+com\google\gson\liIiLIlLil.java	152	DefaultDateTypeAdapter(
+com\google\gson\lIL11iiLIL1.java	27	Failed parsing JSON source: 
+com\google\gson\lIL11iiLIL1.java	27	 to Json
+com\google\gson\lIL11iiLIL1.java	29	Failed parsing JSON source: 
+com\google\gson\lIL11iiLIL1.java	29	 to Json
+com\google\gson\lIL11iiLIL1.java	42	Did not consume the entire document.
+com\google\gson\LIlilLILiii1.java	23	DEFAULT
+com\google\gson\LIlilLILiii1.java	25	STRING
+com\google\gson\O0000oO.java	66	Failed parsing JSON source to Json
+com\google\gson\O0000oO.java	68	Failed parsing JSON source to Json
+com\google\gson\OoO.java	22	Not a JSON Object: 
+com\google\gson\OoO.java	45	Not a JSON Primitive: 
+com\google\gson\OoO.java	57	Not a JSON Null: 
+com\google\gson\OoO.java	80	Not a JSON Array: 
+com\google\gson\OOOOOo00.java	110	)]}'\n
+com\google\gson\OOOOOo00.java	375	 is not a valid double value as per JSON specification. To override this behavior, use GsonBuilder.serializeSpecialFloatingPointValues() method.
+com\google\gson\OOOOOo00.java	392	JSON document was not fully consumed.
+com\google\gson\OOOOOo00.java	419	AssertionError (GSON 2.8.7): 
+com\google\gson\OOOOOo00.java	503	GSON (2.8.7) cannot handle 
+com\google\gson\OOOOOo00.java	582	GSON cannot serialize 
+com\google\gson\OOOOOo00.java	624	AssertionError (GSON 2.8.7): 
+com\google\gson\OOOOOo00.java	682	AssertionError (GSON 2.8.7): 
+com\google\gson\OOOOOo00.java	707	{serializeNulls:
+com\google\gson\OOOOOo00.java	707	,factories:
+com\google\gson\OOOOOo00.java	707	,instanceCreators:
+com\google\gson\OOOOOo00.java	707	}
+com\google\gson\internal\i1LI1LI.java	274	=
+com\google\gson\internal\i1LI1LI.java	463	 is not Comparable
+com\google\gson\internal\i1LI1LI.java	516	key == null
+com\google\gson\internal\II.java	230	=
+com\google\gson\internal\II.java	674	 is not Comparable
+com\google\gson\internal\II.java	731	key == null
+com\google\gson\internal\IIi1i.java	86	Failed to invoke 
+com\google\gson\internal\IIi1i.java	86	 with no args
+com\google\gson\internal\IIi1i.java	88	Failed to invoke 
+com\google\gson\internal\IIi1i.java	88	 with no args
+com\google\gson\internal\IIi1i.java	158	Invalid EnumSet type: 
+com\google\gson\internal\IIi1i.java	164	Invalid EnumSet type: 
+com\google\gson\internal\IIi1i.java	223	Unable to invoke no-args constructor for 
+com\google\gson\internal\IIi1i.java	223	. Registering an InstanceCreator with Gson for this type may fix this problem.
+com\google\gson\internal\lI1I1I1.java	69	? super 
+com\google\gson\internal\lI1I1I1.java	72	?
+com\google\gson\internal\lI1I1I1.java	74	? extends 
+com\google\gson\internal\lI1I1I1.java	138	<
+com\google\gson\internal\lI1I1I1.java	141	, 
+com\google\gson\internal\lI1I1I1.java	144	>
+com\google\gson\internal\lI1I1I1.java	171	[]
+com\google\gson\internal\lI1I1I1.java	344	Expected a Class, ParameterizedType, or GenericArrayType, but <
+com\google\gson\internal\lI1I1I1.java	344	> is of type 
+com\google\gson\internal\lI1I1I1.java	344	null
+com\google\gson\internal\liI1lll11.java	7	2.8.7
+com\google\gson\internal\OoO.java	11	h:mm:ss a z
+com\google\gson\internal\OoO.java	14	h:mm:ss a
+com\google\gson\internal\OoO.java	17	h:mm a
+com\google\gson\internal\OoO.java	19	Unknown DateFormat style: 
+com\google\gson\internal\OoO.java	28	EEEE, MMMM d, yyyy
+com\google\gson\internal\OoO.java	31	MMMM d, yyyy
+com\google\gson\internal\OoO.java	34	MMM d, yyyy
+com\google\gson\internal\OoO.java	37	M/d/yy
+com\google\gson\internal\OoO.java	39	Unknown DateFormat style: 
+com\google\gson\internal\OoO.java	48	EEEE, MMMM d, y
+com\google\gson\internal\OoO.java	51	MMMM d, y
+com\google\gson\internal\OoO.java	54	MMM d, y
+com\google\gson\internal\OoO.java	57	M/d/yy
+com\google\gson\internal\OoO.java	59	Unknown DateFormat style: 
+com\google\gson\internal\OOO00oo00oO.java	35	Cannot allocate 
+com\google\gson\internal\OOO00oo00oO.java	83	sun.misc.Unsafe
+com\google\gson\internal\OOO00oo00oO.java	84	theUnsafe
+com\google\gson\internal\OOO00oo00oO.java	86	allocateInstance
+com\google\gson\internal\OOO00oo00oO.java	88	newInstance
+com\google\gson\internal\OOO00oo00oO.java	96	getConstructorId
+com\google\gson\internal\OOO00oo00oO.java	99	newInstance
+com\google\gson\internal\OOO00oo00oO.java	108	Interface can't be instantiated! Interface name: 
+com\google\gson\internal\OOO00oo00oO.java	111	Abstract class can't be instantiated! Class name: 
+com\google\gson\internal\OOOOOo00.java	18	[._]
+com\google\gson\internal\OOOOOo00.java	58	java.version
+com\google\gson\internal\bind\i1LI1LI.java	19	MMM d, yyyy
+com\google\gson\internal\bind\II.java	238	 declares multiple JSON fields named 
+com\google\gson\internal\bind\ilI1I.java	38	Invalid attempt to bind an instance of 
+com\google\gson\internal\bind\ilI1I.java	38	 as a @JsonAdapter for 
+com\google\gson\internal\bind\ilI1I.java	38	. @JsonAdapter value must be a TypeAdapter, TypeAdapterFactory, JsonSerializer or JsonDeserializer.
+com\google\gson\internal\bind\ILiLilLi1.java	203	null
+com\google\gson\internal\bind\ILiLilLi1.java	324	Factory[type=
+com\google\gson\internal\bind\ILiLilLi1.java	324	+
+com\google\gson\internal\bind\ILiLilLi1.java	324	,adapter=
+com\google\gson\internal\bind\ILiLilLi1.java	324	]
+com\google\gson\internal\bind\ILiLilLi1.java	350	Factory[type=
+com\google\gson\internal\bind\ILiLilLi1.java	350	,adapter=
+com\google\gson\internal\bind\ILiLilLi1.java	350	]
+com\google\gson\internal\bind\ILiLilLi1.java	368	null
+com\google\gson\internal\bind\ILiLilLi1.java	612	Couldn't write 
+com\google\gson\internal\bind\ILiLilLi1.java	680	Expecting character, got: 
+com\google\gson\internal\bind\ILiLilLi1.java	865	Invalid bitset value type: 
+com\google\gson\internal\bind\ILiLilLi1.java	873	Error: Expecting: bitset number value (1, 0), Found: 
+com\google\gson\internal\bind\ILiLilLi1.java	912	_
+com\google\gson\internal\bind\ILiLilLi1.java	957	Attempted to deserialize a java.lang.Class. Forgot to register a type adapter?
+com\google\gson\internal\bind\ILiLilLi1.java	963	Attempted to serialize java.lang.Class: 
+com\google\gson\internal\bind\ILiLilLi1.java	963	. Forgot to register a type adapter?
+com\google\gson\internal\bind\ILiLilLi1.java	1042	Expecting number, got: 
+com\google\gson\internal\bind\ILiLilLi1.java	1064	null
+com\google\gson\internal\bind\ILiLilLi1.java	1143	Expected a 
+com\google\gson\internal\bind\ILiLilLi1.java	1143	 but was 
+com\google\gson\internal\bind\ILiLilLi1.java	1162	Factory[typeHierarchy=
+com\google\gson\internal\bind\ILiLilLi1.java	1162	,adapter=
+com\google\gson\internal\bind\ILiLilLi1.java	1162	]
+com\google\gson\internal\bind\ILiLilLi1.java	1193	Factory[type=
+com\google\gson\internal\bind\ILiLilLi1.java	1193	+
+com\google\gson\internal\bind\ILiLilLi1.java	1193	,adapter=
+com\google\gson\internal\bind\ILiLilLi1.java	1193	]
+com\google\gson\internal\bind\ILiLilLi1.java	1222	year
+com\google\gson\internal\bind\ILiLilLi1.java	1225	month
+com\google\gson\internal\bind\ILiLilLi1.java	1228	dayOfMonth
+com\google\gson\internal\bind\ILiLilLi1.java	1231	hourOfDay
+com\google\gson\internal\bind\ILiLilLi1.java	1234	minute
+com\google\gson\internal\bind\ILiLilLi1.java	1237	second
+com\google\gson\internal\bind\l1iIi1L1.java	20	hh:mm:ss a
+com\google\gson\internal\bind\liI1lll11.java	58	 at path 
+com\google\gson\internal\bind\liI1lll11.java	69	Expected 
+com\google\gson\internal\bind\liI1lll11.java	69	 but was 
+com\google\gson\internal\bind\liI1lll11.java	120	Expected 
+com\google\gson\internal\bind\liI1lll11.java	120	 but was 
+com\google\gson\internal\bind\liI1lll11.java	138	Expected 
+com\google\gson\internal\bind\liI1lll11.java	138	 but was 
+com\google\gson\internal\bind\liI1lll11.java	142	JSON forbids NaN and infinities: 
+com\google\gson\internal\bind\liI1lll11.java	195	JsonReader is closed
+com\google\gson\internal\bind\liI1lll11.java	265	Expected 
+com\google\gson\internal\bind\liI1lll11.java	265	 but was 
+com\google\gson\internal\bind\liI1lll11.java	285	null
+com\google\gson\internal\bind\liI1lll11.java	290	null
+com\google\gson\internal\bind\liI1lll11.java	306	Expected 
+com\google\gson\internal\bind\liI1lll11.java	306	 but was 
+com\google\gson\internal\bind\OOOOOo00.java	26	closed
+com\google\gson\internal\bind\OOOOOo00.java	81	name == null
+com\google\gson\internal\bind\OOOOOo00.java	114	JSON forbids NaN and infinities: 
+com\google\gson\internal\bind\OOOOOo00.java	127	JSON forbids NaN and infinities: 
+com\google\gson\internal\bind\OOOOOo00.java	147	Incomplete document
+com\google\gson\internal\bind\OOOOOo00.java	193	Expected one JSON element but was 
+com\google\gson\internal\bind\OOoOOoO.java	42	null
+com\google\gson\internal\bind\OOoOOoO.java	123	duplicate key: 
+com\google\gson\internal\bind\OOoOOoO.java	134	duplicate key: 
+com\google\gson\internal\floatwindow\liIiLIlLil.java	27	CFR
+com\google\gson\internal\host\ILiLilLi1.java	115	HostSetDialogFragment
+com\google\gson\internal\host\OOOOOo00.java	17	hHelper
+com\google\gson\internal\reflect\IIi1i.java	24	override
+com\google\gson\internal\reflect\IIi1i.java	32	sun.misc.Unsafe
+com\google\gson\internal\reflect\IIi1i.java	34	theUnsafe
+com\google\gson\internal\reflect\IIi1i.java	50	Gson couldn't modify fields for 
+com\google\gson\internal\reflect\IIi1i.java	50	\nand sun.misc.Unsafe not found.\nEither write a custom type adapter, or make fields accessible, or include sun.misc.Unsafe.
+com\google\gson\internal\reflect\IIi1i.java	57	putBoolean
+com\google\gson\internal\reflect\IIi1i.java	57	objectFieldOffset
+com\google\gson\stream\ilI1I.java	49	\u%04x
+com\google\gson\stream\ilI1I.java	52	"\"""
+com\google\gson\stream\ilI1I.java	53	\\
+com\google\gson\stream\ilI1I.java	54	\t
+com\google\gson\stream\ilI1I.java	55	\b
+com\google\gson\stream\ilI1I.java	56	\n
+com\google\gson\stream\ilI1I.java	57	\r
+com\google\gson\stream\ilI1I.java	58	\f
+com\google\gson\stream\ilI1I.java	61	\u003c
+com\google\gson\stream\ilI1I.java	62	\u003e
+com\google\gson\stream\ilI1I.java	63	\u0026
+com\google\gson\stream\ilI1I.java	64	\u003d
+com\google\gson\stream\ilI1I.java	65	\u0027
+com\google\gson\stream\ilI1I.java	70	:
+com\google\gson\stream\ilI1I.java	73	out == null
+com\google\gson\stream\ilI1I.java	91	Nesting problem.
+com\google\gson\stream\ilI1I.java	94	JSON must have only one top-level value.
+com\google\gson\stream\ilI1I.java	110	JsonWriter is closed.
+com\google\gson\stream\ilI1I.java	134	Nesting problem.
+com\google\gson\stream\ilI1I.java	137	Dangling name: 
+com\google\gson\stream\ilI1I.java	167	\u2028
+com\google\gson\stream\ilI1I.java	169	\u2029
+com\google\gson\stream\ilI1I.java	197	Nesting problem.
+com\google\gson\stream\ilI1I.java	221	name == null
+com\google\gson\stream\ilI1I.java	227	JsonWriter is closed.
+com\google\gson\stream\ilI1I.java	243	-Infinity
+com\google\gson\stream\ilI1I.java	243	Infinity
+com\google\gson\stream\ilI1I.java	243	NaN
+com\google\gson\stream\ilI1I.java	248	Numeric values must be finite, but was 
+com\google\gson\stream\ilI1I.java	265	:
+com\google\gson\stream\ilI1I.java	268	: 
+com\google\gson\stream\ilI1I.java	280	Numeric values must be finite, but was 
+com\google\gson\stream\ilI1I.java	290	true
+com\google\gson\stream\ilI1I.java	290	false
+com\google\gson\stream\ilI1I.java	312	Incomplete document
+com\google\gson\stream\ilI1I.java	319	JsonWriter is closed.
+com\google\gson\stream\ilI1I.java	333	null
+com\google\gson\stream\ilI1I.java	377	true
+com\google\gson\stream\ilI1I.java	377	false
+com\google\gson\stream\liIiLIlLil.java	164	Expected a name but was 
+com\google\gson\stream\liIiLIlLil.java	183	in == null
+com\google\gson\stream\liIiLIlLil.java	267	Unterminated string
+com\google\gson\stream\liIiLIlLil.java	372	End of input
+com\google\gson\stream\liIiLIlLil.java	414	*/
+com\google\gson\stream\liIiLIlLil.java	415	Unterminated comment
+com\google\gson\stream\liIiLIlLil.java	482	Unterminated string
+com\google\gson\stream\liIiLIlLil.java	509	Use JsonReader.setLenient(true) to accept malformed JSON
+com\google\gson\stream\liIiLIlLil.java	519	true
+com\google\gson\stream\liIiLIlLil.java	520	TRUE
+com\google\gson\stream\liIiLIlLil.java	522	false
+com\google\gson\stream\liIiLIlLil.java	523	FALSE
+com\google\gson\stream\liIiLIlLil.java	529	null
+com\google\gson\stream\liIiLIlLil.java	530	NULL
+com\google\gson\stream\liIiLIlLil.java	576	Unterminated escape sequence
+com\google\gson\stream\liIiLIlLil.java	603	Invalid escape sequence
+com\google\gson\stream\liIiLIlLil.java	606	Unterminated escape sequence
+com\google\gson\stream\liIiLIlLil.java	619	\u
+com\google\gson\stream\liIiLIlLil.java	811	Expected END_ARRAY but was 
+com\google\gson\stream\liIiLIlLil.java	830	Expected BEGIN_OBJECT but was 
+com\google\gson\stream\liIiLIlLil.java	854	Expected an int but was 
+com\google\gson\stream\liIiLIlLil.java	861	Expected an int but was 
+com\google\gson\stream\liIiLIlLil.java	883	Expected an int but was 
+com\google\gson\stream\liIiLIlLil.java	915	Expected a double but was 
+com\google\gson\stream\liIiLIlLil.java	922	JSON forbids NaN and infinities: 
+com\google\gson\stream\liIiLIlLil.java	944	Expected null but was 
+com\google\gson\stream\liIiLIlLil.java	986	 at line 
+com\google\gson\stream\liIiLIlLil.java	986	 column 
+com\google\gson\stream\liIiLIlLil.java	986	 path 
+com\google\gson\stream\liIiLIlLil.java	1008	Unterminated object
+com\google\gson\stream\liIiLIlLil.java	1027	Expected name
+com\google\gson\stream\liIiLIlLil.java	1035	Expected name
+com\google\gson\stream\liIiLIlLil.java	1043	Expected ':'
+com\google\gson\stream\liIiLIlLil.java	1067	JsonReader is closed
+com\google\gson\stream\liIiLIlLil.java	1076	Unterminated array
+com\google\gson\stream\liIiLIlLil.java	1111	Expected value
+com\google\gson\stream\liIiLIlLil.java	1121	Unexpected value
+com\google\gson\stream\liIiLIlLil.java	1160	Expected a boolean but was 
+com\google\gson\stream\liIiLIlLil.java	1181	Expected BEGIN_ARRAY but was 
+com\google\gson\stream\liIiLIlLil.java	1206	Expected a string but was 
+com\google\gson\stream\liIiLIlLil.java	1226	Expected END_OBJECT but was 
+com\google\gson\stream\liIiLIlLil.java	1274	null
+com\google\gson\stream\liIiLIlLil.java	1295	Expected a long but was 
+com\google\gson\stream\liIiLIlLil.java	1317	Expected a long but was 
+com\google\gson\stream\liIiLIlLil.java	1362	Expected a name but was 
+com\hj\assistpro\MainApp.java	64	购买回调：
+com\hj\assistpro\MainApp.java	122	MainApp
+com\hj\assistpro\OoOOoOooo.java	31	AARC
+com\hj\assistpro\OoOOoOooo.java	37	minimum_fetch_interval_in_seconds
+com\hj\assistpro\OoOOoOooo.java	46	B43083CA668A0049DC4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	51	o_3
+com\hj\assistpro\OoOOoOooo.java	57	clz
+com\hj\assistpro\OoOOoOooo.java	58	o_1
+com\hj\assistpro\OoOOoOooo.java	63	B43083CA668A0049DC45FEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	70	B43083CA668A0049DC45FEB9977C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	75	B43083CA668A0048DC4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	82	o_3
+com\hj\assistpro\OoOOoOooo.java	87	B43083CA668A0049DC45FEB9577C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	102	B43083CA6678A0099DC4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	114	clz
+com\hj\assistpro\OoOOoOooo.java	115	o_1
+com\hj\assistpro\OoOOoOooo.java	122	minimum_fetch_interval_in_seconds
+com\hj\assistpro\OoOOoOooo.java	122	minimum_fetch_interval_in_seconds
+com\hj\assistpro\OoOOoOooo.java	237	passpkg_or_list
+com\hj\assistpro\OoOOoOooo.java	239	/
+com\hj\assistpro\OoOOoOooo.java	240	/
+com\hj\assistpro\OoOOoOooo.java	242	passpkg_or_list
+com\hj\assistpro\OoOOoOooo.java	252	B43083CA668A0049DC4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	263	B43083CA6678A0099DC4FFEB9972C14ECB00AD8610BD53405ACD0A1BF9247C93
+com\hj\assistpro\OoOOoOooo.java	284	B43083CA668A0049DC45FEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\OoOOoOooo.java	289	B43083CA668A0048DC4FFEB8972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\activity\APBaseActivity.java	31	android:support:fragments
+com\hj\assistpro\activity\APDeviceActivity.java	142	Invalid FCode
+com\hj\assistpro\activity\APDeviceActivity.java	149	This Device(%s) <font color=#ff0000><b>Already Activated!!</b></font>
+com\hj\assistpro\activity\APDeviceActivity.java	153	Unknow Device
+com\hj\assistpro\activity\APDeviceActivity.java	154	DeviceId:%s
+com\hj\assistpro\activity\APDeviceActivity.java	176	Activate Failed
+com\hj\assistpro\activity\APDeviceActivity.java	178	Activate SuccessFul
+com\hj\assistpro\activity\APDeviceActivity.java	184	clipboard
+com\hj\assistpro\activity\APDeviceActivity.java	198	Exceed Limit
+com\hj\assistpro\activity\APDeviceActivity.java	202	Please input valid Email
+com\hj\assistpro\activity\APDeviceActivity.java	207	Device Name is Empty
+com\hj\assistpro\activity\APDeviceActivity.java	217	Activate...
+com\hj\assistpro\activity\APDeviceActivity.java	230	Activate Device <font color=#ff0000>By FCode (Reseller)</font>
+com\hj\assistpro\activity\APDeviceActivity.java	233	Vip can be activiated on up to <font color=#ff0000>%d</font> device.<font color=#ff0000>%d</font> device activated,<font color=#ff0000>%d</font> devices remaining.
+com\hj\assistpro\activity\APDeviceActivity.java	247	Invalid FCode
+com\hj\assistpro\activity\APDeviceActivity.java	275	dv
+com\hj\assistpro\activity\APDeviceActivity.java	307	Please input valid Email
+com\hj\assistpro\activity\APFaqActivity.java	20	video_gplogin_url
+com\hj\assistpro\activity\APFaqActivity.java	25	video_buyvip_url
+com\hj\assistpro\activity\APFaqActivity.java	35	video_fblogin_url
+com\hj\assistpro\activity\APFaqActivity.java	43	Version: 
+com\hj\assistpro\activity\APFaqActivity.java	69	(
+com\hj\assistpro\activity\APFaqActivity.java	69	)
+com\hj\assistpro\activity\APMainActivity.java	182	facebooklogin_type_v1
+com\hj\assistpro\activity\APMainActivity.java	185	facebooklogin_type_v1
+com\hj\assistpro\activity\APMainActivity.java	189	facebooklogin_type_v1
+com\hj\assistpro\activity\APMainActivity.java	209	clipboard
+com\hj\assistpro\activity\APMainActivity.java	209	my uid
+com\hj\assistpro\activity\APMainActivity.java	210	Device Info(encrypted as FCode)
+com\hj\assistpro\activity\APMainActivity.java	210	Ok
+com\hj\assistpro\activity\APMainActivity.java	210	Copy FCode to your Reseller
+com\hj\assistpro\activity\APMainActivity.java	221	The device info was copied to the clipboard.
+com\hj\assistpro\activity\APMainActivity.java	231	Activate Failed
+com\hj\assistpro\activity\APMainActivity.java	234	Activate SuccessFul
+com\hj\assistpro\activity\APMainActivity.java	243	Please input valid Email
+com\hj\assistpro\activity\APMainActivity.java	247	Activate...
+com\hj\assistpro\activity\APMainActivity.java	264	Activate...
+com\hj\assistpro\activity\APMainActivity.java	277	Activate SuccessFul
+com\hj\assistpro\activity\APMainActivity.java	283	Activate <font color=#ff0000>My Device</font>
+com\hj\assistpro\activity\APMainActivity.java	286	Vip can be activiated on up to <font color=#ff0000>%d</font> device.<font color=#ff0000>%d</font> device activated,<font color=#ff0000>%d</font> devices remaining.
+com\hj\assistpro\activity\APMainActivity.java	311	If you don't know email address, please click below <font color=#0077be>Copy Device Info(FCODE)</font> button,and copy it <font color=#ff0000>send to your Reseller</font>
+com\hj\assistpro\activity\APMainActivity.java	312	DeviceId:%s<br>DeviceName:%s
+com\hj\assistpro\activity\APMainActivity.java	312	Unknow Device
+com\hj\assistpro\activity\APMainActivity.java	341	googlelogin_type_v1
+com\hj\assistpro\activity\APMainActivity.java	367	isallow_autorestart
+com\hj\assistpro\activity\APMainActivity.java	370	Auto Restart is disable.
+com\hj\assistpro\activity\APMainActivity.java	382	Please wait for <b>%d</b> seconds. The game will restart automatically.
+com\hj\assistpro\activity\APMainActivity.java	398	Please allow Appear on Top Permissions to enable Global OverLay Draw
+com\hj\assistpro\activity\APMainActivity.java	421	APMainActivity
+com\hj\assistpro\activity\APMainActivity.java	426	https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.android.vending
+com\hj\assistpro\activity\APMainActivity.java	444	GuestManager
+com\hj\assistpro\activity\APMainActivity.java	445	virtual game install returned: result=
+com\hj\assistpro\activity\APMainActivity.java	446	, installed=
+com\hj\assistpro\activity\APMainActivity.java	453	Cannot add 8 Ball Pool to AimKing. Please try again.
+com\hj\assistpro\activity\APMainActivity.java	468	com.miniclip.eightballpool
+com\hj\assistpro\activity\APMainActivity.java	469	com.miniclip.eightballpool
+com\hj\assistpro\activity\APMainActivity.java	471	GuestManager
+com\hj\assistpro\activity\APMainActivity.java	472	virtual game install failed: type=
+com\hj\assistpro\activity\APMainActivity.java	496	ret
+com\hj\assistpro\activity\APMainActivity.java	497	bad_exit
+com\hj\assistpro\activity\APMainActivity.java	529	Please input valid Email
+com\hj\assistpro\activity\APMainActivity.java	563	com.miniclip.eightballpool
+com\hj\assistpro\activity\APMainActivity.java	577	source
+com\hj\assistpro\activity\APMainActivity.java	577	main_page_launch_game
+com\hj\assistpro\activity\APMainActivity.java	579	launch_continue_dialog_try_premium
+com\hj\assistpro\activity\APReSellActivity.java	75	video_resellvip_url
+com\hj\assistpro\activity\APReSellActivity.java	83	@
+com\hj\assistpro\activity\APReSellActivity.java	84	Please input telegram name
+com\hj\assistpro\activity\APReSellActivity.java	86	GPA.
+com\hj\assistpro\activity\APReSellActivity.java	89	Apply for AimKing official reseller[%s][%s]
+com\hj\assistpro\activity\APReSellActivity.java	90	Country: %s\nTelegram name: %s\nOrder list:\n%s
+com\hj\assistpro\activity\APReSellActivity.java	91	android.intent.action.SEND
+com\hj\assistpro\activity\APReSellActivity.java	92	android.intent.extra.EMAIL
+com\hj\assistpro\activity\APReSellActivity.java	92	contact_email
+com\hj\assistpro\activity\APReSellActivity.java	93	android.intent.extra.SUBJECT
+com\hj\assistpro\activity\APReSellActivity.java	94	android.intent.extra.TEXT
+com\hj\assistpro\activity\APReSellActivity.java	95	text/html
+com\hj\assistpro\activity\APReSellActivity.java	96	com.google.android.gm
+com\hj\assistpro\activity\APReSellActivity.java	98	Send mail
+com\hj\assistpro\activity\APReSellActivity.java	106	Please input order list
+com\hj\assistpro\activity\APReSellActivity.java	140	ARS
+com\hj\assistpro\activity\APSplashActivity.java	50	APSplashActivity
+com\hj\assistpro\activity\APSplashActivity.java	86	Cannot connect to google server, app will automatically exit!!
+com\hj\assistpro\activity\FbLogin2Activity.java	14	com.facebook.CustomTabActivity
+com\hj\assistpro\activity\GoogleSignInActivity.java	82	com.android.vending
+com\hj\assistpro\activity\GoogleSignInActivity.java	94	Clone engine is not ready
+com\hj\assistpro\activity\GoogleSignInActivity.java	99	Clone engine disconnected
+com\hj\assistpro\activity\GoogleSignInActivity.java	106	Could not query clone processes
+com\hj\assistpro\activity\GoogleSignInActivity.java	109	pkg
+com\hj\assistpro\activity\GoogleSignInActivity.java	111	pid
+com\hj\assistpro\activity\GoogleSignInActivity.java	112	pkg
+com\hj\assistpro\activity\GoogleSignInActivity.java	158	google_sign_in_caller
+com\hj\assistpro\activity\GoogleSignInActivity.java	164	GooglePlayReset
+com\hj\assistpro\activity\GoogleSignInActivity.java	202	google_sign_in_caller
+com\hj\assistpro\activity\LoginActivity.java	131	Bind SuccessFul
+com\hj\assistpro\activity\LoginActivity.java	145	Bind Fail,
+com\hj\assistpro\activity\LoginActivity.java	145	 Please try again
+com\hj\assistpro\activity\LoginActivity.java	162	local_flogin
+com\hj\assistpro\activity\LoginActivity.java	166	Login Fail,
+com\hj\assistpro\activity\LoginActivity.java	166	 Please try again
+com\hj\assistpro\activity\LoginActivity.java	196	This monthly vip(<b><font color=#ff0000>%s</b></font>) has been bind with account(<b><font color=#ff0000>%s</b></font>).<br><br>If you want to resell this order to customers,you must login with the account(<b><font color=#ff0000>%s</b></font>) first.<br><br>Then you can activate devices for customers.
+com\hj\assistpro\activity\LoginActivity.java	198	Bind SuccessFul
+com\hj\assistpro\activity\LoginActivity.java	201	I understand
+com\hj\assistpro\activity\LoginActivity.java	217	Bind Fail,
+com\hj\assistpro\activity\LoginActivity.java	217	 Please try again
+com\hj\assistpro\activity\LoginActivity.java	251	Re Bind SuccessFul
+com\hj\assistpro\activity\LoginActivity.java	285	Re Bind SuccessFul
+com\hj\assistpro\activity\LoginActivity.java	311	Reset Finished
+com\hj\assistpro\activity\LoginActivity.java	326	Please input valid Email
+com\hj\assistpro\activity\LoginActivity.java	329	Reset Request...
+com\hj\assistpro\activity\LoginActivity.java	343	Login Fail,
+com\hj\assistpro\activity\LoginActivity.java	343	 Please try again
+com\hj\assistpro\activity\LoginActivity.java	363	Invalid FLogin
+com\hj\assistpro\activity\LoginActivity.java	368	userName:%s<br>deviceId:%s
+com\hj\assistpro\activity\LoginActivity.java	426	Invalid Vip
+com\hj\assistpro\activity\LoginActivity.java	428	Login Out Successful
+com\hj\assistpro\activity\LoginActivity.java	435	LAT
+com\hj\assistpro\activity\LoginActivity.java	436	vip
+com\hj\assistpro\activity\LoginActivity.java	437	oid
+com\hj\assistpro\activity\O0.java	53	To support using a <b>Google Account</b> to log into the game, you must <b>Disable Speed Mode</b>.
+com\hj\assistpro\activity\O0.java	60	<b>Enable Speed Mode</b> will prevent the use of a <b>Google Account</b> to log into the game.<br><br>However, it will make the game <b>run faster</b>, <b>reduce battery consumption</b> and <b>more stable</b>.Are you sure you want to enable it?
+com\hj\assistpro\activity\SignUpActivity.java	136	local_username
+com\hj\assistpro\activity\SignUpActivity.java	137	local_password
+com\hj\assistpro\activity\SignUpActivity.java	152	Error Account Creation failed\nAccount could not be created :
+com\hj\assistpro\activity\SignUpActivity.java	156	local_signupok_lasttime
+com\hj\assistpro\activity\SignUpActivity.java	157	Account Created Successfully!
+com\hj\assistpro\activity\SignUpActivity.java	157	Please remember your email:
+com\hj\assistpro\activity\SignUpActivity.java	157	, it is used to activate or remove device verification
+com\hj\assistpro\activity\SignUpActivity.java	157	Ok
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	114	This subKey is already bound to
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	115	local_signupok_lasttime
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	160	local_username
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	161	local_password
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	169	v0x5z6c7f2j4a8s7d6h3k1m9p0q2r5
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	184	Error Account Creation failed\nAccount could not be created :
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	188	local_signupok_lasttime
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	189	Account For SubKey Created Successfully!
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	189	Please remember your email:
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	189	, it is used to activate or remove device verification
+com\hj\assistpro\activity\SignUpSubKeyActivity.java	189	Ok
+com\hj\assistpro\activity\SpeedModeActivity.java	77	gms_state
+com\hj\assistpro\activity\SpeedModeActivity.java	82	gms_state
+com\hj\assistpro\activity\SpeedModeActivity.java	143	To support using a <b>Google Account</b> to log into the game, you must <b>Disable Speed Mode</b>.<br><br>After successful login, you can <b>enable Speed Mode</b> again.
+com\hj\assistpro\activity\SpeedModeActivity.java	146	SpeedMode(Already Enable)
+com\hj\assistpro\activity\SpeedModeActivity.java	148	<b>Enable Speed Mode</b> will prevent the use of a <b>Google Account</b> to log into the game.<br><br>However, it will make the game <b>run faster</b>, <b>reduce battery consumption</b> and <b>more stable</b>.
+com\hj\assistpro\activity\SpeedModeActivity.java	151	SpeedMode(Already Disable)
+com\hj\assistpro\activity\SpeedModeActivity.java	154	com.google.android.play.games
+com\hj\assistpro\activity\SpeedModeActivity.java	159	<b>Google Play Games</b> is not installed. Click to be redirected to the <b>Google Store</b> for installation.
+com\hj\assistpro\activity\SpeedModeActivity.java	168	video_gplogin_url
+com\hj\assistpro\activity\SpeedModeActivity.java	177	com.google.android.play.games
+com\hj\assistpro\activity\WelcomeActivity.java	28	WelcomeActivity
+com\hj\assistpro\activity\WelcomeActivity.java	78	fetch Cfg Error,will automatically exit
+com\hj\assistpro\activity\WelcomeActivity.java	103	1.Support All Mode Include VENICE
+com\hj\assistpro\activity\WelcomeActivity.java	104	2.Red Circle Marks Goal
+com\hj\assistpro\activity\WelcomeActivity.java	105	3.Goal In One Shot
+com\hj\assistpro\activity\WelcomeActivity.java	106	4.Hide Record(Hide Guideline)
+com\hj\assistpro\activity\WelcomeActivity.java	107	To support Pay Vip,Install Aimgr
+com\hj\assistpro\activity\WelcomeActivity.java	108	Don't run Aimgr
+com\hj\assistpro\activity\WelcomeActivity.java	109	Choose Accept
+com\hj\assistpro\activity\WelcomeActivity.java	110	Check button to Pay Vip
+com\hj\assistpro\activity\WelcomeActivity.java	111	Use gift Code 100% safe
+com\hj\assistpro\activity\WelcomeActivity.java	112	Enjoy it
+com\hj\assistpro\activity\WelcomeActivity.java	135	Wait for Fetch Cfg
+com\hj\assistpro\activity\WelcomeActivity.java	159	eball_nativedata
+com\hj\assistpro\activity\WelcomeActivity.java	166	The device info was copied to the clipboard.
+com\hj\assistpro\activity\WelcomeActivity.java	178	clipboard
+com\hj\assistpro\activity\WelcomeActivity.java	178	my uid
+com\hj\assistpro\activity\WelcomeActivity.java	179	Device Info(encrypted as FCode)
+com\hj\assistpro\activity\WelcomeActivity.java	179	Ok
+com\hj\assistpro\activity\WelcomeActivity.java	179	Copy FCode to your Reseller
+com\hj\assistpro\activity\WelcomeActivity.java	189	com.miniclip.eightballpool
+com\hj\assistpro\activity\WelcomeActivity.java	190	Please install 8 ball pool first.
+com\hj\assistpro\activity\WelcomeActivity.java	193	Test Run
+com\hj\assistpro\activity\WelcomeActivity.java	194	If you are <font color=#ff0000>run 8 ball failed</font><br><br>Try <font color=#ff0000>Choose Another Engine</font>.<br><br>
+com\hj\assistpro\activity\WelcomeActivity.java	195	Run 8 ball
+com\hj\assistpro\activity\WelcomeActivity.java	201	Cancel
+com\hj\assistpro\activity\WelcomeActivity.java	225	action_stop
+com\hj\assistpro\auto\IIi1i.java	27	AMG
+com\hj\assistpro\auto\IIi1i.java	62	isenable_autoplay
+com\hj\assistpro\auto\IIi1i.java	66	Current GameVersion Not Allow AutoPlay
+com\hj\assistpro\auto\IIi1i.java	94	startTimeMillis
+com\hj\assistpro\auto\IIi1i.java	95	unknow time
+com\hj\assistpro\auto\IIi1i.java	102	Auto-Play <font color=#e0e0e0>Not Available</font>
+com\hj\assistpro\auto\IIi1i.java	103	<font color=#edd687><b>Waiting for data</b></font>.If the delay is too long, try force stop and retry, or use a USA VPN.
+com\hj\assistpro\auto\IIi1i.java	104	Auto-Play <font color=#edd687>Already Available</font>
+com\hj\assistpro\auto\IIi1i.java	105	Auto-Play <font color=#edd687>Special Available(%s)</font>
+com\hj\assistpro\auto\IIi1i.java	106	Auto-Play will Available At <font color=#edd687>
+com\hj\assistpro\auto\IIi1i.java	113	isenable_autoplay
+com\hj\assistpro\auto\IIi1i.java	119	</font>
+com\hj\assistpro\auto\IIi1i.java	125	isenable_fastautomode
+com\hj\assistpro\auto\IIi1i.java	126	isenable_autoqueue
+com\hj\assistpro\auto\IIi1i.java	127	isenable_globalmode
+com\hj\assistpro\auto\IIi1i.java	128	isenable_keepline
+com\hj\assistpro\auto\IIi1i.java	129	isenable_firstillegal
+com\hj\assistpro\auto\IIi1i.java	158	king_aq_
+com\hj\assistpro\auto\IIi1i.java	174	Normal
+com\hj\assistpro\auto\IIi1i.java	176	Fast
+com\hj\assistpro\auto\IIi1i.java	179	 AutoQueue
+com\hj\assistpro\auto\IIi1i.java	182	 Global
+com\hj\assistpro\auto\IIi1i.java	185	isenable_fastautomode
+com\hj\assistpro\auto\IIi1i.java	186	isenable_autoqueue
+com\hj\assistpro\auto\IIi1i.java	187	isenable_globalmode
+com\hj\assistpro\auto\IIi1i.java	188	isenable_keepline
+com\hj\assistpro\auto\IIi1i.java	189	isenable_firstillegal
+com\hj\assistpro\auto\IIi1i.java	194	isenable_autoplay
+com\hj\assistpro\auto\IIi1i.java	200	isenable_autoplay
+com\hj\assistpro\auto\IIi1i.java	201	isenable_fastautomode
+com\hj\assistpro\auto\IIi1i.java	202	isenable_autoqueue
+com\hj\assistpro\auto\IIi1i.java	203	isenable_globalmode
+com\hj\assistpro\auto\IIi1i.java	209	isenable_autoplay
+com\hj\assistpro\auto\IIi1i.java	212	isenable_fastautomode
+com\hj\assistpro\auto\IIi1i.java	213	isenable_autoqueue
+com\hj\assistpro\auto\IIi1i.java	214	isenable_globalmode
+com\hj\assistpro\auto\IIi1i.java	228	1_week
+com\hj\assistpro\auto\IIi1i.java	231	1_month
+com\hj\assistpro\auto\IIi1i.java	234	3_month
+com\hj\assistpro\auto\IIi1i.java	242	isenable_autoplay
+com\hj\assistpro\auto\IIi1i.java	243	isenable_autoplay
+com\hj\assistpro\cmd\proxy\II.java	78	super_premium_local_order_data
+com\hj\assistpro\cmd\proxy\II.java	79	super_premium_local_activate
+com\hj\assistpro\cmd\proxy\II.java	194	pinfo
+com\hj\assistpro\cmd\proxy\liIiLIlLil.java	20	com.hj.assistpro.cmd.proxy.IActivityResult
+com\hj\assistpro\cmd\proxy\liIiLIlLil.java	41	com.hj.assistpro.cmd.proxy.IActivityResult
+com\hj\assistpro\cmd\proxy\liIiLIlLil.java	49	com.hj.assistpro.cmd.proxy.IActivityResult
+com\hj\assistpro\cmd\proxy\liIiLIlLil.java	79	com.hj.assistpro.cmd.proxy.IActivityResult
+com\hj\assistpro\cmd\proxy\liIiLIlLil.java	96	setDefaultImpl() called twice
+com\hj\assistpro\cmd\proxy\ProxyActivity.java	67	PayActivity_aim
+com\hj\assistpro\cmd\proxy\ProxyActivity.java	68	tag_isgetall
+com\hj\assistpro\cmd\proxy\ProxyActivity.java	69	isonetime
+com\hj\assistpro\cmd\proxy\ProxyActivity.java	70	isonlycheck
+com\hj\assistpro\cmd\proxy\ProxyActivity.java	71	subname
+com\hj\assistpro\cmd\proxy\ProxyActivity.java	72	callback
+com\hj\assistpro\config\OOO00oo00oO.java	97	B43083CA6678A00102C4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	98	RBP
+com\hj\assistpro\config\OOO00oo00oO.java	99	bean:
+com\hj\assistpro\config\OOO00oo00oO.java	145	fetch Cfg Fail\n
+com\hj\assistpro\config\OOO00oo00oO.java	157	B43083CA668A0049DC45FEB9577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	162	B43083CA6678A0097DC4FFE59972C05ECB00AD6610BD53405ACD0A1BF5267C93
+com\hj\assistpro\config\OOO00oo00oO.java	203	fetch Cfg Error,will automatically exit
+com\hj\assistpro\config\OOO00oo00oO.java	211	RBP
+com\hj\assistpro\config\OOO00oo00oO.java	212	CFG
+com\hj\assistpro\config\OOO00oo00oO.java	229	B43083CA6678A0097DC4FFE59972C05ECB00AD6610BD53405ACD0A1BF5267C93
+com\hj\assistpro\config\OOO00oo00oO.java	241	clz
+com\hj\assistpro\config\OOO00oo00oO.java	242	o_1
+com\hj\assistpro\config\OOO00oo00oO.java	248	BE:B0:7D:30:01:63:BA:F5:E8:24:13:E2:8A:16:3C:4D:AB:F2:DE:A5
+com\hj\assistpro\config\OOO00oo00oO.java	262	B43083CA668A0049DC45FEB9577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	269	B43083CA6678A0097DC4FFE59972C05ECB00AD4610BD53405ACD0A1BF5267C93
+com\hj\assistpro\config\OOO00oo00oO.java	282	B43083CA668A0049DC45FEB9577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	293	B43083CA6678A0097DC4FFE59972C05ECB00AD6610BD53405ACD0A1BF5267C93
+com\hj\assistpro\config\OOO00oo00oO.java	306	B43083CA668A0049DC45FEB8577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	320	B43083CA6678A00102C4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	342	B43083CA668A0049DC45FEB8577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\config\OOO00oo00oO.java	350	clz
+com\hj\assistpro\config\OOO00oo00oO.java	351	o_1
+com\hj\assistpro\data\APMainData.java	14	main
+com\hj\assistpro\data\APRPData.java	15	main
+com\hj\assistpro\data\IlllLLILl.java	113	Connecting to Remote server failed
+com\hj\assistpro\data\IlllLLILl.java	119	ADB
+com\hj\assistpro\data\IlllLLILl.java	120	NRData
+com\hj\assistpro\data\IlllLLILl.java	121	NRData32
+com\hj\assistpro\data\IlllLLILl.java	122	Data_Test
+com\hj\assistpro\data\IlllLLILl.java	122	Data
+com\hj\assistpro\data\IlllLLILl.java	127	Current version not allow fetch data
+com\hj\assistpro\data\IlllLLILl.java	137	B43083CA668A0049DC45FEB8577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\data\IlllLLILl.java	142	4DCE7749963B3DB1C88711B8B4C2E4CA47C5C46B0582BA12C371954811F4822
+com\hj\assistpro\data\IlllLLILl.java	153	B43083CA668A0049DC45FEB8577C05ECB00AD8610B553405ACD0A1BF9267C93
+com\hj\assistpro\data\IlllLLILl.java	158	setMainData success
+com\hj\assistpro\data\IlllLLILl.java	167	mLastDelTime
+com\hj\assistpro\data\IlllLLILl.java	171	mMMap
+com\hj\assistpro\data\IlllLLILl.java	172	mLoopCurDel
+com\hj\assistpro\data\IlllLLILl.java	197	signInAnonymously:failure
+com\hj\assistpro\data\IlllLLILl.java	201	signInAnonymously:success
+com\hj\assistpro\data\IlllLLILl.java	202	B43083CA6678A00102C4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\data\IlllLLILl.java	202	B43083CA6678A00102C4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9267C93
+com\hj\assistpro\data\IlllLLILl.java	203	eball_data_fb_link
+com\hj\assistpro\data\lIL11iiLIL1.java	8	Unknown
+com\hj\assistpro\data\OOOOOo00.java	26	APC
+com\hj\assistpro\data\OOOOOo00.java	41	""""""
+com\hj\assistpro\data\OOOOOo00.java	44	call initDataOnce ok
+com\hj\assistpro\data\OOOOOo00.java	63	mMMap
+com\hj\assistpro\data\OOOOOo00.java	64	mMMap
+com\hj\assistpro\data\OoOOoOooo.java	26	Unknown
+com\hj\assistpro\data\OoOOoOooo.java	33	Unknown
+com\hj\assistpro\download\liIiLIlLil.java	32	base_link
+com\hj\assistpro\myads\ilI1I.java	39	MyAdsManager
+com\hj\assistpro\myads\ilI1I.java	42	ADS
+com\hj\assistpro\myads\ilI1I.java	85	rads_local_json_savetime
+com\hj\assistpro\myads\ilI1I.java	87	rads_local_map_json
+com\hj\assistpro\myads\ilI1I.java	117	error
+com\hj\assistpro\myads\ilI1I.java	119	git_fetchmyads_error
+com\hj\assistpro\myads\ilI1I.java	132	git_fetchmyads_parseerror
+com\hj\assistpro\myads\ilI1I.java	136	rads_local_json_savetime
+com\hj\assistpro\myads\ilI1I.java	138	rads_local_map_json
+com\hj\assistpro\myads\ilI1I.java	143	git_fetchmyads_success
+com\hj\assistpro\myads\ilI1I.java	147	git_fetchmyads_parseerror
+com\hj\assistpro\myads\ilI1I.java	161	error
+com\hj\assistpro\myads\ilI1I.java	163	drop_fetchmyads_error
+com\hj\assistpro\myads\ilI1I.java	177	drop_fetchmyads_parseerror
+com\hj\assistpro\myads\ilI1I.java	182	rads_local_json_savetime
+com\hj\assistpro\myads\ilI1I.java	184	rads_local_map_json
+com\hj\assistpro\myads\ilI1I.java	189	drop_fetchmyads_success
+com\hj\assistpro\myads\ilI1I.java	194	drop_fetchmyads_parseerror
+com\hj\assistpro\myads\ilI1I.java	203	git_fetchmyads_start
+com\hj\assistpro\myads\ilI1I.java	204	myads_git_link
+com\hj\assistpro\myads\ilI1I.java	209	drop_fetchmyads_start
+com\hj\assistpro\myads\ilI1I.java	210	myads_dropbox_link
+com\hj\assistpro\myads\ilI1I.java	217	/
+com\hj\assistpro\myads\ilI1I.java	241	rads_local_json_savetime
+com\hj\assistpro\myads\ilI1I.java	241	rads_fetch_timedelta
+com\hj\assistpro\myads\ilI1I.java	248	http
+com\hj\assistpro\myads\ilI1I.java	279	redirect_url
+com\hj\assistpro\myads\ilI1I.java	280	myads_click
+com\hj\assistpro\myads\ilI1I.java	281	http
+com\hj\assistpro\myads\ilI1I.java	288	android.intent.action.VIEW
+com\hj\assistpro\myads\ilI1I.java	298	rads_local_map_json
+com\hj\assistpro\myads\ilI1I.java	305	rads_local_map_json
+com\hj\assistpro\myads\ilI1I.java	313	myads_fb_link
+com\hj\assistpro\myads\ilI1I.java	314	db_myads_longconnect_isenable
+com\hj\assistpro\norecord\i1LI1LI.java	77	LineFragment
+com\hj\assistpro\norecord\i1LI1LI.java	422	Hide Record Not Support Android6
+com\hj\assistpro\norecord\IIi1i.java	132	Bean{x1=
+com\hj\assistpro\norecord\IIi1i.java	132	, y1=
+com\hj\assistpro\norecord\IIi1i.java	132	, x2=
+com\hj\assistpro\norecord\IIi1i.java	132	, y2=
+com\hj\assistpro\norecord\il1LlLIi.java	36	calcLineData{mPoint=
+com\hj\assistpro\norecord\il1LlLIi.java	36	, mType=
+com\hj\assistpro\norecord\lI1I1I1.java	96	LineBean{x1=
+com\hj\assistpro\norecord\lI1I1I1.java	96	, y1=
+com\hj\assistpro\norecord\lI1I1I1.java	96	, x2=
+com\hj\assistpro\norecord\lI1I1I1.java	96	, y2=
+com\hj\assistpro\norecord\liI1lll11.java	54	First login to facebook\nPlease Close and Reopen AimKing!!
+com\hj\assistpro\norecord\liI1lll11.java	74	#ccff0000
+com\hj\assistpro\norecord\liIiLIlLil.java	93	Bean{x1=
+com\hj\assistpro\norecord\liIiLIlLil.java	93	, y1=
+com\hj\assistpro\norecord\liIiLIlLil.java	93	, x2=
+com\hj\assistpro\norecord\liIiLIlLil.java	93	, y2=
+com\hj\assistpro\norecord\lIL11iiLIL1.java	26	RCHelper
+com\hj\assistpro\norecord\lIL11iiLIL1.java	42	com.miniclip.platform.MCViewManager
+com\hj\assistpro\norecord\lIL11iiLIL1.java	42	glView
+com\hj\assistpro\norecord\lIL11iiLIL1.java	65	_display_name
+com\hj\assistpro\norecord\lIL11iiLIL1.java	65	AimKing_
+com\hj\assistpro\norecord\lIL11iiLIL1.java	65	.mp4
+com\hj\assistpro\norecord\lIL11iiLIL1.java	66	mime_type
+com\hj\assistpro\norecord\lIL11iiLIL1.java	66	video/mp4
+com\hj\assistpro\norecord\lIL11iiLIL1.java	67	relative_path
+com\hj\assistpro\norecord\lIL11iiLIL1.java	67	AimKing
+com\hj\assistpro\norecord\lIL11iiLIL1.java	73	Video Save at :
+com\hj\assistpro\norecord\lIL11iiLIL1.java	76	AimCarromKing
+com\hj\assistpro\norecord\lIL11iiLIL1.java	80	AimKing_
+com\hj\assistpro\norecord\lIL11iiLIL1.java	80	.mp4
+com\hj\assistpro\norecord\lIL11iiLIL1.java	83	Video Save at :
+com\hj\assistpro\norecord\lIL11iiLIL1.java	95	AimKing_
+com\hj\assistpro\norecord\lIL11iiLIL1.java	95	.mp4
+com\hj\assistpro\norecord\lIL11iiLIL1.java	98	Video Save at :
+com\hj\assistpro\norecord\lIL11iiLIL1.java	142	/AimKing_
+com\hj\assistpro\norecord\lIL11iiLIL1.java	142	.mp4
+com\hj\assistpro\norecord\lIL11iiLIL1.java	145	android.permission.RECORD_AUDIO
+com\hj\assistpro\norecord\lIL11iiLIL1.java	166	start Hide Record With Audio
+com\hj\assistpro\norecord\lIL11iiLIL1.java	166	start Hide Record
+com\hj\assistpro\norecord\lIL11iiLIL1.java	181	AimKing
+com\hj\assistpro\norecord\ooo0oOoo0OO.java	23	allHelper
+com\hj\assistpro\norecord\OOOOOo00.java	36	calcLineData{mPoint=
+com\hj\assistpro\norecord\OOOOOo00.java	36	, mType=
+com\hj\assistpro\norecord\OoOOoOooo.java	14	StrikerCollision
+com\hj\assistpro\record\media\IIi1i.java	91	TextureRender
+com\hj\assistpro\record\media\IIi1i.java	94	uniform mat4 uMVPMatrix;\nuniform mat4 uSTMatrix;\nattribute vec4 aPosition;\nattribute vec4 aTextureCoord;\nvarying vec2 vTextureCoord;\nvoid main() {\n  gl_Position = uMVPMatrix * aPosition;\n  vTextureCoord = (uSTMatrix * aTextureCoord).xy;\n}\n
+com\hj\assistpro\record\media\IIi1i.java	97	#extension GL_OES_EGL_image_external : require\nprecision mediump float;\nvarying vec2 vTextureCoord;\nuniform samplerExternalOES sTexture;\nvoid main() {\n  gl_FragColor = texture2D(sTexture, vTextureCoord);\n}\n
+com\hj\assistpro\record\media\IIi1i.java	132	glCreateShader type=
+com\hj\assistpro\record\media\IIi1i.java	151	glCreateProgram
+com\hj\assistpro\record\media\IIi1i.java	153	glAttachShader
+com\hj\assistpro\record\media\IIi1i.java	155	glAttachShader
+com\hj\assistpro\record\media\IIi1i.java	189	failed creating program
+com\hj\assistpro\record\media\IIi1i.java	198	failed creating program
+com\hj\assistpro\record\media\IIi1i.java	200	aPosition
+com\hj\assistpro\record\media\IIi1i.java	201	glGetAttribLocation aPosition
+com\hj\assistpro\record\media\IIi1i.java	203	Could not get attrib location for aPosition
+com\hj\assistpro\record\media\IIi1i.java	205	aTextureCoord
+com\hj\assistpro\record\media\IIi1i.java	206	glGetAttribLocation aTextureCoord
+com\hj\assistpro\record\media\IIi1i.java	208	Could not get attrib location for aTextureCoord
+com\hj\assistpro\record\media\IIi1i.java	210	uMVPMatrix
+com\hj\assistpro\record\media\IIi1i.java	211	glGetUniformLocation uMVPMatrix
+com\hj\assistpro\record\media\IIi1i.java	213	Could not get attrib location for uMVPMatrix
+com\hj\assistpro\record\media\IIi1i.java	215	uSTMatrix
+com\hj\assistpro\record\media\IIi1i.java	216	glGetUniformLocation uSTMatrix
+com\hj\assistpro\record\media\IIi1i.java	218	Could not get attrib location for uSTMatrix
+com\hj\assistpro\record\media\IIi1i.java	225	glBindTexture mTextureID
+com\hj\assistpro\record\media\IIi1i.java	230	glTexParameter
+com\hj\assistpro\record\media\IIi1i.java	307	: glError 
+com\hj\assistpro\record\media\IIi1i.java	311	onDrawFrame start
+com\hj\assistpro\record\media\IIi1i.java	315	glUseProgram
+com\hj\assistpro\record\media\IIi1i.java	320	glVertexAttribPointer maPosition
+com\hj\assistpro\record\media\IIi1i.java	322	glEnableVertexAttribArray maPositionHandle
+com\hj\assistpro\record\media\IIi1i.java	325	glVertexAttribPointer maTextureHandle
+com\hj\assistpro\record\media\IIi1i.java	327	glEnableVertexAttribArray maTextureHandle
+com\hj\assistpro\record\media\IIi1i.java	332	glDrawArrays
+com\hj\assistpro\record\media\ilI1I.java	106	VideoClipper
+com\hj\assistpro\record\media\ilI1I.java	109	video/avc
+com\hj\assistpro\record\media\ilI1I.java	112	audio/mp4a-latm
+com\hj\assistpro\record\media\ilI1I.java	209	inputVideoPath
+com\hj\assistpro\record\media\ilI1I.java	209	.wav
+com\hj\assistpro\record\media\ilI1I.java	229	audio1.wav
+com\hj\assistpro\record\media\ilI1I.java	235	audio2.wav
+com\hj\assistpro\record\media\ilI1I.java	243	out.wav
+com\hj\assistpro\record\media\ilI1I.java	276	out.wav
+com\hj\assistpro\record\media\ilI1I.java	432	assets://
+com\hj\assistpro\record\media\ilI1I.java	433	assets://
+com\hj\assistpro\record\media\ilI1I.java	445	mime
+com\hj\assistpro\record\media\ilI1I.java	445	video/
+com\hj\assistpro\record\media\ilI1I.java	1101	assets://
+com\hj\assistpro\record\media\ilI1I.java	1102	assets://
+com\hj\assistpro\record\media\ilI1I.java	1219	bitrate
+com\hj\assistpro\record\media\ilI1I.java	1220	frame-rate
+com\hj\assistpro\record\media\ilI1I.java	1221	color-format
+com\hj\assistpro\record\media\ilI1I.java	1222	i-frame-interval
+com\hj\assistpro\record\media\ilI1I.java	1245	mime
+com\hj\assistpro\record\media\ilI1I.java	1251	aac-profile
+com\hj\assistpro\record\media\ilI1I.java	1252	channel-mask
+com\hj\assistpro\record\media\ilI1I.java	1253	bitrate
+com\hj\assistpro\record\media\ilI1I.java	1286	assets://
+com\hj\assistpro\record\media\ilI1I.java	1287	assets://
+com\hj\assistpro\record\media\ilI1I.java	1305	out.wav
+com\hj\assistpro\record\media\lI1I1I1.java	21	OutputSurface
+com\hj\assistpro\record\media\lI1I1I1.java	77	EGL error encountered (see log)
+com\hj\assistpro\record\media\lI1I1I1.java	101	unable to initialize EGL10
+com\hj\assistpro\record\media\lI1I1I1.java	105	unable to find RGB888+pbuffer EGL config
+com\hj\assistpro\record\media\lI1I1I1.java	108	eglCreateContext
+com\hj\assistpro\record\media\lI1I1I1.java	110	null context
+com\hj\assistpro\record\media\lI1I1I1.java	113	eglCreatePbufferSurface
+com\hj\assistpro\record\media\lI1I1I1.java	115	surface was null
+com\hj\assistpro\record\media\lI1I1I1.java	143	not configured for makeCurrent
+com\hj\assistpro\record\media\lI1I1I1.java	145	before makeCurrent
+com\hj\assistpro\record\media\lI1I1I1.java	150	eglMakeCurrent failed
+com\hj\assistpro\record\media\lI1I1I1.java	164	Surface frame wait timed out
+com\hj\assistpro\record\media\lI1I1I1.java	191	mFrameAvailable already set, frame could be dropped
+com\hj\assistpro\record\media\liIiLIlLil.java	26	InputSurface
+com\hj\assistpro\record\media\liIiLIlLil.java	50	unable to get EGL14 display
+com\hj\assistpro\record\media\liIiLIlLil.java	55	unable to initialize EGL14
+com\hj\assistpro\record\media\liIiLIlLil.java	59	unable to find RGB888+recordable ES2 EGL config
+com\hj\assistpro\record\media\liIiLIlLil.java	62	eglCreateContext
+com\hj\assistpro\record\media\liIiLIlLil.java	64	null context
+com\hj\assistpro\record\media\liIiLIlLil.java	67	eglCreateWindowSurface
+com\hj\assistpro\record\media\liIiLIlLil.java	69	surface was null
+com\hj\assistpro\record\media\liIiLIlLil.java	79	EGL error encountered (see log)
+com\hj\assistpro\record\media\liIiLIlLil.java	99	eglMakeCurrent failed
+com\hj\assistpro\record\media\filter\ilI1I.java	24	shader/base_vertex.sh
+com\hj\assistpro\record\media\filter\ilI1I.java	24	shader/base_fragment.sh
+com\hj\assistpro\record\media\filter\lI1I1I1.java	59	attribute vec4 position;\nattribute vec4 inputTextureCoordinate;\n \nvarying vec2 textureCoordinate;\n \nvoid main()\n{\n    gl_Position = position;\n    textureCoordinate = inputTextureCoordinate.xy;\n}
+com\hj\assistpro\record\media\filter\lI1I1I1.java	62	varying highp vec2 textureCoordinate;\n \nuniform sampler2D inputImageTexture;\n \nvoid main()\n{\n     gl_FragColor = texture2D(inputImageTexture, textureCoordinate);\n}
+com\hj\assistpro\record\media\filter\lI1I1I1.java	240	attribute vec4 position;\nattribute vec4 inputTextureCoordinate;\n \nvarying vec2 textureCoordinate;\n \nvoid main()\n{\n    gl_Position = position;\n    textureCoordinate = inputTextureCoordinate.xy;\n}
+com\hj\assistpro\record\media\filter\lI1I1I1.java	240	varying highp vec2 textureCoordinate;\n \nuniform sampler2D inputImageTexture;\n \nvoid main()\n{\n     gl_FragColor = texture2D(inputImageTexture, textureCoordinate);\n}
+com\hj\assistpro\record\media\filter\lI1I1I1.java	301	position
+com\hj\assistpro\record\media\filter\lI1I1I1.java	302	inputImageTexture
+com\hj\assistpro\record\media\filter\lI1I1I1.java	303	inputTextureCoordinate
+com\hj\assistpro\record\media\filter\liI1lll11.java	25	shader/oes_base_vertex.sh
+com\hj\assistpro\record\media\filter\liI1lll11.java	25	shader/oes_base_fragment.sh
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	51	Filter
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	94	Could not compile shader:
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	95	GLES20 Error:
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	114	Could not link program:
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	246	vPosition
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	247	vCoord
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	248	vMatrix
+com\hj\assistpro\record\media\filter\liIiLIlLil.java	249	vTexture
+com\hj\assistpro\record\media\utils\ilI1I.java	24	MatrixUtils
+com\hj\assistpro\record\media\utils\lI1I1I1.java	19	EasyGlUtils
+com\hj\assistpro\record\media\utils\liI1lll11.java	99	Error loading texture.
+com\hj\assistpro\record\media\utils\liI1lll11.java	244	\r\n
+com\hj\assistpro\record\media\utils\liI1lll11.java	258	: glError 0x
+com\hj\assistpro\record\media\utils\liIiLIlLil.java	11	yyyy-MM-dd HH:mm:ss
+com\hj\assistpro\record\media\utils\liIiLIlLil.java	27	yyyy-MM-dd HH:mm:ss
+com\hj\assistpro\record\media\utils\liIiLIlLil.java	80	′
+com\hj\assistpro\record\media\utils\liIiLIlLil.java	82	″
+com\hj\assistpro\record\media\utils\OOOOOo00.java	56	 is an unknown rotation. Needs to be either 0, 90, 180 or 270!
+com\hj\assistpro\record\media\utils\OOOOOo00.java	73	Unknown Rotation!
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	22	.tempPcm
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	25	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	27	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	29	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	155	.tempPcm
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	157	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	161	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	221	.tempPcm
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	224	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	226	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	228	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	390	.temp
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	393	rw
+com\hj\assistpro\record\media\utils\audio\lI1I1I1.java	395	rw
+com\hj\assistpro\record\media\utils\audio\liI1lll11.java	22	AudioEdit
+com\hj\assistpro\record\media\utils\audio\liI1lll11.java	28	.wav
+com\hj\assistpro\record\media\utils\audio\liI1lll11.java	31	.pcm
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	48	mime
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	48	audio/
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	61	No audio track found in 
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	66	sample-rate
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	66	sample-rate
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	67	channel-count
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	67	channel-count
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	68	durationUs
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	69	pcm-encoding
+com\hj\assistpro\record\media\utils\audio\liIiLIlLil.java	69	pcm-encoding
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	33	DecodeEngine
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	68	assets://
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	71	assets://
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	80	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	80	audio/
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	94	sample-rate
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	94	sample-rate
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	95	channel-count
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	95	channel-count
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	96	durationUs
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	96	durationUs
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	97	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	97	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	98	audio/
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	101	audio/ffmpeg
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	102	audio/mpeg
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	103	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	116	.
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	116	.pcm
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	180	new
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	216	assets://
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	220	assets://
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	230	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	230	audio/
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	248	sample-rate
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	248	sample-rate
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	249	channel-count
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	249	channel-count
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	250	durationUs
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	250	durationUs
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	251	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	251	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	252	pcm-encoding
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	252	pcm-encoding
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	258	audio/
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	261	audio/ffmpeg
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	262	audio/mpeg
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	263	mime
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	276	.
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	277	.pcm
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	278	.wav
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	303	bit-width
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	303	bit-width
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	399	sample-rate
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	401	sample-rate
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	415	channel-count
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	417	channel-count
+com\hj\assistpro\record\media\utils\audio\OOOOOo00.java	443	bit-width
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	77	1.30
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	155	 %3d%% processed
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	159	, ETA =%4dmsec
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	189	unknown error 
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	196	http://shibatch.sourceforge.net/\n\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	197	usage: ssrc [<options>] <source wav file> <destination wav file>\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	198	options : --rate <sampling rate>     output sample rate\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	199	          --att <attenuation(dB)>    attenuate signal\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	200	          --bits <number of bits>    output quantization bit length\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	201	          --tmpfile <file name>      specify temporal file\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	202	          --twopass                  two pass processing to avoid clipping\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	203	          --normalize                normalize the wave file\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	204	          --quiet                    nothing displayed except error\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	205	          --dither [<type>]          dithering\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	206	                                       0 : no dither\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	207	                                       1 : no noise shaping\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	208	                                       2 : triangular spectral shape\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	209	                                       3 : ATH based noise shaping\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	210	                                       4 : less dither amplitude than type 3\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	211	          --pdf <type> [<amp>]       select p.d.f. of noise\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	212	                                       0 : rectangular\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	213	                                       1 : triangular\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	214	                                       2 : Gaussian\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	215	          --profile <type>           specify profile\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	216	                                       standard : the default quality\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	217	                                       fast     : fast, not so bad quality\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	339	Resampling from %dHz to %dHz is not supported.\n%d/gcd(%d,%d)=%d must be divided by 2 or 3.
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	1329	Resampling from %dHz to %dHz is not supported.\n%d/gcd(%d,%d)=%d must be divided by 2 or 3.\n
+com\hj\assistpro\record\media\utils\audio\ssrc\lI1I1I1.java	1990	Warning: ATH based noise shaping for destination frequency %dHz is not available, using triangular dither\n
+com\hj\assistpro\record\screen\IIi1i.java	29	video/avc
+com\hj\assistpro\record\screen\IIi1i.java	170	bitrate-mode
+com\hj\assistpro\record\screen\IIi1i.java	174	bitrate-mode
+com\hj\assistpro\record\screen\IIi1i.java	224	encoderOutputBuffer was null
+com\hj\assistpro\record\screen\IIi1i.java	341	color-format
+com\hj\assistpro\record\screen\IIi1i.java	342	bitrate
+com\hj\assistpro\record\screen\IIi1i.java	343	frame-rate
+com\hj\assistpro\record\screen\IIi1i.java	344	i-frame-interval
+com\hj\assistpro\record\screen\ilI1I.java	24	ScreenRecordUtil
+com\hj\assistpro\record\screen\ilI1I.java	154	Video encoder already added.
+com\hj\assistpro\record\screen\ilI1I.java	159	Video encoder already added.
+com\hj\assistpro\record\screen\liIiLIlLil.java	22	audio/mp4a-latm
+com\hj\assistpro\record\screen\liIiLIlLil.java	162	encoderOutputBuffer was null
+com\hj\assistpro\record\screen\liIiLIlLil.java	231	aac-profile
+com\hj\assistpro\record\screen\liIiLIlLil.java	232	channel-mask
+com\hj\assistpro\record\screen\liIiLIlLil.java	233	bitrate
+com\hj\assistpro\repack\ilI1I.java	19	RepackManager
+com\hj\assistpro\repack\ilI1I.java	33	unknown failed
+com\hj\assistpro\repack\ilI1I.java	52	aimking-repack
+com\hj\assistpro\repack\ilI1I.java	58	context is null
+com\hj\assistpro\repack\ilI1I.java	60	Random APK uses v2 signature and requires Android 7.0 or above
+com\hj\assistpro\repack\ilI1I.java	63	repack
+com\hj\assistpro\repack\ilI1I.java	67	can not create output dir: 
+com\hj\assistpro\repack\ilI1I.java	69	buildOnly failed
+com\hj\assistpro\repack\ilI1I.java	79	build result is null
+com\hj\assistpro\repack\ILiLilLi1.java	31	ok
+com\hj\assistpro\repack\ILiLilLi1.java	41	native returned empty result
+com\hj\assistpro\repack\ILiLilLi1.java	43	parse native result failed: 
+com\hj\assistpro\repack\ILiLilLi1.java	51	failed
+com\hj\assistpro\repack\liIiII.java	25	<font color='#f8ebb6'><b>AimKing</b></font> will create a <font color='#f8ebb6'><b>Random APK</b></font> for this device.<br><br>This requires connecting to <font color='#f8ebb6'><b>Service</b></font>. The process may take a while. Please keep AimKing open until it finishes.
+com\hj\assistpro\repack\liIiII.java	205	100%
+com\hj\assistpro\repack\liIiII.java	206	Random APK Ready
+com\hj\assistpro\repack\liIiII.java	207	Random APK has been created successfully.
+com\hj\assistpro\repack\liIiII.java	211	Install Failed
+com\hj\assistpro\repack\liIiII.java	211	Create Failed
+com\hj\assistpro\repack\liIiII.java	220	Create Random APK failed. Please try again later.
+com\hj\assistpro\repack\liIiII.java	224	Install failed. Please try again later.
+com\hj\assistpro\repack\liIiII.java	226	Install failed: 
+com\hj\assistpro\repack\liIiII.java	226	RootIoService
+com\hj\assistpro\repack\liIiII.java	226	Service
+com\hj\assistpro\repack\liIiII.java	226	root install
+com\hj\assistpro\repack\liIiII.java	226	install
+com\hj\assistpro\repack\liIiII.java	226	PackageManager can not find installed random package
+com\hj\assistpro\repack\liIiII.java	226	Installed package could not be verified.
+com\hj\assistpro\repack\liIiII.java	248	Random APK is not ready.
+com\hj\assistpro\repack\liIiII.java	290	%
+com\hj\assistpro\repack\OOO00oo00oO.java	27	context is null
+com\hj\assistpro\repack\OOO00oo00oO.java	30	install args are empty
+com\hj\assistpro\repack\OOO00oo00oO.java	34	random APK file not found
+com\hj\assistpro\repack\OOO00oo00oO.java	37	request install permission
+com\hj\assistpro\repack\OOO00oo00oO.java	40	system package installer failed or was canceled
+com\hj\assistpro\repack\OOO00oo00oO.java	48	install success
+com\hj\assistpro\repack\OOO00oo00oO.java	52	PackageManager can not find installed random package
+com\hj\assistpro\resell\i1LI1LI.java	97	RSEM
+com\hj\assistpro\resell\i1LI1LI.java	98	pinfo
+com\hj\assistpro\resell\i1LI1LI.java	99	Data_Test
+com\hj\assistpro\resell\i1LI1LI.java	99	Data
+com\hj\assistpro\resell\i1LI1LI.java	131	signInAnonymously:success
+com\hj\assistpro\resell\i1LI1LI.java	133	eball_data_fb_link
+com\hj\assistpro\resell\i1LI1LI.java	157	status
+com\hj\assistpro\resell\i1LI1LI.java	159	data
+com\hj\assistpro\resell\i1LI1LI.java	162	paymentState
+com\hj\assistpro\resell\i1LI1LI.java	162	paymentState
+com\hj\assistpro\resell\i1LI1LI.java	163	expiryTimeMillis
+com\hj\assistpro\resell\i1LI1LI.java	170	expiryTimeMillis:
+com\hj\assistpro\resell\i1LI1LI.java	172	 currentTimeMillis:
+com\hj\assistpro\resell\i1LI1LI.java	178	purchaseState
+com\hj\assistpro\resell\i1LI1LI.java	179	consumptionState
+com\hj\assistpro\resell\i1LI1LI.java	193	dataMap:
+com\hj\assistpro\resell\i1LI1LI.java	200	status:
+com\hj\assistpro\resell\i1LI1LI.java	211	setReSellData success
+com\hj\assistpro\resell\ilI1I.java	23	RSPC
+com\hj\assistpro\resell\ilI1I.java	52	""""""
+com\hj\assistpro\resell\ilI1I.java	55	call handleDataOnce ok
+com\hj\assistpro\utils\i111ILi1lI.java	14	rewardxx_status
+com\hj\assistpro\utils\i11ILI.java	27	getDeclaredMethod
+com\hj\assistpro\utils\i11ILI.java	29	forName
+com\hj\assistpro\utils\i11ILI.java	30	forName
+com\hj\assistpro\utils\i11ILI.java	30	dalvik.system.VMRuntime
+com\hj\assistpro\utils\i11ILI.java	33	setHiddenApiExemptions
+com\hj\assistpro\utils\i11ILI.java	36	getRuntime
+com\hj\assistpro\utils\i11ILI.java	42	EMUI
+com\hj\assistpro\utils\i11ILI.java	45	ro.build.version.emui
+com\hj\assistpro\utils\i11ILI.java	46	EmotionUI
+com\hj\assistpro\utils\i11ILI.java	68	Landroid/
+com\hj\assistpro\utils\i11ILI.java	68	Lcom/android/
+com\hj\assistpro\utils\i11ILI.java	68	Ljava/lang/
+com\hj\assistpro\utils\i11ILI.java	68	Ldalvik/system/
+com\hj\assistpro\utils\i11ILI.java	68	Llibcore/
+com\hj\assistpro\utils\i11ILI.java	68	Lhuawei/
+com\hj\assistpro\utils\i11ILI.java	68	Lsun/security/
+com\hj\assistpro\utils\i11ILI.java	70	Landroid/
+com\hj\assistpro\utils\i11ILI.java	70	Lcom/android/
+com\hj\assistpro\utils\i11ILI.java	70	Ljava/lang/
+com\hj\assistpro\utils\i11ILI.java	70	Ldalvik/system/
+com\hj\assistpro\utils\i11ILI.java	70	Llibcore/
+com\hj\assistpro\utils\i11ILI.java	70	Lsun/security/
+com\hj\assistpro\utils\IIIi.java	18	TimeUtils
+com\hj\assistpro\utils\IIIi.java	32	TimeUtils
+com\hj\assistpro\utils\IIIi.java	34	updateFireBaseServiceTime:
+com\hj\assistpro\utils\IIIi.java	61	https://www.google.com
+com\hj\assistpro\utils\IIIi.java	74	https://www.bing.com
+com\hj\assistpro\utils\IIIi.java	90	time:
+com\hj\assistpro\utils\IIIi.java	100	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\IIIi.java	112	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\IIIi.java	131	server_time
+com\hj\assistpro\utils\IIIi.java	142	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\IIIi.java	147	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\IIIi.java	148	GMT+8
+com\hj\assistpro\utils\Ili1iIiLIIL.java	19	B43083CA668A0048DC4FFEB9972C05ECB00AD8610BD53405ACD0A1BF9264C93
+com\hj\assistpro\utils\Ili1iIiLIIL.java	47	abcd
+com\hj\assistpro\utils\iLILIII1i.java	15	APMD5Utils
+com\hj\assistpro\utils\iLILIII1i.java	33	MD5
+com\hj\assistpro\utils\iLILIII1i.java	75	0
+com\hj\assistpro\utils\iLILIII1i.java	90	MD5
+com\hj\assistpro\utils\ILiLiLllLLLll.java	76	profile
+com\hj\assistpro\utils\ILiLiLllLLLll.java	76	u
+com\hj\assistpro\utils\ILiLiLllLLLll.java	76	p
+com\hj\assistpro\utils\ILiLiLllLLLll.java	98	local_flogin
+com\hj\assistpro\utils\ILiLiLllLLLll.java	102	FLogin device mismatch
+com\hj\assistpro\utils\ILiLiLllLLLll.java	108	local_username
+com\hj\assistpro\utils\ILiLiLllLLLll.java	109	local_password
+com\hj\assistpro\utils\ILiLiLllLLLll.java	112	u
+com\hj\assistpro\utils\ILiLiLllLLLll.java	112	p
+com\hj\assistpro\utils\ILiLiLllLLLll.java	118	_64bit
+com\hj\assistpro\utils\ILiLiLllLLLll.java	118	_32bit
+com\hj\assistpro\utils\ILiLiLllLLLll.java	134	account
+com\hj\assistpro\utils\ILiLiLllLLLll.java	144	order
+com\hj\assistpro\utils\lii1I11i.java	17	The FLOGIN info was copied to the clipboard.
+com\hj\assistpro\utils\liI1lll11.java	7	com.miniclip.eightballpool
+com\hj\assistpro\utils\liI1lll11.java	10	com.facebook.katana
+com\hj\assistpro\utils\liI1lll11.java	13	video_gplogin_url
+com\hj\assistpro\utils\liI1lll11.java	16	video_fblogin_url
+com\hj\assistpro\utils\liI1lll11.java	19	video_buyvip_url
+com\hj\assistpro\utils\liI1lll11.java	22	video_resellvip_url
+com\hj\assistpro\utils\liI1lll11.java	25	telegram_url
+com\hj\assistpro\utils\liI1lll11.java	28	facebook_url
+com\hj\assistpro\utils\liI1lll11.java	31	splash_officeurl
+com\hj\assistpro\utils\liI1lll11.java	34	action_stop
+com\hj\assistpro\utils\liI1lll11.java	37	eball_curversion
+com\hj\assistpro\utils\liI1lll11.java	40	eball_nativedata
+com\hj\assistpro\utils\liI1lll11.java	43	first_splash
+com\hj\assistpro\utils\liI1lll11.java	46	show_notify_guide
+com\hj\assistpro\utils\liI1lll11.java	49	show_notify_setting
+com\hj\assistpro\utils\liI1lll11.java	52	db_norecode_savetime
+com\hj\assistpro\utils\liI1lll11.java	55	gms_state
+com\hj\assistpro\utils\liI1lll11.java	58	hook_isapp_installed_state
+com\hj\assistpro\utils\liI1lll11.java	61	isenable_keepline
+com\hj\assistpro\utils\liI1lll11.java	64	isenable_autoplay
+com\hj\assistpro\utils\liI1lll11.java	67	isenable_fastautomode
+com\hj\assistpro\utils\liI1lll11.java	70	isenable_autoqueue
+com\hj\assistpro\utils\liI1lll11.java	73	isenable_globalmode
+com\hj\assistpro\utils\liI1lll11.java	76	isenable_firstillegal
+com\hj\assistpro\utils\liI1lll11.java	79	firstillegal_loopmax
+com\hj\assistpro\utils\liI1lll11.java	82	local_username
+com\hj\assistpro\utils\liI1lll11.java	85	local_password
+com\hj\assistpro\utils\liI1lll11.java	88	local_signupok_lasttime
+com\hj\assistpro\utils\liI1lll11.java	91	local_flogin
+com\hj\assistpro\utils\liI1lll11.java	94	facebooklogin_type_v1
+com\hj\assistpro\utils\liI1lll11.java	97	is_receive
+com\hj\assistpro\utils\liI1lll11.java	100	record_enable_audio
+com\hj\assistpro\utils\liI1lll11.java	103	record_enable_acc
+com\hj\assistpro\utils\liI1lll11.java	106	enable_global_overlay_v1
+com\hj\assistpro\utils\liI1lll11.java	109	rads_local_map_json
+com\hj\assistpro\utils\liI1lll11.java	112	rads_local_json_savetime
+com\hj\assistpro\utils\liI1lll11.java	115	o_1
+com\hj\assistpro\utils\liI1lll11.java	118	o_2
+com\hj\assistpro\utils\liI1lll11.java	121	o_3
+com\hj\assistpro\utils\liI1lll11.java	124	main_page_launch_game
+com\hj\assistpro\utils\liI1lll11.java	127	main_page_switch
+com\hj\assistpro\utils\liI1lll11.java	130	main_week_limit_count
+com\hj\assistpro\utils\liI1lll11.java	133	main_month_limit_count
+com\hj\assistpro\utils\liI1lll11.java	136	main_3month_limit_count
+com\hj\assistpro\utils\liI1lll11.java	139	super_premium_main_button_text
+com\hj\assistpro\utils\liI1lll11.java	142	super_premium_3month_button_text
+com\hj\assistpro\utils\liI1lll11.java	145	super_premium_year_button_text
+com\hj\assistpro\utils\liI1lll11.java	148	super_premium_onetime_button_text
+com\hj\assistpro\utils\liI1lll11.java	151	aq_vip_week_button_txt
+com\hj\assistpro\utils\liI1lll11.java	154	aq_vip_month_button_txt
+com\hj\assistpro\utils\liI1lll11.java	157	aq_vip_3month_button_txt
+com\hj\assistpro\utils\liI1lll11.java	160	super_premium_3month_desc_text
+com\hj\assistpro\utils\liI1lll11.java	163	super_premium_year_desc_text
+com\hj\assistpro\utils\liI1lll11.java	166	super_premium_onetime_desc_text
+com\hj\assistpro\utils\liI1lll11.java	169	super_premium_main_id
+com\hj\assistpro\utils\liI1lll11.java	172	super_premium_3month_id
+com\hj\assistpro\utils\liI1lll11.java	175	super_premium_year_id
+com\hj\assistpro\utils\liI1lll11.java	178	super_premium_onetime_id
+com\hj\assistpro\utils\liI1lll11.java	181	super_premium_local_order_data
+com\hj\assistpro\utils\liI1lll11.java	184	super_premium_local_activate
+com\hj\assistpro\utils\liI1lll11.java	187	minimum_fetch_interval_in_seconds
+com\hj\assistpro\utils\liI1lll11.java	190	antiva_ischeck
+com\hj\assistpro\utils\liI1lll11.java	193	antipkg_ischeck
+com\hj\assistpro\utils\liI1lll11.java	196	antipkg_or_list
+com\hj\assistpro\utils\liI1lll11.java	199	passpkg_or_list
+com\hj\assistpro\utils\liI1lll11.java	202	antipkg_tipformat
+com\hj\assistpro\utils\liI1lll11.java	205	anti_order_list
+com\hj\assistpro\utils\liI1lll11.java	208	anti_country_list
+com\hj\assistpro\utils\liI1lll11.java	211	anti_appname_list
+com\hj\assistpro\utils\liI1lll11.java	214	anti_showmsg_list
+com\hj\assistpro\utils\liI1lll11.java	217	hide_tip_title
+com\hj\assistpro\utils\liI1lll11.java	220	hide_tip_content
+com\hj\assistpro\utils\liI1lll11.java	223	hide_tip_btn_text
+com\hj\assistpro\utils\liI1lll11.java	226	hide_tip_url
+com\hj\assistpro\utils\liI1lll11.java	229	hide_tip_iscancel
+com\hj\assistpro\utils\liI1lll11.java	232	hide_tip_min_vcode
+com\hj\assistpro\utils\liI1lll11.java	235	hide_tip_max_vcode
+com\hj\assistpro\utils\liI1lll11.java	238	remote_tips
+com\hj\assistpro\utils\liI1lll11.java	241	gamestart_type
+com\hj\assistpro\utils\liI1lll11.java	244	gamestart_choose_isenable
+com\hj\assistpro\utils\liI1lll11.java	247	gamestart_exit_title
+com\hj\assistpro\utils\liI1lll11.java	250	gamestart_exit_content
+com\hj\assistpro\utils\liI1lll11.java	253	gamestart_exit_btn_text
+com\hj\assistpro\utils\liI1lll11.java	256	gamestart_exit_url
+com\hj\assistpro\utils\liI1lll11.java	259	gamestart_min_vcode
+com\hj\assistpro\utils\liI1lll11.java	262	gamestart_max_vcode
+com\hj\assistpro\utils\liI1lll11.java	265	startchoose_title
+com\hj\assistpro\utils\liI1lll11.java	268	startchoose_content
+com\hj\assistpro\utils\liI1lll11.java	271	startchoose_outbtn
+com\hj\assistpro\utils\liI1lll11.java	274	startchoose_inbtn
+com\hj\assistpro\utils\liI1lll11.java	277	startchoose_cbx
+com\hj\assistpro\utils\liI1lll11.java	280	db_norecode_fetch_timedelta
+com\hj\assistpro\utils\liI1lll11.java	283	db_norecode_fetch_min_vcode
+com\hj\assistpro\utils\liI1lll11.java	286	db_myads_longconnect_isenable
+com\hj\assistpro\utils\liI1lll11.java	289	app_start
+com\hj\assistpro\utils\liI1lll11.java	292	splash_page_show
+com\hj\assistpro\utils\liI1lll11.java	295	launch_continue_dialog_try_premium
+com\hj\assistpro\utils\liI1lll11.java	298	launch_continue_dialog_show
+com\hj\assistpro\utils\liI1lll11.java	301	premium_page_close_button_click
+com\hj\assistpro\utils\liI1lll11.java	304	premium_page_show
+com\hj\assistpro\utils\liI1lll11.java	307	rating_dialog_star_click
+com\hj\assistpro\utils\liI1lll11.java	310	rating_dialog_gp_button_show
+com\hj\assistpro\utils\liI1lll11.java	313	rating_dialog_feedback_button_show
+com\hj\assistpro\utils\liI1lll11.java	316	tip_show
+com\hj\assistpro\utils\liI1lll11.java	319	eball_no_innstall
+com\hj\assistpro\utils\liI1lll11.java	322	permission_float_start
+com\hj\assistpro\utils\liI1lll11.java	325	permission_screen_start
+com\hj\assistpro\utils\liI1lll11.java	328	permission_screen_ok
+com\hj\assistpro\utils\liI1lll11.java	331	eball_running
+com\hj\assistpro\utils\liI1lll11.java	334	myads_click
+com\hj\assistpro\utils\liI1lll11.java	337	gamestart_exit
+com\hj\assistpro\utils\liI1lll11.java	340	bad_exit
+com\hj\assistpro\utils\liI1lll11.java	343	vastart_bad_exit
+com\hj\assistpro\utils\liI1lll11.java	346	splash_nocfg_info
+com\hj\assistpro\utils\liI1lll11.java	349	main_noupdate_info
+com\hj\assistpro\utils\liI1lll11.java	352	gamestart_type1
+com\hj\assistpro\utils\liI1lll11.java	355	gamestart_type2
+com\hj\assistpro\utils\liI1lll11.java	358	showmsg_ret
+com\hj\assistpro\utils\liI1lll11.java	361	showmsg_ret_off
+com\hj\assistpro\utils\liI1lll11.java	364	okupdate_start
+com\hj\assistpro\utils\liI1lll11.java	367	okupdate_done
+com\hj\assistpro\utils\liI1lll11.java	370	okupdate_cancel
+com\hj\assistpro\utils\liI1lll11.java	373	okupdate_error
+com\hj\assistpro\utils\liI1lll11.java	376	drop_fetchcfg_start
+com\hj\assistpro\utils\liI1lll11.java	379	drop_fetchcfg_success
+com\hj\assistpro\utils\liI1lll11.java	382	drop_fetchcfg_parseerror
+com\hj\assistpro\utils\liI1lll11.java	385	drop_fetchcfg_error
+com\hj\assistpro\utils\liI1lll11.java	388	git_fetchcfg_start
+com\hj\assistpro\utils\liI1lll11.java	391	git_fetchcfg_success
+com\hj\assistpro\utils\liI1lll11.java	394	git_fetchcfg_parseerror
+com\hj\assistpro\utils\liI1lll11.java	397	git_fetchcfg_error
+com\hj\assistpro\utils\liI1lll11.java	400	drop_fetchmyads_start
+com\hj\assistpro\utils\liI1lll11.java	403	drop_fetchmyads_success
+com\hj\assistpro\utils\liI1lll11.java	406	drop_fetchmyads_parseerror
+com\hj\assistpro\utils\liI1lll11.java	409	drop_fetchmyads_error
+com\hj\assistpro\utils\liI1lll11.java	412	git_fetchmyads_start
+com\hj\assistpro\utils\liI1lll11.java	415	git_fetchmyads_success
+com\hj\assistpro\utils\liI1lll11.java	418	git_fetchmyads_parseerror
+com\hj\assistpro\utils\liI1lll11.java	421	git_fetchmyads_error
+com\hj\assistpro\utils\liI1lll11.java	424	rads_fetch_timedelta
+com\hj\assistpro\utils\liI1lll11.java	427	check_vip_on_game_restart
+com\hj\assistpro\utils\liI1lll11.java	430	proxy_pkgname
+com\hj\assistpro\utils\liI1lll11.java	433	proxy_clsname
+com\hj\assistpro\utils\liI1lll11.java	436	proxy_install_tips
+com\hj\assistpro\utils\liI1lll11.java	439	proxy_update_tips
+com\hj\assistpro\utils\liI1lll11.java	442	proxy_ischeckupdate
+com\hj\assistpro\utils\liI1lll11.java	445	proxy_lastversion
+com\hj\assistpro\utils\liI1lll11.java	448	proxy_install_local_isenable
+com\hj\assistpro\utils\liI1lll11.java	449	proxy_md5_list
+com\hj\assistpro\utils\liI1lll11.java	450	oldmainpkg_or_list
+com\hj\assistpro\utils\liI1lll11.java	451	facebook_install_tips
+com\hj\assistpro\utils\liI1lll11.java	452	facebook_login_default_type
+com\hj\assistpro\utils\liI1lll11.java	453	googlelogin_type_v1
+com\hj\assistpro\utils\liI1lll11.java	454	google_login_default_type
+com\hj\assistpro\utils\liI1lll11.java	455	gapi_ischeck
+com\hj\assistpro\utils\liI1lll11.java	456	vip_device_desc
+com\hj\assistpro\utils\liI1lll11.java	457	novip_device_desc
+com\hj\assistpro\utils\liI1lll11.java	458	resell_buy_desc
+com\hj\assistpro\utils\liI1lll11.java	459	resell_vip_desc
+com\hj\assistpro\utils\liI1lll11.java	460	resell_novip_desc
+com\hj\assistpro\utils\liI1lll11.java	461	old_tip_title
+com\hj\assistpro\utils\liI1lll11.java	462	old_tip_content
+com\hj\assistpro\utils\liI1lll11.java	463	use_enginetype_v4
+com\hj\assistpro\utils\liI1lll11.java	464	is_test_run
+com\hj\assistpro\utils\liI1lll11.java	465	contact_email
+com\hj\assistpro\utils\liI1lll11.java	466	isallow_autorestart
+com\hj\assistpro\utils\liI1lll11.java	467	integrity_mode
+com\hj\assistpro\utils\liIiLIlLil.java	48	get
+com\hj\assistpro\utils\liIiLIlLil.java	51	is
+com\hj\assistpro\utils\liIiLIlLil.java	54	set
+com\hj\assistpro\utils\liIiLIlLil.java	157	No similar method 
+com\hj\assistpro\utils\liIiLIlLil.java	157	 with params 
+com\hj\assistpro\utils\liIiLIlLil.java	157	 could be found on type 
+com\hj\assistpro\utils\liIiLIlLil.java	157	.
+com\hj\assistpro\utils\liIiLIlLil.java	284	(
+com\hj\assistpro\utils\liIiLIlLil.java	288	, 
+com\hj\assistpro\utils\liIiLIlLil.java	293	)
+com\hj\assistpro\utils\liIiLIlLil.java	394	no method found for 
+com\hj\assistpro\utils\liIiLIlLil.java	394	No best method 
+com\hj\assistpro\utils\liIiLIlLil.java	394	 with params 
+com\hj\assistpro\utils\liIiLIlLil.java	394	 could be found on type 
+com\hj\assistpro\utils\liIiLIlLil.java	394	.
+com\hj\assistpro\utils\lIiLLIIl1.java	88	record_enable_audio
+com\hj\assistpro\utils\lIiLLIIl1.java	101	record_enable_audio
+com\hj\assistpro\utils\lIiLLIIl1.java	104	android.permission.RECORD_AUDIO
+com\hj\assistpro\utils\lIiLLIIl1.java	105	record_enable_audio
+com\hj\assistpro\utils\lIiLLIIl1.java	108	record_enable_audio
+com\hj\assistpro\utils\lIiLLIIl1.java	117	android.permission.RECORD_AUDIO
+com\hj\assistpro\utils\lIiLLIIl1.java	148	com.miniclip.eightballpool
+com\hj\assistpro\utils\lIiLLIIl1.java	183	isenable_autoplay
+com\hj\assistpro\utils\lIiLLIIl1.java	207	android.intent.action.VIEW
+com\hj\assistpro\utils\lIiLLIIl1.java	210	gamestart_exit
+com\hj\assistpro\utils\lIiLLIIl1.java	231	android.intent.action.VIEW
+com\hj\assistpro\utils\lIiLLIIl1.java	231	telegram_url
+com\hj\assistpro\utils\lIiLLIIl1.java	242	Refund
+com\hj\assistpro\utils\lIiLLIIl1.java	243	We do not accept <font color=#ff0000>BRL Currency</font> due to Brazilian policy.<br><br>Please contact us for a refund.<br><br>You can pay in other currencies(such as USD) that are <font color=#ff0000>not BRL</font>
+com\hj\assistpro\utils\lIiLLIIl1.java	245	Copy Order and Contact Us Refund
+com\hj\assistpro\utils\lIiLLIIl1.java	274	<b><font color=#0066cc>Facebook Login Type</font></b><br><br>&#8226; <font color=#ff0000>Facebook Login (Web)</font><br>Video guide: <a href='https://streamable.com/jv7ea6'>https://streamable.com/jv7ea6</a><br><br>&#8226; <font color=#ff0000>Facebook Login (Chrome)</font><br>Video guide: <a href='https://streamable.com/gkkizq'>https://streamable.com/gkkizq</a><br><br>&#8226; <font color=#ff0000>Facebook Login (App)</font><br>Requires the Facebook app to be installed on your device.
+com\hj\assistpro\utils\lIiLLIIl1.java	288	<font color=#ff0000>Replace Order</font>
+com\hj\assistpro\utils\lIiLLIIl1.java	289	Google uses this order to replace the old order (details  at <a href=https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptions>this link</a>). <br>The payment amount for this order is <font color=#ff0000>$0 USD</font>, but it will cause <b>the old order to become invalid</b>. <br><br>To protect the interests of the users of the old order, you need to contact us first.⤵️<br><br><a href=https://t.me/aimkingservice>AimKingService</a>
+com\hj\assistpro\utils\lIiLLIIl1.java	293	Copy My Order
+com\hj\assistpro\utils\lIiLLIIl1.java	303	com.facebook.katana
+com\hj\assistpro\utils\lIiLLIIl1.java	329	<b><font color=#0066cc>Google Login Type</font></b><br><br>&#8226; <font color=#ff0000>Google Login (Play Games)</font><br>Sign in through the full Google framework (GMS + Play Games). This installs the necessary Google services and launches the native Play Games sign-in flow.<br><br>&#8226; <font color=#ff0000>Google Login (Web)</font><br>Sign in via a web-based Credential Manager flow without relying on the Play Games app. <b>Requires Android 14 (API 34) or above.</b><br><br><font color=#999999>If you are unsure, keep the default <b>Play Games</b> option.</font>
+com\hj\assistpro\utils\lIiLLIIl1.java	388	gamestart_exit_title
+com\hj\assistpro\utils\lIiLLIIl1.java	389	gamestart_exit_content
+com\hj\assistpro\utils\lIiLLIIl1.java	390	gamestart_exit_btn_text
+com\hj\assistpro\utils\lIiLLIIl1.java	402	hide_tip_content
+com\hj\assistpro\utils\lIiLLIIl1.java	403	hide_tip_title
+com\hj\assistpro\utils\lIiLLIIl1.java	404	hide_tip_content
+com\hj\assistpro\utils\lIiLLIIl1.java	405	hide_tip_btn_text
+com\hj\assistpro\utils\lIiLLIIl1.java	406	hide_tip_min_vcode
+com\hj\assistpro\utils\lIiLLIIl1.java	407	hide_tip_max_vcode
+com\hj\assistpro\utils\lIiLLIIl1.java	437	proxy_pkgname
+com\hj\assistpro\utils\lIiLLIIl1.java	469	video_buyvip_url
+com\hj\assistpro\utils\lIiLLIIl1.java	480	isenable_autoplay
+com\hj\assistpro\utils\lIiLLIIl1.java	511	android.intent.action.VIEW
+com\hj\assistpro\utils\lIiLLIIl1.java	520	com.facebook.katana
+com\hj\assistpro\utils\lIiLLIIl1.java	529	Exceed Limit
+com\hj\assistpro\utils\lIiLLIIl1.java	530	You have exceeded the limit on the number of phones you are running AssistPro on.\n\nPlease contact us at facebook if you have reset your phone
+com\hj\assistpro\utils\lIiLLIIl1.java	532	Copy Order and Contact Us
+com\hj\assistpro\utils\lIiLLIIl1.java	546	proxy_install_local_isenable
+com\hj\assistpro\utils\lIiLLIIl1.java	549	proxy_pkgname
+com\hj\assistpro\utils\lIiLLIIl1.java	550	.apk
+com\hj\assistpro\utils\lIiLLIIl1.java	552	proxy_pkgname
+com\hj\assistpro\utils\lIiLLIIl1.java	568	proxy_install_tips
+com\hj\assistpro\utils\lIiLLIIl1.java	579	proxy_update_tips
+com\hj\assistpro\utils\lIiLLIIl1.java	599	1.<font color=#ffd700>Auto-Play</font> uses simulated gestures, never destroy the integrity of 8 ball,but it still <font color=#ff0000>may adds risk</font> for your account.<br><br>\n2.<font color=#ffd700>Auto-Play</font> may cause your opponent report to 8 ball through screen record.<br><br>\n3.Accumulate alarge amount of coins in a short period of time may be considered unreasonable,this <font color=#ff0000>may cause your rank and club record reset</font>, but your own coins will not be affected,Please gradually increase your coin acquisition speed.<br><br>\n4.We strongly recommend mainly use <font color=#ffd700>Manual-Play</font>,<font color=#ffd700>Auto-Play</font> only as an auxiliary,you can quickly switch between two modes through \n<img src='2131230807'/>-><img src='2131230808'/>-><img src='2131230807'/>.<br><br>Are you sure to enable Auto-Play?
+com\hj\assistpro\utils\lIiLLIIl1.java	616	you can find it with this guide⤵<br><br>Please take <font color=#ff0000>a screenshot</font> of the order number and send it to us.<br>
+com\hj\assistpro\utils\lIiLLIIl1.java	628	<b><font color=#0066cc>Draw Mode</font></b><br><br>&#8226; <font color=#ff0000>Global Overlay (ON)</font><br>Guidelines are drawn on a separate AimKing overlay window running in an independent process. Requires <b>floating window (overlay) permission</b>.<br><br>&#8226; <font color=#ff0000>InLine (OFF)</font><br>Guidelines are drawn directly inside the game view. No extra permissions needed.
+com\hj\assistpro\utils\lIiLLIIl1.java	660	facebook_install_tips
+com\hj\assistpro\utils\lIiLLIIl1.java	693	hide_tip_content
+com\hj\assistpro\utils\lIiLLIIl1.java	694	tip_show
+com\hj\assistpro\utils\lIiLLIIl1.java	708	1. Special record video can auto <font color=#ff0000>hide AimKing's all info</font>(such as guideline, floatball)<br><br>2. You can use third-party screen recording app <font color=#ff0000>at the same time</font>.<br><br>3. When record finish, it will be saved in your system <font color=#ff0000>Gallery Or photo Album</font>.
+com\hj\assistpro\utils\lIiLLIIl1.java	710	Save Path:<font color=#ff0000>/storage/emulated/0/DCIM/AimKing/</font>
+com\hj\assistpro\utils\lIiLLIIl1.java	712	AimKing
+com\hj\assistpro\utils\lIiLLIIl1.java	713	<br><br>Save2 Path:<font color=#ff0000>
+com\hj\assistpro\utils\lIiLLIIl1.java	713	/</font>
+com\hj\assistpro\utils\lIiLLIIl1.java	717	Note: <font color=#ff0000>Swith left or right</font> to start or stop record
+com\hj\assistpro\utils\lIiLLIIl1.java	719	record_enable_audio
+com\hj\assistpro\utils\lIiLLIIl1.java	732	android.intent.action.PACKAGE_ADDED
+com\hj\assistpro\utils\lIiLLIIl1.java	733	android.intent.action.PACKAGE_REPLACED
+com\hj\assistpro\utils\lIiLLIIl1.java	734	package
+com\hj\assistpro\utils\lIiLLIIl1.java	749	gamestart_exit_url
+com\hj\assistpro\utils\lIiLLIIl1.java	764	hide_tip_iscancel
+com\hj\assistpro\utils\lIiLLIIl1.java	768	hide_tip_url
+com\hj\assistpro\utils\lIiLLIIl1.java	797	proxy_pkgname
+com\hj\assistpro\utils\lIiLLIIl1.java	813	com.facebook.katana
+com\hj\assistpro\utils\lIiLLIIl1.java	832	linkedPurchaseToken
+com\hj\assistpro\utils\lIiLLIIl1.java	836	expiryTimeMillis
+com\hj\assistpro\utils\lIiLLIIl1.java	837	startTimeMillis
+com\hj\assistpro\utils\lIiLLIIl1.java	841	sku_id
+com\hj\assistpro\utils\lIiLLIIl1.java	845	1_week
+com\hj\assistpro\utils\lIiLLIIl1.java	848	1_month
+com\hj\assistpro\utils\lIiLLIIl1.java	850	3_month
+com\hj\assistpro\utils\lIiLLIIl1.java	891	android.settings.APPLICATION_DETAILS_SETTINGS
+com\hj\assistpro\utils\lIiLLIIl1.java	892	package:
+com\hj\assistpro\utils\lIiLLIIl1.java	900	android.intent.action.VIEW
+com\hj\assistpro\utils\lIiLLIIl1.java	900	telegram_url
+com\hj\assistpro\utils\lIiLLIIl1.java	907	<b><font color=#0066cc>Auto Mode</font></b><br><br>&#8226; <font color=#ff0000>AutoQueue (Fully Automatic)</font><br>Automatically selects table, closes ads, and shoots — completely hands-free. You can leave the device unattended.<br><br>&#8226; <font color=#ff0000>AutoPlay (Semi-Automatic)</font><br>Automatically aims and shoots, but you need to manually select the table and handle other interactions.
+com\hj\assistpro\utils\LiLIiLIlI1.java	25	FBUtils
+com\hj\assistpro\utils\LiLIiLIlI1.java	57	onPageFinished
+com\hj\assistpro\utils\LiLIiLIlI1.java	62	onPageStarted
+com\hj\assistpro\utils\LiLIiLIlI1.java	67	onReceivedError
+com\hj\assistpro\utils\LiLIiLIlI1.java	72	onReceivedSslError
+com\hj\assistpro\utils\LiLIiLIlI1.java	78	https://m.facebook.com/oauth/error/?error_code=PLATFORM__LOGIN_DISABLED_FROM_WEBVIEW
+com\hj\assistpro\utils\LiLIiLIlI1.java	83	shouldOverrideUrlLoading
+com\hj\assistpro\utils\LiLIiLIlI1.java	109	method
+com\hj\assistpro\utils\LiLIiLIlI1.java	109	queryFBLoginType
+com\hj\assistpro\utils\LiLIiLIlI1.java	110	facebooklogin_type_v1
+com\hj\assistpro\utils\LiLIiLIlI1.java	119	com.facebook.internal.WebDialog$DialogWebViewClient
+com\hj\assistpro\utils\LiLIiLIlI1.java	121	getSupportFragmentManager
+com\hj\assistpro\utils\LiLIiLIlI1.java	121	findFragmentByTag
+com\hj\assistpro\utils\LiLIiLIlI1.java	121	FacebookDialogFragment
+com\hj\assistpro\utils\LiLIiLIlI1.java	127	mDialog
+com\hj\assistpro\utils\LiLIiLIlI1.java	129	dialog
+com\hj\assistpro\utils\LiLIiLIlI1.java	134	webView
+com\hj\assistpro\utils\LiLIiLIlI1.java	137	loopCheckFaceBookLogin set true
+com\hj\assistpro\utils\LiLIiLIlI1.java	155	com.facebook.katana
+com\hj\assistpro\utils\LiLIiLIlI1.java	156	facebook already installed
+com\hj\assistpro\utils\LiLIiLIlI1.java	159	com.facebook.katana
+com\hj\assistpro\utils\LiLIiLIlI1.java	175	com.facebook.katana
+com\hj\assistpro\utils\LiLIiLIlI1.java	176	com.facebook.katana
+com\hj\assistpro\utils\LiLIiLIlI1.java	177	install 
+com\hj\assistpro\utils\LiLIiLIlI1.java	179	 userId 
+com\hj\assistpro\utils\LiLIiLIlI1.java	180	 success 
+com\hj\assistpro\utils\LiLIiLIlI1.java	183	install 
+com\hj\assistpro\utils\LiLIiLIlI1.java	185	 userId 
+com\hj\assistpro\utils\LiLIiLIlI1.java	186	 fail
+com\hj\assistpro\utils\lIlL.java	23	InstallApkUtils
+com\hj\assistpro\utils\lIlL.java	53	waitForResult end
+com\hj\assistpro\utils\lIlL.java	164	com.android.packageinstaller
+com\hj\assistpro\utils\lIlL.java	215	android.settings.MANAGE_UNKNOWN_APP_SOURCES
+com\hj\assistpro\utils\lIlL.java	215	package:
+com\hj\assistpro\utils\lIlL.java	225	android.settings.SECURITY_SETTINGS
+com\hj\assistpro\utils\lIlL.java	279	install successed
+com\hj\assistpro\utils\lIlL.java	290	try again?
+com\hj\assistpro\utils\lIlL.java	302	Cancel
+com\hj\assistpro\utils\lIlL.java	311	install failed
+com\hj\assistpro\utils\lIlL.java	323	.fileprovider
+com\hj\assistpro\utils\lIlL.java	327	android.intent.action.INSTALL_PACKAGE
+com\hj\assistpro\utils\lIlL.java	328	android.intent.category.DEFAULT
+com\hj\assistpro\utils\lIlL.java	329	application/vnd.android.package-archive
+com\hj\assistpro\utils\lIlL.java	331	android.intent.extra.NOT_UNKNOWN_SOURCE
+com\hj\assistpro\utils\lIlL.java	332	android.intent.extra.RETURN_RESULT
+com\hj\assistpro\utils\lIlL.java	343	install-apk
+com\hj\assistpro\utils\lL1.java	9	android.os.SystemProperties
+com\hj\assistpro\utils\lL1.java	9	getInt
+com\hj\assistpro\utils\lL1.java	21	android.os.SystemProperties
+com\hj\assistpro\utils\lL1.java	21	get
+com\hj\assistpro\utils\lL1.java	29	android.os.SystemProperties
+com\hj\assistpro\utils\lL1.java	29	get
+com\hj\assistpro\utils\O00O0oOOO.java	18	GPUtils
+com\hj\assistpro\utils\O00O0oOOO.java	23	already installed
+com\hj\assistpro\utils\O00O0oOOO.java	44	install 
+com\hj\assistpro\utils\O00O0oOOO.java	46	 userId 
+com\hj\assistpro\utils\O00O0oOOO.java	47	 success 
+com\hj\assistpro\utils\O00O0oOOO.java	49	install 
+com\hj\assistpro\utils\O00O0oOOO.java	51	 userId 
+com\hj\assistpro\utils\O00O0oOOO.java	52	 fail
+com\hj\assistpro\utils\O00O0oOOO.java	65	com.google.android.play.games
+com\hj\assistpro\utils\O00O0oOOO.java	67	com.android.chrome
+com\hj\assistpro\utils\O00O0oOOO.java	68	com.android.chrome
+com\hj\assistpro\utils\O00O0oOOO.java	72	com.android.vending
+com\hj\assistpro\utils\O00O0oOOO.java	73	com.google.android.gms
+com\hj\assistpro\utils\O00O0oOOO.java	74	com.google.android.gsf
+com\hj\assistpro\utils\O00O0oOOO.java	80	method
+com\hj\assistpro\utils\O00O0oOOO.java	80	queryGPLoginType
+com\hj\assistpro\utils\O00O0oOOO.java	81	googlelogin_type_v1
+com\hj\assistpro\utils\o00oOO.java	13	APLooperCrashCatcher
+com\hj\assistpro\utils\o00oOO.java	26	deliver broadcast
+com\hj\assistpro\utils\o00oOO.java	26	java.lang.NullPointerException: Attempt to invoke virtual method 'void android.media.MediaPlayer.start()'
+com\hj\assistpro\utils\o00oOO.java	26	reportSizeConfigurations: ActivityRecord not found for:
+com\hj\assistpro\utils\o00oOO.java	26	IWindowSession.performDeferredDestroy
+com\hj\assistpro\utils\o00oOO.java	26	android.app.RemoteServiceException
+com\hj\assistpro\utils\o00oOO.java	28	com.google.android.gms
+com\hj\assistpro\utils\O0O00.java	43	MPUE
+com\hj\assistpro\utils\O0O00.java	44	vip
+com\hj\assistpro\utils\O0O00.java	45	oid
+com\hj\assistpro\utils\O0O00.java	46	t8v0x5z6c7f2j4a8s7d6h3k1m9p0q2r5
+com\hj\assistpro\utils\O0O00.java	70	ui
+com\hj\assistpro\utils\O0O00.java	71	profile
+com\hj\assistpro\utils\O0O00.java	73	username
+com\hj\assistpro\utils\O0O00.java	73	email
+com\hj\assistpro\utils\O0O00.java	82	Invalid signed profile
+com\hj\assistpro\utils\O0O00.java	85	message
+com\hj\assistpro\utils\O0O00.java	85	Login failed
+com\hj\assistpro\utils\O0oOoO0oOoO.java	10	com.iqoo.secure
+com\hj\assistpro\utils\O0oOoO0oOoO.java	15	com.oppo.safe
+com\hj\assistpro\utils\O0oOoO0oOoO.java	22	android.settings.APP_NOTIFICATION_SETTINGS
+com\hj\assistpro\utils\O0oOoO0oOoO.java	23	android.provider.extra.APP_PACKAGE
+com\hj\assistpro\utils\O0oOoO0oOoO.java	25	android.settings.APP_NOTIFICATION_SETTINGS
+com\hj\assistpro\utils\O0oOoO0oOoO.java	26	app_package
+com\hj\assistpro\utils\O0oOoO0oOoO.java	27	app_uid
+com\hj\assistpro\utils\o0OoOOO0.java	7	AimKing
+com\hj\assistpro\utils\OO00o.java	30	king_
+com\hj\assistpro\utils\OO00o.java	30	king_aq_
+com\hj\assistpro\utils\OO00o.java	41	Continue
+com\hj\assistpro\utils\OO00o.java	42	<b>AutoQueue</b> is the <b><font color=#ff0000>most powerful feature</font></b>, it doesn't require any hook or patch, so it's <b><font color=#ff0000>absolutely safe</font></b>, and it's <b><font color=#0000ff>far more stable</font></b> than any third-party AutoClickers.<br>
+com\hj\assistpro\utils\OO00o.java	76	You can't buy more weekly vip,you can contact developer add more
+com\hj\assistpro\utils\OO00o.java	78	You can't buy more monthly vip,you can contact developer add more
+com\hj\assistpro\utils\OO00o.java	82	You can't buy more 3-monthly vip,you can contact developer add more
+com\hj\assistpro\utils\OO00o.java	89	Continue
+com\hj\assistpro\utils\OO00o.java	90	<b>AutoQueue</b> is the <b><font color=#ff0000>most powerful feature</font></b>, it doesn't require any hook or patch, so it's <b><font color=#ff0000>absolutely safe</font></b>, and it's <b><font color=#0000ff>far more stable</font></b> than any third-party AutoClickers.<br>
+com\hj\assistpro\utils\OO00o.java	115	1_week
+com\hj\assistpro\utils\OO00o.java	116	super_premium_year_button_text
+com\hj\assistpro\utils\OO00o.java	118	1_month
+com\hj\assistpro\utils\OO00o.java	119	super_premium_main_button_text
+com\hj\assistpro\utils\OO00o.java	121	3_month
+com\hj\assistpro\utils\OO00o.java	121	super_premium_3month_button_text
+com\hj\assistpro\utils\OO00o.java	121	Unknow Error
+com\hj\assistpro\utils\OO00o.java	123	Unknow Error
+com\hj\assistpro\utils\OO00o.java	124	1_week
+com\hj\assistpro\utils\OO00o.java	125	aq_vip_week_button_txt
+com\hj\assistpro\utils\OO00o.java	127	1_month
+com\hj\assistpro\utils\OO00o.java	128	aq_vip_month_button_txt
+com\hj\assistpro\utils\OO00o.java	130	3_month
+com\hj\assistpro\utils\OO00o.java	131	aq_vip_3month_button_txt
+com\hj\assistpro\utils\OO00o.java	133	+FastMode
+com\hj\assistpro\utils\oo0oO000Oo.java	23	google_sign_in_caller
+com\hj\assistpro\utils\oo0oO000Oo.java	26	GooglePlayReset
+com\hj\assistpro\utils\oo0oO000Oo.java	29	com.google
+com\hj\assistpro\utils\oo0oO000Oo.java	32	com.google.android.gms
+com\hj\assistpro\utils\oo0oO000Oo.java	35	com.android.vending
+com\hj\assistpro\utils\oo0oO000Oo.java	38	com.google.android.play.games
+com\hj\assistpro\utils\oo0oO000Oo.java	41	com.google.android.gms
+com\hj\assistpro\utils\oo0oO000Oo.java	41	com.google.android.gsf
+com\hj\assistpro\utils\oo0oO000Oo.java	41	com.android.vending
+com\hj\assistpro\utils\oo0oO000Oo.java	41	com.google.android.play.games
+com\hj\assistpro\utils\oo0oO000Oo.java	100	*ALL*
+com\hj\assistpro\utils\oo0oO000Oo.java	177	pkg
+com\hj\assistpro\utils\oo0oO000Oo.java	207	pkg
+com\hj\assistpro\utils\oo0oO000Oo.java	208	pid
+com\hj\assistpro\utils\oo0oO000Oo.java	216	pkg
+com\hj\assistpro\utils\oo0oO000Oo.java	221	pkg
+com\hj\assistpro\utils\oo0oO000Oo.java	249	pid
+com\hj\assistpro\utils\oo0oO000Oo.java	252	pkg
+com\hj\assistpro\utils\oo0oO000Oo.java	253	pkg
+com\hj\assistpro\utils\oo0oO000Oo.java	253	pkg
+com\hj\assistpro\utils\oo0oo0O.java	15	xxx@
+com\hj\assistpro\utils\oOO0ooO0oOo.java	7	base_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	10	eball_native_fb_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	13	eball_patch_fb_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	16	eball_data_fb_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	19	carrom_data_fb_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	22	rbean_dropbox_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	25	rbean_git_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	28	rbean_fb_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	31	myads_dropbox_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	34	myads_git_link
+com\hj\assistpro\utils\oOO0ooO0oOo.java	37	myads_fb_link
+com\hj\assistpro\utils\OOoOOoO.java	21	CLUTS
+com\hj\assistpro\utils\OOoOOoO.java	24	log.txt
+com\hj\assistpro\utils\OOoOOoO.java	27	last_log.txt
+com\hj\assistpro\utils\OOoOOoO.java	30	crash
+com\hj\assistpro\utils\OOoOOoO.java	63	line.separator
+com\hj\assistpro\utils\OOoOOoO.java	80	line.separator
+com\hj\assistpro\utils\OOoOOoO.java	81	Mobile Phone:
+com\hj\assistpro\utils\OOoOOoO.java	84	Phone Model:
+com\hj\assistpro\utils\OOoOOoO.java	87	Android Ver:
+com\hj\assistpro\utils\OOoOOoO.java	90	Android Api:
+com\hj\assistpro\utils\OOoOOoO.java	96	logcat
+com\hj\assistpro\utils\OOoOOoO.java	96	-d
+com\hj\assistpro\utils\OOoOOoO.java	96	*:E
+com\hj\assistpro\utils\OOoOOoO.java	133	#04
+com\hj\assistpro\utils\OOoOOoO.java	133	pc
+com\hj\assistpro\utils\OOoOOoO.java	135	pc
+com\hj\assistpro\utils\OOoOOoO.java	138	64_
+com\hj\assistpro\utils\OOoOOoO.java	140	32_
+com\hj\assistpro\utils\OOoOOoO.java	144	_
+com\hj\assistpro\utils\OOoOOoO.java	175	_
+com\hj\assistpro\utils\OOoOOoO.java	177	getLogCatSinceTime pc failed
+com\hj\assistpro\utils\OOoOOoO.java	190	getlog failed
+com\hj\assistpro\utils\OOoOOoO.java	192	com.xxxx.xxxxxxxxx
+com\hj\assistpro\utils\OOoOOoO.java	207	writeLog:
+com\hj\assistpro\utils\OOoOOoO.java	212	delete old log.txt
+com\hj\assistpro\utils\OOoOOoO.java	243	line.separator
+com\hj\assistpro\utils\OOoOOoO.java	244	Mobile Phone:
+com\hj\assistpro\utils\OOoOOoO.java	247	Phone Model:
+com\hj\assistpro\utils\OOoOOoO.java	250	Android Ver:
+com\hj\assistpro\utils\OOoOOoO.java	253	Android Api:
+com\hj\assistpro\utils\OOoOOoO.java	257	logcat
+com\hj\assistpro\utils\OOoOOoO.java	257	-b
+com\hj\assistpro\utils\OOoOOoO.java	257	-d
+com\hj\assistpro\utils\OOoOOoO.java	264	#00
+com\hj\assistpro\utils\OOoOOoO.java	264	pc
+com\hj\assistpro\utils\OOoOOoO.java	266	pc
+com\hj\assistpro\utils\OOoOOoO.java	269	64_
+com\hj\assistpro\utils\OOoOOoO.java	271	32_
+com\hj\assistpro\utils\OOoOOoO.java	273	_
+com\hj\assistpro\utils\OOoOOoO.java	273	com.miniclip.eightballpool
+com\hj\assistpro\utils\OOoOOoO.java	273	_
+com\hj\assistpro\utils\OOoOOoO.java	275	getLogCatSinceTime pc failed
+com\hj\assistpro\utils\OOoOOoO.java	279	getlog failed
+com\hj\assistpro\utils\OOoOOoO.java	281	libgame-CARROM-GooglePlay-Gold-Release-Module-
+com\hj\assistpro\utils\OOoOOoO.java	282	not find crash log:
+com\hj\assistpro\utils\OOoOOoO.java	286	logcat -c
+com\hj\assistpro\utils\OOoOOoO.java	289	com.xxxx.xxxxxxxxx
+com\hj\assistpro\utils\OOoOOoO.java	293	getlog failed
+com\hj\assistpro\utils\OOoOOoO.java	296	libgame-CARROM-GooglePlay-Gold-Release-Module-
+com\hj\assistpro\utils\OOoOOoO.java	297	not find crash log:
+com\hj\assistpro\utils\OOoOOoO.java	300	logcat -c
+com\hj\assistpro\utils\OOoOOoO.java	301	com.xxxx.xxxxxxxxx
+com\hj\assistpro\utils\OOOoOoo0OOo.java	23	SignCheck
+com\hj\assistpro\utils\OoOOoOooo.java	65	APCustomUtils
+com\hj\assistpro\utils\OoOOoOooo.java	68	log.txt
+com\hj\assistpro\utils\OoOOoOooo.java	71	last_log.txt
+com\hj\assistpro\utils\OoOOoOooo.java	74	crash
+com\hj\assistpro\utils\OoOOoOooo.java	77	com.facebook.katana
+com\hj\assistpro\utils\OoOOoOooo.java	113	android.settings.APPLICATION_DETAILS_SETTINGS
+com\hj\assistpro\utils\OoOOoOooo.java	114	package:
+com\hj\assistpro\utils\OoOOoOooo.java	131	<font color=#ff0000><b>Important!!!</b></font>. <br><br>After change Engine,to ensure the Old Engine completely exits,you must <font color=#ff0000>manually force-stop AimKing</font><br><br>The following is how to <font color=#ff0000>manually force-stop CarromKing</font>:<br><br><b><font color=#0066cc>Engine Change Guide:</font></b><br><a href='https://streamable.com/iyt3b2'>https://streamable.com/iyt3b2</a>
+com\hj\assistpro\utils\OoOOoOooo.java	158	This Option Need ForceStop and Restart AimKing
+com\hj\assistpro\utils\OoOOoOooo.java	195	days
+com\hj\assistpro\utils\OoOOoOooo.java	200	:
+com\hj\assistpro\utils\OoOOoOooo.java	200	:
+com\hj\assistpro\utils\OoOOoOooo.java	207	android.intent.action.MAIN
+com\hj\assistpro\utils\OoOOoOooo.java	208	android.intent.category.LAUNCHER
+com\hj\assistpro\utils\OoOOoOooo.java	226	-
+com\hj\assistpro\utils\OoOOoOooo.java	229	com.miniclip.eightballpool
+com\hj\assistpro\utils\OoOOoOooo.java	242	openApp:
+com\hj\assistpro\utils\OoOOoOooo.java	245	android.intent.action.MAIN
+com\hj\assistpro\utils\OoOOoOooo.java	246	android.intent.category.LAUNCHER
+com\hj\assistpro\utils\OoOOoOooo.java	264	AimKing
+com\hj\assistpro\utils\OoOOoOooo.java	268	^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$
+com\hj\assistpro\utils\OoOOoOooo.java	275	asus
+com\hj\assistpro\utils\OoOOoOooo.java	275	huawei
+com\hj\assistpro\utils\OoOOoOooo.java	275	honor
+com\hj\assistpro\utils\OoOOoOooo.java	276	window
+com\hj\assistpro\utils\OoOOoOooo.java	278	mDisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	279	mDisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	280	android.view.DisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	280	logicalHeight
+com\hj\assistpro\utils\OoOOoOooo.java	280	mDisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	297	window
+com\hj\assistpro\utils\OoOOoOooo.java	312	com.miniclip.eightballpool
+com\hj\assistpro\utils\OoOOoOooo.java	321	activity
+com\hj\assistpro\utils\OoOOoOooo.java	340	android.settings.APPLICATION_DETAILS_SETTINGS
+com\hj\assistpro\utils\OoOOoOooo.java	341	package:
+com\hj\assistpro\utils\OoOOoOooo.java	374	.vip.pak
+com\hj\assistpro\utils\OoOOoOooo.java	375	.record.pak
+com\hj\assistpro\utils\OoOOoOooo.java	432	rcode_
+com\hj\assistpro\utils\OoOOoOooo.java	433	gpa.
+com\hj\assistpro\utils\OoOOoOooo.java	436	checkBadAntiOrderEnv order match lucky patch
+com\hj\assistpro\utils\OoOOoOooo.java	443	checkBadAntiOrderEnv order match lucky patch
+com\hj\assistpro\utils\OoOOoOooo.java	467	checkBadAntiOrderEnv file find
+com\hj\assistpro\utils\OoOOoOooo.java	471	rcode_
+com\hj\assistpro\utils\OoOOoOooo.java	472	gpa.
+com\hj\assistpro\utils\OoOOoOooo.java	473	checkBadAntiOrderEnv order match lucky patch
+com\hj\assistpro\utils\OoOOoOooo.java	476	checkBadAntiOrderEnv order match lucky patch
+com\hj\assistpro\utils\OoOOoOooo.java	502	window
+com\hj\assistpro\utils\OoOOoOooo.java	513	file
+com\hj\assistpro\utils\OoOOoOooo.java	516	content
+com\hj\assistpro\utils\OoOOoOooo.java	516	_data
+com\hj\assistpro\utils\OoOOoOooo.java	519	_data
+com\hj\assistpro\utils\OoOOoOooo.java	536	phone
+com\hj\assistpro\utils\OoOOoOooo.java	550	com.miniclip.eightballpool
+com\hj\assistpro\utils\OoOOoOooo.java	556	com.miniclip.eightballpool
+com\hj\assistpro\utils\OoOOoOooo.java	565	facebooklogin_type_v1
+com\hj\assistpro\utils\OoOOoOooo.java	593	com.miniclip.eightballpool
+com\hj\assistpro\utils\OoOOoOooo.java	595	64_up7_
+com\hj\assistpro\utils\OoOOoOooo.java	597	32_up7_
+com\hj\assistpro\utils\OoOOoOooo.java	627	ret
+com\hj\assistpro\utils\OoOOoOooo.java	628	bad_exit
+com\hj\assistpro\utils\OoOOoOooo.java	647	.fileprovider
+com\hj\assistpro\utils\OoOOoOooo.java	674	MyTest
+com\hj\assistpro\utils\OoOOoOooo.java	674	mailBody:
+com\hj\assistpro\utils\OoOOoOooo.java	675	android.intent.action.SEND
+com\hj\assistpro\utils\OoOOoOooo.java	676	text/plain
+com\hj\assistpro\utils\OoOOoOooo.java	677	android.intent.extra.EMAIL
+com\hj\assistpro\utils\OoOOoOooo.java	677	contact_email
+com\hj\assistpro\utils\OoOOoOooo.java	678	android.intent.extra.SUBJECT
+com\hj\assistpro\utils\OoOOoOooo.java	678	[bug reprot]
+com\hj\assistpro\utils\OoOOoOooo.java	679	android.intent.extra.STREAM
+com\hj\assistpro\utils\OoOOoOooo.java	680	android.intent.extra.TEXT
+com\hj\assistpro\utils\OoOOoOooo.java	681	Share log file
+com\hj\assistpro\utils\OoOOoOooo.java	686	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\OoOOoOooo.java	695	ret
+com\hj\assistpro\utils\OoOOoOooo.java	696	bad_exit
+com\hj\assistpro\utils\OoOOoOooo.java	708	market://details?id=
+com\hj\assistpro\utils\OoOOoOooo.java	712	market://search?q=
+com\hj\assistpro\utils\OoOOoOooo.java	715	android.intent.action.VIEW
+com\hj\assistpro\utils\OoOOoOooo.java	718	com.android.vending
+com\hj\assistpro\utils\OoOOoOooo.java	726	https://play.google.com/store/apps/details?id=
+com\hj\assistpro\utils\OoOOoOooo.java	728	https://play.google.com/store/search?q=
+com\hj\assistpro\utils\OoOOoOooo.java	728	&c=apps
+com\hj\assistpro\utils\OoOOoOooo.java	730	android.intent.action.VIEW
+com\hj\assistpro\utils\OoOOoOooo.java	752	orderId
+com\hj\assistpro\utils\OoOOoOooo.java	753	clipboard
+com\hj\assistpro\utils\OoOOoOooo.java	753	my subscription order
+com\hj\assistpro\utils\OoOOoOooo.java	753	orderId
+com\hj\assistpro\utils\OoOOoOooo.java	754	Copy my order successful!!
+com\hj\assistpro\utils\OoOOoOooo.java	756	not find my order
+com\hj\assistpro\utils\OoOOoOooo.java	771	share App
+com\hj\assistpro\utils\OoOOoOooo.java	777	bug reprot
+com\hj\assistpro\utils\OoOOoOooo.java	791	asus
+com\hj\assistpro\utils\OoOOoOooo.java	791	huawei
+com\hj\assistpro\utils\OoOOoOooo.java	791	honor
+com\hj\assistpro\utils\OoOOoOooo.java	792	window
+com\hj\assistpro\utils\OoOOoOooo.java	794	mDisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	795	mDisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	796	android.view.DisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	796	logicalWidth
+com\hj\assistpro\utils\OoOOoOooo.java	796	mDisplayInfo
+com\hj\assistpro\utils\OoOOoOooo.java	809	window
+com\hj\assistpro\utils\OoOOoOooo.java	820	com.miniclip.eightballpool
+com\hj\assistpro\utils\OoOOoOooo.java	834	antipkg_ischeck
+com\hj\assistpro\utils\OoOOoOooo.java	836	orpkg:
+com\hj\assistpro\utils\OoOOoOooo.java	864	Warning
+com\hj\assistpro\utils\OoOOoOooo.java	866	UnInstall it
+com\hj\assistpro\utils\OoOOoOooo.java	877	Exit AimKing
+com\hj\assistpro\utils\OoOOoOooo.java	904	android.intent.action.MAIN
+com\hj\assistpro\utils\OoOOoOooo.java	905	android.intent.category.LAUNCHER
+com\hj\assistpro\utils\OoOOoOooo.java	943	android.permission.WRITE_EXTERNAL_STORAGE
+com\hj\assistpro\utils\OoOOoOooo.java	947	use_enginetype_v4
+com\hj\assistpro\utils\OoOOoOooo.java	947	use_enginetype_v4
+com\hj\assistpro\utils\OoOOoOooo.java	951	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\OoOOoOooo.java	955	proxy_ischeckupdate
+com\hj\assistpro\utils\OoOOoOooo.java	955	proxy_pkgname
+com\hj\assistpro\utils\OoOOoOooo.java	955	proxy_lastversion
+com\hj\assistpro\utils\OoOOoOooo.java	1010	facebook_url
+com\hj\assistpro\utils\OoOOoOooo.java	1014	fb://facewebmodal/f?href=
+com\hj\assistpro\utils\OoOOoOooo.java	1016	fb://page/
+com\hj\assistpro\utils\OoOOoOooo.java	1018	android.intent.action.VIEW
+com\hj\assistpro\utils\OoOOoOooo.java	1025	android.intent.action.VIEW
+com\hj\assistpro\utils\OoOOoOooo.java	1033	priceCurrencyCode
+com\hj\assistpro\utils\OoOOoOooo.java	1033	priceCurrencyCode
+com\hj\assistpro\utils\OoOOoOooo.java	1033	brl
+com\hj\assistpro\utils\OoOOoOooo.java	1038	android.intent.action.VIEW
+com\hj\assistpro\utils\OoOOoOooo.java	1058	android.intent.action.DELETE
+com\hj\assistpro\utils\OoOOoOooo.java	1059	package:
+com\hj\assistpro\utils\OoOOoOooo.java	1060	android.intent.extra.RETURN_RESULT
+com\hj\assistpro\utils\OoOOoOooo.java	1074	antiva_ischeck
+com\hj\assistpro\utils\OoOOoOooo.java	1077	android.app.ActivityManagerNative
+com\hj\assistpro\utils\OoOOoOooo.java	1077	getDefault
+com\hj\assistpro\utils\OoOOoOooo.java	1078	android.app.IActivityManager
+com\hj\assistpro\utils\OoOOoOooo.java	1102	phone
+com\hj\assistpro\utils\OoOOoOooo.java	1132	android_id
+com\hj\assistpro\utils\OoOOoOooo.java	1133	ANDROID_ID:
+com\hj\assistpro\utils\OoOOoOooo.java	1153	crash_
+com\hj\assistpro\utils\OoOOoOooo.java	1227	pt.txt
+com\hj\assistpro\utils\OoOOoOooo.java	1261	startTimeMillis
+com\hj\assistpro\utils\OoOOoOooo.java	1276	android.intent.action.SEND
+com\hj\assistpro\utils\OoOOoOooo.java	1277	text/plain
+com\hj\assistpro\utils\OoOOoOooo.java	1278	android.intent.extra.SUBJECT
+com\hj\assistpro\utils\OoOOoOooo.java	1279	android.intent.extra.TEXT
+com\hj\assistpro\utils\OoOOoOooo.java	1279	\nLet me recommend you this application\n\nthe best aim for 8 ball, 100% anti ban, download: https://aimassists.com\n\n
+com\hj\assistpro\utils\OoOOoOooo.java	1291	ret
+com\hj\assistpro\utils\OoOOoOooo.java	1292	bad_exit
+com\hj\assistpro\utils\OoOOoOooo.java	1306	yyyy-MM-dd-HH:mm:ss
+com\hj\assistpro\utils\OoOOoOooo.java	1307	GMT+8
+com\hj\assistpro\view\ilI1I.java	79	Delete SuccessFul
+com\hj\assistpro\view\ilI1I.java	103	Please input valid Email
+com\hj\assistpro\view\ilI1I.java	106	Do you want remove the device <font color='#0077be'>%s</font> ?<br><br>You can remove <font color='#ff0000'>at most %s devices</font> every 30 days.<br><br>You have removed <font color='#ff0000'>%s</font> devices.<br><br>The next loop time start at <font color='#ff0000'>%s</font>.
+com\hj\assistpro\view\ilI1I.java	107	Delete Device
+com\hj\assistpro\view\ilI1I.java	109	DELETE
+com\hj\assistpro\view\ilI1I.java	110	Cancel
+com\hj\assistpro\view\ilI1I.java	141	clipboard
+com\hj\assistpro\view\ilI1I.java	141	my device info
+com\hj\assistpro\view\ilI1I.java	142	The device info was copied to the clipboard.
+com\hj\assistpro\view\ilI1I.java	158	startTimeMillis
+com\hj\assistpro\view\ilI1I.java	167	Network error, please check your network
+com\hj\assistpro\view\ilI1I.java	171	Data Error, please check your network
+com\hj\assistpro\view\ilI1I.java	175	Please bind your acount first
+com\hj\assistpro\view\ilI1I.java	181	Enter your email address to verify the delete permission
+com\hj\assistpro\view\ilI1I.java	181	It must be the email bind this order
+com\hj\assistpro\view\ilI1I.java	181	Ok
+com\hj\assistpro\view\ilI1I.java	181	Cancel
+com\hj\assistpro\view\ilI1I.java	184	Wait Next Loop Time
+com\hj\assistpro\view\ilI1I.java	185	You can remove <font color='#ff0000'>at most %s devices</font> every 30 days.<br><br>You have removed <font color='#ff0000'>%s</font> devices.<br><br>The next loop time start at <font color='#ff0000'>%s</font>.
+com\hj\assistpro\view\ilI1I.java	186	OK
+com\hj\assistpro\view\ilI1I.java	218	orderId
+com\hj\assistpro\view\ilI1I.java	236	(<font color=#edd687>this device</font>)\n
+com\hj\assistpro\view\ilI1I.java	244	Unknow Device
+com\hj\assistpro\view\ilI1I.java	248	\nUnknown
+com\hj\assistpro\view\ilI1I.java	250	\nActivated at 
+com\hj\assistpro\view\ILiLilLi1.java	30	RSIV
+com\hj\assistpro\view\ILiLilLi1.java	90	startTimeMillis
+com\hj\assistpro\view\ILiLilLi1.java	91	Vip buy at: <b><font color=#edd687>
+com\hj\assistpro\view\ILiLilLi1.java	91	</font></b>
+com\hj\assistpro\view\ILiLilLi1.java	98	autoRenewing
+com\hj\assistpro\view\ILiLilLi1.java	101	Vip end at: <b><font color=#edd687>AutoRenew</font></b>
+com\hj\assistpro\view\ILiLilLi1.java	103	expiryTimeMillis
+com\hj\assistpro\view\ILiLilLi1.java	106	Vip end at: <b><font color=#edd687>
+com\hj\assistpro\view\ILiLilLi1.java	106	</font></b>
+com\hj\assistpro\view\ILiLilLi1.java	109	Vip status
+com\hj\assistpro\view\ILiLilLi1.java	190	unknow
+com\hj\assistpro\view\ILiLilLi1.java	191	1_week
+com\hj\assistpro\view\ILiLilLi1.java	192	1week
+com\hj\assistpro\view\ILiLilLi1.java	193	1_month
+com\hj\assistpro\view\ILiLilLi1.java	194	1month
+com\hj\assistpro\view\ILiLilLi1.java	195	3_month
+com\hj\assistpro\view\ILiLilLi1.java	196	3month
+com\hj\assistpro\view\ILiLilLi1.java	198	aq_
+com\hj\assistpro\view\ILiLilLi1.java	200	-AQ
+com\hj\assistpro\view\ILiLilLi1.java	202	<b><font color=#edd687>%s</font>(%s)</b>
+com\hj\assistpro\view\ILiLilLi1.java	206	Unknown vip status
+com\hj\assistpro\view\ILiLilLi1.java	207	Unknown status
+com\hj\assistpro\view\ILiLilLi1.java	223	Vip check failed, try again
+com\hj\assistpro\view\ILiLilLi1.java	228	<br>Vip <b><font color=#edd687>already expired</font></b>
+com\hj\assistpro\view\ILiLilLi1.java	232	<br>Vip <b><font color=#edd687>is pending</b>
+com\hj\assistpro\view\ILiLilLi1.java	234	<br>
+com\hj\assistpro\view\ILiLilLi1.java	246	Not bind account(<b><font color=#edd687>Available</font></b>)
+com\hj\assistpro\view\ILiLilLi1.java	248	"Already bind account(<b><font color='#edd687'""'>%s</font></b>)"
+com\hj\assistpro\view\ILiLilLi1.java	253	<br>
+com\hj\assistpro\view\ILiLilLi1.java	254	-->
+com\hj\assistpro\view\LiLl1LILl.java	502	%02d
+com\hj\assistpro\view\LiLl1LILl.java	670	layout_inflater
+com\hj\assistpro\view\LiLl1LILl.java	803	Unknown measure mode: 
+com\hj\assistpro\view\LiLl1LILl.java	2115	maxValue must be >= 0
+com\hj\assistpro\view\LiLl1LILl.java	2273	Wheel item count must be >= 1
+com\hj\assistpro\view\RoundCornerImageView.java	80	RoundCornerImageView
+com\hj\assistpro\view\SwitchButton.java	434	should NOT switch the state in method: [onCheckedChanged]!
+com\hj\assistpro\view\UdbButton.java	87	%d
+com\hj\assistpro\view\UdbButton.java	89	%d
+com\hj\assistpro\view\UdbButton.java	90	%d
+com\hj\assistpro\view\VIPIntroView.java	71	super_premium_onetime_id
+com\hj\assistpro\view\VIPIntroView.java	79	super_premium_3month_id
+com\hj\assistpro\view\VIPIntroView.java	87	super_premium_year_id
+com\hj\assistpro\view\VIPIntroView.java	106	super_premium_3month_button_text
+com\hj\assistpro\view\VIPIntroView.java	107	super_premium_year_button_text
+com\hj\assistpro\view\VIPIntroView.java	108	super_premium_onetime_button_text
+com\hj\assistpro\view\VIPIntroView.java	109	super_premium_3month_desc_text
+com\hj\assistpro\view\VIPIntroView.java	110	super_premium_year_desc_text
+com\hj\assistpro\view\VIPIntroView.java	111	super_premium_onetime_desc_text
+com\xyz\line\i1LI1LI.java	77	AKROOT_AUTOQUEUE_V1
+com\xyz\line\II.java	175	 px
+com\xyz\line\II.java	176	%
+com\xyz\line\II.java	204	Classic Soft Legacy
+com\xyz\line\iIiI1l.java	97	.vert
+com\xyz\line\iIiI1l.java	98	.frag
+com\xyz\line\iIiI1l.java	208	AP2-Renderer
+com\xyz\line\iL1l1i1lLliil.java	94	HideStreamController
+com\xyz\line\ILi111L.java	72	com.xyz.line.IApp
+com\xyz\line\ILi111L.java	76	com.xyz.line.IApp
+com\xyz\line\iLILIII1i.java	34	settings_account_display
+com\xyz\line\l1iIi1L1.java	22	sans-serif-medium
+com\xyz\line\liIiLIlLil.java	81	AQCONFIG_v7
+com\xyz\line\liIllLL.java	232	No Limit
+com\xyz\line\lIlL.java	59	manual_offset_x
+com\xyz\line\lIlL.java	71	#E01E88E5
+com\xyz\line\lIlL.java	71	#E01976D2
+com\xyz\line\lIlL.java	73	#FFD700
+com\xyz\line\lIlL.java	78	+-X
+com\xyz\line\lIlL.java	79	#FFD700
+com\xyz\line\lIlL.java	94	#80FFFFFF
+com\xyz\line\lIlL.java	101	0
+com\xyz\line\lIlL.java	102	#FFD700
+com\xyz\line\lIlL.java	108	#4CFFD700
+com\xyz\line\lIlL.java	109	#FFD700
+com\xyz\line\lIlL.java	133	manual_offset_x
+com\xyz\line\O0oo000O0o.java	128	settings_main_page
+com\xyz\line\O0oo000O0o.java	171	settings_main_page
+com\xyz\line\oo0oO000Oo.java	221	LineControl
+com\xyz\line\oo0oO000Oo.java	222	isenable_autoqueue
+com\xyz\line\oO0oOO0Oo0OO.java	25	window
+com\xyz\line\ooo0.java	66	com.xyz.line.ILine
+com\xyz\line\ooo0.java	70	com.xyz.line.ILine
+com\xyz\line\SettingsHorizontalWheel.java	43	sans-serif
+com\xyz\line\SettingsHorizontalWheel.java	44	sans-serif
+com\xyz\line\SettingsHorizontalWheel.java	52	sans-serif
+iIi1I11lI1li1\liIiII.java	48	com.miniclip.eightballpool
+iIi1I11lI1li1\liIiII.java	64	result:
+iIi1I11lI1li1\liIiII.java	93	result:
+iIi1I11lI1li1\liIiII.java	104	vastart_bad_exit
+iIi1I11lI1li1\liIiII.java	118	com.miniclip.eightballpool
+iIi1I11lI1li1\liIiII.java	135	com.miniclip.eightballpool
+iIi1I11lI1li1\liIiII.java	141	apk
+iIi1I11lI1li1\liIiII.java	177	result:
+O0oOoO0oOoO\liI1lll11.java	22	SurfaceRecordUtil
+O0oOoO0oOoO\liI1lll11.java	69	Recording failed: 
+O0oOoO0oOoO\liI1lll11.java	88	PixelCopy failed with result: 
+O0oOoO0oOoO\liI1lll11.java	124	Canvas lock/unlock failed: 
+O0oOoO0oOoO\liI1lll11.java	148	Wait interrupted: 
+O0oOoO0oOoO\liI1lll11.java	180	draw-thread
+O0oOoO0oOoO\liI1lll11.java	183	callback-thread
+p006oOo\IIi1i.java	9	CmdManager

@@ -1,0 +1,1050 @@
+# Native disassembly evidence for king-mc-3.6.8.apk and embedded assets/sdk/mcore.jar
+# Addresses are ELF virtual addresses; file offsets are mapped through PT_LOAD unless explicitly noted.
+
+==============================================================================
+A. lib/arm64-v8a/libcrashlytics.so (target app, packed)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\apktool\lib\arm64-v8a\libcrashlytics.so size=5786904 sha256=120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82
+dynamic tags: DT_NEEDED=['libz.so', 'libdl.so', 'liblog.so', 'libm.so', 'libc.so'], DT_INIT_ARRAY=['0x5e1870'], DT_INIT_ARRAYSZ=['0x98'], DT_FINI_ARRAY=['0x5e1860'], DT_FINI_ARRAYSZ=['0x10'], DT_INIT=['0x87e000']
+Sections .rodata/.text/.mytext/.plt are SHT_NOBITS with file offset 0 (see native-elf-evidence.json).
+
+--- DT_INIT stub st_value=0x87e000 st_size=0xa4 (showing up to 164 bytes) ---
+    file_offset=0x13a000 bytes=e007bba9e20f01a9e41702a9e61f03a9e87b04a92000001001020018000001cb
+  0087e000: e007bba9                 stp        x0, x1, [sp, #-0x50]!
+  0087e004: e20f01a9                 stp        x2, x3, [sp, #0x10]
+  0087e008: e41702a9                 stp        x4, x5, [sp, #0x20]
+  0087e00c: e61f03a9                 stp        x6, x7, [sp, #0x30]
+  0087e010: e87b04a9                 stp        x8, x30, [sp, #0x40]
+  0087e014: 20000010                 adr        x0, #0x87e018
+  0087e018: 01020018                 ldr        w1, #0x87e058
+  0087e01c: 000001cb                 sub        x0, x0, x1
+  0087e020: e1010018                 ldr        w1, #0x87e05c
+  0087e024: 0100018b                 add        x1, x0, x1
+  0087e028: c2010018                 ldr        w2, #0x87e060
+  0087e02c: 0200028b                 add        x2, x0, x2
+  0087e030: f4240094                 bl         #0x887400
+  0087e034: f00300aa                 mov        x16, x0
+  0087e038: e87b44a9                 ldp        x8, x30, [sp, #0x40]
+  0087e03c: e61f43a9                 ldp        x6, x7, [sp, #0x30]
+  0087e040: e41742a9                 ldp        x4, x5, [sp, #0x20]
+  0087e044: e20f41a9                 ldp        x2, x3, [sp, #0x10]
+  0087e048: e007c5a8                 ldp        x0, x1, [sp], #0x50
+  0087e04c: 500000b4                 cbz        x16, #0x87e054
+  0087e050: 00021fd6                 br         x16
+  0087e054: c0035fd6                 ret        
+
+--- DT_INIT target routine (first 0x180) st_value=0x887400 st_size=0x180 (showing up to 384 bytes) ---
+    file_offset=0x143400 bytes=fd7bbea9fc0b00f9fd030091ff0740d109649052e8031faa09b7bd72ea030091
+  00887400: fd7bbea9                 stp        x29, x30, [sp, #-0x20]!
+  00887404: fc0b00f9                 str        x28, [sp, #0x10]
+  00887408: fd030091                 mov        x29, sp
+  0088740c: ff0740d1                 sub        sp, sp, #1, lsl #12
+  00887410: 09649052                 mov        w9, #0x8320
+  00887414: e8031faa                 mov        x8, xzr
+  00887418: 09b7bd72                 movk       w9, #0xedb8, lsl #16
+  0088741c: ea030091                 mov        x10, sp
+  00887420: 0b010012                 and        w11, w8, #1
+  00887424: 0c7d41d3                 ubfx       x12, x8, #1, #0x1f
+  00887428: eb030b4b                 neg        w11, w11
+  0088742c: 0d050153                 ubfx       w13, w8, #1, #1
+  00887430: 6b01090a                 and        w11, w11, w9
+  00887434: ed030d4b                 neg        w13, w13
+  00887438: 6b010c4a                 eor        w11, w11, w12
+  0088743c: ac01090a                 and        w12, w13, w9
+  00887440: 6d7d0153                 lsr        w13, w11, #1
+  00887444: 6b050153                 ubfx       w11, w11, #1, #1
+  00887448: ac010c4a                 eor        w12, w13, w12
+  0088744c: eb030b4b                 neg        w11, w11
+  00887450: 8d7d0153                 lsr        w13, w12, #1
+  00887454: 6b01090a                 and        w11, w11, w9
+  00887458: 8c050153                 ubfx       w12, w12, #1, #1
+  0088745c: 6b010d4a                 eor        w11, w11, w13
+  00887460: ec030c4b                 neg        w12, w12
+  00887464: 6d7d0153                 lsr        w13, w11, #1
+  00887468: 8c01090a                 and        w12, w12, w9
+  0088746c: 6b050153                 ubfx       w11, w11, #1, #1
+  00887470: 8c010d4a                 eor        w12, w12, w13
+  00887474: eb030b4b                 neg        w11, w11
+  00887478: 8d7d0153                 lsr        w13, w12, #1
+  0088747c: 6b01090a                 and        w11, w11, w9
+  00887480: 8c050153                 ubfx       w12, w12, #1, #1
+  00887484: 6b010d4a                 eor        w11, w11, w13
+  00887488: ec030c4b                 neg        w12, w12
+  0088748c: 6d7d0153                 lsr        w13, w11, #1
+  00887490: 8c01090a                 and        w12, w12, w9
+  00887494: 6b050153                 ubfx       w11, w11, #1, #1
+  00887498: 8c010d4a                 eor        w12, w12, w13
+  0088749c: eb030b4b                 neg        w11, w11
+  008874a0: 8d7d0153                 lsr        w13, w12, #1
+  008874a4: 6b01090a                 and        w11, w11, w9
+  008874a8: 8c050153                 ubfx       w12, w12, #1, #1
+  008874ac: 6b010d4a                 eor        w11, w11, w13
+  008874b0: ec030c4b                 neg        w12, w12
+  008874b4: 8c01090a                 and        w12, w12, w9
+  008874b8: 8b054b4a                 eor        w11, w12, w11, lsr #1
+  008874bc: 4b7928b8                 str        w11, [x10, x8, lsl #2]
+  008874c0: 08050091                 add        x8, x8, #1
+  008874c4: 1f0104f1                 cmp        x8, #0x100
+  008874c8: c1faff54                 b.ne       #0x887420
+  008874cc: e8031faa                 mov        x8, xzr
+  008874d0: e9030091                 mov        x9, sp
+  008874d4: 2a01088b                 add        x10, x9, x8
+  008874d8: 08110091                 add        x8, x8, #4
+  008874dc: 1f0110f1                 cmp        x8, #0x400
+  008874e0: 4b0140b9                 ldr        w11, [x10]
+  008874e4: 6c1d4092                 and        x12, x11, #0xff
+  008874e8: 2c796cb8                 ldr        w12, [x9, x12, lsl #2]
+  008874ec: 8b214b4a                 eor        w11, w12, w11, lsr #8
+  008874f0: 4b0104b9                 str        w11, [x10, #0x400]
+  008874f4: 01ffff54                 b.ne       #0x8874d4
+  008874f8: e8031faa                 mov        x8, xzr
+  008874fc: e9030091                 mov        x9, sp
+  00887500: 2a01088b                 add        x10, x9, x8
+  00887504: 08110091                 add        x8, x8, #4
+  00887508: 1f0110f1                 cmp        x8, #0x400
+  0088750c: 4b0144b9                 ldr        w11, [x10, #0x400]
+  00887510: 6c1d4092                 and        x12, x11, #0xff
+  00887514: 2c796cb8                 ldr        w12, [x9, x12, lsl #2]
+  00887518: 8b214b4a                 eor        w11, w12, w11, lsr #8
+  0088751c: 4b0108b9                 str        w11, [x10, #0x800]
+  00887520: 01ffff54                 b.ne       #0x887500
+  00887524: e8031faa                 mov        x8, xzr
+  00887528: e9030091                 mov        x9, sp
+  0088752c: 2a01088b                 add        x10, x9, x8
+  00887530: 08110091                 add        x8, x8, #4
+  00887534: 1f0110f1                 cmp        x8, #0x400
+  00887538: 4b0148b9                 ldr        w11, [x10, #0x800]
+  0088753c: 6c1d4092                 and        x12, x11, #0xff
+  00887540: 2c796cb8                 ldr        w12, [x9, x12, lsl #2]
+  00887544: 8b214b4a                 eor        w11, w12, w11, lsr #8
+  00887548: 4b010cb9                 str        w11, [x10, #0xc00]
+  0088754c: 01ffff54                 b.ne       #0x88752c
+  00887550: 430000f0                 adrp       x3, #0x892000
+  00887554: e4030091                 mov        x4, sp
+  00887558: 63000091                 add        x3, x3, #0
+  0088755c: c5faff97                 bl         #0x886070
+  00887560: ff074091                 add        sp, sp, #1, lsl #12
+  00887564: fc0b40f9                 ldr        x28, [sp, #0x10]
+  00887568: fd7bc2a8                 ldp        x29, x30, [sp], #0x20
+  0088756c: c0035fd6                 ret        
+  00887570: ff4305d1                 sub        sp, sp, #0x150
+  00887574: e8031faa                 mov        x8, xzr
+  00887578: 290c0091                 add        x9, x1, #3
+  0088757c: ea030091                 mov        x10, sp
+
+--- dynsym JNI_OnLoad st_value=0x16be70 st_size=0x45d8: raw bytes at offset 0x16be70 (value is not in a code-mapped segment; not valid code) ---
+raw[0x16be70:0x16be90]=cf4bb9b79ef62e1fc53481493ed41b477be424a88c777179367cb688588193d6
+  0016be70: cf4bb9b7                 tbnz       x15, #0x37, #0x16e7e8
+  0016be74: 9ef62e1f                 fnmsub     s30, s20, s14, s29
+
+==============================================================================
+B. lib/armeabi-v7a/libcrashlytics32.so (target app, packed)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\apktool\lib\armeabi-v7a\libcrashlytics32.so size=5015892 sha256=e686a25b554230b7b00a9a4670264105ea0e8d2b257cbc843a478ec5b0aef798
+dynamic tags: DT_NEEDED=['libz.so', 'libdl.so', 'liblog.so', 'libm.so', 'libc.so'], DT_INIT_ARRAY=['0x50c9e4'], DT_INIT_ARRAYSZ=['0x40'], DT_FINI_ARRAY=['0x50c9dc'], DT_FINI_ARRAYSZ=['0x8'], DT_INIT=['0x7641e0']
+Sections .rodata/.text/.mytext/.plt are SHT_NOBITS with file offset 0 (see native-elf-evidence.json).
+
+--- DT_INIT stub (ARM) st_value=0x7641e0 st_size=0xa0 (showing up to 160 bytes) ---
+    file_offset=0x901e0 bytes=ff5f2de904004fe228109fe5010040e024109fe5011080e020209fe5022080e0
+  007641e0: ff5f2de9                 push       {r0, r1, r2, r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}
+  007641e4: 04004fe2                 sub        r0, pc, #4
+  007641e8: 28109fe5                 ldr        r1, [pc, #0x28]
+  007641ec: 010040e0                 sub        r0, r0, r1
+  007641f0: 24109fe5                 ldr        r1, [pc, #0x24]
+  007641f4: 011080e0                 add        r1, r0, r1
+  007641f8: 20209fe5                 ldr        r2, [pc, #0x20]
+  007641fc: 022080e0                 add        r2, r0, r2
+  00764200: 3f2500eb                 bl         #0x76d704
+  00764204: 30008de5                 str        r0, [sp, #0x30]
+  00764208: ff5fbde8                 pop        {r0, r1, r2, r3, r4, r5, r6, r7, r8, sb, sl, fp, ip, lr}
+  0076420c: 00005ce3                 cmp        ip, #0
+  00764210: 1eff2f01                 bxeq       lr
+  00764214: 1cff2fe1                 bx         ip
+  00764218: e8417600                 rsbseq     r4, r6, r8, ror #3
+  0076421c: c0a57700                 rsbseq     sl, r7, r0, asr #11
+  00764220: ed9ab900                 adcseq     sb, sb, sp, ror #21
+  00764224: fd04f0e7                 udf        #0x4d
+  00764228: fdffffea                 b          #0x764224
+  0076422c: d4d4d4d4                 ldrble     sp, [r4], #0x4d4
+  00764230: f001f0e7                 udf        #0x10
+  00764234: f001f0e7                 udf        #0x10
+  00764238: f9ffffeb                 bl         #0x764224
+  0076423c: af0000ea                 b          #0x764500
+  00764240: f001f0e7                 udf        #0x10
+  00764244: 0030a0e1                 mov        r3, r0
+  00764248: 0800a0e3                 mov        r0, #8
+  0076424c: b70000ea                 b          #0x764530
+  00764250: 770500ea                 b          #0x765834
+  00764254: f001f0e7                 udf        #0x10
+  00764258: 5a1343e3                 movt       r1, #0x335a
+  0076425c: 38608de5                 str        r6, [sp, #0x38]
+  00764260: 010050e1                 cmp        r0, r1
+  00764264: 04009405                 ldreq      r0, [r4, #4]
+  00764268: 4c1a0503                 movweq     r1, #0x5a4c
+  0076426c: 4d124303                 movteq     r1, #0x324d
+  00764270: 01005001                 cmpeq      r0, r1
+  00764274: 6803001a                 bne        #0x76501c
+  00764278: 720100ea                 b          #0x764848
+  0076427c: f001f0e7                 udf        #0x10
+
+--- dynsym JNI_OnLoad st_value=0x115d01 st_size=0x39b4: raw bytes at offset 0x115d01 (value is not inside any PT_LOAD; not valid code) ---
+raw[0x115d01:0x115d21]=2c9f6d78147079f21340af7cad445c0b55b7506a9d15c457b6eb34b86116a79a
+  00115d01: 2c9f6d78                 stmdavc    sp!, {r2, r3, r5, r8, sb, sl, fp, ip, pc} ^
+  00115d05: 147079f2                 vqadd.s64  d23, d9, d4
+  00115d09: 1340af7c                 stcvc      p0, c4, [pc], #0x4c
+  00115d0d: ad445c0b                 bleq       #0x1826fc9
+  00115d11: 55b7506a                 bvs        #0x1543a6d
+  00115d15: 9d15c457                 bfipl      r1, sp, #4, #1
+  00115d19: b6eb34b8                 ldmdalt    r4!, {r1, r2, r4, r5, r7, r8, sb, fp, sp, lr, pc}
+  00115d1d: 6116a79a                 bls        #0xfeadb6a9
+
+==============================================================================
+C. lib/arm64-v8a/libcrashlytics-tranpoline.so (normal target trampoline)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\apktool\lib\arm64-v8a\libcrashlytics-tranpoline.so size=1403544 sha256=155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0
+ELF64 AArch64 ET_DYN, 9 phdrs, 26 sections, 348 dynsyms (303 exported, 44 imported), DT_NEEDED liblog/libm/libdl/libc
+
+--- JNI_OnLoad st_value=0x128254 st_size=0x94 (showing up to 148 bytes) ---
+    file_offset=0x128254 bytes=ffc300d1fd7b01a9f44f02a9fd43009154d03bd5881640f9c2008052d3008052
+  00128254: ffc300d1                 sub        sp, sp, #0x30
+  00128258: fd7b01a9                 stp        x29, x30, [sp, #0x10]
+  0012825c: f44f02a9                 stp        x20, x19, [sp, #0x20]
+  00128260: fd430091                 add        x29, sp, #0x10
+  00128264: 54d03bd5                 mrs        x20, tpidr_el0
+  00128268: 881640f9                 ldr        x8, [x20, #0x28]
+  0012826c: c2008052                 mov        w2, #6
+  00128270: d3008052                 mov        w19, #6
+  00128274: e1030091                 mov        x1, sp
+  00128278: e80700f9                 str        x8, [sp, #8]
+  0012827c: 080040f9                 ldr        x8, [x0]
+  00128280: 2200a072                 movk       w2, #1, lsl #16
+  00128284: 3300a072                 movk       w19, #1, lsl #16
+  00128288: 081940f9                 ldr        x8, [x8, #0x30]
+  0012828c: 00013fd6                 blr        x8
+  00128290: 60010034                 cbz        w0, #0x1282bc
+  00128294: 13008012                 mov        w19, #-1
+  00128298: 881640f9                 ldr        x8, [x20, #0x28]
+  0012829c: e90740f9                 ldr        x9, [sp, #8]
+  001282a0: 1f0109eb                 cmp        x8, x9
+  001282a4: 01020054                 b.ne       #0x1282e4
+  001282a8: e003132a                 mov        w0, w19
+  001282ac: f44f42a9                 ldp        x20, x19, [sp, #0x20]
+  001282b0: fd7b41a9                 ldp        x29, x30, [sp, #0x10]
+  001282b4: ffc30091                 add        sp, sp, #0x30
+  001282b8: c0035fd6                 ret        
+  001282bc: e00340f9                 ldr        x0, [sp]
+  001282c0: e48f0094                 bl         #0x14c250
+  001282c4: e00340f9                 ldr        x0, [sp]
+  001282c8: 298aff97                 bl         #0x10ab6c
+  001282cc: e00340f9                 ldr        x0, [sp]
+  001282d0: 3929ff97                 bl         #0xf27b4
+  001282d4: 881640f9                 ldr        x8, [x20, #0x28]
+  001282d8: e90740f9                 ldr        x9, [sp, #8]
+  001282dc: 1f0109eb                 cmp        x8, x9
+  001282e0: 40feff54                 b.eq       #0x1282a8
+  001282e4: bb8f0094                 bl         #0x14c1d0
+
+--- vmInterpret st_value=0x1282e8 st_size=0x5c74 (showing up to 320 bytes) ---
+    file_offset=0x1282e8 bytes=ffc304d1e86300fdfd7b0da9fc6f0ea9fa670fa9f85f10a9f65711a9f44f12a9
+  001282e8: ffc304d1                 sub        sp, sp, #0x130
+  001282ec: e86300fd                 str        d8, [sp, #0xc0]
+  001282f0: fd7b0da9                 stp        x29, x30, [sp, #0xd0]
+  001282f4: fc6f0ea9                 stp        x28, x27, [sp, #0xe0]
+  001282f8: fa670fa9                 stp        x26, x25, [sp, #0xf0]
+  001282fc: f85f10a9                 stp        x24, x23, [sp, #0x100]
+  00128300: f65711a9                 stp        x22, x21, [sp, #0x110]
+  00128304: f44f12a9                 stp        x20, x19, [sp, #0x120]
+  00128308: fd430391                 add        x29, sp, #0xd0
+  0012830c: 48d03bd5                 mrs        x8, tpidr_el0
+  00128310: e80b00f9                 str        x8, [sp, #0x10]
+  00128314: 081540f9                 ldr        x8, [x8, #0x28]
+  00128318: f50302aa                 mov        x21, x2
+  0012831c: f30300aa                 mov        x19, x0
+  00128320: a8031ef8                 stur       x8, [x29, #-0x20]
+  00128324: 3c5041a9                 ldp        x28, x20, [x1, #0x10]
+  00128328: 3b0040f9                 ldr        x27, [x1]
+  0012832c: e12b00f9                 str        x1, [sp, #0x50]
+  00128330: cc8f0094                 bl         #0x14c260
+  00128334: a8220091                 add        x8, x21, #8
+  00128338: 1ae00391                 add        x26, x0, #0xf8
+  0012833c: e85704a9                 stp        x8, x21, [sp, #0x40]
+  00128340: a8a20091                 add        x8, x21, #0x28
+  00128344: faa302a9                 stp        x26, x8, [sp, #0x28]
+  00128348: 580100d0                 adrp       x24, #0x152000
+  0012834c: 18e33b91                 add        x24, x24, #0xef8
+  00128350: e02f00f9                 str        x0, [sp, #0x58]
+  00128354: e81300f9                 str        x8, [sp, #0x20]
+  00128358: e80f00f9                 str        x8, [sp, #0x18]
+  0012835c: 77034079                 ldrh       w23, [x27]
+  00128360: e81e4092                 and        x8, x23, #0xff
+  00128364: 087b68f8                 ldr        x8, [x24, x8, lsl #3]
+  00128368: 00011fd6                 br         x8
+  0012836c: e87e48d3                 ubfx       x8, x23, #8, #0x18
+  00128370: 884f288b                 add        x8, x28, w8, uxtw #3
+  00128374: 09214029                 ldp        w9, w8, [x8]
+  00128378: e8a701a9                 stp        x8, x9, [sp, #0x18]
+  0012837c: 2e160014                 b          #0x12dc34
+  00128380: 580100d0                 adrp       x24, #0x152000
+  00128384: 18e33b91                 add        x24, x24, #0xef8
+  00128388: 79c5fa37                 tbnz       w25, #0x1f, #0x12dc34
+  0012838c: 77034079                 ldrh       w23, [x27]
+  00128390: e81e4092                 and        x8, x23, #0xff
+  00128394: 087b68f8                 ldr        x8, [x24, x8, lsl #3]
+  00128398: 00011fd6                 br         x8
+  0012839c: 61074079                 ldrh       w1, [x27, #2]
+  001283a0: 760b4079                 ldrh       w22, [x27, #4]
+  001283a4: e83f40b9                 ldr        w8, [sp, #0x3c]
+  001283a8: 28e70137                 tbnz       w8, #0, #0x12c08c
+  001283ac: 3f0f0014                 b          #0x12c0a8
+  001283b0: f52e48d3                 ubfx       x21, x23, #8, #4
+  001283b4: 886a7538                 ldrb       w8, [x20, x21]
+  001283b8: a8000034                 cbz        w8, #0x1283cc
+  001283bc: 480340f9                 ldr        x8, [x26]
+  001283c0: 817b75f8                 ldr        x1, [x28, x21, lsl #3]
+  001283c4: e00313aa                 mov        x0, x19
+  001283c8: 00013fd6                 blr        x8
+  001283cc: e87e4cd3                 ubfx       x8, x23, #0xc, #0x14
+  001283d0: e803082a                 mov        w8, w8
+  001283d4: 08f17dd3                 lsl        x8, x8, #3
+  001283d8: 886b68b8                 ldr        w8, [x28, x8]
+  001283dc: 25000014                 b          #0x128470
+  001283e0: f5fe48d3                 lsr        x21, x23, #8
+  001283e4: 886a7538                 ldrb       w8, [x20, x21]
+  001283e8: 76074079                 ldrh       w22, [x27, #2]
+  001283ec: a8000034                 cbz        w8, #0x128400
+  001283f0: 480340f9                 ldr        x8, [x26]
+  001283f4: 817b75f8                 ldr        x1, [x28, x21, lsl #3]
+  001283f8: e00313aa                 mov        x0, x19
+  001283fc: 00013fd6                 blr        x8
+  00128400: c8f27dd3                 lsl        x8, x22, #3
+  00128404: 886b68b8                 ldr        w8, [x28, x8]
+  00128408: c6000014                 b          #0x128720
+  0012840c: 75074079                 ldrh       w21, [x27, #2]
+  00128410: 760b4079                 ldrh       w22, [x27, #4]
+  00128414: 886a7538                 ldrb       w8, [x20, x21]
+  00128418: a8000034                 cbz        w8, #0x12842c
+  0012841c: 480340f9                 ldr        x8, [x26]
+  00128420: 817b75f8                 ldr        x1, [x28, x21, lsl #3]
+  00128424: e00313aa                 mov        x0, x19
+
+--- cacheInitial st_value=0x12e94c st_size=0xd7c (showing up to 320 bytes) ---
+    file_offset=0x12e94c bytes=fd7bbda9f50b00f9f44f02a9fd030091080040f941f7fff021143291f30300aa
+  0012e94c: fd7bbda9                 stp        x29, x30, [sp, #-0x30]!
+  0012e950: f50b00f9                 str        x21, [sp, #0x10]
+  0012e954: f44f02a9                 stp        x20, x19, [sp, #0x20]
+  0012e958: fd030091                 mov        x29, sp
+  0012e95c: 080040f9                 ldr        x8, [x0]
+  0012e960: 41f7fff0                 adrp       x1, #0x19000
+  0012e964: 21143291                 add        x1, x1, #0xc85
+  0012e968: f30300aa                 mov        x19, x0
+  0012e96c: 081940f9                 ldr        x8, [x8, #0x30]
+  0012e970: 00013fd6                 blr        x8
+  0012e974: 680240f9                 ldr        x8, [x19]
+  0012e978: f50300aa                 mov        x21, x0
+  0012e97c: 084142f9                 ldr        x8, [x8, #0x480]
+  0012e980: 42f7fff0                 adrp       x2, #0x19000
+  0012e984: 43f7ffd0                 adrp       x3, #0x18000
+  0012e988: 42c43a91                 add        x2, x2, #0xeb1
+  0012e98c: 63483391                 add        x3, x3, #0xcd2
+  0012e990: e00313aa                 mov        x0, x19
+  0012e994: e10315aa                 mov        x1, x21
+  0012e998: 00013fd6                 blr        x8
+  0012e99c: 680240f9                 ldr        x8, [x19]
+  0012e9a0: e20300aa                 mov        x2, x0
+  0012e9a4: 084542f9                 ldr        x8, [x8, #0x488]
+  0012e9a8: e00313aa                 mov        x0, x19
+  0012e9ac: e10315aa                 mov        x1, x21
+  0012e9b0: 00013fd6                 blr        x8
+  0012e9b4: f40300aa                 mov        x20, x0
+  0012e9b8: d50000b4                 cbz        x21, #0x12e9d0
+  0012e9bc: 680240f9                 ldr        x8, [x19]
+  0012e9c0: 085d40f9                 ldr        x8, [x8, #0xb8]
+  0012e9c4: e00313aa                 mov        x0, x19
+  0012e9c8: e10315aa                 mov        x1, x21
+  0012e9cc: 00013fd6                 blr        x8
+  0012e9d0: 680240f9                 ldr        x8, [x19]
+  0012e9d4: 085540f9                 ldr        x8, [x8, #0xa8]
+  0012e9d8: e00313aa                 mov        x0, x19
+  0012e9dc: e10314aa                 mov        x1, x20
+  0012e9e0: 00013fd6                 blr        x8
+  0012e9e4: 680200d0                 adrp       x8, #0x17c000
+  0012e9e8: 007d07f9                 str        x0, [x8, #0xef8]
+  0012e9ec: d40000b4                 cbz        x20, #0x12ea04
+  0012e9f0: 680240f9                 ldr        x8, [x19]
+  0012e9f4: 085d40f9                 ldr        x8, [x8, #0xb8]
+  0012e9f8: e00313aa                 mov        x0, x19
+  0012e9fc: e10314aa                 mov        x1, x20
+  0012ea00: 00013fd6                 blr        x8
+  0012ea04: 680240f9                 ldr        x8, [x19]
+  0012ea08: 41f7fff0                 adrp       x1, #0x19000
+  0012ea0c: 21c82491                 add        x1, x1, #0x932
+  0012ea10: e00313aa                 mov        x0, x19
+  0012ea14: 081940f9                 ldr        x8, [x8, #0x30]
+  0012ea18: 00013fd6                 blr        x8
+  0012ea1c: 680240f9                 ldr        x8, [x19]
+  0012ea20: f50300aa                 mov        x21, x0
+  0012ea24: 084142f9                 ldr        x8, [x8, #0x480]
+  0012ea28: 42f7fff0                 adrp       x2, #0x19000
+  0012ea2c: 43f7ffd0                 adrp       x3, #0x18000
+  0012ea30: 42c43a91                 add        x2, x2, #0xeb1
+  0012ea34: 63483391                 add        x3, x3, #0xcd2
+  0012ea38: e00313aa                 mov        x0, x19
+  0012ea3c: e10315aa                 mov        x1, x21
+  0012ea40: 00013fd6                 blr        x8
+  0012ea44: 680240f9                 ldr        x8, [x19]
+  0012ea48: e20300aa                 mov        x2, x0
+  0012ea4c: 084542f9                 ldr        x8, [x8, #0x488]
+  0012ea50: e00313aa                 mov        x0, x19
+  0012ea54: e10315aa                 mov        x1, x21
+  0012ea58: 00013fd6                 blr        x8
+  0012ea5c: f40300aa                 mov        x20, x0
+  0012ea60: d50000b4                 cbz        x21, #0x12ea78
+  0012ea64: 680240f9                 ldr        x8, [x19]
+  0012ea68: 085d40f9                 ldr        x8, [x8, #0xb8]
+  0012ea6c: e00313aa                 mov        x0, x19
+  0012ea70: e10315aa                 mov        x1, x21
+  0012ea74: 00013fd6                 blr        x8
+  0012ea78: 680240f9                 ldr        x8, [x19]
+  0012ea7c: 085540f9                 ldr        x8, [x8, #0xa8]
+  0012ea80: e00313aa                 mov        x0, x19
+  0012ea84: e10314aa                 mov        x1, x20
+  0012ea88: 00013fd6                 blr        x8
+
+--- getCacheClass st_value=0x12f6c8 st_size=0x8c (showing up to 140 bytes) ---
+    file_offset=0x12f6c8 bytes=28004039e0031faa080901511f610071e801005469fdffb0294103918a000010
+  0012f6c8: 28004039                 ldrb       w8, [x1]
+  0012f6cc: e0031faa                 mov        x0, xzr
+  0012f6d0: 08090151                 sub        w8, w8, #0x42
+  0012f6d4: 1f610071                 cmp        w8, #0x18
+  0012f6d8: e8010054                 b.hi       #0x12f714
+  0012f6dc: 69fdffb0                 adrp       x9, #0xdc000
+  0012f6e0: 29410391                 add        x9, x9, #0xd0
+  0012f6e4: 8a000010                 adr        x10, #0x12f6f4
+  0012f6e8: 2b696838                 ldrb       w11, [x9, x8]
+  0012f6ec: 4a090b8b                 add        x10, x10, x11, lsl #2
+  0012f6f0: 40011fd6                 br         x10
+  0012f6f4: 680200b0                 adrp       x8, #0x17c000
+  0012f6f8: 008147f9                 ldr        x0, [x8, #0xf00]
+  0012f6fc: c0035fd6                 ret        
+  0012f700: 680200b0                 adrp       x8, #0x17c000
+  0012f704: 008547f9                 ldr        x0, [x8, #0xf08]
+  0012f708: c0035fd6                 ret        
+  0012f70c: 680200b0                 adrp       x8, #0x17c000
+  0012f710: 009947f9                 ldr        x0, [x8, #0xf30]
+  0012f714: c0035fd6                 ret        
+  0012f718: 680200b0                 adrp       x8, #0x17c000
+  0012f71c: 009147f9                 ldr        x0, [x8, #0xf20]
+  0012f720: c0035fd6                 ret        
+  0012f724: 680200b0                 adrp       x8, #0x17c000
+  0012f728: 008d47f9                 ldr        x0, [x8, #0xf18]
+  0012f72c: c0035fd6                 ret        
+  0012f730: 680200b0                 adrp       x8, #0x17c000
+  0012f734: 009547f9                 ldr        x0, [x8, #0xf28]
+  0012f738: c0035fd6                 ret        
+  0012f73c: 680200b0                 adrp       x8, #0x17c000
+  0012f740: 008947f9                 ldr        x0, [x8, #0xf10]
+  0012f744: c0035fd6                 ret        
+  0012f748: 680200b0                 adrp       x8, #0x17c000
+  0012f74c: 007d47f9                 ldr        x0, [x8, #0xef8]
+  0012f750: c0035fd6                 ret        
+
+--- getJNIWrapper st_value=0x12f754 st_size=0xc (showing up to 12 bytes) ---
+    file_offset=0x12f754 bytes=2001009000e01b91c0035fd6
+  0012f754: 20010090                 adrp       x0, #0x153000
+  0012f758: 00e01b91                 add        x0, x0, #0x6f8
+  0012f75c: c0035fd6                 ret        
+
+==============================================================================
+D. lib/armeabi-v7a/libcrashlytics-tranpoline.so (normal target trampoline)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\apktool\lib\armeabi-v7a\libcrashlytics-tranpoline.so size=1176816 sha256=0d8e340d2d48d8ac83b5f4a3221d49187d0c0866df00e830678f125a706c95f9
+ELF32 ARM ET_DYN, 9 phdrs, 26 sections, 342 dynsyms (305 exported, 36 imported), DT_NEEDED liblog/libm/libdl/libc
+
+--- JNI_OnLoad st_value=0x103879 st_size=0x50 (showing up to 80 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0x103878)
+    file_offset=0x103878 bytes=b0b502af82b011490624c0f20104794422460d682968019101688b6969469847
+  00103878: b0b5                     push       {r4, r5, r7, lr}
+  0010387a: 02af                     add        r7, sp, #8
+  0010387c: 82b0                     sub        sp, #8
+  0010387e: 1149                     ldr        r1, [pc, #0x44]
+  00103880: 0624                     movs       r4, #6
+  00103882: c0f20104                 movt       r4, #1
+  00103886: 7944                     add        r1, pc
+  00103888: 2246                     mov        r2, r4
+  0010388a: 0d68                     ldr        r5, [r1]
+  0010388c: 2968                     ldr        r1, [r5]
+  0010388e: 0191                     str        r1, [sp, #4]
+  00103890: 0168                     ldr        r1, [r0]
+  00103892: 8b69                     ldr        r3, [r1, #0x18]
+  00103894: 6946                     mov        r1, sp
+  00103896: 9847                     blx        r3
+  00103898: 10b1                     cbz        r0, #0x1038a0
+  0010389a: 4ff0ff34                 mov.w      r4, #-1
+  0010389e: 08e0                     b          #0x1038b2
+  001038a0: 0098                     ldr        r0, [sp]
+  001038a2: 14f0feef                 blx        #0x1188a0
+  001038a6: 0098                     ldr        r0, [sp]
+  001038a8: e7f786fd                 bl         #0xeb3b8
+  001038ac: 0098                     ldr        r0, [sp]
+  001038ae: d4f7b7f8                 bl         #0xd7a20
+  001038b2: 0198                     ldr        r0, [sp, #4]
+  001038b4: 2968                     ldr        r1, [r5]
+  001038b6: 8142                     cmp        r1, r0
+  001038b8: 02bf                     ittt       eq
+  001038ba: 2046                     moveq      r0, r4
+  001038bc: 02b0                     addeq      sp, #8
+  001038be: b0bd                     popeq      {r4, r5, r7, pc}
+  001038c0: 14f0aeef                 blx        #0x118820
+  001038c4: 4ec4                     stm        r4!, {r1, r2, r3, r6}
+  001038c6: 0100                     movs       r1, r0
+
+--- vmInterpret st_value=0x1038c9 st_size=0x69b4 (showing up to 320 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0x1038c8)
+    file_offset=0x1038c8 bytes=f0b503af2de9000fa3b01391089012487844006802900068229003f11400cde9
+  001038c8: f0b5                     push       {r4, r5, r6, r7, lr}
+  001038ca: 03af                     add        r7, sp, #0xc
+  001038cc: 2de9000f                 push.w     {r8, sb, sl, fp}
+  001038d0: a3b0                     sub        sp, #0x8c
+  001038d2: 1391                     str        r1, [sp, #0x4c]
+  001038d4: 0890                     str        r0, [sp, #0x20]
+  001038d6: 1248                     ldr        r0, [pc, #0x48]
+  001038d8: 7844                     add        r0, pc
+  001038da: 0068                     ldr        r0, [r0]
+  001038dc: 0290                     str        r0, [sp, #8]
+  001038de: 0068                     ldr        r0, [r0]
+  001038e0: 2290                     str        r0, [sp, #0x88]
+  001038e2: 03f11400                 add.w      r0, r3, #0x14
+  001038e6: cde90903                 strd       r0, r3, [sp, #0x24]
+  001038ea: 181d                     adds       r0, r3, #4
+  001038ec: d2f800b0                 ldr.w      fp, [r2]
+  001038f0: 9668                     ldr        r6, [r2, #8]
+  001038f2: 0592                     str        r2, [sp, #0x14]
+  001038f4: d468                     ldr        r4, [r2, #0xc]
+  001038f6: 0b90                     str        r0, [sp, #0x2c]
+  001038f8: 14f0daef                 blx        #0x1188b0
+  001038fc: 1190                     str        r0, [sp, #0x44]
+  001038fe: 00f17c08                 add.w      r8, r0, #0x7c
+  00103902: 0849                     ldr        r1, [pc, #0x20]
+  00103904: a446                     mov        ip, r4
+  00103906: bbf800a0                 ldrh.w     sl, [fp]
+  0010390a: 7944                     add        r1, pc
+  0010390c: 1291                     str        r1, [sp, #0x48]
+  0010390e: cde90d84                 strd       r8, r4, [sp, #0x34]
+  00103912: 5ffa8af0                 uxtb.w     r0, sl
+  00103916: 1096                     str        r6, [sp, #0x40]
+  00103918: 51f82000                 ldr.w      r0, [r1, r0, lsl #2]
+  0010391c: 8746                     mov        pc, r0
+  0010391e: 03e0                     b          #0x103928
+  00103920: fcc3                     stm        r3!, {r2, r3, r4, r5, r6, r7}
+  00103922: 0100                     movs       r1, r0
+  00103924: bea5                     adr        r5, #0x2f8
+  00103926: 0100                     movs       r1, r0
+  00103928: 0bf1020b                 add.w      fp, fp, #2
+  0010392c: 1299                     ldr        r1, [sp, #0x48]
+  0010392e: bbf800a0                 ldrh.w     sl, [fp]
+  00103932: 5ffa8af0                 uxtb.w     r0, sl
+  00103936: 51f82000                 ldr.w      r0, [r1, r0, lsl #2]
+  0010393a: 8746                     mov        pc, r0
+  0010393c: caf30324                 ubfx       r4, sl, #8, #4
+  00103940: 1cf80400                 ldrb.w     r0, [ip, r4]
+  00103944: 38b1                     cbz        r0, #0x103956
+  00103946: 56f83410                 ldr.w      r1, [r6, r4, lsl #3]
+  0010394a: 6546                     mov        r5, ip
+  0010394c: d8f80020                 ldr.w      r2, [r8]
+  00103950: 1398                     ldr        r0, [sp, #0x4c]
+  00103952: 9047                     blx        r2
+  00103954: ac46                     mov        ip, r5
+  00103956: 4fea1a30                 lsr.w      r0, sl, #0xc
+  0010395a: 0021                     movs       r1, #0
+  0010395c: 56f83000                 ldr.w      r0, [r6, r0, lsl #3]
+  00103960: 0bf1020b                 add.w      fp, fp, #2
+  00103964: 46f83400                 str.w      r0, [r6, r4, lsl #3]
+  00103968: 06ebc400                 add.w      r0, r6, r4, lsl #3
+  0010396c: 4160                     str        r1, [r0, #4]
+  0010396e: 0cf80410                 strb.w     r1, [ip, r4]
+  00103972: bbf800a0                 ldrh.w     sl, [fp]
+  00103976: 1299                     ldr        r1, [sp, #0x48]
+  00103978: 5ffa8af0                 uxtb.w     r0, sl
+  0010397c: 51f82000                 ldr.w      r0, [r1, r0, lsl #2]
+  00103980: 8746                     mov        pc, r0
+  00103982: 4fea1a24                 lsr.w      r4, sl, #8
+  00103986: bbf80250                 ldrh.w     r5, [fp, #2]
+  0010398a: 1cf80400                 ldrb.w     r0, [ip, r4]
+  0010398e: 48b1                     cbz        r0, #0x1039a4
+  00103990: 56f83410                 ldr.w      r1, [r6, r4, lsl #3]
+  00103994: c246                     mov        sl, r8
+  00103996: d8f80020                 ldr.w      r2, [r8]
+  0010399a: 1398                     ldr        r0, [sp, #0x4c]
+  0010399c: e046                     mov        r8, ip
+  0010399e: 9047                     blx        r2
+  001039a0: c446                     mov        ip, r8
+  001039a2: d046                     mov        r8, sl
+  001039a4: 56f83500                 ldr.w      r0, [r6, r5, lsl #3]
+  001039a8: 0021                     movs       r1, #0
+  001039aa: 0bf1040b                 add.w      fp, fp, #4
+  001039ae: 46f83400                 str.w      r0, [r6, r4, lsl #3]
+  001039b2: 06ebc400                 add.w      r0, r6, r4, lsl #3
+  001039b6: 4160                     str        r1, [r0, #4]
+  001039b8: 0cf80410                 strb.w     r1, [ip, r4]
+  001039bc: bbf800a0                 ldrh.w     sl, [fp]
+  001039c0: 1299                     ldr        r1, [sp, #0x48]
+  001039c2: 5ffa8af0                 uxtb.w     r0, sl
+  001039c6: 51f82000                 ldr.w      r0, [r1, r0, lsl #2]
+  001039ca: 8746                     mov        pc, r0
+  001039cc: bbf80240                 ldrh.w     r4, [fp, #2]
+  001039d0: bbf80450                 ldrh.w     r5, [fp, #4]
+  001039d4: 1cf80400                 ldrb.w     r0, [ip, r4]
+  001039d8: 48b1                     cbz        r0, #0x1039ee
+  001039da: 56f83410                 ldr.w      r1, [r6, r4, lsl #3]
+  001039de: c246                     mov        sl, r8
+  001039e0: d8f80020                 ldr.w      r2, [r8]
+  001039e4: 1398                     ldr        r0, [sp, #0x4c]
+  001039e6: e046                     mov        r8, ip
+  001039e8: 9047                     blx        r2
+  001039ea: c446                     mov        ip, r8
+  001039ec: d046                     mov        r8, sl
+  001039ee: 56f83500                 ldr.w      r0, [r6, r5, lsl #3]
+  001039f2: 0021                     movs       r1, #0
+  001039f4: 0bf1060b                 add.w      fp, fp, #6
+  001039f8: 46f83400                 str.w      r0, [r6, r4, lsl #3]
+  001039fc: 06ebc400                 add.w      r0, r6, r4, lsl #3
+  00103a00: 4160                     str        r1, [r0, #4]
+  00103a02: 0cf80410                 strb.w     r1, [ip, r4]
+
+--- cacheInitial st_value=0x10a955 st_size=0x844 (showing up to 320 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0x10a954)
+    file_offset=0x10a954 bytes=f0b503af4df8048d044600680849826979442046904705462068064a064b7a44
+  0010a954: f0b5                     push       {r4, r5, r6, r7, lr}
+  0010a956: 03af                     add        r7, sp, #0xc
+  0010a958: 4df8048d                 str        r8, [sp, #-0x4]!
+  0010a95c: 0446                     mov        r4, r0
+  0010a95e: 0068                     ldr        r0, [r0]
+  0010a960: 0849                     ldr        r1, [pc, #0x20]
+  0010a962: 8269                     ldr        r2, [r0, #0x18]
+  0010a964: 7944                     add        r1, pc
+  0010a966: 2046                     mov        r0, r4
+  0010a968: 9047                     blx        r2
+  0010a96a: 0546                     mov        r5, r0
+  0010a96c: 2068                     ldr        r0, [r4]
+  0010a96e: 064a                     ldr        r2, [pc, #0x18]
+  0010a970: 064b                     ldr        r3, [pc, #0x18]
+  0010a972: 7a44                     add        r2, pc
+  0010a974: d0f84062                 ldr.w      r6, [r0, #0x240]
+  0010a978: 7b44                     add        r3, pc
+  0010a97a: 2046                     mov        r0, r4
+  0010a97c: 2946                     mov        r1, r5
+  0010a97e: b047                     blx        r6
+  0010a980: 06e0                     b          #0x10a990
+  0010a982: 00bf                     nop        
+  0010a984: a89f                     ldr        r7, [sp, #0x2a0]
+  0010a986: f0ffa7a0                 vrev32.8   d26, d23
+
+--- getCacheClass st_value=0x10b199 st_size=0x8c (showing up to 140 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0x10b198)
+    file_offset=0x10b198 bytes=0878a0f142010020182988bf7047dfe801f00d1115181918181d211818181818
+  0010b198: 0878                     ldrb       r0, [r1]
+  0010b19a: a0f14201                 sub.w      r1, r0, #0x42
+  0010b19e: 0020                     movs       r0, #0
+  0010b1a0: 1829                     cmp        r1, #0x18
+  0010b1a2: 88bf                     it         hi
+  0010b1a4: 7047                     bxhi       lr
+  0010b1a6: dfe801f0                 tbb        [pc, r1]
+  0010b1aa: 0d11                     asrs       r5, r1, #4
+  0010b1ac: 1518                     adds       r5, r2, r0
+  0010b1ae: 1918                     adds       r1, r3, r0
+  0010b1b0: 181d                     adds       r0, r3, #4
+  0010b1b2: 2118                     adds       r1, r4, r0
+  0010b1b4: 1818                     adds       r0, r3, r0
+  0010b1b6: 1818                     adds       r0, r3, r0
+  0010b1b8: 1818                     adds       r0, r3, r0
+  0010b1ba: 1825                     movs       r5, #0x18
+  0010b1bc: 1818                     adds       r0, r3, r0
+  0010b1be: 1818                     adds       r0, r3, r0
+  0010b1c0: 1818                     adds       r0, r3, r0
+  0010b1c2: 2900                     movs       r1, r5
+  0010b1c4: 1048                     ldr        r0, [pc, #0x40]
+  0010b1c6: 7844                     add        r0, pc
+  0010b1c8: 4068                     ldr        r0, [r0, #4]
+  0010b1ca: 7047                     bx         lr
+  0010b1cc: 0f48                     ldr        r0, [pc, #0x3c]
+  0010b1ce: 7844                     add        r0, pc
+  0010b1d0: 8068                     ldr        r0, [r0, #8]
+  0010b1d2: 7047                     bx         lr
+  0010b1d4: 1248                     ldr        r0, [pc, #0x48]
+  0010b1d6: 7844                     add        r0, pc
+  0010b1d8: c069                     ldr        r0, [r0, #0x1c]
+  0010b1da: 7047                     bx         lr
+  0010b1dc: 0e48                     ldr        r0, [pc, #0x38]
+  0010b1de: 7844                     add        r0, pc
+  0010b1e0: 4069                     ldr        r0, [r0, #0x14]
+  0010b1e2: 7047                     bx         lr
+  0010b1e4: 0b48                     ldr        r0, [pc, #0x2c]
+  0010b1e6: 7844                     add        r0, pc
+  0010b1e8: 0069                     ldr        r0, [r0, #0x10]
+  0010b1ea: 7047                     bx         lr
+  0010b1ec: 0b48                     ldr        r0, [pc, #0x2c]
+  0010b1ee: 7844                     add        r0, pc
+  0010b1f0: 8069                     ldr        r0, [r0, #0x18]
+  0010b1f2: 7047                     bx         lr
+  0010b1f4: 0648                     ldr        r0, [pc, #0x18]
+  0010b1f6: 7844                     add        r0, pc
+  0010b1f8: c068                     ldr        r0, [r0, #0xc]
+  0010b1fa: 7047                     bx         lr
+  0010b1fc: 0148                     ldr        r0, [pc, #4]
+  0010b1fe: 7844                     add        r0, pc
+  0010b200: 0068                     ldr        r0, [r0]
+  0010b202: 7047                     bx         lr
+  0010b204: ee82                     strh       r6, [r5, #0x16]
+  0010b206: 0200                     movs       r2, r0
+  0010b208: 2683                     strh       r6, [r4, #0x18]
+  0010b20a: 0200                     movs       r2, r0
+  0010b20c: 1e83                     strh       r6, [r3, #0x18]
+  0010b20e: 0200                     movs       r2, r0
+  0010b210: f682                     strh       r6, [r6, #0x16]
+  0010b212: 0200                     movs       r2, r0
+  0010b214: 0683                     strh       r6, [r0, #0x18]
+  0010b216: 0200                     movs       r2, r0
+  0010b218: 0e83                     strh       r6, [r1, #0x18]
+  0010b21a: 0200                     movs       r2, r0
+  0010b21c: fe82                     strh       r6, [r7, #0x16]
+  0010b21e: 0200                     movs       r2, r0
+  0010b220: 1683                     strh       r6, [r2, #0x18]
+  0010b222: 0200                     movs       r2, r0
+
+--- getJNIWrapper st_value=0x10b225 st_size=0xc (showing up to 12 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0x10b224)
+    file_offset=0x10b224 bytes=01487844704700bfa2300100
+  0010b224: 0148                     ldr        r0, [pc, #4]
+  0010b226: 7844                     add        r0, pc
+  0010b228: 7047                     bx         lr
+  0010b22a: 00bf                     nop        
+  0010b22c: a230                     adds       r0, #0xa2
+  0010b22e: 0100                     movs       r1, r0
+
+==============================================================================
+E. mcore/lib/arm64-v8a/libkxqpplatform.so (from embedded assets/sdk/mcore.jar)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\mcore\lib\arm64-v8a\libkxqpplatform.so size=5191192 sha256=befbeb9b8a3e8d48ed3dd520c28a3d0a8120be24099ee2c5fe5e8e957c327283
+
+--- JNI_OnLoad st_value=0xd96dc st_size=0x434 (showing up to 192 bytes) ---
+    file_offset=0xd96dc bytes=ff0302d1fb1300f9fa6703a9f85f04a9f65705a9f44f06a9fd7b07a9fdc30191
+  000d96dc: ff0302d1                 sub        sp, sp, #0x80
+  000d96e0: fb1300f9                 str        x27, [sp, #0x20]
+  000d96e4: fa6703a9                 stp        x26, x25, [sp, #0x30]
+  000d96e8: f85f04a9                 stp        x24, x23, [sp, #0x40]
+  000d96ec: f65705a9                 stp        x22, x21, [sp, #0x50]
+  000d96f0: f44f06a9                 stp        x20, x19, [sp, #0x60]
+  000d96f4: fd7b07a9                 stp        x29, x30, [sp, #0x70]
+  000d96f8: fdc30191                 add        x29, sp, #0x70
+  000d96fc: 57d03bd5                 mrs        x23, tpidr_el0
+  000d9700: e81640f9                 ldr        x8, [x23, #0x28]
+  000d9704: 82008052                 mov        w2, #4
+  000d9708: 93008052                 mov        w19, #4
+  000d970c: e1430091                 add        x1, sp, #0x10
+  000d9710: e80f00f9                 str        x8, [sp, #0x18]
+  000d9714: ff0b00f9                 str        xzr, [sp, #0x10]
+  000d9718: 080040f9                 ldr        x8, [x0]
+  000d971c: 2200a072                 movk       w2, #1, lsl #16
+  000d9720: f50300aa                 mov        x21, x0
+  000d9724: 3300a072                 movk       w19, #1, lsl #16
+  000d9728: 081940f9                 ldr        x8, [x8, #0x30]
+  000d972c: 00013fd6                 blr        x8
+  000d9730: 1f000071                 cmp        w0, #0
+  000d9734: 08078052                 mov        w8, #0x38
+  000d9738: 09088052                 mov        w9, #0x40
+  000d973c: 981f00f0                 adrp       x24, #0x4cc000
+  000d9740: 2801889a                 csel       x8, x9, x8, eq
+  000d9744: 18432091                 add        x24, x24, #0x810
+  000d9748: 086b68f8                 ldr        x8, [x24, x8]
+  000d974c: e97d9d92                 mov        x9, #-0xebf0
+  000d9750: 2978bbf2                 movk       x9, #0xdbc1, lsl #16
+  000d9754: 0801098b                 add        x8, x8, x9
+  000d9758: 00011fd6                 br         x8
+  000d975c: e82000b0                 adrp       x8, #0x4f6000
+  000d9760: 09917539                 ldrb       w9, [x8, #0xd64]
+  000d9764: e00b40f9                 ldr        x0, [sp, #0x10]
+  000d9768: f91800f0                 adrp       x25, #0x3f8000
+  000d976c: 39433291                 add        x25, x25, #0xc90
+  000d9770: 29030037                 tbnz       w9, #0, #0xd97d4
+  000d9774: aac295d2                 mov        x10, #0xae15
+  000d9778: ea28bcf2                 movk       x10, #0xe147, lsl #16
+  000d977c: 4a8fc2f2                 movk       x10, #0x147a, lsl #32
+  000d9780: ec2000b0                 adrp       x12, #0x4f6000
+  000d9784: e9031faa                 mov        x9, xzr
+  000d9788: caf5e8f2                 movk       x10, #0x47ae, lsl #48
+  000d978c: 0b038092                 mov        x11, #-0x19
+  000d9790: 8cd53491                 add        x12, x12, #0xd35
+  000d9794: 2d7dca9b                 umulh      x13, x9, x10
+  000d9798: 2f010dcb                 sub        x15, x9, x13
+
+==============================================================================
+E. mcore/lib/armeabi/libkxqpplatform.so (from embedded assets/sdk/mcore.jar)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\mcore\lib\armeabi\libkxqpplatform.so size=3531732 sha256=62b481b414a1f0e1109d550e79cd6015fdc8379b43b283403548a0ea061ad7b4
+
+--- JNI_OnLoad st_value=0x72fe9 st_size=0x2c8 (showing up to 192 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0x72fe8)
+    file_offset=0x72fe8 bytes=f0b503af2de9fe0f83469f48944a05a9784405682868069000200590dbf80000
+  00072fe8: f0b5                     push       {r4, r5, r6, r7, lr}
+  00072fea: 03af                     add        r7, sp, #0xc
+  00072fec: 2de9fe0f                 push.w     {r1, r2, r3, r4, r5, r6, r7, r8, sb, sl, fp}
+  00072ff0: 8346                     mov        fp, r0
+  00072ff2: 9f48                     ldr        r0, [pc, #0x27c]
+  00072ff4: 944a                     ldr        r2, [pc, #0x250]
+  00072ff6: 05a9                     add        r1, sp, #0x14
+  00072ff8: 7844                     add        r0, pc
+  00072ffa: 0568                     ldr        r5, [r0]
+  00072ffc: 2868                     ldr        r0, [r5]
+  00072ffe: 0690                     str        r0, [sp, #0x18]
+  00073000: 0020                     movs       r0, #0
+  00073002: 0590                     str        r0, [sp, #0x14]
+  00073004: dbf80000                 ldr.w      r0, [fp]
+  00073008: 8369                     ldr        r3, [r0, #0x18]
+  0007300a: 5846                     mov        r0, fp
+  0007300c: 9847                     blx        r3
+  0007300e: 0421                     movs       r1, #4
+  00073010: 0028                     cmp        r0, #0
+  00073012: 08bf                     it         eq
+  00073014: 1821                     moveq      r1, #0x18
+  00073016: 974e                     ldr        r6, [pc, #0x25c]
+  00073018: 8c4c                     ldr        r4, [pc, #0x230]
+  0007301a: 7e44                     add        r6, pc
+  0007301c: 7058                     ldr        r0, [r6, r1]
+  0007301e: 2044                     add        r0, r4
+  00073020: 8746                     mov        pc, r0
+  00073022: 4ff0ff30                 mov.w      r0, #-1
+  00073026: fbe0                     b          #0x73220
+  00073028: 0295                     str        r5, [sp, #8]
+  0007302a: 9348                     ldr        r0, [pc, #0x24c]
+  0007302c: ddf81480                 ldr.w      r8, [sp, #0x14]
+  00073030: 7844                     add        r0, pc
+  00073032: 0390                     str        r0, [sp, #0xc]
+  00073034: 8078                     ldrb       r0, [r0, #2]
+  00073036: 0028                     cmp        r0, #0
+  00073038: 9048                     ldr        r0, [pc, #0x240]
+  0007303a: 7844                     add        r0, pc
+  0007303c: 8146                     mov        sb, r0
+  0007303e: 1dd1                     bne        #0x7307c
+  00073040: 8f4d                     ldr        r5, [pc, #0x23c]
+  00073042: b246                     mov        sl, r6
+  00073044: 0024                     movs       r4, #0
+  00073046: 6ff01806                 mvn        r6, #0x18
+  0007304a: 7d44                     add        r5, pc
+  0007304c: 2046                     mov        r0, r4
+  0007304e: 1921                     movs       r1, #0x19
+  00073050: 34f23eec                 blx        #0x2a78d0
+  00073054: 00fb0690                 mla        r0, r0, r6, sb
+  00073058: 09eb0401                 add.w      r1, sb, r4
+  0007305c: 4a46                     mov        r2, sb
+  0007305e: 91f86910                 ldrb.w     r1, [r1, #0x69]
+  00073062: 2044                     add        r0, r4
+  00073064: 90f85000                 ldrb.w     r0, [r0, #0x50]
+  00073068: 4840                     eors       r0, r1
+  0007306a: 2855                     strb       r0, [r5, r4]
+  0007306c: 0134                     adds       r4, #1
+  0007306e: 2f2c                     cmp        r4, #0x2f
+  00073070: ecd1                     bne        #0x7304c
+  00073072: 0399                     ldr        r1, [sp, #0xc]
+  00073074: 0120                     movs       r0, #1
+  00073076: 754c                     ldr        r4, [pc, #0x1d4]
+  00073078: 5646                     mov        r6, sl
+  0007307a: 8870                     strb       r0, [r1, #2]
+  0007307c: d8f80000                 ldr.w      r0, [r8]
+  00073080: 8269                     ldr        r2, [r0, #0x18]
+  00073082: 4046                     mov        r0, r8
+  00073084: 7f49                     ldr        r1, [pc, #0x1fc]
+  00073086: 7944                     add        r1, pc
+  00073088: 9047                     blx        r2
+  0007308a: 8046                     mov        r8, r0
+  0007308c: 0820                     movs       r0, #8
+  0007308e: b8f1000f                 cmp.w      r8, #0
+  00073092: 08bf                     it         eq
+  00073094: 1c20                     moveq      r0, #0x1c
+  00073096: 3058                     ldr        r0, [r6, r0]
+  00073098: 2044                     add        r0, r4
+  0007309a: 8746                     mov        pc, r0
+  0007309c: 7a48                     ldr        r0, [pc, #0x1e8]
+  0007309e: 7844                     add        r0, pc
+  000730a0: d0f800a0                 ldr.w      sl, [r0]
+  000730a4: 0598                     ldr        r0, [sp, #0x14]
+
+==============================================================================
+E. mcore/lib/x86/libkxqpplatform.so (from embedded assets/sdk/mcore.jar)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\mcore\lib\x86\libkxqpplatform.so size=6218676 sha256=f41bb3ca9a490970071ccda6e247e692c6950f367a21a7856379e948321cfffc
+
+--- JNI_OnLoad st_value=0x69dc0 st_size=0x3ac (showing up to 192 bytes) ---
+    file_offset=0x69dc0 bytes=5589e553575683e4f083ec30e8000000005b81c3cb523d008b550865a1140000
+  00069dc0: 55                       push       ebp
+  00069dc1: 89e5                     mov        ebp, esp
+  00069dc3: 53                       push       ebx
+  00069dc4: 57                       push       edi
+  00069dc5: 56                       push       esi
+  00069dc6: 83e4f0                   and        esp, 0xfffffff0
+  00069dc9: 83ec30                   sub        esp, 0x30
+  00069dcc: e800000000               call       0x69dd1
+  00069dd1: 5b                       pop        ebx
+  00069dd2: 81c3cb523d00             add        ebx, 0x3d52cb
+  00069dd8: 8b5508                   mov        edx, dword ptr [ebp + 8]
+  00069ddb: 65a114000000             mov        eax, dword ptr gs:[0x14]
+  00069de1: 89442428                 mov        dword ptr [esp + 0x28], eax
+  00069de5: c744242400000000         mov        dword ptr [esp + 0x24], 0
+  00069ded: 8b02                     mov        eax, dword ptr [edx]
+  00069def: 83ec04                   sub        esp, 4
+  00069df2: 8d4c2428                 lea        ecx, [esp + 0x28]
+  00069df6: 6804000100               push       0x10004
+  00069dfb: 51                       push       ecx
+  00069dfc: 52                       push       edx
+  00069dfd: ff5018                   call       dword ptr [eax + 0x18]
+  00069e00: 83c410                   add        esp, 0x10
+  00069e03: 31c9                     xor        ecx, ecx
+  00069e05: 85c0                     test       eax, eax
+  00069e07: 0f94c1                   sete       cl
+  00069e0a: c1e105                   shl        ecx, 5
+  00069e0d: b810d29c55               mov        eax, 0x559cd210
+  00069e12: 0384195c130000           add        eax, dword ptr [ecx + ebx + 0x135c]
+  00069e19: ffe0                     jmp        eax
+  00069e1b: e92d030000               jmp        0x6a14d
+  00069e20: 8b442424                 mov        eax, dword ptr [esp + 0x24]
+  00069e24: 80bbd868010000           cmp        byte ptr [ebx + 0x168d8], 0
+  00069e2b: 7535                     jne        0x69e62
+  00069e2d: 31c9                     xor        ecx, ecx
+  00069e2f: 8d93a9680100             lea        edx, [ebx + 0x168a9]
+  00069e35: 89df                     mov        edi, ebx
+  00069e37: 8db3dcabf2ff             lea        esi, [ebx - 0xd5424]
+  00069e3d: 90                       nop        
+  00069e3e: 90                       nop        
+  00069e3f: 90                       nop        
+  00069e40: 89cb                     mov        ebx, ecx
+  00069e42: 83e30f                   and        ebx, 0xf
+  00069e45: 0fb69c1fccabf2ff         movzx      ebx, byte ptr [edi + ebx - 0xd5434]
+  00069e4d: 321e                     xor        bl, byte ptr [esi]
+  00069e4f: 881a                     mov        byte ptr [edx], bl
+  00069e51: 41                       inc        ecx
+  00069e52: 42                       inc        edx
+  00069e53: 46                       inc        esi
+  00069e54: 83f92f                   cmp        ecx, 0x2f
+  00069e57: 75e7                     jne        0x69e40
+  00069e59: c687d868010001           mov        byte ptr [edi + 0x168d8], 1
+  00069e60: 89fb                     mov        ebx, edi
+  00069e62: 8b08                     mov        ecx, dword ptr [eax]
+  00069e64: 83ec08                   sub        esp, 8
+  00069e67: 8d93a9680100             lea        edx, [ebx + 0x168a9]
+  00069e6d: 52                       push       edx
+  00069e6e: 50                       push       eax
+  00069e6f: ff5118                   call       dword ptr [ecx + 0x18]
+  00069e72: 83c410                   add        esp, 0x10
+  00069e75: 89c2                     mov        edx, eax
+  00069e77: 31c0                     xor        eax, eax
+  00069e79: 85d2                     test       edx, edx
+  00069e7b: 0f95c0                   setne      al
+
+==============================================================================
+E. mcore/assets/libzvmhelper.so (from embedded assets/sdk/mcore.jar)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\mcore\assets\libzvmhelper.so size=184272 sha256=9fdc7ee26a3d8d1a69b0f0b1f3c36705d2bc70534a0318bc0872658e6bf34256
+
+--- JNI_OnLoad st_value=0xef15 st_size=0x7c (showing up to 124 bytes) ---
+    (ARM Thumb symbol: LSB set; code starts at 0xef14)
+    file_offset=0xef14 bytes=f0b503af4df804bd82b01949174c79440d682246296801910021009101688b69
+  0000ef14: f0b5                     push       {r4, r5, r6, r7, lr}
+  0000ef16: 03af                     add        r7, sp, #0xc
+  0000ef18: 4df804bd                 str        fp, [sp, #-0x4]!
+  0000ef1c: 82b0                     sub        sp, #8
+  0000ef1e: 1949                     ldr        r1, [pc, #0x64]
+  0000ef20: 174c                     ldr        r4, [pc, #0x5c]
+  0000ef22: 7944                     add        r1, pc
+  0000ef24: 0d68                     ldr        r5, [r1]
+  0000ef26: 2246                     mov        r2, r4
+  0000ef28: 2968                     ldr        r1, [r5]
+  0000ef2a: 0191                     str        r1, [sp, #4]
+  0000ef2c: 0021                     movs       r1, #0
+  0000ef2e: 0091                     str        r1, [sp]
+  0000ef30: 0168                     ldr        r1, [r0]
+  0000ef32: 8b69                     ldr        r3, [r1, #0x18]
+  0000ef34: 6946                     mov        r1, sp
+  0000ef36: 9847                     blx        r3
+  0000ef38: 10b1                     cbz        r0, #0xef40
+  0000ef3a: 4ff0ff34                 mov.w      r4, #-1
+  0000ef3e: 14e0                     b          #0xef6a
+  0000ef40: 0098                     ldr        r0, [sp]
+  0000ef42: 0168                     ldr        r1, [r0]
+  0000ef44: 8a69                     ldr        r2, [r1, #0x18]
+  0000ef46: 1049                     ldr        r1, [pc, #0x40]
+  0000ef48: 7944                     add        r1, pc
+  0000ef4a: 9047                     blx        r2
+  0000ef4c: 0028                     cmp        r0, #0
+  0000ef4e: f4d0                     beq        #0xef3a
+  0000ef50: 0146                     mov        r1, r0
+  0000ef52: 0098                     ldr        r0, [sp]
+  0000ef54: 0223                     movs       r3, #2
+  0000ef56: 0268                     ldr        r2, [r0]
+  0000ef58: d2f85c63                 ldr.w      r6, [r2, #0x35c]
+  0000ef5c: 0b4a                     ldr        r2, [pc, #0x2c]
+  0000ef5e: 7a44                     add        r2, pc
+  0000ef60: b047                     blx        r6
+  0000ef62: 0028                     cmp        r0, #0
+  0000ef64: 48bf                     it         mi
+  0000ef66: 4ff0ff34                 movmi.w    r4, #-1
+  0000ef6a: 2868                     ldr        r0, [r5]
+  0000ef6c: 0199                     ldr        r1, [sp, #4]
+  0000ef6e: 401a                     subs       r0, r0, r1
+  0000ef70: 01bf                     itttt      eq
+  0000ef72: 2046                     moveq      r0, r4
+  0000ef74: 02b0                     addeq      sp, #8
+  0000ef76: 5df804bb                 ldreq      fp, [sp], #4
+  0000ef7a: f0bd                     popeq      {r4, r5, r6, r7, pc}
+  0000ef7c: fff7ece8                 blx        #0xe158
+  0000ef80: 0400                     movs       r4, r0
+  0000ef82: 0100                     movs       r1, r0
+  0000ef84: 160c                     lsrs       r6, r2, #0x10
+  0000ef86: 0200                     movs       r2, r0
+  0000ef88: 7a5d                     ldrb       r2, [r7, r5]
+  0000ef8a: 0100                     movs       r1, r0
+  0000ef8c: 9e10                     asrs       r6, r3, #2
+  0000ef8e: 0200                     movs       r2, r0
+
+==============================================================================
+E. mcore/assets/libzvmhelper_64.so (from embedded assets/sdk/mcore.jar)
+path=C:\Users\acera\AppData\Local\Temp\opencode\akre\mcore\assets\libzvmhelper_64.so size=318000 sha256=6d2f67c59bc16793e96a7ed589f476f9c3c13aec03ecf8228b85c4c463c2f866
+
+--- JNI_OnLoad st_value=0x18c18 st_size=0xb4 (showing up to 180 bytes) ---
+    file_offset=0x18c18 bytes=ffc300d1f44f01a9fd7b02a9fd83009153d03bd5681640f98200805294008052
+  00018c18: ffc300d1                 sub        sp, sp, #0x30
+  00018c1c: f44f01a9                 stp        x20, x19, [sp, #0x10]
+  00018c20: fd7b02a9                 stp        x29, x30, [sp, #0x20]
+  00018c24: fd830091                 add        x29, sp, #0x20
+  00018c28: 53d03bd5                 mrs        x19, tpidr_el0
+  00018c2c: 681640f9                 ldr        x8, [x19, #0x28]
+  00018c30: 82008052                 mov        w2, #4
+  00018c34: 94008052                 mov        w20, #4
+  00018c38: e1030091                 mov        x1, sp
+  00018c3c: e80700f9                 str        x8, [sp, #8]
+  00018c40: ff0300f9                 str        xzr, [sp]
+  00018c44: 080040f9                 ldr        x8, [x0]
+  00018c48: 2200a072                 movk       w2, #1, lsl #16
+  00018c4c: 3400a072                 movk       w20, #1, lsl #16
+  00018c50: 081940f9                 ldr        x8, [x8, #0x30]
+  00018c54: 00013fd6                 blr        x8
+  00018c58: 60000034                 cbz        w0, #0x18c64
+  00018c5c: 00008012                 mov        w0, #-1
+  00018c60: 12000014                 b          #0x18ca8
+  00018c64: e00340f9                 ldr        x0, [sp]
+  00018c68: 21010090                 adrp       x1, #0x3c000
+  00018c6c: 21403091                 add        x1, x1, #0xc10
+  00018c70: 080040f9                 ldr        x8, [x0]
+  00018c74: 081940f9                 ldr        x8, [x8, #0x30]
+  00018c78: 00013fd6                 blr        x8
+  00018c7c: 00ffffb4                 cbz        x0, #0x18c5c
+  00018c80: e10300aa                 mov        x1, x0
+  00018c84: e00340f9                 ldr        x0, [sp]
+  00018c88: c2010090                 adrp       x2, #0x50000
+  00018c8c: 42000091                 add        x2, x2, #0
+  00018c90: 43008052                 mov        w3, #2
+  00018c94: 080040f9                 ldr        x8, [x0]
+  00018c98: 085d43f9                 ldr        x8, [x8, #0x6b8]
+  00018c9c: 00013fd6                 blr        x8
+  00018ca0: 1f000071                 cmp        w0, #0
+  00018ca4: 80a29f5a                 csinv      w0, w20, wzr, ge
+  00018ca8: 681640f9                 ldr        x8, [x19, #0x28]
+  00018cac: e90740f9                 ldr        x9, [sp, #8]
+  00018cb0: 1f0109eb                 cmp        x8, x9
+  00018cb4: a1000054                 b.ne       #0x18cc8
+  00018cb8: fd7b42a9                 ldp        x29, x30, [sp, #0x20]
+  00018cbc: f44f41a9                 ldp        x20, x19, [sp, #0x10]
+  00018cc0: ffc30091                 add        sp, sp, #0x30
+  00018cc4: c0035fd6                 ret        
+  00018cc8: 32fdff97                 bl         #0x18190
+
