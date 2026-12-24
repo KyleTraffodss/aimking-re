@@ -95,6 +95,13 @@
 - Target-owner direct-call query found no target-call edge; broader caller graph and runtime argument values stay UNKNOWN. There is no claim of no calls at all or complete SDK/Miniclip reverse engineering. The next technical boundary is **actual unit-0 execution** of candidate stream `0x003b` at `0xad494`, with all initial stack/register state. Initial handler relocation alone does not prove operand consumption, PC advancement, Java behavior, or original Dalvik/source recovery. Original body census remains **0/1,412**.
 - Verification evidence is under `research/nmm-bridge/`; parent-produced additional proof attempts are under `research/nmm-bridge/parent/` and are not part of the accepted child collector until separately validated.
 
+### 2026-12-24 — bounded guest prefix: 43 instructions, cache boundary
+
+- Accepted `research/guest-unit/` with **exit 0** from both emulator and independent validator. The target executes **43 actual native instructions** through entry of raw unit `0x003b` and stops **before `pthread_mutex_lock` at PC `0x14c230`**; last executed instruction `0x1280dc: bl #0x14c230`.
+- This is a deliberately partial stage: unit 0 not completed, `0x0107` not reached, `B` not asserted stored in a register, and unit `0x409a` not reached. Literal `B` is a static resolver lookup from the separate bridge, not a claimed unit-0 result. Original pre-transform NMM body recovery remains **0/1,412**.
+- Real guest-wrapper fields are used, but JNIEnv/native X1 and fresh cache/BSS are explicitly synthetic. Real cache/hit-miss initialization and Android/JNI returns remain UNKNOWN. The model executes real ELF code only inside Unicorn; it does not validate Android JNI, Miniclip or anti-ban. See [proof and exact limits](research/guest-unit/REPORT.md).
+- Next dependency is initialized native cache/context plus the runtime semantics of the imported lock/cached-class path. No JNI/cache return will be invented merely to move a pointer forward. Further bounded alternative-state models may be useful if marked synthetic and tested against exact target bytes.
+
 ### 2026-12-24 — durable bridge checkpoint
 
 - Both resolver and bounded guest-loader bridge are accepted and retained. Root bridge evidence SHA `27d1056e…6719e`; latest parent-verified baseline `ee720895…`, after resolver `e37cece…`. No production or APK changes in these phases.

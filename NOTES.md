@@ -1,5 +1,16 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 — Guest-prefix proof stops before native locking
+
+- Added `research/guest-unit/`: actual original-ELF emulator, independent validator, full 43-instruction trace, evidence report and hashes. Research only; no APK, production code, ADB or game behavior changed.
+- Guest unit dispatch `0x003b` enters handler `0x128844`. The model executes **43 actual target instructions**, then stops at **PC `0x14c230`**, before imported `pthread_mutex_lock`; last executed target instruction is `0x1280dc: bl #0x14c230`.
+- **Unit 0 is not completed.** `0x0107` is not reached, no `B` store into a VM register is asserted, and `0x409a` is not executed. Separate static bridge metadata only proves lookup `resolve0(0)=B`; it does not establish unit-0 completion.
+- Model inputs use the actual guest-wrapper layout (`regs[0]=0`, `regs[1]=X1`, initial flags `[0,0,1]`, stream `0xad494`, count 7). JNIEnv, native X1 and frame sentinels are clearly synthetic, as is fresh cache/BSS initialization. The real cache/hit/miss and real Android/JNI returns are UNKNOWN. Imported pthread behavior and returned class/method handles were not fabricated.
+- `python research/guest-unit/emulate_guest_unit.py` returned **0**, and `python research/guest-unit/validate.py` independently reran it and returned **0** while matching every one of the 43 target instructions against the original hash-pinned ELF. No app build or real-game verification was performed; this is Python native/emulation validation.
+- Original NMM body census remains **0/1,412** pre-transform Java/Dalvik bodies. No Miniclip interception or ban reduction is established. Next technical dependency is the initialized native cache/context plus runtime locking/cached-class call semantics; any further path model must remain explicitly synthetic where inputs are not measured.
+
+
+
 ## 2026-12-24 — Bounded DEX/native bridge verified; caller and network UNKNOWN
 
 - `research/nmm-bridge/` now preserves the final bounded collector, independent byte-level validator, report, evidence JSON and hashes. Parent inspected and reran the independent validator: `python -X utf8 research/nmm-bridge/validate_bridge.py` returned **0**. The collector's actual final run also returned **0**; `validation.txt` records both exits and its **46.93 s DEX-construction diagnostic** separately from the complete collector claim.

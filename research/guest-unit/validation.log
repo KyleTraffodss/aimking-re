@@ -1,0 +1,10 @@
+{
+  "verified_bounded_guest_entry": true,
+  "instructions": 43,
+  "stopped_before_pthread_mutex_lock": true,
+  "unit0_completed": false,
+  "target_final_pc": "0x14c230",
+  "android_or_game_observed": false
+}
+
+EXIT_CODE=0

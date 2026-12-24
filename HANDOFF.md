@@ -2,7 +2,10 @@
 
 ## Latest River Pilot checkpoint — 2026-12-24
 
-Read `MEMORY.md`, `NOTES.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, and `research/vm-resolver/report.md` for current evidence. Older content below is historical, not the current state.
+Read `MEMORY.md`, `NOTES.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, `research/vm-resolver/report.md`, `research/nmm-bridge/REPORT.md`, and `research/guest-unit/REPORT.md` for current evidence. Older content below is historical, not the current state.
+
+- **Newest bounded guest proof:** `research/guest-unit` executes 43 actual AArch64 instructions from guest `0x003b`, and stops before the imported `pthread_mutex_lock` at PC `0x14c230`. Emulator and independent byte validator both exit **0**. Unit 0 is not completed; `0x0107` not reached, no `B` store is claimed, and live cache/JNI behavior remains **UNKNOWN**. Original Java/Dalvik bodies remain **0/1,412**; no anti-ban or game verification is implied.
+- Additional parent bridge drafts under `research/nmm-bridge/parent/` are isolated and are not accepted deliverables. The accepted final collector/validator and evidence are directly under `research/nmm-bridge/`.
 
 **Newest accepted bounded result — resolver:** `java/lang/Integer`, `valueOf(I)Ljava/lang/Integer;` read exactly from hash-pinned native metadata. `w2=1` selects JNI +0x388 (`GetStaticMethodID`) at `0x128010`, with no actual lookup executed; real cache/JNIEnv/method IDs remain UNKNOWN. `python research/vm-resolver/validate_all.py` returned **0**: 38 critical opcodes, 64 static and 95 emulated instruction instances verified against original bytes. Cache write field is base+0x10 from static inspection, not base+0. Still 0/1,412 original pre-transform bodies. Bridge remains an unaccepted parent-verification track in `research/nmm-bridge/parent/`; record displacement measured at +0x8, earlier suggested +0x10 arithmetic was incorrect.
 

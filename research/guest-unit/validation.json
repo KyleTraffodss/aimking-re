@@ -1,0 +1,12 @@
+{
+  "command": "python research/guest-unit/emulate_guest_unit.py",
+  "exit_code": 0,
+  "validated_target_instruction_count": 43,
+  "first_unit_completed": false,
+  "next_unit_executed": false,
+  "native_import_boundary": "pthread_mutex_lock",
+  "literal_B_return_or_store_proven": false,
+  "actual_android_jni_or_game_behavior_verified": false,
+  "original_dalvik_declarations_recovered": "0/1412",
+  "all_assertions_passed": true
+}

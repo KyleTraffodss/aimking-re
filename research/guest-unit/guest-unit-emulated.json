@@ -1,0 +1,412 @@
+{
+  "scope": "proved entry of guest VM unit 0x003b through native cached-class path, stopping before pthread_mutex_lock",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "stream_rva": "0xad494",
+  "stream_count": 7,
+  "raw_stream": "3b00000007019a40900302115200",
+  "started_after_existing_prologue": "0x128324; wrapper entry and Android linker not executed",
+  "input_provenance": "original ELF, wrapper stream/count, caller fields and register/flag layouts",
+  "synthetic_components": [
+    "post-prologue frame, TLS/local canaries and return sentinel",
+    "opaque JNIEnv and native X1 stand-ins, not caller observations",
+    "fresh BSS/zero-cache model, not actual live cache state",
+    "PT_LOAD contents and RELATIVE addend relocations at load-base-zero model",
+    "internal getJNIWrapper definition only; no Android library implementation"
+  ],
+  "final_state": {
+    "pc": "0x14c230",
+    "vm_stream_pointer": "0xad494",
+    "encoded_unit": "0x3b",
+    "regs_0_1": [
+      "0x0",
+      "0x305000"
+    ],
+    "flags_0_1": [
+      0,
+      0
+    ]
+  },
+  "events": [
+    {
+      "kind": "unit0_entry",
+      "pc": "0x128844",
+      "vm_stream_pointer": "0xad494",
+      "encoded_unit": "0x3b",
+      "regs_0_1": [
+        "0x0",
+        "0x305000"
+      ],
+      "flags_0_1": [
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "stop_before_pthread_mutex_lock",
+      "native_call_not_executed": true,
+      "pc": "0x14c230",
+      "vm_stream_pointer": "0xad494",
+      "encoded_unit": "0x3b",
+      "regs_0_1": [
+        "0x0",
+        "0x305000"
+      ],
+      "flags_0_1": [
+        0,
+        0
+      ]
+    }
+  ],
+  "target_instruction_count": 43,
+  "target_instruction_trace": [
+    {
+      "rva": "0x128324",
+      "bytes_hex": "3c5041a9",
+      "text": "ldp x28, x20, [x1, #0x10]"
+    },
+    {
+      "rva": "0x128328",
+      "bytes_hex": "3b0040f9",
+      "text": "ldr x27, [x1]"
+    },
+    {
+      "rva": "0x12832c",
+      "bytes_hex": "e12b00f9",
+      "text": "str x1, [sp, #0x50]"
+    },
+    {
+      "rva": "0x128330",
+      "bytes_hex": "cc8f0094",
+      "text": "bl #0x14c260"
+    },
+    {
+      "rva": "0x14c260",
+      "bytes_hex": "500000d0",
+      "text": "adrp x16, #0x156000"
+    },
+    {
+      "rva": "0x14c264",
+      "bytes_hex": "11de47f9",
+      "text": "ldr x17, [x16, #0xfb8]"
+    },
+    {
+      "rva": "0x14c268",
+      "bytes_hex": "10e23e91",
+      "text": "add x16, x16, #0xfb8"
+    },
+    {
+      "rva": "0x14c26c",
+      "bytes_hex": "20021fd6",
+      "text": "br x17"
+    },
+    {
+      "rva": "0x12f754",
+      "bytes_hex": "20010090",
+      "text": "adrp x0, #0x153000"
+    },
+    {
+      "rva": "0x12f758",
+      "bytes_hex": "00e01b91",
+      "text": "add x0, x0, #0x6f8"
+    },
+    {
+      "rva": "0x12f75c",
+      "bytes_hex": "c0035fd6",
+      "text": "ret "
+    },
+    {
+      "rva": "0x128334",
+      "bytes_hex": "a8220091",
+      "text": "add x8, x21, #8"
+    },
+    {
+      "rva": "0x128338",
+      "bytes_hex": "1ae00391",
+      "text": "add x26, x0, #0xf8"
+    },
+    {
+      "rva": "0x12833c",
+      "bytes_hex": "e85704a9",
+      "text": "stp x8, x21, [sp, #0x40]"
+    },
+    {
+      "rva": "0x128340",
+      "bytes_hex": "a8a20091",
+      "text": "add x8, x21, #0x28"
+    },
+    {
+      "rva": "0x128344",
+      "bytes_hex": "faa302a9",
+      "text": "stp x26, x8, [sp, #0x28]"
+    },
+    {
+      "rva": "0x128348",
+      "bytes_hex": "580100d0",
+      "text": "adrp x24, #0x152000"
+    },
+    {
+      "rva": "0x12834c",
+      "bytes_hex": "18e33b91",
+      "text": "add x24, x24, #0xef8"
+    },
+    {
+      "rva": "0x128350",
+      "bytes_hex": "e02f00f9",
+      "text": "str x0, [sp, #0x58]"
+    },
+    {
+      "rva": "0x128354",
+      "bytes_hex": "e81300f9",
+      "text": "str x8, [sp, #0x20]"
+    },
+    {
+      "rva": "0x128358",
+      "bytes_hex": "e80f00f9",
+      "text": "str x8, [sp, #0x18]"
+    },
+    {
+      "rva": "0x12835c",
+      "bytes_hex": "77034079",
+      "text": "ldrh w23, [x27]"
+    },
+    {
+      "rva": "0x128360",
+      "bytes_hex": "e81e4092",
+      "text": "and x8, x23, #0xff"
+    },
+    {
+      "rva": "0x128364",
+      "bytes_hex": "087b68f8",
+      "text": "ldr x8, [x24, x8, lsl #3]"
+    },
+    {
+      "rva": "0x128368",
+      "bytes_hex": "00011fd6",
+      "text": "br x8"
+    },
+    {
+      "rva": "0x128844",
+      "bytes_hex": "e82740f9",
+      "text": "ldr x8, [sp, #0x48]"
+    },
+    {
+      "rva": "0x128848",
+      "bytes_hex": "61074079",
+      "text": "ldrh w1, [x27, #2]"
+    },
+    {
+      "rva": "0x12884c",
+      "bytes_hex": "e00313aa",
+      "text": "mov x0, x19"
+    },
+    {
+      "rva": "0x128850",
+      "bytes_hex": "081140f9",
+      "text": "ldr x8, [x8, #0x20]"
+    },
+    {
+      "rva": "0x128854",
+      "bytes_hex": "00013fd6",
+      "text": "blr x8"
+    },
+    {
+      "rva": "0x12808c",
+      "bytes_hex": "fd7bbda9",
+      "text": "stp x29, x30, [sp, #-0x30]!"
+    },
+    {
+      "rva": "0x128090",
+      "bytes_hex": "f65701a9",
+      "text": "stp x22, x21, [sp, #0x10]"
+    },
+    {
+      "rva": "0x128094",
+      "bytes_hex": "f44f02a9",
+      "text": "stp x20, x19, [sp, #0x20]"
+    },
+    {
+      "rva": "0x128098",
+      "bytes_hex": "fd030091",
+      "text": "mov x29, sp"
+    },
+    {
+      "rva": "0x12809c",
+      "bytes_hex": "b4020090",
+      "text": "adrp x20, #0x17c000"
+    },
+    {
+      "rva": "0x1280a0",
+      "bytes_hex": "94e23191",
+      "text": "add x20, x20, #0xc78"
+    },
+    {
+      "rva": "0x1280a4",
+      "bytes_hex": "884e218b",
+      "text": "add x8, x20, w1, uxtw #3"
+    },
+    {
+      "rva": "0x1280a8",
+      "bytes_hex": "081540f9",
+      "text": "ldr x8, [x8, #0x28]"
+    },
+    {
+      "rva": "0x1280ac",
+      "bytes_hex": "f30300aa",
+      "text": "mov x19, x0"
+    },
+    {
+      "rva": "0x1280b0",
+      "bytes_hex": "280100b4",
+      "text": "cbz x8, #0x1280d4"
+    },
+    {
+      "rva": "0x1280d4",
+      "bytes_hex": "e00314aa",
+      "text": "mov x0, x20"
+    },
+    {
+      "rva": "0x1280d8",
+      "bytes_hex": "f603012a",
+      "text": "mov w22, w1"
+    },
+    {
+      "rva": "0x1280dc",
+      "bytes_hex": "55900094",
+      "text": "bl #0x14c230"
+    }
+  ],
+  "memory_reads": [
+    {
+      "address": "0x301140",
+      "size": 8
+    },
+    {
+      "address": "0x301148",
+      "size": 8
+    },
+    {
+      "address": "0x301130",
+      "size": 8
+    },
+    {
+      "address": "0x156fb8",
+      "size": 8
+    },
+    {
+      "address": "0xad494",
+      "size": 2
+    },
+    {
+      "address": "0x1530d0",
+      "size": 8
+    },
+    {
+      "address": "0x301048",
+      "size": 8
+    },
+    {
+      "address": "0xad496",
+      "size": 2
+    },
+    {
+      "address": "0x152ee8",
+      "size": 8
+    },
+    {
+      "address": "0x17cca0",
+      "size": 8
+    }
+  ],
+  "memory_writes": [
+    {
+      "address": "0x301050",
+      "size": 8,
+      "value": "0x301130"
+    },
+    {
+      "address": "0x301040",
+      "size": 8,
+      "value": "0x152ed0"
+    },
+    {
+      "address": "0x301048",
+      "size": 8,
+      "value": "0x152ec8"
+    },
+    {
+      "address": "0x301028",
+      "size": 8,
+      "value": "0x1537f0"
+    },
+    {
+      "address": "0x301030",
+      "size": 8,
+      "value": "0x152ef0"
+    },
+    {
+      "address": "0x301058",
+      "size": 8,
+      "value": "0x1536f8"
+    },
+    {
+      "address": "0x301020",
+      "size": 8,
+      "value": "0x152ef0"
+    },
+    {
+      "address": "0x301018",
+      "size": 8,
+      "value": "0x152ef0"
+    },
+    {
+      "address": "0x300fd0",
+      "size": 8,
+      "value": "0x3010d0"
+    },
+    {
+      "address": "0x300fd8",
+      "size": 8,
+      "value": "0x128858"
+    },
+    {
+      "address": "0x300fe0",
+      "size": 8,
+      "value": "0x0"
+    },
+    {
+      "address": "0x300fe8",
+      "size": 8,
+      "value": "0x152ec8"
+    },
+    {
+      "address": "0x300ff0",
+      "size": 8,
+      "value": "0x30115c"
+    },
+    {
+      "address": "0x300ff8",
+      "size": 8,
+      "value": "0x303000"
+    }
+  ],
+  "relative_relocations_modeled": 2904,
+  "internal_jump_slots_modeled": [
+    {
+      "rva": 1404856,
+      "symbol": "getJNIWrapper",
+      "target": 1242964
+    }
+  ],
+  "first_unit_completed": false,
+  "later_0107_reached": false,
+  "literal_B_return_or_store_proven": false,
+  "actual_lookup_cache_or_native_handles": "UNKNOWN",
+  "next_dependency": "actual native cache and imported pthread_mutex_lock semantics/return",
+  "static_B_metadata_note": "Separate accepted bridge gives static resolver0(0)='B'; this is not claimed as a completed unit-0 result here.",
+  "android_jni_or_game_observed": false,
+  "original_Dalvik_body_recovered": false,
+  "original_nmm_bodies_recovered": "0/1412",
+  "analysis_tool_sha256": "f7cd43b22b136e16cf1c1abf84760d9ac9abfdb62193a0240e628fc71bed08ff",
+  "emulation_error": null
+}
