@@ -1,0 +1,55 @@
+{
+  "unit3": {
+    "stream_unit_index": 3,
+    "pc_rva": "0x91d20",
+    "pc_file_offset": "0x91d20",
+    "encoded": "0x107",
+    "dispatch_index": "0x7",
+    "handler_rva": "0x1286d4",
+    "handler_file_offset": "0x1286d4",
+    "destination_register": 1,
+    "signed_high_nibble": 0,
+    "initial_reg1_bits": "0x0",
+    "initial_reg_flag1": 0,
+    "old_reg1_release_branch_taken": false,
+    "written_reg1_bits64": "0x0",
+    "written_reg_flag1": 0,
+    "pc_advance_bytes": 2,
+    "pc_after_rva": "0x91d22",
+    "next_unit_index": 4,
+    "next_encoded": "0x109c",
+    "other_registers_unchanged": true
+  },
+  "unit4_resolver": "0x127eec",
+  "stop": {
+    "reason": "24-byte cache entry +0x10 has no PT_LOAD file bytes; actual initialized/mutated process state unavailable",
+    "resolver_pc_before_read_rva": "0x127f1c",
+    "cache_entry_base_rva": "0x17b520",
+    "cache_field_rva": "0x17b530",
+    "cache_entry_stride": "0x18",
+    "cache_base_formula": "0x1712a8 + 0x06c5 * 0x18",
+    "mapping": {
+      "rva": "0x17b530",
+      "size": "0x8",
+      "segment_vaddr": "0x158198",
+      "segment_file_offset": "0x156198",
+      "segment_filesz": "0x60",
+      "segment_memsz": "0x25858",
+      "filesz_end_rva": "0x1581f8",
+      "memsz_end_rva": "0x17d9f0",
+      "file_backed": false,
+      "file_offset": null,
+      "zero_fill_only_in_fresh_elf_image": true,
+      "runtime_bytes": "UNKNOWN"
+    },
+    "cache_hit_target_if_nonzero": "0x12806c",
+    "cache_miss_next_rva_if_zero": "0x127f24",
+    "neither_branch_selected_as_runtime_fact": true
+  },
+  "unresolved_suffix_units": [
+    7,
+    27
+  ],
+  "decoded_static_instructions": 164
+}
+PREFIX_STATIC_ASSERTIONS_PASSED True

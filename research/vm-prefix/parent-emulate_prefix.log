@@ -1,0 +1,109 @@
+{
+  "mode": "stop_at_class_resolution",
+  "instructions": 71,
+  "unit3_completed": false,
+  "resolver3_cache_boundary": false,
+  "common_boundary": false,
+  "final": {
+    "pc_rva": "0x127da4",
+    "vm_instruction_pointer_rva": "0x91d1c",
+    "encoded_unit_w23": "0x72",
+    "regs": [
+      "0x2",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+{
+  "mode": "synthetic_success",
+  "instructions": 137,
+  "unit3_completed": true,
+  "resolver3_cache_boundary": true,
+  "common_boundary": false,
+  "final": {
+    "pc_rva": "0x127f1c",
+    "vm_instruction_pointer_rva": "0x91d22",
+    "encoded_unit_w23": "0x109c",
+    "regs": [
+      "0x317000",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      1,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+{
+  "mode": "synthetic_null_class",
+  "instructions": 72,
+  "unit3_completed": false,
+  "resolver3_cache_boundary": false,
+  "common_boundary": true,
+  "final": {
+    "pc_rva": "0x12acec",
+    "vm_instruction_pointer_rva": "0x91d1c",
+    "encoded_unit_w23": "0x72",
+    "regs": [
+      "0x2",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+{
+  "mode": "synthetic_null_allocation",
+  "instructions": 91,
+  "unit3_completed": false,
+  "resolver3_cache_boundary": false,
+  "common_boundary": true,
+  "final": {
+    "pc_rva": "0x12acec",
+    "vm_instruction_pointer_rva": "0x91d1c",
+    "encoded_unit_w23": "0x72",
+    "regs": [
+      "0x2",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+PREFIX_EMULATION_ASSERTIONS_PASSED True

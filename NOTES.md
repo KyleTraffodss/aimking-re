@@ -1,5 +1,15 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 ? VM prefix validation and external-cache boundary
+
+- **Research only:** added `research/vm-prefix/`; no production Java code, release APK, native instruction, SDK registration, or ADB behavior changed.
+- Under only the synthetic successful class/allocation model, `0x0107` stores 64-bit zero in `regs[1]`, clears its flag, and advances by two bytes. `0x109c` consumes `0x06c5` and `0x0003` as operands before resolver `0x127eec`.
+- Execution stops **before** cache load at PC `0x127f1c`; field `0x17b530` has no file-backed bytes and its live value is **UNKNOWN**. No cache branch, Android/JNI return, post-return state, generic Dalvik name, or original Java/Dalvik body was asserted. The original-body census remains 0/1,412.
+- Both `python research/vm-prefix/validate_evidence.py` and independently authored `python research/vm-prefix/verify_parent.py` returned **0**. They checked 164 static and 371 emulated target instructions, RELA slots, PT_LOAD mappings, and labeled synthetic/fail-closed boundaries against the original APK/ELF.
+- Parent also reran both underlying analyzers successfully. See `research/vm-prefix/PARENT-VERIFICATION.md` and JSON evidence. No task-dependent credentials or unrelated application data were accessed.
+- `0x115c3c` is an instruction inside another wrapper, not a wrapper entry. That candidate selection is rejected. The protected-target bridge is still under verification and does not establish a Miniclip network mapping or anti-ban equivalence.
+
+
 ## 2026-12-24 — UNKNOWN evidence, real table veto, standalone Git migration
 
 ### Production changes
@@ -24,7 +34,7 @@
 
 ### VM stream and reproducible constructor progress
 
-- `research/native-loader/reproduction-result.json` is a **real rerun from the original APK** (exit 0, modeled elapsed **118.856574 seconds**). It matched the previous trace's context/length/hash for **117 buffer inputs**. No replacement buffer was invented.
+- `research/native-loader/reproduction/reproduction-result.json` is a **real rerun from the original APK** (exit 0, modeled elapsed **118.856574 seconds**). It matched the previous trace's context/length/hash for **117 buffer inputs**. No replacement buffer was invented.
 - The parent now independently recomputes `binascii.crc32` on each actual retained buffer via `research/native-loader/tools/verify_crc.py`: **117/117**, 7,529,970 input bytes, zero mismatch, zero invalid-CRC/unhandled-syscall events. It passes both from the reproduced capture and from the retained canonical buffers in `research/native-loader/primary/crc-inputs/`. A duplicate raw CRC buffer copy was removed only after per-file equality checks. See `research/native-loader/reproduction/README.md`.
 - `research/vm-semantics/` proves a specific **56-byte / 28-code-unit** raw stream (`0x91d1a` to `0x91d52`), SHA-256 `7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c`. The next wrapper's independently initialized stream begins exactly at its end. Terminal `0x03b3` dispatches to handler `0x12836c`; bounded target-side emulation returns `bits[63:0](regs[3])` for both 64-bit test patterns in **40 instructions**. The next `0x91d52` run is an independent stream boundary corroboration.
 - Parent reran `verify_method_stream.py`, `rerun_androguard_validation.py`, `emulate_terminal.py`, and `verify_evidence.py`: **all exited 0**. Specific conflicts checked include PT_LOAD file-offset mapping, wrapper argument layout, relocation-resolved terminal handler, and Android/ADB counters being false. The pinned public nmmp archive is only ABI/layout reference, not target source proof.
@@ -37,6 +47,8 @@
 - `python research/vm-entry-path/validate_evidence.py` returned **0**. It matched **240 statically decoded instructions** and **339 emulated target-instruction instances** byte-for-byte against the hash-checked original APK ELF, plus both dispatch-slot file-offset/RVA mappings. Parent review caught a prose-only `0x152288` file-offset typo; the structured analysis and guard now independently check it. Tool hashes and `SHA256SUMS.txt` were regenerated.
 
 
+
+### Migration cleanup (completed)
 
 - Final pre-cleanup verification with **four** hash workers returned **exit 0** for **19,269/19,269 source files**. The old root was subsequently removed only after two recovery workers confirmed no dependency on it and both ZIP backups were committed as Git blobs. Recorded original inventory: **19,884 files / 892,823,498 bytes** (19,269 source files plus 615 Git metadata files). `OLD_ROOT_PRESENT_AFTER=False` is the actual result, exported in `research/migration/verification.json`.
 - Original complete Git metadata backup: **615 files**, source **23,104,431 bytes**, archive SHA-256 `d28f7060cb0f1c25558af8bbeaa13092622b1ac425a89db85c68eb8ab69b9df6`. This backup and the 111-version divergence archive are both independently verified Git blobs. Temporary `_work` and `.migration` directories created by this thread were also removed. The independent `aim-aim` repository, validated cache, tools, and signed APK were retained.

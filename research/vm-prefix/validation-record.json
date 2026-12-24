@@ -1,0 +1,59 @@
+{
+  "scope": "accepted entry through unit 3 and unit 4 resolver-3 runtime-cache boundary",
+  "commands": [
+    {
+      "command": "python research/vm-prefix/analyze_prefix.py",
+      "resolved_python": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "{\n  \"unit3\": {\n    \"stream_unit_index\": 3,\n    \"pc_rva\": \"0x91d20\",\n    \"pc_file_offset\": \"0x91d20\",\n    \"encoded\": \"0x107\",\n    \"dispatch_index\": \"0x7\",\n    \"handler_rva\": \"0x1286d4\",\n    \"handler_file_offset\": \"0x1286d4\",\n    \"destination_register\": 1,\n    \"signed_high_nibble\": 0,\n    \"initial_reg1_bits\": \"0x0\",\n    \"initial_reg_flag1\": 0,\n    \"old_reg1_release_branch_taken\": false,\n    \"written_reg1_bits64\": \"0x0\",\n    \"written_reg_flag1\": 0,\n    \"pc_advance_bytes\": 2,\n    \"pc_after_rva\": \"0x91d22\",\n    \"next_unit_index\": 4,\n    \"next_encoded\": \"0x109c\",\n    \"other_registers_unchanged\": true\n  },\n  \"unit4_resolver\": \"0x127eec\",\n  \"stop\": {\n    \"reason\": \"24-byte cache entry +0x10 has no PT_LOAD file bytes; actual initialized/mutated process state unavailable\",\n    \"resolver_pc_before_read_rva\": \"0x127f1c\",\n    \"cache_entry_base_rva\": \"0x17b520\",\n    \"cache_field_rva\": \"0x17b530\",\n    \"cache_entry_stride\": \"0x18\",\n    \"cache_base_formula\": \"0x1712a8 + 0x06c5 * 0x18\",\n    \"mapping\": {\n      \"rva\": \"0x17b530\",\n      \"size\": \"0x8\",\n      \"segment_vaddr\": \"0x158198\",\n      \"segment_file_offset\": \"0x156198\",\n      \"segment_filesz\": \"0x60\",\n      \"segment_memsz\": \"0x25858\",\n      \"filesz_end_rva\": \"0x1581f8\",\n      \"memsz_end_rva\": \"0x17d9f0\",\n      \"file_backed\": false,\n      \"file_offset\": null,\n      \"zero_fill_only_in_fresh_elf_image\": true,\n      \"runtime_bytes\": \"UNKNOWN\"\n    },\n    \"cache_hit_target_if_nonzero\": \"0x12806c\",\n    \"cache_miss_next_rva_if_zero\": \"0x127f24\",\n    \"neither_branch_selected_as_runtime_fact\": true\n  },\n  \"unresolved_suffix_units\": [\n    7,\n    27\n  ],\n  \"decoded_static_instructions\": 164\n}\nPREFIX_STATIC_ASSERTIONS_PASSED True\n",
+      "stderr": ""
+    },
+    {
+      "command": "python research/vm-prefix/emulate_prefix.py",
+      "resolved_python": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "{\n  \"mode\": \"stop_at_class_resolution\",\n  \"instructions\": 71,\n  \"unit3_completed\": false,\n  \"resolver3_cache_boundary\": false,\n  \"common_boundary\": false,\n  \"final\": {\n    \"pc_rva\": \"0x127da4\",\n    \"vm_instruction_pointer_rva\": \"0x91d1c\",\n    \"encoded_unit_w23\": \"0x72\",\n    \"regs\": [\n      \"0x2\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      0,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\n{\n  \"mode\": \"synthetic_success\",\n  \"instructions\": 137,\n  \"unit3_completed\": true,\n  \"resolver3_cache_boundary\": true,\n  \"common_boundary\": false,\n  \"final\": {\n    \"pc_rva\": \"0x127f1c\",\n    \"vm_instruction_pointer_rva\": \"0x91d22\",\n    \"encoded_unit_w23\": \"0x109c\",\n    \"regs\": [\n      \"0x317000\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      1,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\n{\n  \"mode\": \"synthetic_null_class\",\n  \"instructions\": 72,\n  \"unit3_completed\": false,\n  \"resolver3_cache_boundary\": false,\n  \"common_boundary\": true,\n  \"final\": {\n    \"pc_rva\": \"0x12acec\",\n    \"vm_instruction_pointer_rva\": \"0x91d1c\",\n    \"encoded_unit_w23\": \"0x72\",\n    \"regs\": [\n      \"0x2\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      0,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\n{\n  \"mode\": \"synthetic_null_allocation\",\n  \"instructions\": 91,\n  \"unit3_completed\": false,\n  \"resolver3_cache_boundary\": false,\n  \"common_boundary\": true,\n  \"final\": {\n    \"pc_rva\": \"0x12acec\",\n    \"vm_instruction_pointer_rva\": \"0x91d1c\",\n    \"encoded_unit_w23\": \"0x72\",\n    \"regs\": [\n      \"0x2\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      0,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\nPREFIX_EMULATION_ASSERTIONS_PASSED True\n",
+      "stderr": ""
+    }
+  ],
+  "json_evidence_paths": {
+    "static": "research/vm-prefix/prefix-static.json",
+    "emulation": "research/vm-prefix/prefix-emulation.json",
+    "validation_record": "research/vm-prefix/validation-record.json"
+  },
+  "checks": {
+    "prefix_evidence_validation_passed": true,
+    "static_decoded_instructions_rechecked_against_apk_elf": 164,
+    "emulated_target_instructions_rechecked_against_apk_elf": 371,
+    "relative_relocation_slots_rechecked": 3,
+    "pt_load_file_mappings_rechecked": true,
+    "runtime_cache_proven_file_unbacked": true,
+    "runtime_cache_load_not_executed": true,
+    "unresolved_raw_suffix_positions_rechecked": 21,
+    "cases_validated": [
+      "stop_at_class_resolution",
+      "synthetic_success",
+      "synthetic_null_class",
+      "synthetic_null_allocation"
+    ],
+    "class_allocation_cleanup_results_explicitly_synthetic_or_fail_closed": true,
+    "resolver3_result_or_cache_synthesized": false,
+    "android_jni_or_game_observation": false
+  },
+  "tool_versions": {
+    "python": "3.14.7",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "unicorn": "2.1.4"
+  },
+  "artifact_sha256": {
+    "analyze_prefix.py": "b1ad44a1af6c3903b25e7fa0b9600412d438763a9907ced67ef95505fe11feb6",
+    "emulate_prefix.py": "513ca1b482c7600a678c8119af49992439aec3236ed895da4c853b343fd3b94b",
+    "validate_evidence.py": "c4c88c43738f8dd79db741695c29a6d0597abe4db331483ebaf71a609762d3e6",
+    "prefix-static.json": "5afb5128c5066642be303e392d5b749732198da2c6c6041a1bf5b45e08c883ab",
+    "prefix-emulation.json": "0abf5901e5b45a4562f81088596095c47c78b91c48c03daf4d63295d6b9c0ccb",
+    "prefix-handlers-aarch64.txt": "d2e8b6a230fef332ef8ddf7dfe2ddf02a812f56d323c8253b5b161bb9b9ee652"
+  }
+}

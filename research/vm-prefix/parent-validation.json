@@ -1,0 +1,29 @@
+{
+  "android_jni_or_game_observed": false,
+  "original_java_dalvik_body_recovered": false,
+  "whole_method_executed": false,
+  "commands": {
+    "python research/vm-prefix/analyze_prefix.py": 0,
+    "python research/vm-prefix/emulate_prefix.py": 0
+  },
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "source_hashes": {
+    "king-mc-3.6.8.apk": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+    "analyze_prefix.py": "b1ad44a1af6c3903b25e7fa0b9600412d438763a9907ced67ef95505fe11feb6",
+    "emulate_prefix.py": "513ca1b482c7600a678c8119af49992439aec3236ed895da4c853b343fd3b94b",
+    "verify_parent.py": "0381fe3d33aad65e10587dff502a27b97f6b785dc43dbfd1d53f339c10340fe7"
+  },
+  "validated_static_instruction_instances": 164,
+  "validated_emulated_target_instruction_instances": 371,
+  "case_names": [
+    "stop_at_class_resolution",
+    "synthetic_success",
+    "synthetic_null_class",
+    "synthetic_null_allocation"
+  ],
+  "first_unmodeled_runtime_cache_rva": "0x17b530",
+  "generic_dalvik_opcode_names_assigned": false,
+  "readme_claim": "Actual child REPORT is reviewed separately; no claimed body recovery is accepted.",
+  "all_assertions_passed": true
+}
