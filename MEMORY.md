@@ -41,6 +41,12 @@
 - This is an isolated Unicorn `DT_INIT` trace with modeled syscall/import behavior, **not Android linker, actual JNI, or game validation**. The literal `0x87e054` return was not executed; a nonzero indirect branch and thunk return reached the harness sentinel. Read `research/native-loader/README.md` for exact model boundaries and contents.
 - Both bounded workers confirmed **the old `C:\Users\acera\Downloads\Projects\aim` directory is unnecessary**. Full original pre-transform Java decoding is still **0/1,412**; VM semantics remains separate open work. A new bounded phase `42857e35…` investigates that with exact artifact evidence. Never report full KingMC recovery or Miniclip anti-ban equivalence from this partial ELF.
 
+### Migration cleanup (completed)
+
+- The old checkout `C:\Users\acera\Downloads\Projects\aim` has been removed after the full **19,269/19,269** integrity check passed, both bounded workers explicitly cleared its dependencies, and both archive blobs were verified in Git. Actual result: `OLD_ROOT_PRESENT_AFTER=False`. Its measured inventory was **19,884 files / 892,823,498 bytes**, including 615 Git metadata files; this is raw content size, not an asserted precise disk-free delta.
+- Current work remains exclusively in the independent `C:\Users\acera\Downloads\Projects\aim-aim` repository. Its usable working files, Git refs, private evidence archives, build cache, APK, and tools are present. `_work` and `.migration` staging created by this thread were deleted after preservation. `research/migration/verification.json` records `cleanupPerformed=true`, verifier exit 0, and archive/hash provenance.
+- Complete original Java/Dalvik recovery is still **0/1,412**, so the broader King MC recovery request remains open. The bounded VM-stream/opcode phase `42857e35…` continues from the new checkout; it must not rely on source deletion or claim Android/game validation without actually observing it.
+
 ## Active work / migration guardrails
 
 - Native-loader and protected-Java recovery remain open delegated tracks; accept only measured results and retain unresolved cases explicitly.

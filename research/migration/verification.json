@@ -15,7 +15,14 @@
   "archiveCrcValid": true,
   "archiveSha256": "a868602523826891bda260d9ce0efcebf97263e1b65db41fcc05c6414f935609",
   "sourceUnchangedSinceManifest": true,
+  "hashWorkers": 4,
   "manifestSha256": "69159ff6b53278fef7b165996f25aff20c5c9001495bdffea6fde3ad1e8be6f1",
-  "cleanupPerformed": false,
-  "status": "verified-ready-for-dependency-gated-cleanup"
+  "cleanupPerformed": true,
+  "status": "verified-ready-for-dependency-gated-cleanup",
+  "clearedSourceRoot": "C:\\Users\\acera\\Downloads\\Projects\\aim",
+  "cleanupCompletedUtc": "2026-12-24T12:45:43.059117+00:00",
+  "lastIntegrityVerifierCommand": "python -u research/migration/verify_migration.py --source C:\\Users\\acera\\Downloads\\Projects\\aim --workers 4",
+  "lastIntegrityVerifierExit": 0,
+  "newRepositoryRoot": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+  "originalGitMetadataArchiveSha256": "d28f7060cb0f1c25558af8bbeaa13092622b1ac425a89db85c68eb8ab69b9df6"
 }

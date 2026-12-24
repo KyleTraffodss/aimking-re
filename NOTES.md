@@ -22,6 +22,11 @@
 - Actual signing stage: `zipalign -c -p 4` and `apksigner verify --verbose` passed; v1/v2/v3 = true. Standard warnings about unprotected old META-INF metadata remain; v3.1/v4 and Source Stamp are not present.
 - **No installation/current in-game verification** because ADB was disconnected by the user. DEX 038 runtime compatibility, all identity/Arxan gates, and any performance remain unverified at runtime. Successful compilation/signing is not proof of behavior in Miniclip.
 
+### Migration cleanup completed
+
+- Final pre-cleanup verification with **four** hash workers returned **exit 0** for **19,269/19,269 source files**. The old root was subsequently removed only after two recovery workers confirmed no dependency on it and both ZIP backups were committed as Git blobs. Recorded original inventory: **19,884 files / 892,823,498 bytes** (19,269 source files plus 615 Git metadata files). `OLD_ROOT_PRESENT_AFTER=False` is the actual result, exported in `research/migration/verification.json`.
+- Original complete Git metadata backup: **615 files**, source **23,104,431 bytes**, archive SHA-256 `d28f7060cb0f1c25558af8bbeaa13092622b1ac425a89db85c68eb8ab69b9df6`. This backup and the 111-version divergence archive are both independently verified Git blobs. Temporary `_work` and `.migration` directories created by this thread were also removed. The independent `aim-aim` repository, validated cache, tools, and signed APK were retained.
+
 ### Local native-loading verification (bounded)
 
 - The independently reviewed `finalize_results.py` returned **0** and `FINAL_RESULT_GATE=PASS`: 117 CRC checks matched (7,529,970 bytes), control flow continued through a thunk `ret` to the harness, and four section captures were byte-identical. Total recovered section-content **5,036,084 bytes**. The saved partial sectioned ELF is 13,405,464 bytes, SHA-256 `3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8`.
