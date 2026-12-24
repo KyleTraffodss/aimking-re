@@ -1,5 +1,27 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 — evidence-gated AutoQueue outcome settlement
+
+### Production changes
+
+- `v5work/dumper/com/akfree/AqTuner.java`: lobby and cashback LOSS require `GameMemoryProbe.sawActiveGameThisMatch()` and `didOpponentWinCounterIncrement()`. The previous vanished-age/probe-unavailable/fee-shaped-refund alternatives no longer prove a result. The negative-delta fallback also requires the observed increment.
+- Removed the delayed **compensating WIN** branch that turned one game into LOSS plus WIN. Non-table debit cannot itself open a match or prove the previous result. Ordinary WIN still requires the completed-match window, nonzero entry fee and the local 1.45-entry delta threshold; this is not protocol/server proof.
+- `tests/v20_smart_audit.py` and `tests/v23_apex_audit.py`: final counter increments are captured while the scene is observable. A reusable test backend and isolated outcome storage verify W0/L0/M0 before evidence, W0/L1/M1 after actual 0→1 evidence, and still W0/L1/M1 after delayed payment. The tier reference is checked using `entryFee(0,15) == 5_000_000L`; no new game/protocol values were invented.
+- A barrier backed by the observed final counter is intentionally distinguished from unresolved pending settlement. The quarantined-tier exclusion stays tested. Qualitative runtime network authenticity, Android behavior, ban protection and original Dalvik recovery remain UNKNOWN.
+
+### Verified isolated checks
+
+- Final V23 **130 passed / 0 failed**, exit 0. V20 **50 passed / 0 failed**.
+- `python tests/run_all_audits.py` actually ran all six suites and returned **0**: build-cache **5**, v24 **36**, v23 **130**, v22 **438**, v21 **25**, v20 **50** — **684 explicit checks**, plus host-side static checks. Synthetic Monte Carlo/timing results are not live player or ban statistics.
+- No ADB or game test.
+
+### Verified build and artifact
+
+- `python build_v23.py` returned **exit 0** and produced `releases/AimKing-free-v23-apex-signed.apk` (27,445,991 bytes) with SHA-256 `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd`.
+- Independent `zipalign -c -P 16 -v 4` and `apksigner verify --verbose` returned **exit 0**, including v1/v2/v3 validation. ZIP CRC and all three DEX checksums were independently recomputed successfully. The generated helper DEX contains the outcome counter field/comparator and the Goliath late-initializer guards.
+- The packed `lib/arm64-v8a/libcrashlytics.so` retains little-endian `0x1e6a1001` at file offset `0x2a10d4`. Commit/push and GitHub release publication are recorded after their actual results.
+
+
 ## 2026-12-24 — Fail-closed late-Goliath identity restoration
 
 ### Production and harness changes

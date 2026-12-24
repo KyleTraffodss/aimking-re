@@ -9,6 +9,14 @@
 - After relevant verification, commit and push to `origin/main`. Update corresponding release APKs with `--clobber` only after actual build verification. Always keep `NOTES.md` in the same changeset as the change it documents.
 - Preserve all existing project hard invariants. No claim of zero ban risk, working anti-cheat bypass, full decryption, or in-game success without the actual matching evidence.
 
+## Outcome/evidence hardening — verified offline batch
+
+- `AqTuner.java`: lobby and cashback LOSS now require an observed active-game match and `GameMemoryProbe.didOpponentWinCounterIncrement()`, not vanish/probe-unavailable/refund-shape guesses. The following-negative-debit fallback also requires that increment. The compensating WIN branch after a settled lobby loss is removed. Ordinary large positive WIN still uses the existing completed-match, active fee and >=1.45 fee classification; this is not server-truth evidence.
+- Explicit fixture upgrades retain observable counter baselines and final increments before scene disappearance, and register the observable backend for the duplicate-outcome regression. A counter-backed settled barrier is distinct from pending compensation; quarantined-tier exclusion remains asserted. A 5M fixture is validated by `entryFee(0,15)`, with no new game-specific offset or signature.
+- Actual measured checks after the final fallback guard: V23 **130/130**, exit 0; V20 **50/50**; full `python tests/run_all_audits.py` exit **0**, with **684 explicit checks** (5 + 36 + 130 + 438 + 25 + 50) and existing host-side static checks. The delayed-payment case stays **W0/L1/M1**; pre-evidence spending is not booked. No Android, original Miniclip packet/client behavior, or ban outcome was observed.
+- Independent build `python build_v23.py` returned **exit 0**. Artifact SHA-256 is `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd` (27,445,991 bytes). Independent `zipalign`/`apksigner`, DEX checksum and native-guard checks passed; outcome comparator and guard byte `0x1e6a1001` are present. No phone test.
+- The previous Goliath release below remains verified; its hash `1c4e7d...` is not the outcome batch's artifact.
+
 ## Production hardening — completed late-Goliath artifact
 
 - Commit `708302a500111a84db52593f7e19fa9768cae1fa` is verified on `origin/main`. Signed repair APK is published in [release v23-apex](https://github.com/KyleTraffodss/aimking-re/releases/tag/v23-apex). Server digest matches local independently verified SHA-256 `1c4e7de772ceaeb53a8f56df21e1a1435e2601ab6cb5cc315b91dafb2710a6a4` (27,445,991 bytes); upload exit **0**.

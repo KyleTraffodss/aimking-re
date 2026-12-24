@@ -976,9 +976,7 @@ public final class AqTuner {
             // Immediate lobby-return LOSS detection (so break parity & next table update BEFORE next match!)
             if (inMatch && (nowMs - matchStartMs) >= 12000L && GameMemoryProbe.sawActiveGameThisMatch()) {
                 boolean oppWonFlag = GameMemoryProbe.didOpponentWinCounterIncrement();
-                long vanishedAt = GameMemoryProbe.getGameVanishedAtMs();
-                boolean leftToLobby = vanishedAt > 0L && (nowMs - vanishedAt) >= LOBBY_LOSS_GRACE_MS;
-                if (oppWonFlag || leftToLobby) {
+                if (oppWonFlag) {
                     int brk = GameMemoryProbe.getLatchedBreak();
                     int myTurns = GameMemoryProbe.getMaxMyTurns();
                     long durMs = nowMs - matchStartMs;
@@ -1034,12 +1032,13 @@ public final class AqTuner {
                 return;
             }
 
-            // Fallback loss detector if probe was unavailable when previous match ended.
+            // A later debit is never proof of a prior opponent win. Fall back only after an observed counter increment.
             // On real Android builds (probe available), require sawActiveGameThisMatch() so a lobby spend can never create a phantom loss.
             // Evaluate STOP-LOSS against pre-bet balance (coinsLong + absFee), NOT post-escrow balance!
-            boolean hadRealPrevMatch = !GameMemoryProbe.isProbeAvailable() || GameMemoryProbe.sawActiveGameThisMatch();
+            boolean hadRealPrevMatch = GameMemoryProbe.sawActiveGameThisMatch();
             boolean completedPrevLoss = inMatch && hadRealPrevMatch && (nowMs - matchStartMs) >= 15000L;
-            if (completedPrevLoss) {
+            boolean confirmedPrevLoss = completedPrevLoss && GameMemoryProbe.didOpponentWinCounterIncrement();
+            if (confirmedPrevLoss) {
                 syncCoinBaselines(coinsLong + absFee, nowMs, false);
                 int brk = GameMemoryProbe.getLatchedBreak();
                 int myTurns = GameMemoryProbe.getMaxMyTurns();
@@ -1092,10 +1091,8 @@ public final class AqTuner {
                     && delta < (double) activeMatchFee * 1.45;
             if (isLegendaryLossCashback) {
                 GameMemoryProbe.pollIfDue(nowMs, true);
-                boolean lossConfirmed = !GameMemoryProbe.isProbeAvailable()
-                        || GameMemoryProbe.didOpponentWinCounterIncrement()
-                        || GameMemoryProbe.getGameVanishedAtMs() > 0L
-                        || (delta >= (double) activeMatchFee * 0.03 && delta <= (double) activeMatchFee * 1.08);
+                boolean lossConfirmed = GameMemoryProbe.sawActiveGameThisMatch()
+                        && GameMemoryProbe.didOpponentWinCounterIncrement();
                 syncCoinBaselines(coinsLong, nowMs, !lossConfirmed);
                 if (lossConfirmed) {
                     int brk = GameMemoryProbe.getLatchedBreak();
@@ -1116,7 +1113,8 @@ public final class AqTuner {
                             suspectedCheat, activeMatchMode, nowMs);
                 }
             } else {
-                boolean completedWin = completedMatch;
+                boolean completedWin = completedMatch
+                        && activeMatchFee > 0L && delta >= (double) activeMatchFee * 1.45;
                 syncCoinBaselines(coinsLong, nowMs, !completedWin);
                 if (completedWin) {
                     GameMemoryProbe.pollIfDue(nowMs, true);
@@ -1127,15 +1125,6 @@ public final class AqTuner {
                     inMatch = false;
                     AutoPlayHumanizer.onMatchEnded();
                     recordFullOutcomeAt(activeMatchGameType, tier, true, brk, false, oppWasBot,
-                            activeMatchMode, nowMs);
-                } else if (!inMatch && lastLobbyLossAtMs > 0L
-                        && (nowMs - lastLobbyLossAtMs) <= 10000L
-                        && lastLobbyLossFee > 0L
-                        && delta >= (double) lastLobbyLossFee * 1.45) {
-                    // Rare slow-network payout after lobby grace expired: record compensating win cleanly
-                    lastLobbyLossAtMs = 0L;
-                    int brk = GameMemoryProbe.getLatchedBreak();
-                    recordFullOutcomeAt(lastLobbyLossGameType, lastLobbyLossTier, true, brk, false, false,
                             activeMatchMode, nowMs);
                 } else if (!inMatch && delta >= 50.0) {
                     // Lobby coin gift / box / spin increased balance: re-evaluate table eligibility immediately

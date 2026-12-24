@@ -357,11 +357,29 @@ public class V23ApexAudit {
 
         double[] tick = new double[15];
         long lt = t + 400_000L;
+        final boolean[] observedGame = new boolean[] { true };
+        final int[] observedOppWins = new int[] { 0 };
+        GameMemoryProbe.TestBackend observedBackend = new GameMemoryProbe.TestBackend() {
+            public GameMemoryProbe.MatchSnapshot sample(long nowMs) {
+                GameMemoryProbe.MatchSnapshot s = new GameMemoryProbe.MatchSnapshot();
+                s.probeAvailable = true;
+                s.inActiveGame = observedGame[0];
+                s.oppTurns = 1;
+                s.opponentWins = observedOppWins[0];
+                return s;
+            }
+        };
+        GameMemoryProbe.setTestBackendForTest(observedBackend);
         // 11a. Legendary Cue 21% cashback (+2.098M) after 10M bet MUST record LOSS, never WIN!
         tick[6] = 35_864_222.0;
         AqTuner.jitterAt(tick, lt);
         tick[6] = 25_864_222.0; // -10M bet (tier 17 / 20M prize)
         AqTuner.jitterAt(tick, lt + 2_000L);
+        GameMemoryProbe.pollIfDue(lt + 4_000L, true);
+        observedOppWins[0] = 1;
+        GameMemoryProbe.pollIfDue(lt + 20_000L, true);
+        check(GameMemoryProbe.didOpponentWinCounterIncrement(), "cashback loss has observed opponent counter increment");
+        observedGame[0] = false;
         tick[6] = 27_962_721.0; // +2.098M Legendary Cue cashback on LOSS after 25s
         AqTuner.jitterAt(tick, lt + 27_000L);
         check(StealthConfig.totalLosses == 1 && StealthConfig.totalWins == 0,
@@ -371,6 +389,7 @@ public class V23ApexAudit {
 
         // 11b. Real WIN payout (+19.4M on 10M bet after rental tax) MUST record WIN!
         tick[6] = 17_962_721.0; // -10M bet
+        observedGame[0] = true;
         AqTuner.jitterAt(tick, lt + 40_000L);
         tick[6] = 37_362_721.0; // +19.4M win payout (1.94x fee)
         AqTuner.jitterAt(tick, lt + 70_000L);
@@ -378,6 +397,7 @@ public class V23ApexAudit {
                 "Real 1.94x win payout records WIN cleanly (W=" + StealthConfig.totalWins + ")");
 
         // 11c. Escrowed bet on fallback completedPrevLoss must NOT falsely trigger STOP-LOSS!
+        observedOppWins[0] = 0;
         File dir11c = new File(tmpDir, "s11c"); dir11c.mkdirs();
         StealthConfig.setBaseDirForTest(dir11c.getAbsolutePath());
         AqTuner.resetForTest();
@@ -394,6 +414,10 @@ public class V23ApexAudit {
         AqTuner.jitterAt(tick, st);
         tick[6] = 37_500_000.0; // Match 1: -2.5M bet (6.25% drawdown)
         AqTuner.jitterAt(tick, st + 2_000L);
+        GameMemoryProbe.pollIfDue(st + 5_000L, true);
+        observedOppWins[0] = 1;
+        GameMemoryProbe.pollIfDue(st + 20_000L, true);
+        observedGame[0] = false;
         tick[6] = 27_500_000.0; // Match 2 starts 30s later (-10M bet escrowed!) -> fallback loss of Match 1 only
         AqTuner.jitterAt(tick, st + 32_000L);
         check("".equals(StealthConfig.pauseReason),
@@ -462,6 +486,7 @@ public class V23ApexAudit {
         StealthConfig.save();
 
         final boolean[] inGame12 = new boolean[] { true };
+        final int[] finalOppWins12 = new int[] { 0 };
         GameMemoryProbe.setTestBackendForTest(new GameMemoryProbe.TestBackend() {
             public GameMemoryProbe.MatchSnapshot sample(long nowMs) {
                 GameMemoryProbe.MatchSnapshot s = new GameMemoryProbe.MatchSnapshot();
@@ -470,6 +495,7 @@ public class V23ApexAudit {
                 s.myTurns = 0;
                 s.oppTurns = 1;
                 s.serverPot = 10_000_000;
+                s.opponentWins = finalOppWins12[0];
                 s.cueEnabled = false;
                 s.lastPlayerSide = GameMemoryProbe.BREAK_OPPONENT;
                 return s;
@@ -487,13 +513,19 @@ public class V23ApexAudit {
         AqTuner.jitterAt(tick, rt + 1_000L);
         // Active game polled (opponent breaks, myTurns=0)
         AqTuner.jitterAt(tick, rt + 5_000L);
+        // Capture the explicit final opponent counter while the scene is observable.
+        finalOppWins12[0] = 1;
+        GameMemoryProbe.pollIfDue(rt + 24_000L, true);
+        check(GameMemoryProbe.didOpponentWinCounterIncrement(), "barrier has a real observed opponent counter");
         // 20s later: opponent denies us and GameManager vanishes -> back to lobby!
         inGame12[0] = false;
         AqTuner.jitterAt(tick, rt + 25_000L);
-        // Immediately (200ms after vanish, BEFORE 1.2s grace): tuneAt MUST hold enabled:false so native cannot re-click tier 15!
+        // A counter observed while the final scene was active already settles the loss.
+        // The queue can continue without a pending-grace hold, but must exclude the quarantined tier.
         String holdJson = AqTuner.tuneAt(raw12, rt + 25_200L);
-        check(holdJson.contains("\"enabled\":false"),
-                "Post-match barrier holds enabled:false while loss reconciliation is pending");
+
+        check(StealthConfig.totalLosses == 1 && holdJson.contains("\"enabled\":true"),
+                "opponent-counter loss is already settled, with no stale pending barrier");
         // After 1.3s grace: observeTickAt records the denial loss & quarantines tier 15!
         AqTuner.jitterAt(tick, rt + 26_400L);
         String nextJson = AqTuner.tuneAt(raw12, rt + 26_500L);
@@ -501,6 +533,51 @@ public class V23ApexAudit {
                 "AutoQueue resumes enabled:true immediately after loss & quarantine complete");
         check(!nextJson.contains("\"tables8BallMask\":" + (1 << 15)),
                 "Next emitted mask NEVER re-enters quarantined tier 15 (" + nextJson + ")");
+
+        // === 12f. One settled loss must never acquire a second WIN from delayed payment.
+        File dir12f = new File(tmpDir, "s12f"); dir12f.mkdirs();
+        StealthConfig.setBaseDirForTest(dir12f.getAbsolutePath());
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.antiStreakMax = 0;
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.shadowPoolGuard = false;
+        StealthConfig.save();
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        observedGame[0] = false;
+        GameMemoryProbe.setTestBackendForTest(observedBackend);
+        observedOppWins[0] = 0;
+        long singleAt = t + 1_600_000L;
+        tick[6] = 10_000_000.0;
+        AqTuner.jitterAt(tick, singleAt);
+        tick[3] = 0.0;
+        tick[6] = 9_999_850.0; // Non-table debit: no tier or match may be invented.
+        AqTuner.jitterAt(tick, singleAt + 1_000L);
+        check(StealthConfig.totalLosses == 0 && StealthConfig.totalWins == 0 && StealthConfig.sessionMatches == 0,
+                "non-table debit never creates match/loss without observed evidence");
+        tick[6] = 4_999_850.0; // The repository's verified tier 15 has a 5M entry fee.
+        check(SmartAutoQueueBrain.entryFee(0, 15) == 5_000_000L, "fixture uses repository-verified tier 15 entry fee");
+        observedGame[0] = true;
+        AqTuner.jitterAt(tick, singleAt + 2_000L);
+        AqTuner.jitterAt(tick, singleAt + 3_000L);
+
+        tick[6] = 4_999_700.0;
+        AqTuner.jitterAt(tick, singleAt + 16_000L);
+        check(StealthConfig.totalLosses == 0 && StealthConfig.totalWins == 0 && StealthConfig.sessionMatches == 0,
+                "non-table debit during an active match cannot settle an unconfirmed loss");
+        observedOppWins[0] = 1;
+        GameMemoryProbe.pollIfDue(singleAt + 20_000L, true);
+        check(GameMemoryProbe.didOpponentWinCounterIncrement(), "duplicate-outcome fixture starts at zero then observes increment");
+        observedGame[0] = false;
+        AqTuner.jitterAt(tick, singleAt + 20_000L);
+        check(StealthConfig.totalLosses == 1 && StealthConfig.totalWins == 0 && StealthConfig.sessionMatches == 1,
+                "observed opponent win closes exactly one loss");
+        tick[6] = 13_000_000.0; // Large delayed payment: it must not compensate the same loss.
+        AqTuner.jitterAt(tick, singleAt + 34_000L);
+        check(StealthConfig.totalLosses == 1 && StealthConfig.totalWins == 0 && StealthConfig.sessionMatches == 1,
+                "delayed payment never adds a compensating WIN after settled LOSS");
 
         // === 13. Live-Telemetry Revisions (Two-Speed Break, 20K Unfreeze/Ladder, SHIELD Isolation, Anti-Phantom, Peak Resync, Pre-Lobby Pin) ===
         // 13a. Two-Speed Bayesian Break Detector: after 50/50 random history, 4 consecutive alternating breaks rapidly unlock STRIKE (>=62%)!

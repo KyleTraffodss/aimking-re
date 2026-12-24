@@ -7,6 +7,12 @@ Read `MEMORY.md`, `NOTES.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, `rese
 - **Newest bounded guest proof:** `research/guest-unit` executes 43 actual AArch64 instructions from guest `0x003b`, and stops before the imported `pthread_mutex_lock` at PC `0x14c230`. Emulator and independent byte validator both exit **0**. Unit 0 is not completed; `0x0107` not reached, no `B` store is claimed, and live cache/JNI behavior remains **UNKNOWN**. Original Java/Dalvik bodies remain **0/1,412**; no anti-ban or game verification is implied.
 - Additional parent bridge drafts under `research/nmm-bridge/parent/` are isolated and are not accepted deliverables. The accepted final collector/validator and evidence are directly under `research/nmm-bridge/`.
 
+## Production hardening checkpoint — verified outcome guards, pending publication
+
+- Latest source batch is `v5work/dumper/com/akfree/AqTuner.java`: evidence-backed counter detection is required for lobby/cashback/negative-debit LOSS. The delayed compensating WIN branch is removed. Late large payment must remain **W0/L1/M1** in the isolated fixture. Direct final V23 is **130/130**, V20 **50/50**, and `python tests/run_all_audits.py` returned **0** with **684 explicit checks**.
+- `python build_v23.py` returned **0**. Independently verified new APK is `releases/AimKing-free-v23-apex-signed.apk`, 27,445,991 bytes, SHA-256 `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd`; v1/v2/v3, ZIP/DEX checks and the native guard at `0x2a10d4` all passed. Publication is pending until commit/push/upload actually completes.
+- `tests/v23_apex_audit.py` keeps its released Goliath late-initializer checks and has no remaining temporary DUP/CASH debug prints. Full outcome probes remain JVM mocks: no Android, authentic packet/server behavior, game counter/result authenticity, anti-ban or 1.412-method recovery proof.
+
 ## Production hardening checkpoint — released late-Goliath guard
 
 - Current production repair: `P00FortressShield` only accepts a Goliath snapshot after a non-null instance and readable String advertising ID exist. Missing/late fields now fail closed instead of writing null over later identity. Spoof and file mutation happen only after snapshot readiness; restore requires a non-null saved string. No claim of authentic device identity or anti-ban follows.

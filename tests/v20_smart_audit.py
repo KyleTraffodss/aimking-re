@@ -162,11 +162,14 @@ public class V20SmartAudit {
         AqTuner.jitterAt(makeTick(coins, 20.0, 50.0), t);
         check(GameMemoryProbe.getLatchedBreak() == GameMemoryProbe.BREAK_OPPONENT, "probe latched BREAK_OPPONENT from oppTurns=1");
 
-        // Match ends in LOSS -> GameManager vanishes (returned to lobby) -> 2.6s later loss recorded BEFORE next match!
+        // Capture the final active counter before lobby; no fabricated loss on unsupported lobby state.
         t += 26_000L;
+        fp.oWins = 1; // Capture the explicit final opponent counter while the match is still observable.
+        GameMemoryProbe.pollIfDue(t, true);
+        check(GameMemoryProbe.didOpponentWinCounterIncrement(), "opponent counter 0->1 observed before lobby");
         fp.inGame = false;
         AqTuner.jitterAt(makeTick(coins, 50.0, 50.0), t);
-        check(StealthConfig.totalLosses == 0, "grace window holds before 2.5s");
+        check(StealthConfig.totalLosses == 1, "opponent-counter loss recorded on the observed lobby tick");
         t += 2600L;
         AqTuner.jitterAt(makeTick(coins, 50.0, 50.0), t);
         check(StealthConfig.totalLosses == 1, "IMMEDIATE lobby-return LOSS recorded before Match #2!");
@@ -190,8 +193,9 @@ public class V20SmartAudit {
         check(GameMemoryProbe.getLatchedBreak() == GameMemoryProbe.BREAK_OURS, "probe latched BREAK_OURS from myTurns=1");
         t += 30_000L;
         coins += strikeFee * 2L;
-        fp.inGame = false;
+        fp.inGame = true; // Capture final active counter before Lobby.
         AqTuner.jitterAt(makeTick(coins, 50.0, 50.0), t);
+        fp.inGame = false;
         check(StealthConfig.totalWins == 1, "Match #2 WIN recorded");
         check(SmartAutoQueueBrain.predictNextMyBreakProb(0) <= 0.25, "after OUR break, pNextMyBreak <= 25%");
 
