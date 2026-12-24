@@ -1,0 +1,91 @@
+$ python research/vm-resolver/analyze_resolver.py
+{
+  "accepted_prefix": "34b92ece0d157b726ed750d6004f66762865957e",
+  "metadata": {
+    "owner": "java/lang/Integer",
+    "name": "valueOf",
+    "type": "(I)Ljava/lang/Integer;",
+    "auxiliary": "LI"
+  },
+  "actual_lookup_vtable_offset": "0x388",
+  "unselected_lookup_vtable_offset": "0x108",
+  "static_instructions": 64
+}
+RESOLVER_STATIC_ASSERTIONS_PASSED True
+[exit 0]
+
+$ python research/vm-resolver/emulate_resolver.py
+{
+  "mode": "cold_miss_stop_before_findclass",
+  "instructions": 33,
+  "findclass_return_simulated": false,
+  "selected_lookup_vtable_offset": null,
+  "final_pc": "0x127f70",
+  "method_id_fabricated": false,
+  "error": null
+}
+{
+  "mode": "cold_miss_synthetic_nonnull_class_stop_before_static_lookup",
+  "instructions": 62,
+  "findclass_return_simulated": true,
+  "selected_lookup_vtable_offset": "0x388",
+  "final_pc": "0x128010",
+  "method_id_fabricated": false,
+  "error": null
+}
+RESOLVER_EMULATION_ASSERTIONS_PASSED True
+[exit 0]
+
+$ python research/vm-resolver/verify_independent.py
+{
+  "validator": "verify_independent.py",
+  "method": "independent stdlib ELF64 PT_LOAD/RELA parser and original-byte assertions",
+  "android_jni_or_game_observed": false,
+  "method_id_or_resolver_return_fabricated": false,
+  "all_assertions_passed": true,
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "accepted_prefix_artifact_sha256": {
+    "REPORT.md": "ae59918b704d9dcf9b8f9ac211a1e0d77f92d3e72e0db1e6d304293bb1307ce8",
+    "prefix-static.json": "5afb5128c5066642be303e392d5b749732198da2c6c6041a1bf5b45e08c883ab",
+    "prefix-emulation.json": "0abf5901e5b45a4562f81088596095c47c78b91c48c03daf4d63295d6b9c0ccb",
+    "analyze_prefix.py": "b1ad44a1af6c3903b25e7fa0b9600412d438763a9907ced67ef95505fe11feb6",
+    "emulate_prefix.py": "513ca1b482c7600a678c8119af49992439aec3236ed895da4c853b343fd3b94b"
+  },
+  "direct_original_instruction_bytes_checked": 38,
+  "static_target_instruction_instances_checked": 64,
+  "emulated_target_instruction_instances_checked": 95,
+  "decoded_metadata": {
+    "owner_internal_name": "java/lang/Integer",
+    "method_name": "valueOf",
+    "method_type": "(I)Ljava/lang/Integer;",
+    "auxiliary_cache_token": "LI",
+    "owner_pointer_rva": "0x791b9",
+    "name_pointer_rva": "0x73f32",
+    "type_pointer_rva": "0x7b617",
+    "auxiliary_token_pointer_rva": "0x6c9f0"
+  },
+  "boundaries": [
+    {
+      "pc": "0x127f70",
+      "slot": "+0x30",
+      "abi_name": "FindClass",
+      "real_return_observed": false
+    },
+    {
+      "pc": "0x128010",
+      "slot": "+0x388",
+      "abi_name": "GetStaticMethodID",
+      "real_return_observed": false,
+      "call_executed_in_model": false
+    }
+  ],
+  "unselected_slot": "+0x108 GetMethodID, because actual accepted w2 is 1",
+  "fresh_cache_zero_is_synthetic": true,
+  "live_cache_runtime_bytes": "UNKNOWN",
+  "cache_at_second_boundary_under_model_hex": "1a02000000000000f0c90600000000000000000000000000",
+  "validation_tool_sha256": "2e770307cef69c7d6d571c007f342bb09f07f5734e4a915f148905040ad1d439"
+}
+RESOLVER_INDEPENDENT_ASSERTIONS_PASSED True
+[exit 0]
+

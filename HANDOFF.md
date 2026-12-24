@@ -1,8 +1,10 @@
-# HANDOFF ? AimKing 8BP App Analysis
+# HANDOFF — AimKing 8BP App Analysis
 
-## Latest River Pilot checkpoint ? 2026-12-24
+## Latest River Pilot checkpoint — 2026-12-24
 
-Read `MEMORY.md`, `NOTES.md`, and `research/vm-prefix/PARENT-VERIFICATION.md` for current evidence. Older content below is historical, not the current state.
+Read `MEMORY.md`, `NOTES.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, and `research/vm-resolver/report.md` for current evidence. Older content below is historical, not the current state.
+
+**Newest accepted bounded result — resolver:** `java/lang/Integer`, `valueOf(I)Ljava/lang/Integer;` read exactly from hash-pinned native metadata. `w2=1` selects JNI +0x388 (`GetStaticMethodID`) at `0x128010`, with no actual lookup executed; real cache/JNIEnv/method IDs remain UNKNOWN. `python research/vm-resolver/validate_all.py` returned **0**: 38 critical opcodes, 64 static and 95 emulated instruction instances verified against original bytes. Cache write field is base+0x10 from static inspection, not base+0. Still 0/1,412 original pre-transform bodies. Bridge remains an unaccepted parent-verification track in `research/nmm-bridge/parent/`; record displacement measured at +0x8, earlier suggested +0x10 arithmetic was incorrect.
 
 - Independent workspace is `C:\Users\acera\Downloads\Projects\aim-aim`. The old `Projects\aim` was migrated and hash-checked (19,269 source files), then removed under commit `897f4f7`; do not repeat migration/deletion.
 - Remote baseline before this research checkpoint: `d4626e55?`. Known released APK remains SHA-256 `917e745c7d5818db73e4209b294f72cb86be06e84c3257017bf1d20bc7eebb38`, release `v23-apex`, v1/v2/v3 verified, 671/671 offline checks. No new APK/production behavior changed. ADB is disconnected; no new in-game test.

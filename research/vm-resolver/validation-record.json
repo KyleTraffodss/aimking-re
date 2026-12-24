@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "scope": "aggregate rerun of resolver static analyzer, bounded emulator, and independent original-byte validator",
+  "commands": [
+    {
+      "name": "analyze",
+      "command": "python research/vm-resolver/analyze_resolver.py",
+      "exit_code": 0,
+      "success_marker_seen": true
+    },
+    {
+      "name": "emulate",
+      "command": "python research/vm-resolver/emulate_resolver.py",
+      "exit_code": 0,
+      "success_marker_seen": true
+    },
+    {
+      "name": "independent",
+      "command": "python research/vm-resolver/verify_independent.py",
+      "exit_code": 0,
+      "success_marker_seen": true
+    }
+  ],
+  "reran_static_analyzer": true,
+  "reran_emulator": true,
+  "reran_independent_validator": true,
+  "tool_versions": {
+    "python": "3.14.7",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "unicorn": "Unicorn 2.1.4"
+  },
+  "checks": {
+    "critical_original_instruction_bytes": 38,
+    "static_target_instruction_instances": 64,
+    "emulated_target_instruction_instances": 95,
+    "findclass_boundary": "0x127f70 via JNIEnv +0x30; real return UNKNOWN",
+    "selected_method_lookup_boundary": "0x128010 via JNIEnv +0x388; call not executed, method ID UNKNOWN",
+    "unselected_method_lookup": "+0x108 at 0x128000 because accepted w2=1 takes +0x388",
+    "fresh_cache_zero_runtime_fact": false,
+    "android_jni_or_game_observed": false
+  },
+  "decoded_metadata": {
+    "owner_internal_name": "java/lang/Integer",
+    "method_name": "valueOf",
+    "method_type": "(I)Ljava/lang/Integer;",
+    "auxiliary_cache_token": "LI",
+    "owner_pointer_rva": "0x791b9",
+    "name_pointer_rva": "0x73f32",
+    "type_pointer_rva": "0x7b617",
+    "auxiliary_token_pointer_rva": "0x6c9f0"
+  },
+  "analysis_tool_sha256": {
+    "analyze_resolver.py": "cc67730f60813090ce0d977333ca31367bc86b45c95b6e43b1c8dfd70ca8a438",
+    "emulate_resolver.py": "bb10c7233dfd998a825d2aeb2a138b8612deeb2e71abd6c25357c2b244bd0aab",
+    "verify_independent.py": "2e770307cef69c7d6d571c007f342bb09f07f5734e4a915f148905040ad1d439",
+    "validate_all.py": "85670182c0f7ab65b07e8f03345ec6cf28a0f72ca40db2a110dd3b6b9ce1ae7f"
+  },
+  "evidence_sha256": {
+    "resolver-static.json": "f08622b40c38f8ca96f6ce3bfd92ecaed6759ecafcb75d95eadcd4713d19a460",
+    "resolver-emulation.json": "240e52f78d0d34574039eafa4457f5768ea6e417217e313be00bdb88c9a2182a",
+    "independent-validation.json": "29177709e40078c8b13766621f502cc751f03db5793d048ff352b1dc525310bc"
+  },
+  "original_java_dalvik_body_recovered": false,
+  "all_assertions_passed": true
+}

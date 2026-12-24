@@ -1,0 +1,679 @@
+{
+  "schema_version": 1,
+  "scope": "resolver 0x127eec cold-miss metadata and boundaries only for w1=0x6c5,w2=1; no later stream units",
+  "accepted_prefix": {
+    "commit": "34b92ece0d157b726ed750d6004f66762865957e",
+    "artifact_directory": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-prefix",
+    "artifact_sha256": {
+      "REPORT.md": "ae59918b704d9dcf9b8f9ac211a1e0d77f92d3e72e0db1e6d304293bb1307ce8",
+      "prefix-static.json": "5afb5128c5066642be303e392d5b749732198da2c6c6041a1bf5b45e08c883ab",
+      "prefix-emulation.json": "0abf5901e5b45a4562f81088596095c47c78b91c48c03daf4d63295d6b9c0ccb",
+      "analyze_prefix.py": "b1ad44a1af6c3903b25e7fa0b9600412d438763a9907ced67ef95505fe11feb6",
+      "emulate_prefix.py": "513ca1b482c7600a678c8119af49992439aec3236ed895da4c853b343fd3b94b"
+    },
+    "resolver_entry_event": {
+      "w1": "0x6c5",
+      "w2": "0x1",
+      "resolver_return_to_rva": "0x12c8a0"
+    },
+    "live_cache_branch_selected_by_prefix": false
+  },
+  "target_identity": {
+    "status": "supplied current target; no new DEX registration mapping performed",
+    "owner_dex_descriptor": "Lcom/aimline/pro/client/core/mc/OOOOOo00;",
+    "name": "I11Ll1Ll1IlI",
+    "prototype": "(ILjava/lang/String;)Ljava/lang/String;",
+    "wrapper_rva": "0x10d47c",
+    "stream_rva": "0x91d1a",
+    "stream_code_units": 28
+  },
+  "input": {
+    "apk_path": "C:\\Users\\acera\\Downloads\\king-mc-3.6.8.apk",
+    "apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+    "zip_member": "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+    "elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+    "elf_length": 1403544,
+    "zip_member_crc32": "0x9f593794",
+    "stream_sha256": "7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c",
+    "stream_bytes_hex": "07207200850207019c10c5060300d203b50300010713b5040003b1038e009a30c3013200d203503426026c04050032032602bf020703b303",
+    "analysis_tool": "analyze_resolver.py",
+    "analysis_tool_sha256": "cc67730f60813090ce0d977333ca31367bc86b45c95b6e43b1c8dfd70ca8a438",
+    "python": "3.14.7",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "address_convention": {
+    "rva": "ELF link-time virtual address; emulation load base is modeled as zero",
+    "file_offset": "offset in uncompressed ZIP member, mapped independently through PT_LOAD",
+    "runtime_virtual_address": "UNKNOWN and not observed",
+    "jni_names": "standard vtable ABI identification only; no observed Android implementation"
+  },
+  "pt_load_segments": [
+    {
+      "file_offset": "0x0",
+      "rva": "0x0",
+      "filesz": "0x14c620",
+      "memsz": "0x14c620",
+      "flags": 5
+    },
+    {
+      "file_offset": "0x14c620",
+      "rva": "0x14d620",
+      "filesz": "0x9b78",
+      "memsz": "0x9b78",
+      "flags": 6
+    },
+    {
+      "file_offset": "0x156198",
+      "rva": "0x158198",
+      "filesz": "0x60",
+      "memsz": "0x25858",
+      "flags": 6
+    }
+  ],
+  "resolver_relocation": {
+    "slot_rva": "0x152ee0",
+    "slot_file_offset": "0x151ee0",
+    "raw_file_qword_hex": "0000000000000000",
+    "relocation_type": "R_AARCH64_RELATIVE",
+    "addend_rva": "0x127eec",
+    "target_file_offset": "0x127eec"
+  },
+  "resolver_entry_inputs": {
+    "rva": "0x127eec",
+    "w1": "0x6c5",
+    "w2": "0x1",
+    "cache_address_formula": "0x1712a8 + w1 * 0x18",
+    "cache_entry_rva": "0x17b520",
+    "cache_field_rva_after_preindex": "0x17b530",
+    "cache_field_mapping": {
+      "rva": "0x17b530",
+      "size": "0x8",
+      "segment_rva": "0x158198",
+      "segment_file_offset": "0x156198",
+      "segment_filesz": "0x60",
+      "segment_memsz": "0x25858",
+      "file_backed": false,
+      "file_offset": null,
+      "runtime_bytes": "UNKNOWN"
+    }
+  },
+  "fresh_resolver_zero_model_gate": {
+    "model": "synthetic 24 zero bytes at the selected cache entry before resolver execution",
+    "required_for_cold_miss_emulation": true,
+    "runtime_fact": false,
+    "live_cache_and_hit_or_miss": "UNKNOWN",
+    "fresh_file_zero_fill_does_not_prove_runtime_zero": true
+  },
+  "metadata": {
+    "address_formula": "0x87f64 + w1 * 0x10",
+    "rva": "0x8ebb4",
+    "file_offset": "0x8ebb4",
+    "raw_bytes_hex": "1a0200003a0600006600000085000000",
+    "fields": {
+      "plus_0_u16_class_index": "0x21a",
+      "plus_2_u16_unused_on_bounded_path": "0x0",
+      "plus_4_u32_method_name_index": "0x63a",
+      "plus_8_u32_auxiliary_cache_token_index": "0x66",
+      "plus_c_u32_method_type_index": "0x85"
+    },
+    "owner_internal_name": {
+      "target_dataflow": "u16(metadata+0) -> u32[0x83f9c + index*4] -> u32[0x81088 + value*4] -> 0x6c6f4 + offset",
+      "first_lookup": {
+        "label": "class index redirection",
+        "index": "0x21a",
+        "entry_rva": "0x84804",
+        "entry_file_offset": "0x84804",
+        "raw_u32": "0x85c"
+      },
+      "second_lookup": {
+        "lookup": {
+          "label": "owner internal name direct string offset",
+          "index": "0x85c",
+          "entry_rva": "0x831f8",
+          "entry_file_offset": "0x831f8",
+          "raw_u32": "0xcac5"
+        },
+        "string_rva": "0x791b9",
+        "string_file_offset": "0x791b9",
+        "nul_terminated_ascii": "java/lang/Integer"
+      },
+      "value": "java/lang/Integer",
+      "pointer_rva": "0x791b9"
+    },
+    "method_name": {
+      "target_dataflow": "u32(metadata+4) -> u32[0x81088 + index*4] -> 0x6c6f4 + offset",
+      "lookup": {
+        "lookup": {
+          "label": "method name direct string offset",
+          "index": "0x63a",
+          "entry_rva": "0x82970",
+          "entry_file_offset": "0x82970",
+          "raw_u32": "0x783e"
+        },
+        "string_rva": "0x73f32",
+        "string_file_offset": "0x73f32",
+        "nul_terminated_ascii": "valueOf"
+      },
+      "value": "valueOf",
+      "pointer_rva": "0x73f32"
+    },
+    "method_type": {
+      "target_dataflow": "u32(metadata+0xc) -> u32[0x8fb44 + index*4] -> u32[0x81088 + value*4] -> 0x6c6f4 + offset",
+      "first_lookup": {
+        "label": "method type redirection",
+        "index": "0x85",
+        "entry_rva": "0x8fd58",
+        "entry_file_offset": "0x8fd58",
+        "raw_u32": "0x960"
+      },
+      "second_lookup": {
+        "lookup": {
+          "label": "method type direct string offset",
+          "index": "0x960",
+          "entry_rva": "0x83608",
+          "entry_file_offset": "0x83608",
+          "raw_u32": "0xef23"
+        },
+        "string_rva": "0x7b617",
+        "string_file_offset": "0x7b617",
+        "nul_terminated_ascii": "(I)Ljava/lang/Integer;"
+      },
+      "value": "(I)Ljava/lang/Integer;",
+      "pointer_rva": "0x7b617"
+    },
+    "auxiliary_cache_token": {
+      "target_dataflow": "u32(metadata+8) -> u32[0x81088 + index*4] -> 0x6c6f4 + offset; pointer stored at cache entry +8",
+      "lookup": {
+        "lookup": {
+          "label": "auxiliary cache token direct string offset",
+          "index": "0x66",
+          "entry_rva": "0x81220",
+          "entry_file_offset": "0x81220",
+          "raw_u32": "0x2fc"
+        },
+        "string_rva": "0x6c9f0",
+        "string_file_offset": "0x6c9f0",
+        "nul_terminated_ascii": "LI"
+      },
+      "value": "LI",
+      "pointer_rva": "0x6c9f0",
+      "interpretation": "UNKNOWN beyond its exact target use as a string pointer; no bytecode type inferred"
+    },
+    "classification": "File-observed Native/JNI method-resolution metadata; no vendor, SDK, Miniclip network, or observed-call attribution is established"
+  },
+  "cold_miss_cfg": {
+    "entry_rva": "0x127eec",
+    "cache_read_rva": "0x127f1c",
+    "cache_nonzero_target": "0x12806c",
+    "cache_zero_next_rva": "0x127f24",
+    "first_external_boundary": {
+      "call_instruction_rva": "0x127f70",
+      "call_bytes_hex": "20013fd6",
+      "return_to_rva": "0x127f74",
+      "jni_vtable_offset": "0x30",
+      "abi_identification": "FindClass",
+      "argument_x1_internal_name": "java/lang/Integer",
+      "actual_runtime_call_or_return_observed": false
+    },
+    "after_explicit_synthetic_nonnull_findclass_only": {
+      "method_lookup_branch_rva": "0x127fcc",
+      "tested_bit": "w22 bit 0",
+      "w22": "0x1",
+      "selected_next_rva": "0x127fd0",
+      "selected_jni_vtable_offset": "0x388",
+      "selected_abi_identification": "GetStaticMethodID",
+      "selected_lookup_call_instruction_rva": "0x128010",
+      "selected_lookup_call_bytes_hex": "00013fd6",
+      "selected_arguments": {
+        "x1": "synthetic non-null FindClass result only",
+        "x2_method_name": "valueOf",
+        "x3_method_type": "(I)Ljava/lang/Integer;"
+      },
+      "unselected_alternative": {
+        "condition": "w22 bit 0 == 0, contradicted by accepted w2=1",
+        "instruction_rva": "0x128000",
+        "jni_vtable_offset": "0x108",
+        "abi_identification": "GetMethodID",
+        "executed_or_observed": false
+      },
+      "stop_before_method_lookup_call": true,
+      "method_id_fabricated": false,
+      "next_data_dependency": "actual x0 return from the +0x388 method-lookup call at 0x128010, after the separately unknown real cache gate and FindClass result"
+    },
+    "null_findclass_path": {
+      "target_rva": "0x127fd8",
+      "selected_or_executed": false,
+      "semantics": "outside this bounded successful-class model; not interpreted"
+    }
+  },
+  "runtime_unknown": [
+    "live bytes at cache entry 0x17b520 and whether execution takes cache hit or miss",
+    "real JNIEnv behavior and FindClass result",
+    "real method lookup result at the selected +0x388 slot and any exception/error behavior",
+    "final cache method-ID field, resolver return, wrapper post-return behavior, and later stream units",
+    "original Java/Dalvik body and generic bytecode semantics"
+  ],
+  "synthetic_only_in_companion_emulation": [
+    "zero-filled selected cache entry to demarcate cold miss",
+    "JNIEnv/vtable pointers and external-call sentinels",
+    "non-null FindClass class sentinel in only the continued case"
+  ],
+  "file_observed": [
+    "all decoded target instruction bytes and PT_LOAD file offsets",
+    "metadata bytes, table entries, exact strings, and pointer formulas",
+    "w2=1 selects +0x388 while +0x108 remains an unselected static alternative"
+  ],
+  "limits": {
+    "android_jni_executed": false,
+    "adb_or_game_used": false,
+    "runtime_cache_asserted_zero": false,
+    "findclass_return_observed": false,
+    "method_id_modeled_or_observed": false,
+    "resolver_return_executed": false,
+    "post_method_lookup_cleanup_or_exception_path_analyzed": false,
+    "original_dalvik_body_recovered": false,
+    "generic_bytecode_type_assigned": false,
+    "all_later_stream_units_decoded": false
+  },
+  "decoded_ranges": [
+    {
+      "name": "resolver_entry_through_findclass_and_nonnull_preparation",
+      "rva": "0x127eec",
+      "size": "0xec",
+      "instructions": [
+        {
+          "rva": "0x127eec",
+          "file_offset": "0x127eec",
+          "bytes_hex": "fd7bbaa9",
+          "text": "stp x29, x30, [sp, #-0x60]!"
+        },
+        {
+          "rva": "0x127ef0",
+          "file_offset": "0x127ef0",
+          "bytes_hex": "fc6f01a9",
+          "text": "stp x28, x27, [sp, #0x10]"
+        },
+        {
+          "rva": "0x127ef4",
+          "file_offset": "0x127ef4",
+          "bytes_hex": "fa6702a9",
+          "text": "stp x26, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x127ef8",
+          "file_offset": "0x127ef8",
+          "bytes_hex": "f85f03a9",
+          "text": "stp x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x127efc",
+          "file_offset": "0x127efc",
+          "bytes_hex": "f65704a9",
+          "text": "stp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x127f00",
+          "file_offset": "0x127f00",
+          "bytes_hex": "f44f05a9",
+          "text": "stp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x127f04",
+          "file_offset": "0x127f04",
+          "bytes_hex": "fd030091",
+          "text": "mov x29, sp"
+        },
+        {
+          "rva": "0x127f08",
+          "file_offset": "0x127f08",
+          "bytes_hex": "590200d0",
+          "text": "adrp x25, #0x171000"
+        },
+        {
+          "rva": "0x127f0c",
+          "file_offset": "0x127f0c",
+          "bytes_hex": "39a30a91",
+          "text": "add x25, x25, #0x2a8"
+        },
+        {
+          "rva": "0x127f10",
+          "file_offset": "0x127f10",
+          "bytes_hex": "08038052",
+          "text": "mov w8, #0x18"
+        },
+        {
+          "rva": "0x127f14",
+          "file_offset": "0x127f14",
+          "bytes_hex": "3464a89b",
+          "text": "umaddl x20, w1, w8, x25"
+        },
+        {
+          "rva": "0x127f18",
+          "file_offset": "0x127f18",
+          "bytes_hex": "f80314aa",
+          "text": "mov x24, x20"
+        },
+        {
+          "rva": "0x127f1c",
+          "file_offset": "0x127f1c",
+          "bytes_hex": "080f41f8",
+          "text": "ldr x8, [x24, #0x10]!"
+        },
+        {
+          "rva": "0x127f20",
+          "file_offset": "0x127f20",
+          "bytes_hex": "680a00b5",
+          "text": "cbnz x8, #0x12806c"
+        },
+        {
+          "rva": "0x127f24",
+          "file_offset": "0x127f24",
+          "bytes_hex": "08fbff90",
+          "text": "adrp x8, #0x87000"
+        },
+        {
+          "rva": "0x127f28",
+          "file_offset": "0x127f28",
+          "bytes_hex": "fc03012a",
+          "text": "mov w28, w1"
+        },
+        {
+          "rva": "0x127f2c",
+          "file_offset": "0x127f2c",
+          "bytes_hex": "08913d91",
+          "text": "add x8, x8, #0xf64"
+        },
+        {
+          "rva": "0x127f30",
+          "file_offset": "0x127f30",
+          "bytes_hex": "1b111c8b",
+          "text": "add x27, x8, x28, lsl #4"
+        },
+        {
+          "rva": "0x127f34",
+          "file_offset": "0x127f34",
+          "bytes_hex": "7a034079",
+          "text": "ldrh w26, [x27]"
+        },
+        {
+          "rva": "0x127f38",
+          "file_offset": "0x127f38",
+          "bytes_hex": "e8faff90",
+          "text": "adrp x8, #0x83000"
+        },
+        {
+          "rva": "0x127f3c",
+          "file_offset": "0x127f3c",
+          "bytes_hex": "08713e91",
+          "text": "add x8, x8, #0xf9c"
+        },
+        {
+          "rva": "0x127f40",
+          "file_offset": "0x127f40",
+          "bytes_hex": "090040f9",
+          "text": "ldr x9, [x0]"
+        },
+        {
+          "rva": "0x127f44",
+          "file_offset": "0x127f44",
+          "bytes_hex": "08797ab8",
+          "text": "ldr w8, [x8, x26, lsl #2]"
+        },
+        {
+          "rva": "0x127f48",
+          "file_offset": "0x127f48",
+          "bytes_hex": "cafaffd0",
+          "text": "adrp x10, #0x81000"
+        },
+        {
+          "rva": "0x127f4c",
+          "file_offset": "0x127f4c",
+          "bytes_hex": "4a210291",
+          "text": "add x10, x10, #0x88"
+        },
+        {
+          "rva": "0x127f50",
+          "file_offset": "0x127f50",
+          "bytes_hex": "291940f9",
+          "text": "ldr x9, [x9, #0x30]"
+        },
+        {
+          "rva": "0x127f54",
+          "file_offset": "0x127f54",
+          "bytes_hex": "487968b8",
+          "text": "ldr w8, [x10, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127f58",
+          "file_offset": "0x127f58",
+          "bytes_hex": "2afaffb0",
+          "text": "adrp x10, #0x6c000"
+        },
+        {
+          "rva": "0x127f5c",
+          "file_offset": "0x127f5c",
+          "bytes_hex": "4ad11b91",
+          "text": "add x10, x10, #0x6f4"
+        },
+        {
+          "rva": "0x127f60",
+          "file_offset": "0x127f60",
+          "bytes_hex": "f603022a",
+          "text": "mov w22, w2"
+        },
+        {
+          "rva": "0x127f64",
+          "file_offset": "0x127f64",
+          "bytes_hex": "5701088b",
+          "text": "add x23, x10, x8"
+        },
+        {
+          "rva": "0x127f68",
+          "file_offset": "0x127f68",
+          "bytes_hex": "e10317aa",
+          "text": "mov x1, x23"
+        },
+        {
+          "rva": "0x127f6c",
+          "file_offset": "0x127f6c",
+          "bytes_hex": "f30300aa",
+          "text": "mov x19, x0"
+        },
+        {
+          "rva": "0x127f70",
+          "file_offset": "0x127f70",
+          "bytes_hex": "20013fd6",
+          "text": "blr x9"
+        },
+        {
+          "rva": "0x127f74",
+          "file_offset": "0x127f74",
+          "bytes_hex": "200300b4",
+          "text": "cbz x0, #0x127fd8"
+        },
+        {
+          "rva": "0x127f78",
+          "file_offset": "0x127f78",
+          "bytes_hex": "68a74029",
+          "text": "ldp w8, w9, [x27, #4]"
+        },
+        {
+          "rva": "0x127f7c",
+          "file_offset": "0x127f7c",
+          "bytes_hex": "6a0f40b9",
+          "text": "ldr w10, [x27, #0xc]"
+        },
+        {
+          "rva": "0x127f80",
+          "file_offset": "0x127f80",
+          "bytes_hex": "cefaffd0",
+          "text": "adrp x14, #0x81000"
+        },
+        {
+          "rva": "0x127f84",
+          "file_offset": "0x127f84",
+          "bytes_hex": "ce210291",
+          "text": "add x14, x14, #0x88"
+        },
+        {
+          "rva": "0x127f88",
+          "file_offset": "0x127f88",
+          "bytes_hex": "4cfbff90",
+          "text": "adrp x12, #0x8f000"
+        },
+        {
+          "rva": "0x127f8c",
+          "file_offset": "0x127f8c",
+          "bytes_hex": "c97969b8",
+          "text": "ldr w9, [x14, x9, lsl #2]"
+        },
+        {
+          "rva": "0x127f90",
+          "file_offset": "0x127f90",
+          "bytes_hex": "8c112d91",
+          "text": "add x12, x12, #0xb44"
+        },
+        {
+          "rva": "0x127f94",
+          "file_offset": "0x127f94",
+          "bytes_hex": "cd7968b8",
+          "text": "ldr w13, [x14, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127f98",
+          "file_offset": "0x127f98",
+          "bytes_hex": "88796ab8",
+          "text": "ldr w8, [x12, x10, lsl #2]"
+        },
+        {
+          "rva": "0x127f9c",
+          "file_offset": "0x127f9c",
+          "bytes_hex": "2afaffb0",
+          "text": "adrp x10, #0x6c000"
+        },
+        {
+          "rva": "0x127fa0",
+          "file_offset": "0x127fa0",
+          "bytes_hex": "0b038052",
+          "text": "mov w11, #0x18"
+        },
+        {
+          "rva": "0x127fa4",
+          "file_offset": "0x127fa4",
+          "bytes_hex": "4ad11b91",
+          "text": "add x10, x10, #0x6f4"
+        },
+        {
+          "rva": "0x127fa8",
+          "file_offset": "0x127fa8",
+          "bytes_hex": "8b670b9b",
+          "text": "madd x11, x28, x11, x25"
+        },
+        {
+          "rva": "0x127fac",
+          "file_offset": "0x127fac",
+          "bytes_hex": "4901098b",
+          "text": "add x9, x10, x9"
+        },
+        {
+          "rva": "0x127fb0",
+          "file_offset": "0x127fb0",
+          "bytes_hex": "690500f9",
+          "text": "str x9, [x11, #8]"
+        },
+        {
+          "rva": "0x127fb4",
+          "file_offset": "0x127fb4",
+          "bytes_hex": "9a020079",
+          "text": "strh w26, [x20]"
+        },
+        {
+          "rva": "0x127fb8",
+          "file_offset": "0x127fb8",
+          "bytes_hex": "c97968b8",
+          "text": "ldr w9, [x14, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127fbc",
+          "file_offset": "0x127fbc",
+          "bytes_hex": "680240f9",
+          "text": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x127fc0",
+          "file_offset": "0x127fc0",
+          "bytes_hex": "f50300aa",
+          "text": "mov x21, x0"
+        },
+        {
+          "rva": "0x127fc4",
+          "file_offset": "0x127fc4",
+          "bytes_hex": "57010d8b",
+          "text": "add x23, x10, x13"
+        },
+        {
+          "rva": "0x127fc8",
+          "file_offset": "0x127fc8",
+          "bytes_hex": "4301098b",
+          "text": "add x3, x10, x9"
+        },
+        {
+          "rva": "0x127fcc",
+          "file_offset": "0x127fcc",
+          "bytes_hex": "b6010036",
+          "text": "tbz w22, #0, #0x128000"
+        },
+        {
+          "rva": "0x127fd0",
+          "file_offset": "0x127fd0",
+          "bytes_hex": "08c541f9",
+          "text": "ldr x8, [x8, #0x388]"
+        },
+        {
+          "rva": "0x127fd4",
+          "file_offset": "0x127fd4",
+          "bytes_hex": "0c000014",
+          "text": "b #0x128004"
+        }
+      ]
+    },
+    {
+      "name": "method_lookup_slot_join_and_boundary",
+      "rva": "0x128000",
+      "size": "0x14",
+      "instructions": [
+        {
+          "rva": "0x128000",
+          "file_offset": "0x128000",
+          "bytes_hex": "088540f9",
+          "text": "ldr x8, [x8, #0x108]"
+        },
+        {
+          "rva": "0x128004",
+          "file_offset": "0x128004",
+          "bytes_hex": "e00313aa",
+          "text": "mov x0, x19"
+        },
+        {
+          "rva": "0x128008",
+          "file_offset": "0x128008",
+          "bytes_hex": "e10315aa",
+          "text": "mov x1, x21"
+        },
+        {
+          "rva": "0x12800c",
+          "file_offset": "0x12800c",
+          "bytes_hex": "e20317aa",
+          "text": "mov x2, x23"
+        },
+        {
+          "rva": "0x128010",
+          "file_offset": "0x128010",
+          "bytes_hex": "00013fd6",
+          "text": "blr x8"
+        }
+      ]
+    }
+  ]
+}

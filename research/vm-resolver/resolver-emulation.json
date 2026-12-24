@@ -1,0 +1,1059 @@
+{
+  "schema_version": 1,
+  "scope": "resolver 0x127eec cold-miss metadata and boundaries only for w1=0x6c5,w2=1; no later stream units",
+  "input": {
+    "apk_path": "C:\\Users\\acera\\Downloads\\king-mc-3.6.8.apk",
+    "apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+    "zip_member": "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+    "elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+    "stream_sha256": "7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c",
+    "resolver_static_sha256": "f08622b40c38f8ca96f6ce3bfd92ecaed6759ecafcb75d95eadcd4713d19a460",
+    "accepted_prefix_commit": "34b92ece0d157b726ed750d6004f66762865957e",
+    "accepted_prefix_artifact_sha256": {
+      "REPORT.md": "ae59918b704d9dcf9b8f9ac211a1e0d77f92d3e72e0db1e6d304293bb1307ce8",
+      "prefix-static.json": "5afb5128c5066642be303e392d5b749732198da2c6c6041a1bf5b45e08c883ab",
+      "prefix-emulation.json": "0abf5901e5b45a4562f81088596095c47c78b91c48c03daf4d63295d6b9c0ccb",
+      "analyze_prefix.py": "b1ad44a1af6c3903b25e7fa0b9600412d438763a9907ced67ef95505fe11feb6",
+      "emulate_prefix.py": "513ca1b482c7600a678c8119af49992439aec3236ed895da4c853b343fd3b94b"
+    }
+  },
+  "emulator": "Unicorn 2.1.4",
+  "python": "3.14.7",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "analysis_tool": "emulate_resolver.py",
+  "analysis_tool_sha256": "bb10c7233dfd998a825d2aeb2a138b8612deeb2e71abd6c25357c2b244bd0aab",
+  "entry_rva": "0x127eec",
+  "android_linker_executed": false,
+  "android_jni_executed": false,
+  "game_or_adb_used": false,
+  "whole_wrapper_or_method_executed": false,
+  "synthetic_components": [
+    "24 zero bytes at cache entry 0x17b520 solely to select the cold-miss route",
+    "JNIEnv/vtable pointers, stack, and scratch external sentinels at load base zero",
+    "only the continued case's non-null FindClass result 0x336000"
+  ],
+  "runtime_unknown": [
+    "live bytes at cache entry 0x17b520 and whether execution takes cache hit or miss",
+    "real JNIEnv behavior and FindClass result",
+    "real method lookup result at the selected +0x388 slot and any exception/error behavior",
+    "final cache method-ID field, resolver return, wrapper post-return behavior, and later stream units",
+    "original Java/Dalvik body and generic bytecode semantics"
+  ],
+  "explicitly_not_modeled": [
+    "live cache bytes or a claim that the real resolver is cold",
+    "actual Android FindClass implementation or class reference",
+    "selected +0x388 lookup return/method ID, later cleanup, cache method-ID write, and resolver return",
+    "unselected +0x108 route, null FindClass route, common block 0x12acec, and all later stream units"
+  ],
+  "cases": [
+    {
+      "mode": "cold_miss_stop_before_findclass",
+      "runtime_observation": false,
+      "model": "fresh resolver cache entry = 24 zero bytes; not a live-runtime claim",
+      "instruction_count_before_boundary": 33,
+      "final_state": {
+        "pc_rva": "0x127f70",
+        "x0": "0x330000",
+        "x1": "0x791b9",
+        "x2": "0x1",
+        "x3": "0x0",
+        "x8": "0xcac5",
+        "x19": "0x330000",
+        "x20_cache_entry_base": "0x17b520",
+        "x21": "0x0",
+        "w22": "0x1",
+        "x23": "0x791b9",
+        "x24_after_cache_preindex": "0x17b530",
+        "x25_cache_table_base": "0x1712a8",
+        "x26_class_index": "0x21a",
+        "x27_metadata_entry": "0x8ebb4",
+        "x28_resolver_index": "0x6c5",
+        "lr": "0x332000",
+        "cache": {
+          "rva": "0x17b520",
+          "bytes_hex": "000000000000000000000000000000000000000000000000",
+          "class_index_qword_bits": "0x0",
+          "auxiliary_token_pointer_qword_bits": "0x0",
+          "method_id_field_qword_bits": "0x0",
+          "conditioned_on_fresh_zero_model": true
+        }
+      },
+      "events": [
+        {
+          "kind": "synthetic_initialization",
+          "runtime_observation": false,
+          "cache_entry_rva": "0x17b520",
+          "cache_bytes_hex": "000000000000000000000000000000000000000000000000",
+          "cache_live_runtime_bytes": "UNKNOWN",
+          "resolver_entry": {
+            "x0": "synthetic JNIEnv stand-in",
+            "w1": "0x6c5",
+            "w2": "0x1"
+          },
+          "jni_vtable": "synthetic pointers at ABI offsets +0x30,+0x108,+0x388"
+        },
+        {
+          "kind": "before_cache_read_under_fresh_zero_model",
+          "pc_rva": "0x127f1c",
+          "cache_entry_base_x20": "0x17b520",
+          "cache_field_before_preindex_rva": "0x17b530",
+          "synthetic_cache_field_value": "0x0",
+          "live_runtime_value": "UNKNOWN",
+          "runtime_observation": false
+        },
+        {
+          "kind": "before_findclass_external_boundary",
+          "instruction": {
+            "rva": "0x127f70",
+            "file_offset": "0x127f70",
+            "bytes_hex": "20013fd6",
+            "text": "blr x9"
+          },
+          "return_to_rva": "0x127f74",
+          "x0_jnienv": "0x330000",
+          "x1_owner_pointer_rva": "0x791b9",
+          "x1_owner_internal_name": "java/lang/Integer",
+          "x9_vtable_target": "0x333000",
+          "jni_vtable_offset": "0x30",
+          "abi_identification": "FindClass",
+          "runtime_observation": false
+        }
+      ],
+      "cache_gate_seen_under_model": true,
+      "findclass_boundary_seen": true,
+      "findclass_return_simulated": false,
+      "selected_lookup_boundary_seen": false,
+      "selected_lookup_vtable_offset": null,
+      "selected_lookup_call_executed": false,
+      "method_id_fabricated": false,
+      "resolver_return_executed": false,
+      "common_null_path_0x12acec_executed_or_interpreted": false,
+      "control_flow_trace": [
+        {
+          "rva": "0x127eec",
+          "file_offset": "0x127eec",
+          "bytes_hex": "fd7bbaa9",
+          "text": "stp x29, x30, [sp, #-0x60]!"
+        },
+        {
+          "rva": "0x127ef0",
+          "file_offset": "0x127ef0",
+          "bytes_hex": "fc6f01a9",
+          "text": "stp x28, x27, [sp, #0x10]"
+        },
+        {
+          "rva": "0x127ef4",
+          "file_offset": "0x127ef4",
+          "bytes_hex": "fa6702a9",
+          "text": "stp x26, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x127ef8",
+          "file_offset": "0x127ef8",
+          "bytes_hex": "f85f03a9",
+          "text": "stp x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x127efc",
+          "file_offset": "0x127efc",
+          "bytes_hex": "f65704a9",
+          "text": "stp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x127f00",
+          "file_offset": "0x127f00",
+          "bytes_hex": "f44f05a9",
+          "text": "stp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x127f04",
+          "file_offset": "0x127f04",
+          "bytes_hex": "fd030091",
+          "text": "mov x29, sp"
+        },
+        {
+          "rva": "0x127f08",
+          "file_offset": "0x127f08",
+          "bytes_hex": "590200d0",
+          "text": "adrp x25, #0x171000"
+        },
+        {
+          "rva": "0x127f0c",
+          "file_offset": "0x127f0c",
+          "bytes_hex": "39a30a91",
+          "text": "add x25, x25, #0x2a8"
+        },
+        {
+          "rva": "0x127f10",
+          "file_offset": "0x127f10",
+          "bytes_hex": "08038052",
+          "text": "mov w8, #0x18"
+        },
+        {
+          "rva": "0x127f14",
+          "file_offset": "0x127f14",
+          "bytes_hex": "3464a89b",
+          "text": "umaddl x20, w1, w8, x25"
+        },
+        {
+          "rva": "0x127f18",
+          "file_offset": "0x127f18",
+          "bytes_hex": "f80314aa",
+          "text": "mov x24, x20"
+        },
+        {
+          "rva": "0x127f1c",
+          "file_offset": "0x127f1c",
+          "bytes_hex": "080f41f8",
+          "text": "ldr x8, [x24, #0x10]!"
+        },
+        {
+          "rva": "0x127f20",
+          "file_offset": "0x127f20",
+          "bytes_hex": "680a00b5",
+          "text": "cbnz x8, #0x12806c"
+        },
+        {
+          "rva": "0x127f24",
+          "file_offset": "0x127f24",
+          "bytes_hex": "08fbff90",
+          "text": "adrp x8, #0x87000"
+        },
+        {
+          "rva": "0x127f28",
+          "file_offset": "0x127f28",
+          "bytes_hex": "fc03012a",
+          "text": "mov w28, w1"
+        },
+        {
+          "rva": "0x127f2c",
+          "file_offset": "0x127f2c",
+          "bytes_hex": "08913d91",
+          "text": "add x8, x8, #0xf64"
+        },
+        {
+          "rva": "0x127f30",
+          "file_offset": "0x127f30",
+          "bytes_hex": "1b111c8b",
+          "text": "add x27, x8, x28, lsl #4"
+        },
+        {
+          "rva": "0x127f34",
+          "file_offset": "0x127f34",
+          "bytes_hex": "7a034079",
+          "text": "ldrh w26, [x27]"
+        },
+        {
+          "rva": "0x127f38",
+          "file_offset": "0x127f38",
+          "bytes_hex": "e8faff90",
+          "text": "adrp x8, #0x83000"
+        },
+        {
+          "rva": "0x127f3c",
+          "file_offset": "0x127f3c",
+          "bytes_hex": "08713e91",
+          "text": "add x8, x8, #0xf9c"
+        },
+        {
+          "rva": "0x127f40",
+          "file_offset": "0x127f40",
+          "bytes_hex": "090040f9",
+          "text": "ldr x9, [x0]"
+        },
+        {
+          "rva": "0x127f44",
+          "file_offset": "0x127f44",
+          "bytes_hex": "08797ab8",
+          "text": "ldr w8, [x8, x26, lsl #2]"
+        },
+        {
+          "rva": "0x127f48",
+          "file_offset": "0x127f48",
+          "bytes_hex": "cafaffd0",
+          "text": "adrp x10, #0x81000"
+        },
+        {
+          "rva": "0x127f4c",
+          "file_offset": "0x127f4c",
+          "bytes_hex": "4a210291",
+          "text": "add x10, x10, #0x88"
+        },
+        {
+          "rva": "0x127f50",
+          "file_offset": "0x127f50",
+          "bytes_hex": "291940f9",
+          "text": "ldr x9, [x9, #0x30]"
+        },
+        {
+          "rva": "0x127f54",
+          "file_offset": "0x127f54",
+          "bytes_hex": "487968b8",
+          "text": "ldr w8, [x10, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127f58",
+          "file_offset": "0x127f58",
+          "bytes_hex": "2afaffb0",
+          "text": "adrp x10, #0x6c000"
+        },
+        {
+          "rva": "0x127f5c",
+          "file_offset": "0x127f5c",
+          "bytes_hex": "4ad11b91",
+          "text": "add x10, x10, #0x6f4"
+        },
+        {
+          "rva": "0x127f60",
+          "file_offset": "0x127f60",
+          "bytes_hex": "f603022a",
+          "text": "mov w22, w2"
+        },
+        {
+          "rva": "0x127f64",
+          "file_offset": "0x127f64",
+          "bytes_hex": "5701088b",
+          "text": "add x23, x10, x8"
+        },
+        {
+          "rva": "0x127f68",
+          "file_offset": "0x127f68",
+          "bytes_hex": "e10317aa",
+          "text": "mov x1, x23"
+        },
+        {
+          "rva": "0x127f6c",
+          "file_offset": "0x127f6c",
+          "bytes_hex": "f30300aa",
+          "text": "mov x19, x0"
+        }
+      ],
+      "memory_reads": [
+        {
+          "address": "0x17b530",
+          "size": 8
+        },
+        {
+          "address": "0x8ebb4",
+          "size": 2
+        },
+        {
+          "address": "0x330000",
+          "size": 8
+        },
+        {
+          "address": "0x84804",
+          "size": 4
+        },
+        {
+          "address": "0x331030",
+          "size": 8
+        },
+        {
+          "address": "0x831f8",
+          "size": 4
+        }
+      ],
+      "memory_writes": [
+        {
+          "address": "0x31ffa0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffa8",
+          "size": 8,
+          "value": "0x332000"
+        },
+        {
+          "address": "0x31ffb0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffb8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffc0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffc8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffd0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffd8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffe0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffe8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31fff0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31fff8",
+          "size": 8,
+          "value": "0x0"
+        }
+      ],
+      "emulator_error": null
+    },
+    {
+      "mode": "cold_miss_synthetic_nonnull_class_stop_before_static_lookup",
+      "runtime_observation": false,
+      "model": "fresh resolver cache entry = 24 zero bytes; not a live-runtime claim",
+      "instruction_count_before_boundary": 62,
+      "final_state": {
+        "pc_rva": "0x128010",
+        "x0": "0x330000",
+        "x1": "0x336000",
+        "x2": "0x73f32",
+        "x3": "0x7b617",
+        "x8": "0x335000",
+        "x19": "0x330000",
+        "x20_cache_entry_base": "0x17b520",
+        "x21": "0x336000",
+        "w22": "0x1",
+        "x23": "0x73f32",
+        "x24_after_cache_preindex": "0x17b530",
+        "x25_cache_table_base": "0x1712a8",
+        "x26_class_index": "0x21a",
+        "x27_metadata_entry": "0x8ebb4",
+        "x28_resolver_index": "0x6c5",
+        "lr": "0x127f74",
+        "cache": {
+          "rva": "0x17b520",
+          "bytes_hex": "1a02000000000000f0c90600000000000000000000000000",
+          "class_index_qword_bits": "0x21a",
+          "auxiliary_token_pointer_qword_bits": "0x6c9f0",
+          "method_id_field_qword_bits": "0x0",
+          "conditioned_on_fresh_zero_model": true
+        }
+      },
+      "events": [
+        {
+          "kind": "synthetic_initialization",
+          "runtime_observation": false,
+          "cache_entry_rva": "0x17b520",
+          "cache_bytes_hex": "000000000000000000000000000000000000000000000000",
+          "cache_live_runtime_bytes": "UNKNOWN",
+          "resolver_entry": {
+            "x0": "synthetic JNIEnv stand-in",
+            "w1": "0x6c5",
+            "w2": "0x1"
+          },
+          "jni_vtable": "synthetic pointers at ABI offsets +0x30,+0x108,+0x388"
+        },
+        {
+          "kind": "before_cache_read_under_fresh_zero_model",
+          "pc_rva": "0x127f1c",
+          "cache_entry_base_x20": "0x17b520",
+          "cache_field_before_preindex_rva": "0x17b530",
+          "synthetic_cache_field_value": "0x0",
+          "live_runtime_value": "UNKNOWN",
+          "runtime_observation": false
+        },
+        {
+          "kind": "before_findclass_external_boundary",
+          "instruction": {
+            "rva": "0x127f70",
+            "file_offset": "0x127f70",
+            "bytes_hex": "20013fd6",
+            "text": "blr x9"
+          },
+          "return_to_rva": "0x127f74",
+          "x0_jnienv": "0x330000",
+          "x1_owner_pointer_rva": "0x791b9",
+          "x1_owner_internal_name": "java/lang/Integer",
+          "x9_vtable_target": "0x333000",
+          "jni_vtable_offset": "0x30",
+          "abi_identification": "FindClass",
+          "runtime_observation": false
+        },
+        {
+          "kind": "synthetic_findclass_nonnull_return",
+          "external_sentinel": "0x333000",
+          "return_to_rva": "0x127f74",
+          "x0_jnienv_before_return": "0x330000",
+          "x1_owner_internal_name": "java/lang/Integer",
+          "synthetic_result_x0": "0x336000",
+          "real_class_reference": "UNKNOWN",
+          "runtime_observation": false
+        },
+        {
+          "kind": "before_selected_static_method_lookup_external_boundary",
+          "instruction": {
+            "rva": "0x128010",
+            "file_offset": "0x128010",
+            "bytes_hex": "00013fd6",
+            "text": "blr x8"
+          },
+          "jni_vtable_offset": "0x388",
+          "abi_identification": "GetStaticMethodID",
+          "selected_because_w22_bit_zero": 1,
+          "x0_jnienv": "0x330000",
+          "x1_synthetic_class": "0x336000",
+          "x2_name_pointer_rva": "0x73f32",
+          "x2_method_name": "valueOf",
+          "x3_type_pointer_rva": "0x7b617",
+          "x3_method_type": "(I)Ljava/lang/Integer;",
+          "x8_vtable_target": "0x335000",
+          "unselected_alternative": {
+            "jni_vtable_offset": "0x108",
+            "abi_identification": "GetMethodID"
+          },
+          "method_id": "UNKNOWN_call_not_executed",
+          "call_executed": false,
+          "runtime_observation": false,
+          "cache_at_boundary": {
+            "rva": "0x17b520",
+            "bytes_hex": "1a02000000000000f0c90600000000000000000000000000",
+            "class_index_qword_bits": "0x21a",
+            "auxiliary_token_pointer_qword_bits": "0x6c9f0",
+            "method_id_field_qword_bits": "0x0",
+            "conditioned_on_fresh_zero_model": true
+          }
+        }
+      ],
+      "cache_gate_seen_under_model": true,
+      "findclass_boundary_seen": true,
+      "findclass_return_simulated": true,
+      "selected_lookup_boundary_seen": true,
+      "selected_lookup_vtable_offset": "0x388",
+      "selected_lookup_call_executed": false,
+      "method_id_fabricated": false,
+      "resolver_return_executed": false,
+      "common_null_path_0x12acec_executed_or_interpreted": false,
+      "control_flow_trace": [
+        {
+          "rva": "0x127eec",
+          "file_offset": "0x127eec",
+          "bytes_hex": "fd7bbaa9",
+          "text": "stp x29, x30, [sp, #-0x60]!"
+        },
+        {
+          "rva": "0x127ef0",
+          "file_offset": "0x127ef0",
+          "bytes_hex": "fc6f01a9",
+          "text": "stp x28, x27, [sp, #0x10]"
+        },
+        {
+          "rva": "0x127ef4",
+          "file_offset": "0x127ef4",
+          "bytes_hex": "fa6702a9",
+          "text": "stp x26, x25, [sp, #0x20]"
+        },
+        {
+          "rva": "0x127ef8",
+          "file_offset": "0x127ef8",
+          "bytes_hex": "f85f03a9",
+          "text": "stp x24, x23, [sp, #0x30]"
+        },
+        {
+          "rva": "0x127efc",
+          "file_offset": "0x127efc",
+          "bytes_hex": "f65704a9",
+          "text": "stp x22, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x127f00",
+          "file_offset": "0x127f00",
+          "bytes_hex": "f44f05a9",
+          "text": "stp x20, x19, [sp, #0x50]"
+        },
+        {
+          "rva": "0x127f04",
+          "file_offset": "0x127f04",
+          "bytes_hex": "fd030091",
+          "text": "mov x29, sp"
+        },
+        {
+          "rva": "0x127f08",
+          "file_offset": "0x127f08",
+          "bytes_hex": "590200d0",
+          "text": "adrp x25, #0x171000"
+        },
+        {
+          "rva": "0x127f0c",
+          "file_offset": "0x127f0c",
+          "bytes_hex": "39a30a91",
+          "text": "add x25, x25, #0x2a8"
+        },
+        {
+          "rva": "0x127f10",
+          "file_offset": "0x127f10",
+          "bytes_hex": "08038052",
+          "text": "mov w8, #0x18"
+        },
+        {
+          "rva": "0x127f14",
+          "file_offset": "0x127f14",
+          "bytes_hex": "3464a89b",
+          "text": "umaddl x20, w1, w8, x25"
+        },
+        {
+          "rva": "0x127f18",
+          "file_offset": "0x127f18",
+          "bytes_hex": "f80314aa",
+          "text": "mov x24, x20"
+        },
+        {
+          "rva": "0x127f1c",
+          "file_offset": "0x127f1c",
+          "bytes_hex": "080f41f8",
+          "text": "ldr x8, [x24, #0x10]!"
+        },
+        {
+          "rva": "0x127f20",
+          "file_offset": "0x127f20",
+          "bytes_hex": "680a00b5",
+          "text": "cbnz x8, #0x12806c"
+        },
+        {
+          "rva": "0x127f24",
+          "file_offset": "0x127f24",
+          "bytes_hex": "08fbff90",
+          "text": "adrp x8, #0x87000"
+        },
+        {
+          "rva": "0x127f28",
+          "file_offset": "0x127f28",
+          "bytes_hex": "fc03012a",
+          "text": "mov w28, w1"
+        },
+        {
+          "rva": "0x127f2c",
+          "file_offset": "0x127f2c",
+          "bytes_hex": "08913d91",
+          "text": "add x8, x8, #0xf64"
+        },
+        {
+          "rva": "0x127f30",
+          "file_offset": "0x127f30",
+          "bytes_hex": "1b111c8b",
+          "text": "add x27, x8, x28, lsl #4"
+        },
+        {
+          "rva": "0x127f34",
+          "file_offset": "0x127f34",
+          "bytes_hex": "7a034079",
+          "text": "ldrh w26, [x27]"
+        },
+        {
+          "rva": "0x127f38",
+          "file_offset": "0x127f38",
+          "bytes_hex": "e8faff90",
+          "text": "adrp x8, #0x83000"
+        },
+        {
+          "rva": "0x127f3c",
+          "file_offset": "0x127f3c",
+          "bytes_hex": "08713e91",
+          "text": "add x8, x8, #0xf9c"
+        },
+        {
+          "rva": "0x127f40",
+          "file_offset": "0x127f40",
+          "bytes_hex": "090040f9",
+          "text": "ldr x9, [x0]"
+        },
+        {
+          "rva": "0x127f44",
+          "file_offset": "0x127f44",
+          "bytes_hex": "08797ab8",
+          "text": "ldr w8, [x8, x26, lsl #2]"
+        },
+        {
+          "rva": "0x127f48",
+          "file_offset": "0x127f48",
+          "bytes_hex": "cafaffd0",
+          "text": "adrp x10, #0x81000"
+        },
+        {
+          "rva": "0x127f4c",
+          "file_offset": "0x127f4c",
+          "bytes_hex": "4a210291",
+          "text": "add x10, x10, #0x88"
+        },
+        {
+          "rva": "0x127f50",
+          "file_offset": "0x127f50",
+          "bytes_hex": "291940f9",
+          "text": "ldr x9, [x9, #0x30]"
+        },
+        {
+          "rva": "0x127f54",
+          "file_offset": "0x127f54",
+          "bytes_hex": "487968b8",
+          "text": "ldr w8, [x10, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127f58",
+          "file_offset": "0x127f58",
+          "bytes_hex": "2afaffb0",
+          "text": "adrp x10, #0x6c000"
+        },
+        {
+          "rva": "0x127f5c",
+          "file_offset": "0x127f5c",
+          "bytes_hex": "4ad11b91",
+          "text": "add x10, x10, #0x6f4"
+        },
+        {
+          "rva": "0x127f60",
+          "file_offset": "0x127f60",
+          "bytes_hex": "f603022a",
+          "text": "mov w22, w2"
+        },
+        {
+          "rva": "0x127f64",
+          "file_offset": "0x127f64",
+          "bytes_hex": "5701088b",
+          "text": "add x23, x10, x8"
+        },
+        {
+          "rva": "0x127f68",
+          "file_offset": "0x127f68",
+          "bytes_hex": "e10317aa",
+          "text": "mov x1, x23"
+        },
+        {
+          "rva": "0x127f6c",
+          "file_offset": "0x127f6c",
+          "bytes_hex": "f30300aa",
+          "text": "mov x19, x0"
+        },
+        {
+          "rva": "0x127f70",
+          "file_offset": "0x127f70",
+          "bytes_hex": "20013fd6",
+          "text": "blr x9"
+        },
+        {
+          "rva": "0x127f74",
+          "file_offset": "0x127f74",
+          "bytes_hex": "200300b4",
+          "text": "cbz x0, #0x127fd8"
+        },
+        {
+          "rva": "0x127f78",
+          "file_offset": "0x127f78",
+          "bytes_hex": "68a74029",
+          "text": "ldp w8, w9, [x27, #4]"
+        },
+        {
+          "rva": "0x127f7c",
+          "file_offset": "0x127f7c",
+          "bytes_hex": "6a0f40b9",
+          "text": "ldr w10, [x27, #0xc]"
+        },
+        {
+          "rva": "0x127f80",
+          "file_offset": "0x127f80",
+          "bytes_hex": "cefaffd0",
+          "text": "adrp x14, #0x81000"
+        },
+        {
+          "rva": "0x127f84",
+          "file_offset": "0x127f84",
+          "bytes_hex": "ce210291",
+          "text": "add x14, x14, #0x88"
+        },
+        {
+          "rva": "0x127f88",
+          "file_offset": "0x127f88",
+          "bytes_hex": "4cfbff90",
+          "text": "adrp x12, #0x8f000"
+        },
+        {
+          "rva": "0x127f8c",
+          "file_offset": "0x127f8c",
+          "bytes_hex": "c97969b8",
+          "text": "ldr w9, [x14, x9, lsl #2]"
+        },
+        {
+          "rva": "0x127f90",
+          "file_offset": "0x127f90",
+          "bytes_hex": "8c112d91",
+          "text": "add x12, x12, #0xb44"
+        },
+        {
+          "rva": "0x127f94",
+          "file_offset": "0x127f94",
+          "bytes_hex": "cd7968b8",
+          "text": "ldr w13, [x14, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127f98",
+          "file_offset": "0x127f98",
+          "bytes_hex": "88796ab8",
+          "text": "ldr w8, [x12, x10, lsl #2]"
+        },
+        {
+          "rva": "0x127f9c",
+          "file_offset": "0x127f9c",
+          "bytes_hex": "2afaffb0",
+          "text": "adrp x10, #0x6c000"
+        },
+        {
+          "rva": "0x127fa0",
+          "file_offset": "0x127fa0",
+          "bytes_hex": "0b038052",
+          "text": "mov w11, #0x18"
+        },
+        {
+          "rva": "0x127fa4",
+          "file_offset": "0x127fa4",
+          "bytes_hex": "4ad11b91",
+          "text": "add x10, x10, #0x6f4"
+        },
+        {
+          "rva": "0x127fa8",
+          "file_offset": "0x127fa8",
+          "bytes_hex": "8b670b9b",
+          "text": "madd x11, x28, x11, x25"
+        },
+        {
+          "rva": "0x127fac",
+          "file_offset": "0x127fac",
+          "bytes_hex": "4901098b",
+          "text": "add x9, x10, x9"
+        },
+        {
+          "rva": "0x127fb0",
+          "file_offset": "0x127fb0",
+          "bytes_hex": "690500f9",
+          "text": "str x9, [x11, #8]"
+        },
+        {
+          "rva": "0x127fb4",
+          "file_offset": "0x127fb4",
+          "bytes_hex": "9a020079",
+          "text": "strh w26, [x20]"
+        },
+        {
+          "rva": "0x127fb8",
+          "file_offset": "0x127fb8",
+          "bytes_hex": "c97968b8",
+          "text": "ldr w9, [x14, x8, lsl #2]"
+        },
+        {
+          "rva": "0x127fbc",
+          "file_offset": "0x127fbc",
+          "bytes_hex": "680240f9",
+          "text": "ldr x8, [x19]"
+        },
+        {
+          "rva": "0x127fc0",
+          "file_offset": "0x127fc0",
+          "bytes_hex": "f50300aa",
+          "text": "mov x21, x0"
+        },
+        {
+          "rva": "0x127fc4",
+          "file_offset": "0x127fc4",
+          "bytes_hex": "57010d8b",
+          "text": "add x23, x10, x13"
+        },
+        {
+          "rva": "0x127fc8",
+          "file_offset": "0x127fc8",
+          "bytes_hex": "4301098b",
+          "text": "add x3, x10, x9"
+        },
+        {
+          "rva": "0x127fcc",
+          "file_offset": "0x127fcc",
+          "bytes_hex": "b6010036",
+          "text": "tbz w22, #0, #0x128000"
+        },
+        {
+          "rva": "0x127fd0",
+          "file_offset": "0x127fd0",
+          "bytes_hex": "08c541f9",
+          "text": "ldr x8, [x8, #0x388]"
+        },
+        {
+          "rva": "0x127fd4",
+          "file_offset": "0x127fd4",
+          "bytes_hex": "0c000014",
+          "text": "b #0x128004"
+        },
+        {
+          "rva": "0x128004",
+          "file_offset": "0x128004",
+          "bytes_hex": "e00313aa",
+          "text": "mov x0, x19"
+        },
+        {
+          "rva": "0x128008",
+          "file_offset": "0x128008",
+          "bytes_hex": "e10315aa",
+          "text": "mov x1, x21"
+        },
+        {
+          "rva": "0x12800c",
+          "file_offset": "0x12800c",
+          "bytes_hex": "e20317aa",
+          "text": "mov x2, x23"
+        }
+      ],
+      "memory_reads": [
+        {
+          "address": "0x17b530",
+          "size": 8
+        },
+        {
+          "address": "0x8ebb4",
+          "size": 2
+        },
+        {
+          "address": "0x330000",
+          "size": 8
+        },
+        {
+          "address": "0x84804",
+          "size": 4
+        },
+        {
+          "address": "0x331030",
+          "size": 8
+        },
+        {
+          "address": "0x831f8",
+          "size": 4
+        },
+        {
+          "address": "0x8ebb8",
+          "size": 4
+        },
+        {
+          "address": "0x8ebbc",
+          "size": 4
+        },
+        {
+          "address": "0x8ebc0",
+          "size": 4
+        },
+        {
+          "address": "0x81220",
+          "size": 4
+        },
+        {
+          "address": "0x82970",
+          "size": 4
+        },
+        {
+          "address": "0x8fd58",
+          "size": 4
+        },
+        {
+          "address": "0x83608",
+          "size": 4
+        },
+        {
+          "address": "0x330000",
+          "size": 8
+        },
+        {
+          "address": "0x331388",
+          "size": 8
+        }
+      ],
+      "memory_writes": [
+        {
+          "address": "0x31ffa0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffa8",
+          "size": 8,
+          "value": "0x332000"
+        },
+        {
+          "address": "0x31ffb0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffb8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffc0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffc8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffd0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffd8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffe0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31ffe8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31fff0",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x31fff8",
+          "size": 8,
+          "value": "0x0"
+        },
+        {
+          "address": "0x17b528",
+          "size": 8,
+          "value": "0x6c9f0"
+        },
+        {
+          "address": "0x17b520",
+          "size": 2,
+          "value": "0x21a"
+        }
+      ],
+      "emulator_error": null
+    }
+  ]
+}

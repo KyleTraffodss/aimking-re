@@ -1,6 +1,18 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
-## 2026-12-24 ? VM prefix validation and external-cache boundary
+## 2026-12-24 — Verified VM resolver and bounded native/JNI metadata
+
+- **Research only:** `research/vm-resolver/` adds a byte-pinned static analyzer, bounded Unicorn emulator, separate stdlib ELF/RELA validator, aggregate runner, and JSON evidence. No Java/APK production file or ADB behavior changed.
+- Under explicitly synthetic cache-zero and non-null class models, the selected resolver metadata is **`java/lang/Integer`, `valueOf`, `(I)Ljava/lang/Integer;`**, with auxiliary token `LI`. For actual `w2=1`, the selected JNI-vtable slot is **+0x388, ABI `GetStaticMethodID`**, not the unselected +0x108 alternative. The selected lookup at `0x128010` was not executed.
+- The first external boundary at `0x127f70` is ABI `FindClass` for `java/lang/Integer`; the real return remains UNKNOWN. Live cache `0x17b530`, actual JNI/class references, real method ID and post-return behavior remain UNKNOWN. Generic JNI resolution is not Miniclip/anti-ban or packet-interception evidence.
+- Direct static review also corrects the next cache-field wording: after the cache pre-index, the static non-null return store at `0x128030` writes `[x24]`, the field at `0x17b530` (= cache base `0x17b520` + **0x10**), not base +0. The instruction was inspected but not executed in the bounded model.
+- Final actual exit codes: `analyze_resolver.py` **0**, `emulate_resolver.py` **0**, `verify_independent.py` **0**, and `validate_all.py` **0**. Independent checks cover 38 critical opcodes, 64 static instruction instances, 95 emulated target-instruction instances, original APK/ELF mappings, and explicit synthetic-versus-UNKNOWN states. See [Resolver report](research/vm-resolver/report.md), `validation-record.json`, `independent-validation.json`, and `SHA256SUMS`.
+- **Census remains 0/1,412 original pre-transform Java/Dalvik bodies recovered.** Native/JNI metadata and bytecode-handler fragments are not claimed to be an original method implementation. No in-game/anti-ban/runtime equivalence is verified.
+- Bridge work is still unaccepted pending a frozen parent verifier; a separate draft child process is not treated as verified output. DEX-header endian/tag read, DEX checksum independence, and wrapper-record displacement must be measured, not guessed. No literal `co/ice`/`co/mmw` registration is promoted as a Miniclip network hook.
+
+
+
+## 2026-12-24 — VM prefix validation and external-cache boundary
 
 - **Research only:** added `research/vm-prefix/`; no production Java code, release APK, native instruction, SDK registration, or ADB behavior changed.
 - Under only the synthetic successful class/allocation model, `0x0107` stores 64-bit zero in `regs[1]`, clears its flag, and advances by two bytes. `0x109c` consumes `0x06c5` and `0x0003` as operands before resolver `0x127eec`.
