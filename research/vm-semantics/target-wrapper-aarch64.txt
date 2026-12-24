@@ -1,0 +1,37 @@
+0x10d47c (file 0x10d47c): ff0302d1  sub sp, sp, #0x80
+0x10d480 (file 0x10d480): fd7b06a9  stp x29, x30, [sp, #0x60]
+0x10d484 (file 0x10d484): f33b00f9  str x19, [sp, #0x70]
+0x10d488 (file 0x10d488): fd830191  add x29, sp, #0x60
+0x10d48c (file 0x10d48c): 53d03bd5  mrs x19, tpidr_el0
+0x10d490 (file 0x10d490): 681640f9  ldr x8, [x19, #0x28]
+0x10d494 (file 0x10d494): 497c4093  sxtw x9, w2
+0x10d498 (file 0x10d498): 2a008052  mov w10, #1
+0x10d49c (file 0x10d49c): 220200b0  adrp x2, #0x152000
+0x10d4a0 (file 0x10d4a0): a8831ff8  stur x8, [x29, #-8]
+0x10d4a4 (file 0x10d4a4): 28fcff90  adrp x8, #0x91000
+0x10d4a8 (file 0x10d4a8): 08693491  add x8, x8, #0xd1a
+0x10d4ac (file 0x10d4ac): e12704a9  stp x1, x9, [sp, #0x40]
+0x10d4b0 (file 0x10d4b0): 89038052  mov w9, #0x1c
+0x10d4b4 (file 0x10d4b4): ebc30091  add x11, sp, #0x30
+0x10d4b8 (file 0x10d4b8): ff2b00b9  str wzr, [sp, #0x28]
+0x10d4bc (file 0x10d4bc): eaab0039  strb w10, [sp, #0x2a]
+0x10d4c0 (file 0x10d4c0): eab30039  strb w10, [sp, #0x2c]
+0x10d4c4 (file 0x10d4c4): eaa30091  add x10, sp, #0x28
+0x10d4c8 (file 0x10d4c8): 42203b91  add x2, x2, #0xec8
+0x10d4cc (file 0x10d4cc): e1030091  mov x1, sp
+0x10d4d0 (file 0x10d4d0): e32b00f9  str x3, [sp, #0x50]
+0x10d4d4 (file 0x10d4d4): ff7f03a9  stp xzr, xzr, [sp, #0x30]
+0x10d4d8 (file 0x10d4d8): e80300f9  str x8, [sp]
+0x10d4dc (file 0x10d4dc): e90b00b9  str w9, [sp, #8]
+0x10d4e0 (file 0x10d4e0): eb2b01a9  stp x11, x10, [sp, #0x10]
+0x10d4e4 (file 0x10d4e4): ff1300f9  str xzr, [sp, #0x20]
+0x10d4e8 (file 0x10d4e8): 3efb0094  bl #0x14c1e0
+0x10d4ec (file 0x10d4ec): 681640f9  ldr x8, [x19, #0x28]
+0x10d4f0 (file 0x10d4f0): a9835ff8  ldur x9, [x29, #-8]
+0x10d4f4 (file 0x10d4f4): 1f0109eb  cmp x8, x9
+0x10d4f8 (file 0x10d4f8): a1000054  b.ne #0x10d50c
+0x10d4fc (file 0x10d4fc): f33b40f9  ldr x19, [sp, #0x70]
+0x10d500 (file 0x10d500): fd7b46a9  ldp x29, x30, [sp, #0x60]
+0x10d504 (file 0x10d504): ff030291  add sp, sp, #0x80
+0x10d508 (file 0x10d508): c0035fd6  ret
+0x10d50c (file 0x10d50c): 31fb0094  bl #0x14c1d0

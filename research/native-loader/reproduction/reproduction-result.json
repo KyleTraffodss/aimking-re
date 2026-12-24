@@ -1,0 +1,29 @@
+{
+  "official_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "official_library_sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82",
+  "execution_exit_code": 0,
+  "elapsed_seconds": 118.8565740999984,
+  "trace_model": "Isolated Unicorn DT_INIT trace with modeled syscalls/imports; not Android or in-game proof",
+  "crc_call_count": 117,
+  "crc_compare_count": 117,
+  "all_observed_crc_match": true,
+  "input_identity_matches_retained_original_trace": true,
+  "differences": [],
+  "event_counts": {
+    "wrapper_entry": 1,
+    "call_unpacker": 1,
+    "unpacker_entry": 1,
+    "reconstruction_body": 1,
+    "syscall": 236,
+    "transform_call": 100,
+    "crc_call": 117,
+    "crc_computed": 117,
+    "crc_compared": 117,
+    "wrapper_return": 1,
+    "harness_return": 1
+  },
+  "console": "trace.console.txt",
+  "capture": "verified-return-run",
+  "source_helper_sha256": "f9e06c4329f339f904e968ae2b9c44fe770e660ddb5511aefee4f94af51422de",
+  "source_library_sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82"
+}

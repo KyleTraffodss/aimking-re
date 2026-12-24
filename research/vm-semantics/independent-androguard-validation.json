@@ -1,0 +1,41 @@
+{
+  "apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "validator": "Androguard EncodedMethod census + CSV/JSON table assertions",
+  "dex_census": {
+    "classes.dex": {
+      "dex_sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636",
+      "class_defs": 8878,
+      "native_declarations": 692,
+      "unique_native_declarations": 692,
+      "native_bearing_classes": 132,
+      "methods_with_code": 49140,
+      "all_native_code_offsets_zero": true
+    },
+    "classes2.dex": {
+      "dex_sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a",
+      "class_defs": 4117,
+      "native_declarations": 761,
+      "unique_native_declarations": 761,
+      "native_bearing_classes": 171,
+      "methods_with_code": 26412,
+      "all_native_code_offsets_zero": true
+    },
+    "mcore!classes.dex": {
+      "dex_sha256": "10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1",
+      "class_defs": 4356,
+      "native_declarations": 3787,
+      "unique_native_declarations": 3787,
+      "native_bearing_classes": 1134,
+      "methods_with_code": 11797,
+      "all_native_code_offsets_zero": true
+    }
+  },
+  "nmm_mapped_original_java_bodies_recovered": 0,
+  "nmm_mapped_original_java_bodies_unrecovered": 1412,
+  "ordinary_primary_jni_declarations": 41,
+  "mcore_native_declarations": 3787,
+  "distinct_bodiless_native_declarations_total": 5240,
+  "original_java_bodies_for_ordinary_jni_or_mcore_recovered": 0,
+  "all_assertions_passed": true,
+  "runtime_tested": false
+}

@@ -1,0 +1,643 @@
+{
+  "emulator": "unicorn 2.1.4",
+  "execution_scope": "synthetic terminal-unit context starting at vmInterpret RVA 0x128324",
+  "execution_scope_is_whole_method": false,
+  "pc_initialization": "extracted terminal unit at RVA/file offset 0x91d50, not original stream entry",
+  "modeled_components": [
+    "TLS canary storage",
+    "one PLT call at RVA 0x14c260",
+    "256 R_AARCH64_RELATIVE handler-table addends",
+    "stack/register storage",
+    "return sentinel"
+  ],
+  "android_vm_or_linker_executed": false,
+  "game_or_adb_used": false,
+  "cases": [
+    {
+      "input_reg3": "0x1122334455667788",
+      "return_x0": "0x1122334455667788",
+      "terminal_pc_rva": "0x91d50",
+      "terminal_slot_after_modeled_relocation": "0x12836c",
+      "instruction_count": 40,
+      "modeled_calls": [
+        {
+          "address": "0x14c260",
+          "return_to": "0x128334",
+          "model": "return synthetic resolver state; skip import body"
+        }
+      ],
+      "control_flow_trace": [
+        {
+          "rva": "0x128324",
+          "text": "ldp x28, x20, [x1, #0x10]"
+        },
+        {
+          "rva": "0x128328",
+          "text": "ldr x27, [x1]"
+        },
+        {
+          "rva": "0x12832c",
+          "text": "str x1, [sp, #0x50]"
+        },
+        {
+          "rva": "0x128330",
+          "text": "bl #0x14c260"
+        },
+        {
+          "rva": "0x128334",
+          "text": "add x8, x21, #8"
+        },
+        {
+          "rva": "0x128338",
+          "text": "add x26, x0, #0xf8"
+        },
+        {
+          "rva": "0x12833c",
+          "text": "stp x8, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x128340",
+          "text": "add x8, x21, #0x28"
+        },
+        {
+          "rva": "0x128344",
+          "text": "stp x26, x8, [sp, #0x28]"
+        },
+        {
+          "rva": "0x128348",
+          "text": "adrp x24, #0x152000"
+        },
+        {
+          "rva": "0x12834c",
+          "text": "add x24, x24, #0xef8"
+        },
+        {
+          "rva": "0x128350",
+          "text": "str x0, [sp, #0x58]"
+        },
+        {
+          "rva": "0x128354",
+          "text": "str x8, [sp, #0x20]"
+        },
+        {
+          "rva": "0x128358",
+          "text": "str x8, [sp, #0x18]"
+        },
+        {
+          "rva": "0x12835c",
+          "text": "ldrh w23, [x27]"
+        },
+        {
+          "rva": "0x128360",
+          "text": "and x8, x23, #0xff"
+        },
+        {
+          "rva": "0x128364",
+          "text": "ldr x8, [x24, x8, lsl #3]"
+        },
+        {
+          "rva": "0x128368",
+          "text": "br x8"
+        },
+        {
+          "rva": "0x12836c",
+          "text": "ubfx x8, x23, #8, #0x18"
+        },
+        {
+          "rva": "0x128370",
+          "text": "add x8, x28, w8, uxtw #3"
+        },
+        {
+          "rva": "0x128374",
+          "text": "ldp w9, w8, [x8]"
+        },
+        {
+          "rva": "0x128378",
+          "text": "stp x8, x9, [sp, #0x18]"
+        },
+        {
+          "rva": "0x12837c",
+          "text": "b #0x12dc34"
+        },
+        {
+          "rva": "0x12dc34",
+          "text": "ldr x8, [sp, #0x10]"
+        },
+        {
+          "rva": "0x12dc38",
+          "text": "ldr x8, [x8, #0x28]"
+        },
+        {
+          "rva": "0x12dc3c",
+          "text": "ldur x9, [x29, #-0x20]"
+        },
+        {
+          "rva": "0x12dc40",
+          "text": "cmp x8, x9"
+        },
+        {
+          "rva": "0x12dc44",
+          "text": "b.ne #0x12dc78"
+        },
+        {
+          "rva": "0x12dc48",
+          "text": "ldp x8, x9, [sp, #0x18]"
+        },
+        {
+          "rva": "0x12dc4c",
+          "text": "ldp x20, x19, [sp, #0x120]"
+        },
+        {
+          "rva": "0x12dc50",
+          "text": "ldp x22, x21, [sp, #0x110]"
+        },
+        {
+          "rva": "0x12dc54",
+          "text": "ldp x24, x23, [sp, #0x100]"
+        },
+        {
+          "rva": "0x12dc58",
+          "text": "ldp x26, x25, [sp, #0xf0]"
+        },
+        {
+          "rva": "0x12dc5c",
+          "text": "ldp x28, x27, [sp, #0xe0]"
+        },
+        {
+          "rva": "0x12dc60",
+          "text": "ldp x29, x30, [sp, #0xd0]"
+        },
+        {
+          "rva": "0x12dc64",
+          "text": "ldr d8, [sp, #0xc0]"
+        },
+        {
+          "rva": "0x12dc68",
+          "text": "mov w0, w9"
+        },
+        {
+          "rva": "0x12dc6c",
+          "text": "bfi x0, x8, #0x20, #0x20"
+        },
+        {
+          "rva": "0x12dc70",
+          "text": "add sp, sp, #0x130"
+        },
+        {
+          "rva": "0x12dc74",
+          "text": "ret"
+        }
+      ],
+      "memory_reads": [
+        {
+          "address": "0x91d50",
+          "size": 2
+        },
+        {
+          "address": "0x153490",
+          "size": 8
+        },
+        {
+          "address": "0x201010",
+          "size": 8
+        },
+        {
+          "address": "0x201018",
+          "size": 8
+        },
+        {
+          "address": "0x201020",
+          "size": 8
+        },
+        {
+          "address": "0x2010b0",
+          "size": 8
+        },
+        {
+          "address": "0x2010c0",
+          "size": 8
+        },
+        {
+          "address": "0x2010d0",
+          "size": 8
+        },
+        {
+          "address": "0x2010d8",
+          "size": 8
+        },
+        {
+          "address": "0x2010e0",
+          "size": 8
+        },
+        {
+          "address": "0x2010e8",
+          "size": 8
+        },
+        {
+          "address": "0x2010f0",
+          "size": 8
+        },
+        {
+          "address": "0x2010f8",
+          "size": 8
+        },
+        {
+          "address": "0x201100",
+          "size": 8
+        },
+        {
+          "address": "0x201108",
+          "size": 8
+        },
+        {
+          "address": "0x201110",
+          "size": 8
+        },
+        {
+          "address": "0x201118",
+          "size": 8
+        },
+        {
+          "address": "0x201120",
+          "size": 8
+        },
+        {
+          "address": "0x201128",
+          "size": 8
+        },
+        {
+          "address": "0x201130",
+          "size": 8
+        },
+        {
+          "address": "0x201140",
+          "size": 8
+        },
+        {
+          "address": "0x201148",
+          "size": 8
+        },
+        {
+          "address": "0x210018",
+          "size": 4
+        },
+        {
+          "address": "0x21001c",
+          "size": 4
+        },
+        {
+          "address": "0x212028",
+          "size": 8
+        }
+      ],
+      "memory_writes": [
+        {
+          "address": "0x201018",
+          "size": 8
+        },
+        {
+          "address": "0x201020",
+          "size": 8
+        },
+        {
+          "address": "0x201028",
+          "size": 8
+        },
+        {
+          "address": "0x201030",
+          "size": 8
+        },
+        {
+          "address": "0x201040",
+          "size": 8
+        },
+        {
+          "address": "0x201048",
+          "size": 8
+        },
+        {
+          "address": "0x201050",
+          "size": 8
+        },
+        {
+          "address": "0x201058",
+          "size": 8
+        }
+      ],
+      "emulator_error": null
+    },
+    {
+      "input_reg3": "0xfedcba9876543210",
+      "return_x0": "0xfedcba9876543210",
+      "terminal_pc_rva": "0x91d50",
+      "terminal_slot_after_modeled_relocation": "0x12836c",
+      "instruction_count": 40,
+      "modeled_calls": [
+        {
+          "address": "0x14c260",
+          "return_to": "0x128334",
+          "model": "return synthetic resolver state; skip import body"
+        }
+      ],
+      "control_flow_trace": [
+        {
+          "rva": "0x128324",
+          "text": "ldp x28, x20, [x1, #0x10]"
+        },
+        {
+          "rva": "0x128328",
+          "text": "ldr x27, [x1]"
+        },
+        {
+          "rva": "0x12832c",
+          "text": "str x1, [sp, #0x50]"
+        },
+        {
+          "rva": "0x128330",
+          "text": "bl #0x14c260"
+        },
+        {
+          "rva": "0x128334",
+          "text": "add x8, x21, #8"
+        },
+        {
+          "rva": "0x128338",
+          "text": "add x26, x0, #0xf8"
+        },
+        {
+          "rva": "0x12833c",
+          "text": "stp x8, x21, [sp, #0x40]"
+        },
+        {
+          "rva": "0x128340",
+          "text": "add x8, x21, #0x28"
+        },
+        {
+          "rva": "0x128344",
+          "text": "stp x26, x8, [sp, #0x28]"
+        },
+        {
+          "rva": "0x128348",
+          "text": "adrp x24, #0x152000"
+        },
+        {
+          "rva": "0x12834c",
+          "text": "add x24, x24, #0xef8"
+        },
+        {
+          "rva": "0x128350",
+          "text": "str x0, [sp, #0x58]"
+        },
+        {
+          "rva": "0x128354",
+          "text": "str x8, [sp, #0x20]"
+        },
+        {
+          "rva": "0x128358",
+          "text": "str x8, [sp, #0x18]"
+        },
+        {
+          "rva": "0x12835c",
+          "text": "ldrh w23, [x27]"
+        },
+        {
+          "rva": "0x128360",
+          "text": "and x8, x23, #0xff"
+        },
+        {
+          "rva": "0x128364",
+          "text": "ldr x8, [x24, x8, lsl #3]"
+        },
+        {
+          "rva": "0x128368",
+          "text": "br x8"
+        },
+        {
+          "rva": "0x12836c",
+          "text": "ubfx x8, x23, #8, #0x18"
+        },
+        {
+          "rva": "0x128370",
+          "text": "add x8, x28, w8, uxtw #3"
+        },
+        {
+          "rva": "0x128374",
+          "text": "ldp w9, w8, [x8]"
+        },
+        {
+          "rva": "0x128378",
+          "text": "stp x8, x9, [sp, #0x18]"
+        },
+        {
+          "rva": "0x12837c",
+          "text": "b #0x12dc34"
+        },
+        {
+          "rva": "0x12dc34",
+          "text": "ldr x8, [sp, #0x10]"
+        },
+        {
+          "rva": "0x12dc38",
+          "text": "ldr x8, [x8, #0x28]"
+        },
+        {
+          "rva": "0x12dc3c",
+          "text": "ldur x9, [x29, #-0x20]"
+        },
+        {
+          "rva": "0x12dc40",
+          "text": "cmp x8, x9"
+        },
+        {
+          "rva": "0x12dc44",
+          "text": "b.ne #0x12dc78"
+        },
+        {
+          "rva": "0x12dc48",
+          "text": "ldp x8, x9, [sp, #0x18]"
+        },
+        {
+          "rva": "0x12dc4c",
+          "text": "ldp x20, x19, [sp, #0x120]"
+        },
+        {
+          "rva": "0x12dc50",
+          "text": "ldp x22, x21, [sp, #0x110]"
+        },
+        {
+          "rva": "0x12dc54",
+          "text": "ldp x24, x23, [sp, #0x100]"
+        },
+        {
+          "rva": "0x12dc58",
+          "text": "ldp x26, x25, [sp, #0xf0]"
+        },
+        {
+          "rva": "0x12dc5c",
+          "text": "ldp x28, x27, [sp, #0xe0]"
+        },
+        {
+          "rva": "0x12dc60",
+          "text": "ldp x29, x30, [sp, #0xd0]"
+        },
+        {
+          "rva": "0x12dc64",
+          "text": "ldr d8, [sp, #0xc0]"
+        },
+        {
+          "rva": "0x12dc68",
+          "text": "mov w0, w9"
+        },
+        {
+          "rva": "0x12dc6c",
+          "text": "bfi x0, x8, #0x20, #0x20"
+        },
+        {
+          "rva": "0x12dc70",
+          "text": "add sp, sp, #0x130"
+        },
+        {
+          "rva": "0x12dc74",
+          "text": "ret"
+        }
+      ],
+      "memory_reads": [
+        {
+          "address": "0x91d50",
+          "size": 2
+        },
+        {
+          "address": "0x153490",
+          "size": 8
+        },
+        {
+          "address": "0x201010",
+          "size": 8
+        },
+        {
+          "address": "0x201018",
+          "size": 8
+        },
+        {
+          "address": "0x201020",
+          "size": 8
+        },
+        {
+          "address": "0x2010b0",
+          "size": 8
+        },
+        {
+          "address": "0x2010c0",
+          "size": 8
+        },
+        {
+          "address": "0x2010d0",
+          "size": 8
+        },
+        {
+          "address": "0x2010d8",
+          "size": 8
+        },
+        {
+          "address": "0x2010e0",
+          "size": 8
+        },
+        {
+          "address": "0x2010e8",
+          "size": 8
+        },
+        {
+          "address": "0x2010f0",
+          "size": 8
+        },
+        {
+          "address": "0x2010f8",
+          "size": 8
+        },
+        {
+          "address": "0x201100",
+          "size": 8
+        },
+        {
+          "address": "0x201108",
+          "size": 8
+        },
+        {
+          "address": "0x201110",
+          "size": 8
+        },
+        {
+          "address": "0x201118",
+          "size": 8
+        },
+        {
+          "address": "0x201120",
+          "size": 8
+        },
+        {
+          "address": "0x201128",
+          "size": 8
+        },
+        {
+          "address": "0x201130",
+          "size": 8
+        },
+        {
+          "address": "0x201140",
+          "size": 8
+        },
+        {
+          "address": "0x201148",
+          "size": 8
+        },
+        {
+          "address": "0x210018",
+          "size": 4
+        },
+        {
+          "address": "0x21001c",
+          "size": 4
+        },
+        {
+          "address": "0x212028",
+          "size": 8
+        }
+      ],
+      "memory_writes": [
+        {
+          "address": "0x201018",
+          "size": 8
+        },
+        {
+          "address": "0x201020",
+          "size": 8
+        },
+        {
+          "address": "0x201028",
+          "size": 8
+        },
+        {
+          "address": "0x201030",
+          "size": 8
+        },
+        {
+          "address": "0x201040",
+          "size": 8
+        },
+        {
+          "address": "0x201048",
+          "size": 8
+        },
+        {
+          "address": "0x201050",
+          "size": 8
+        },
+        {
+          "address": "0x201058",
+          "size": 8
+        }
+      ],
+      "emulator_error": null
+    }
+  ]
+}

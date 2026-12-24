@@ -1,0 +1,62 @@
+{
+  "all_assertions_passed": true,
+  "workspace": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+  "output_directory_policy": "new proofs and records only under research/vm-semantics",
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "python_executable": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+  "module_versions": {
+    "capstone": "5.0.7",
+    "elftools": "0.33",
+    "androguard": "4.1.4",
+    "unicorn": "2.1.4"
+  },
+  "checks": [
+    {
+      "script": "research/vm-semantics/verify_method_stream.py",
+      "shown_command": "python research/vm-semantics/verify_method_stream.py",
+      "argv": [
+        "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-semantics\\verify_method_stream.py"
+      ],
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "{\n  \"scope\": \"one exact NMM method stream and one terminal-dispatch semantic\",\n  \"declaration\": {\n    \"class\": \"Lcom/aimline/pro/client/core/mc/OOOOOo00;\",\n    \"name\": \"I11Ll1Ll1IlI\",\n    \"signature\": \"(ILjava/lang/String;)Ljava/lang/String;\",\n    \"registration_name\": \"classesInit0\",\n    \"registration_note\": \"independent DEX declaration; existing map cross-check\",\n    \"method_index\": 25077,\n    \"access_flags\": \"0x101\",\n    \"dex_code_offset\": 0,\n    \"code_item_absent\": true\n  },\n  \"stream\": {\n    \"start_rva\": \"0x91d1a\",\n    \"start_file_offset\": \"0x91d1a\",\n    \"end_exclusive_rva\": \"0x91d52\",\n    \"end_exclusive_file_offset\": \"0x91d52\",\n    \"length_bytes\": 56,\n    \"length_code_units\": 28,\n    \"endianness\": \"little-endian 16-bit code units\",\n    \"sha256\": \"7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c\",\n    \"bytes_hex\": \"07207200850207019c10c5060300d203b50300010713b5040003b1038e009a30c3013200d203503426026c04050032032602bf020703b303\",\n    \"code_units_hex\": [\n      \"0x2007\",\n      \"0x0072\",\n      \"0x0285\",\n      \"0x0107\",\n      \"0x109c\",\n      \"0x06c5\",\n      \"0x0003\",\n      \"0x03d2\",\n      \"0x03b5\",\n      \"0x0100\",\n      \"0x1307\",\n      \"0x04b5\",\n      \"0x0300\",\n      \"0x03b1\",\n      \"0x008e\",\n      \"0x309a\",\n      \"0x01c3\",\n      \"0x0032\",\n      \"0x03d2\",\n      \"0x3450\",\n      \"0x0226\",\n      \"0x046c\",\n      \"0x0005\",\n      \"0x0332\",\n      \"0x0226\",\n      \"0x02bf\",\n      \"0x0307\",\n      \"0x03b3\"\n    ],\n    \"boundary_corroboration\": {\n      \"next_wrapper_rva\": \"0x10d510\",\n      \"next_stream_rva\": \"0x91d52\",\n      \"next_stream_code_units\": 23,\n      \"note\": \"independent wrapper adjacency, not a symbolic stream decoder\"\n    }\n  },\n  \"terminal_opcode_semantic\": {\n    \"stream_code_unit_index\": 27,\n    \"encoded_unit\": \"0x3b3\",\n    \"dispatch_index\": \"0xb3\",\n    \"dispatch_table_base_rva\": \"0x152ef8\",\n    \"slot_rva\": \"0x153490\",\n    \"slot_file_offset\": \"0x152490\",\n    \"slot_rela_addend_rva\": \"0x12836c\",\n    \"handler_rva\": \"0x12836c\",\n    \"register_index\": 3,\n    \"normal_return\": \"x0 = bits[63:0] of regs[3]; no subsequent instruction fetch\",\n    \"epilogue_rva\": \"0x12dc34\",\n    \"exception_or_canary_failure_path_not_tested\": true,\n    \"standard_dalvik_opcode_name\": null,\n    \"java_behavior_recovered\": false,\n    \"note\": \"target-specific register/return data-flow only, not an opcode-table mapping\"\n  },\n  \"limits\": {\n    \"all_dex_bodies_recovered\": false,\n    \"all_opcode_names_or_widths_recovered\": false,\n    \"stream_executed_end_to_end\": false,\n    \"android_linker_executed\": false,\n    \"adb_used\": false,\n    \"game_used\": false\n  }\n}\nASSERTIONS_PASSED True\nWRITTEN C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-semantics\n",
+      "stderr": ""
+    },
+    {
+      "script": "research/vm-semantics/rerun_androguard_validation.py",
+      "shown_command": "python research/vm-semantics/rerun_androguard_validation.py",
+      "argv": [
+        "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-semantics\\rerun_androguard_validation.py"
+      ],
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "VALIDATOR_SOURCE C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\nmm-recovery\\final_validate.py\nVALIDATOR_SOURCE_SHA256 fd65af661365bb578bf927e639bb18ca2a907ffa4086bc0097b0a73bb0f10867\nOUTPUT_REDIRECTION C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\nmm-recovery\\final_validation.json -> C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-semantics\\independent-androguard-validation.json\nclasses.dex {'dex_sha256': '0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636', 'class_defs': 8878, 'native_declarations': 692, 'unique_native_declarations': 692, 'native_bearing_classes': 132, 'methods_with_code': 49140, 'all_native_code_offsets_zero': True}\nclasses2.dex {'dex_sha256': 'd9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a', 'class_defs': 4117, 'native_declarations': 761, 'unique_native_declarations': 761, 'native_bearing_classes': 171, 'methods_with_code': 26412, 'all_native_code_offsets_zero': True}\nmcore!classes.dex {'dex_sha256': '10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1', 'class_defs': 4356, 'native_declarations': 3787, 'unique_native_declarations': 3787, 'native_bearing_classes': 1134, 'methods_with_code': 11797, 'all_native_code_offsets_zero': True}\nIDENTITY_DIFFERENCE_COUNTS 0 0\nANDROGUARD_ONLY_EXAMPLES []\nEXPORTED_ONLY_EXAMPLES []\n{\n  \"apk_sha256\": \"e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd\",\n  \"validator\": \"Androguard EncodedMethod census + CSV/JSON table assertions\",\n  \"dex_census\": {\n    \"classes.dex\": {\n      \"dex_sha256\": \"0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636\",\n      \"class_defs\": 8878,\n      \"native_declarations\": 692,\n      \"unique_native_declarations\": 692,\n      \"native_bearing_classes\": 132,\n      \"methods_with_code\": 49140,\n      \"all_native_code_offsets_zero\": true\n    },\n    \"classes2.dex\": {\n      \"dex_sha256\": \"d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a\",\n      \"class_defs\": 4117,\n      \"native_declarations\": 761,\n      \"unique_native_declarations\": 761,\n      \"native_bearing_classes\": 171,\n      \"methods_with_code\": 26412,\n      \"all_native_code_offsets_zero\": true\n    },\n    \"mcore!classes.dex\": {\n      \"dex_sha256\": \"10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1\",\n      \"class_defs\": 4356,\n      \"native_declarations\": 3787,\n      \"unique_native_declarations\": 3787,\n      \"native_bearing_classes\": 1134,\n      \"methods_with_code\": 11797,\n      \"all_native_code_offsets_zero\": true\n    }\n  },\n  \"nmm_mapped_original_java_bodies_recovered\": 0,\n  \"nmm_mapped_original_java_bodies_unrecovered\": 1412,\n  \"ordinary_primary_jni_declarations\": 41,\n  \"mcore_native_declarations\": 3787,\n  \"distinct_bodiless_native_declarations_total\": 5240,\n  \"original_java_bodies_for_ordinary_jni_or_mcore_recovered\": 0,\n  \"all_assertions_passed\": true,\n  \"runtime_tested\": false\n}\nUNCHANGED_VALIDATOR_ASSERTIONS_PASSED True\nREDIRECTED_OUTPUT C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-semantics\\independent-androguard-validation.json\n",
+      "stderr": ""
+    },
+    {
+      "script": "research/vm-semantics/emulate_terminal.py",
+      "shown_command": "python research/vm-semantics/emulate_terminal.py",
+      "argv": [
+        "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-semantics\\emulate_terminal.py"
+      ],
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "{\n  \"emulator\": \"unicorn 2.1.4\",\n  \"execution_scope\": \"synthetic terminal-unit context starting at vmInterpret RVA 0x128324\",\n  \"execution_scope_is_whole_method\": false,\n  \"android_vm_or_linker_executed\": false,\n  \"game_or_adb_used\": false\n}\nCASE 0x1122334455667788 RETURN 0x1122334455667788 INSTRUCTIONS 40 ERROR None\nCASE 0xfedcba9876543210 RETURN 0xfedcba9876543210 INSTRUCTIONS 40 ERROR None\nTERMINAL_EMULATION_ASSERTIONS_PASSED True\n",
+      "stderr": ""
+    }
+  ],
+  "independent_input_and_output_revalidation": {
+    "apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+    "elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+    "stream_sha256": "7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c",
+    "stream_bytes": 56,
+    "emulator_cases": 2,
+    "emulator_is_whole_method": false,
+    "original_java_bodies_recovered": 0
+  },
+  "game_or_adb_used": false,
+  "notes": "Exit code zero and assertions pass are subprocess checks, not Android/game validation."
+}

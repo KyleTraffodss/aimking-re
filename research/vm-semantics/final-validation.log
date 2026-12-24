@@ -1,0 +1,160 @@
+$ python research/vm-semantics/verify_method_stream.py
+{
+  "scope": "one exact NMM method stream and one terminal-dispatch semantic",
+  "declaration": {
+    "class": "Lcom/aimline/pro/client/core/mc/OOOOOo00;",
+    "name": "I11Ll1Ll1IlI",
+    "signature": "(ILjava/lang/String;)Ljava/lang/String;",
+    "registration_name": "classesInit0",
+    "registration_note": "independent DEX declaration; existing map cross-check",
+    "method_index": 25077,
+    "access_flags": "0x101",
+    "dex_code_offset": 0,
+    "code_item_absent": true
+  },
+  "stream": {
+    "start_rva": "0x91d1a",
+    "start_file_offset": "0x91d1a",
+    "end_exclusive_rva": "0x91d52",
+    "end_exclusive_file_offset": "0x91d52",
+    "length_bytes": 56,
+    "length_code_units": 28,
+    "endianness": "little-endian 16-bit code units",
+    "sha256": "7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c",
+    "bytes_hex": "07207200850207019c10c5060300d203b50300010713b5040003b1038e009a30c3013200d203503426026c04050032032602bf020703b303",
+    "code_units_hex": [
+      "0x2007",
+      "0x0072",
+      "0x0285",
+      "0x0107",
+      "0x109c",
+      "0x06c5",
+      "0x0003",
+      "0x03d2",
+      "0x03b5",
+      "0x0100",
+      "0x1307",
+      "0x04b5",
+      "0x0300",
+      "0x03b1",
+      "0x008e",
+      "0x309a",
+      "0x01c3",
+      "0x0032",
+      "0x03d2",
+      "0x3450",
+      "0x0226",
+      "0x046c",
+      "0x0005",
+      "0x0332",
+      "0x0226",
+      "0x02bf",
+      "0x0307",
+      "0x03b3"
+    ],
+    "boundary_corroboration": {
+      "next_wrapper_rva": "0x10d510",
+      "next_stream_rva": "0x91d52",
+      "next_stream_code_units": 23,
+      "note": "independent wrapper adjacency, not a symbolic stream decoder"
+    }
+  },
+  "terminal_opcode_semantic": {
+    "stream_code_unit_index": 27,
+    "encoded_unit": "0x3b3",
+    "dispatch_index": "0xb3",
+    "dispatch_table_base_rva": "0x152ef8",
+    "slot_rva": "0x153490",
+    "slot_file_offset": "0x152490",
+    "slot_rela_addend_rva": "0x12836c",
+    "handler_rva": "0x12836c",
+    "register_index": 3,
+    "normal_return": "x0 = bits[63:0] of regs[3]; no subsequent instruction fetch",
+    "epilogue_rva": "0x12dc34",
+    "exception_or_canary_failure_path_not_tested": true,
+    "standard_dalvik_opcode_name": null,
+    "java_behavior_recovered": false,
+    "note": "target-specific register/return data-flow only, not an opcode-table mapping"
+  },
+  "limits": {
+    "all_dex_bodies_recovered": false,
+    "all_opcode_names_or_widths_recovered": false,
+    "stream_executed_end_to_end": false,
+    "android_linker_executed": false,
+    "adb_used": false,
+    "game_used": false
+  }
+}
+ASSERTIONS_PASSED True
+WRITTEN C:\Users\acera\Downloads\Projects\aim-aim\research\vm-semantics
+EXIT_CODE=0
+
+
+$ python research/vm-semantics/rerun_androguard_validation.py
+VALIDATOR_SOURCE C:\Users\acera\Downloads\Projects\aim-aim\research\nmm-recovery\final_validate.py
+VALIDATOR_SOURCE_SHA256 fd65af661365bb578bf927e639bb18ca2a907ffa4086bc0097b0a73bb0f10867
+OUTPUT_REDIRECTION C:\Users\acera\Downloads\Projects\aim-aim\research\nmm-recovery\final_validation.json -> C:\Users\acera\Downloads\Projects\aim-aim\research\vm-semantics\independent-androguard-validation.json
+classes.dex {'dex_sha256': '0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636', 'class_defs': 8878, 'native_declarations': 692, 'unique_native_declarations': 692, 'native_bearing_classes': 132, 'methods_with_code': 49140, 'all_native_code_offsets_zero': True}
+classes2.dex {'dex_sha256': 'd9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a', 'class_defs': 4117, 'native_declarations': 761, 'unique_native_declarations': 761, 'native_bearing_classes': 171, 'methods_with_code': 26412, 'all_native_code_offsets_zero': True}
+mcore!classes.dex {'dex_sha256': '10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1', 'class_defs': 4356, 'native_declarations': 3787, 'unique_native_declarations': 3787, 'native_bearing_classes': 1134, 'methods_with_code': 11797, 'all_native_code_offsets_zero': True}
+IDENTITY_DIFFERENCE_COUNTS 0 0
+ANDROGUARD_ONLY_EXAMPLES []
+EXPORTED_ONLY_EXAMPLES []
+{
+  "apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "validator": "Androguard EncodedMethod census + CSV/JSON table assertions",
+  "dex_census": {
+    "classes.dex": {
+      "dex_sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636",
+      "class_defs": 8878,
+      "native_declarations": 692,
+      "unique_native_declarations": 692,
+      "native_bearing_classes": 132,
+      "methods_with_code": 49140,
+      "all_native_code_offsets_zero": true
+    },
+    "classes2.dex": {
+      "dex_sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a",
+      "class_defs": 4117,
+      "native_declarations": 761,
+      "unique_native_declarations": 761,
+      "native_bearing_classes": 171,
+      "methods_with_code": 26412,
+      "all_native_code_offsets_zero": true
+    },
+    "mcore!classes.dex": {
+      "dex_sha256": "10b4be301da67790d0c7aa8cab0e69919627ee5718772dda6be5d8607f90dbb1",
+      "class_defs": 4356,
+      "native_declarations": 3787,
+      "unique_native_declarations": 3787,
+      "native_bearing_classes": 1134,
+      "methods_with_code": 11797,
+      "all_native_code_offsets_zero": true
+    }
+  },
+  "nmm_mapped_original_java_bodies_recovered": 0,
+  "nmm_mapped_original_java_bodies_unrecovered": 1412,
+  "ordinary_primary_jni_declarations": 41,
+  "mcore_native_declarations": 3787,
+  "distinct_bodiless_native_declarations_total": 5240,
+  "original_java_bodies_for_ordinary_jni_or_mcore_recovered": 0,
+  "all_assertions_passed": true,
+  "runtime_tested": false
+}
+UNCHANGED_VALIDATOR_ASSERTIONS_PASSED True
+REDIRECTED_OUTPUT C:\Users\acera\Downloads\Projects\aim-aim\research\vm-semantics\independent-androguard-validation.json
+EXIT_CODE=0
+
+
+$ python research/vm-semantics/emulate_terminal.py
+{
+  "emulator": "unicorn 2.1.4",
+  "execution_scope": "synthetic terminal-unit context starting at vmInterpret RVA 0x128324",
+  "execution_scope_is_whole_method": false,
+  "android_vm_or_linker_executed": false,
+  "game_or_adb_used": false
+}
+CASE 0x1122334455667788 RETURN 0x1122334455667788 INSTRUCTIONS 40 ERROR None
+CASE 0xfedcba9876543210 RETURN 0xfedcba9876543210 INSTRUCTIONS 40 ERROR None
+TERMINAL_EMULATION_ASSERTIONS_PASSED True
+EXIT_CODE=0

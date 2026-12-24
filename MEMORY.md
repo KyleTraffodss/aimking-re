@@ -47,6 +47,13 @@
 - Current work remains exclusively in the independent `C:\Users\acera\Downloads\Projects\aim-aim` repository. Its usable working files, Git refs, private evidence archives, build cache, APK, and tools are present. `_work` and `.migration` staging created by this thread were deleted after preservation. `research/migration/verification.json` records `cleanupPerformed=true`, verifier exit 0, and archive/hash provenance.
 - Complete original Java/Dalvik recovery is still **0/1,412**, so the broader King MC recovery request remains open. The bounded VM-stream/opcode phase `42857e35…` continues from the new checkout; it must not rely on source deletion or claim Android/game validation without actually observing it.
 
+### New VM evidence and independent constructor reproduction
+
+- `research/vm-semantics/` now contains an independently checked **56-byte (28-code-unit)** raw VM stream across `[0x91d1a,0x91d52)` and its 27 unresolved prior units `[0x91d1a,0x91d50)`. Its raw SHA-256 is `7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c`. Terminal `0x03b3` dispatches to `0x12836c`; two bounded 40-instruction Unicorn tests return full `regs[3]` as `x0`. This proves only the sampled stream boundary and that terminal path, **not an original Dalvik body, generic opcode name, or full reachability**.
+- Parent reran all four VM validation commands; actual exits are **0**, including Androguard and two isolated terminal cases. Read [VM evidence](research/vm-semantics/REPORT.md) for exact model setup and limits. The **0/1,412 original-bodies** census remains unchanged.
+- The temporary original CRC buffer directory was not available by the time I tried to retain it. `research/native-loader/tools/reproduce_constructor.py` re-extracted the hash-checked official library and reproduced **117/117** identical buffer identities and matched control observations (exit 0). `research/native-loader/tools/verify_crc.py` then directly recomputed every CRC from the bytes: **117/117 valid**, both from the reproduced capture and from the newly retained canonical data in `research/native-loader/primary/crc-inputs/`. See `research/native-loader/reproduction/README.md` for the bounded, offline-only limit and commands.
+- Original VM stream semantics are not finished merely because native CRC and bytes reconstruct. Entry-pointer advancement, operand lengths, resolver behavior, and `regs[3]` provenance are needed for a devirtualization claim. All identity-sensitive offsets remain provenance-qualified, and the record distinguishes file offset versus RVA.
+
 ## Active work / migration guardrails
 
 - Native-loader and protected-Java recovery remain open delegated tracks; accept only measured results and retain unresolved cases explicitly.
