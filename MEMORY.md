@@ -95,3 +95,10 @@
 - Target-owner direct-call query found no target-call edge; broader caller graph and runtime argument values stay UNKNOWN. There is no claim of no calls at all or complete SDK/Miniclip reverse engineering. The next technical boundary is **actual unit-0 execution** of candidate stream `0x003b` at `0xad494`, with all initial stack/register state. Initial handler relocation alone does not prove operand consumption, PC advancement, Java behavior, or original Dalvik/source recovery. Original body census remains **0/1,412**.
 - Verification evidence is under `research/nmm-bridge/`; parent-produced additional proof attempts are under `research/nmm-bridge/parent/` and are not part of the accepted child collector until separately validated.
 
+### 2026-12-24 — durable bridge checkpoint
+
+- Both resolver and bounded guest-loader bridge are accepted and retained. Root bridge evidence SHA `27d1056e…6719e`; latest parent-verified baseline `ee720895…`, after resolver `e37cece…`. No production or APK changes in these phases.
+- Guest record stream: `Lcom/core/loadering/guest/IliL1;->II()V`, wrapper `0x115c08`, stream `0xad494`, 7 raw units. Both record-wrapper relocations are +0x8. `0x115c3c` is mid-wrapper; not a Miniclip hook. Original Java/Dalvik pre-transform bodies remain 0/1,412.
+- Next bounded technical target is candidate unit `0x003b` (selector `0x3b`) on stream `0xad494`, need its actual wrapper→VM stack/register entry, effect, and PC advance; raw resolver string `B` is not itself a Java opcode/assignment. Do not force a guessed direct caller, co package, network request, or vendor auth label. `research/nmm-bridge/parent/` holds unaccepted audit attempts, not production inputs. All children from the completed bridge and resolver tasks are accepted.
+
+
