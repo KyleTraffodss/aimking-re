@@ -1,5 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Native stop before object field access, with no fabricated field value
+
+- Added the opt-in `--target-getter-boundary` mode to `research/vm-frame/probe_nested.py`. It preserves the actual original `vmInterpret` and `getJNIWrapper` code. Four explicitly conditional inputs are used: measured NewLocalRef alias, exact-owner class sentinel, exact-declaration opaque field-ID token, and a no-op DeleteLocalRef limited to that sentinel. **There is no actual Android JNI or classloader invocation, no real `jfieldID`, and no field value model.**
+- The newly executed path reaches **162 original ARM64 instructions** and stops before `GetObjectField` at helper `0x12f880`, branch `0x12f888` (+0x2f8). The measured native call site for this operation is **`0x129a54`**, not the neighboring candidate `0x129aa8`. The model token `0x372100` is distinct from root DEX field ID **30712**. Native `0x127d48` writes the token to the resolver cache slot; return and helper lookup then proceed in actual native code. r0 stays zero with ref flag zero, but this is not a read null field or recovered value.
+- New `verify_target_get_boundary.py` and its `target-get-boundary-validation.json` cover all 162 raw instruction bytes/disassembly, JNI offsets, callback model inputs, cache store, frame state, endpoint, and root declaration. It reruns `verify_target_field.py`, so older 74/198/226, 50/59, 106 and 135 record paths stay regressions instead of an unchecked emulator rewrite.
+- Initial custom validator mistakes were corrected against actual existing traces: neighbor getter call site was wrong; `0x12fbb8` belongs to the **earlier** NewLocalRef helper (its continuation is `0x128550`), not a later field getter. Both stricter assertions now use observed real execution. This was not a native failure and must not be presented as recovered Android field behavior.
+- `TARGET-GET-BOUNDARY.md` states exactly what is conditional and what is native. The small `read_target_units.py` raw reader confirmed next stream payload **0x0028**, following unit **0x019b**. Their native operation semantics are not yet known; no fixed-width Dalvik interpretation has been assumed.
+- **Build/check status:** Python compilation of all three scripts and `python -X utf8 research/vm-frame/verify_target_get_boundary.py` exited **0**. This is isolated original-byte emulation with explicit model inputs, not an APK build or in-game test. Full original Java/Dalvik bodies remain **0/1412**. No application/production/release bytes changed.
+
 ## One native field-resolver entry decoded statically
 
 - Added `research/vm-frame/analyze_field_meta.py` and `FIELD-METADATA.md`. This decodes one proven native selector (`0x0105=261`) through the exact original instructions and file-backed tables; no Android callback or object is required for these declaration strings.

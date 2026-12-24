@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "original_instruction_records": 162,
+  "shared_prefix_warning": "Overlapping paths, not additive totals. No in-game execution.",
+  "field_declaration_DEX_index": 30712,
+  "field_native_resolver_index": 261,
+  "field_name": "liI1lll11",
+  "field_type": "Lcom/core/loadering/guest/Oo0OOo$IIi1i;",
+  "opaque_model_inputs": [
+    "one NewLocalRef alias",
+    "one exact-owner FindClass sentinel",
+    "one exact-field GetFieldID token",
+    "one class-sentinel DeleteLocalRef no-op"
+  ],
+  "opaque_field_id_model": "0x372100",
+  "real_Android_class_field_lookup_or_get_executed": false,
+  "all_callback_semantics_simulated_above_are_not_observed_Android_behavior": true,
+  "actual_jfieldID_retrieved": false,
+  "GetObjectField_executed": false,
+  "field_value_stored_or_read": false,
+  "native_dataflow_before_get": "source r12 to getter; destination r0 still zero before call",
+  "actual_receiver_class_or_object_lifecycle": "UNKNOWN",
+  "full_original_Java_Dalvik_bodies_recovered": "0/1412"
+}

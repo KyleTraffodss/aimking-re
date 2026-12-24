@@ -44,10 +44,12 @@ def u64(data: bytes) -> int:
     return struct.unpack("<Q", data)[0]
 
 
-def main(local_ref_model=False, class_lookup_model=False, target_frame=False, target_findclass_boundary=False, target_id_boundary=False) -> None:
-    if target_findclass_boundary and target_id_boundary:
+def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
+         target_findclass_boundary=False, target_id_boundary=False,
+         target_getter_boundary=False) -> None:
+    if target_findclass_boundary and (target_id_boundary or target_getter_boundary):
         raise ValueError('choose exactly one bounded target stop')
-    if target_id_boundary:
+    if target_getter_boundary or target_id_boundary:
         target_frame = True
         local_ref_model = True
         class_lookup_model = True
@@ -55,7 +57,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
         target_frame = True
         local_ref_model = True
         assert not class_lookup_model
-    if target_frame and class_lookup_model and not target_id_boundary:
+    if target_frame and class_lookup_model and not (target_id_boundary or target_getter_boundary):
         raise ValueError('target-frame probe requires the separately bounded ID lookup mode')
     assert sha256(APK.read_bytes()).hexdigest() == APK_SHA
     with zipfile.ZipFile(APK) as apk:
@@ -134,6 +136,14 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
     synthetic_local = 0x370000
     synthetic_class_stub = 0x371000
     synthetic_class = 0x365000
+    synthetic_field_id_stub = 0x372000
+    synthetic_field_id = 0x372100
+    synthetic_delete_ref = 0x373000
+    if target_getter_boundary:
+        # Explicit opaque mapping after the separately validated field metadata.
+        # It is not a live jfieldID, class initialization or a field-value model.
+        uc.mem_write(vtable + 0x2F0, struct.pack("<Q", synthetic_field_id_stub))
+        uc.mem_write(vtable + 0xB8, struct.pack("<Q", synthetic_delete_ref))
     if class_lookup_model:
         # Return only an opaque stand-in for a class. No initialization/loader is executed.
         local_ref_model = True
@@ -202,13 +212,39 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
                 uc.reg_write(UC_ARM64_REG_X0, synthetic_class)
                 uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
                 return
+            if address == synthetic_field_id_stub:
+                assert target_getter_boundary
+                assert uc.reg_read(UC_ARM64_REG_X1) == synthetic_class
+                field_name = read_ascii(uc.reg_read(UC_ARM64_REG_X2))
+                signature = read_ascii(uc.reg_read(UC_ARM64_REG_X3))
+                assert field_name == "liI1lll11"
+                assert signature == "Lcom/core/loadering/guest/Oo0OOo$IIi1i;"
+                events.append({"kind": "model_only_GetFieldID",
+                               "lookup": "GetFieldID", "native_owner": "com/core/loadering/guest/IliL1",
+                               "field_name": field_name, "field_signature": signature,
+                               "returned_opaque_field_id_token": hex(synthetic_field_id),
+                               "actual_android_jni_executed": False,
+                               "live_jfieldID_or_class_initialization_observed": False})
+                uc.reg_write(UC_ARM64_REG_X0, synthetic_field_id)
+                uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+                return
+            if address == synthetic_delete_ref:
+                assert target_getter_boundary
+                deleted = uc.reg_read(UC_ARM64_REG_X1)
+                assert deleted == synthetic_class
+                events.append({"kind": "model_only_DeleteLocalRef",
+                               "deleted_opaque_class_sentinel": hex(deleted),
+                               "actual_android_jni_executed": False,
+                               "delete_lifecycle_semantics": "not modeled; no native memory freed"})
+                uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+                return
             if address == RETURN:
                 terminal.append({"boundary": "vmInterpret_returned",
                                  "caller_code_units_consumed": (uc.reg_read(UC_ARM64_REG_X27) - stream)//2,
                                  "code_rva": hex(address)})
                 uc.emu_stop()
                 return
-            if target_frame and local_ref_model and not (target_findclass_boundary or target_id_boundary) and address == 0x129330:
+            if target_frame and local_ref_model and not (target_findclass_boundary or target_id_boundary or target_getter_boundary) and address == 0x129330:
                 assert struct.unpack('<HH', bytes(uc.mem_read(stream, 4))) == (0x0C87, 0x0014)
                 source = struct.unpack('<Q', bytes(uc.mem_read(regs + 20*8, 8)))[0]
                 destination = struct.unpack('<Q', bytes(uc.mem_read(regs + 12*8, 8)))[0]
@@ -223,6 +259,27 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
                                  'next_payload':hex(struct.unpack('<H',bytes(uc.mem_read(stream+4,2)))[0]),
                                  'next_payload_executed':False,
                                  'actual_android_jni_executed':False})
+                uc.emu_stop()
+                return
+            if address == 0x12F888 and target_getter_boundary:
+                # Stop on the final wrapper branch, before performing a field read.
+                assert uc.reg_read(UC_ARM64_REG_X2) == synthetic_field_id
+                assert uc.reg_read(UC_ARM64_REG_X3) == 0
+                assert u64(bytes(uc.mem_read(regs + 12*8, 8))) == opaque_args[0]
+                assert u64(bytes(uc.mem_read(regs, 8))) == 0
+                assert bytes(uc.mem_read(flags, 1)) == b"\0"
+                terminal.append({"boundary": "before_unexecuted_GetObjectField",
+                                 "source_rva": hex(address), "called": False,
+                                 "lookup_helper_entry_rva": "0x12f880",
+                                 "jni_table_offset": "0x2f8",
+                                 "incoming_object_from_register": 12,
+                                 "incoming_opaque_object": hex(uc.reg_read(UC_ARM64_REG_X1)),
+                                 "opaque_field_id_token": hex(uc.reg_read(UC_ARM64_REG_X2)),
+                                 "field_id_is_not_live_jfieldID": True,
+                                 "field_value_returned_or_modeled": False,
+                                 "destination_register": 0,
+                                 "destination_value_unchanged_not_recovered": True,
+                                 "actual_android_jni_executed": False})
                 uc.emu_stop()
                 return
             mapped = file_at(address, 4)
@@ -243,7 +300,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
                     target_value = uc.reg_read(registers[operand])
                 else:
                     target_value = -1
-                if address == 0x127D28:
+                if address == 0x127D28 and not target_getter_boundary:
                     assert target_id_boundary
                     selected_static = bool(uc.reg_read(UC_ARM64_REG_X21) & 1)
                     lookup = "GetStaticFieldID" if selected_static else "GetFieldID"
@@ -292,6 +349,12 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
                                      "JNI_table_offset": "0x30"})
                     uc.emu_stop()
                     return
+                if address == 0x127D28 and target_getter_boundary:
+                    assert target_value == synthetic_field_id_stub
+                    assert not (uc.reg_read(UC_ARM64_REG_X21) & 1)
+                if address == 0x127D40:
+                    assert target_value == synthetic_delete_ref
+                    assert target_getter_boundary
                 if address in (0x127C84, 0x127F70):
                     assert target_value == synthetic_class_stub
                 if address == 0x12FBB8:
@@ -318,7 +381,13 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
                     return
             if ins.mnemonic == "b" and ins.op_str.startswith("#"):
                 dest = int(ins.op_str[1:], 0)
-                if not (interpreter[0].entry.st_value <= dest < interpreter[0].entry.st_value + interpreter[0].entry.st_size):
+                if target_getter_boundary and dest == 0x127D84:
+                    assert address == 0x127D4C
+                    events.append({"kind": "native_field_cache_store_path_observed",
+                                   "source_rva": hex(address), "target_rva": hex(dest),
+                                   "opaque_cached_field_id_token": hex(synthetic_field_id),
+                                   "actual_android_jni_executed": False})
+                elif not (interpreter[0].entry.st_value <= dest < interpreter[0].entry.st_value + interpreter[0].entry.st_size):
                     events.append({"kind": "interpreter_internal_branch_outside_symbol_bounds", "address": hex(address), "target": hex(dest)})
         except UcError as exc:
             events.append({"kind": "unicorn_failure", "address": hex(address), "message": str(exc)})
@@ -340,7 +409,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
              "flags": hex(uc.reg_read(UC_ARM64_REG_X20)),
              "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(register_count)],
              "reference_flags": list(bytes(uc.mem_read(flags, register_count)))}
-    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass")], (events, state, trace[-5:])
+    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
     result = {"status": "PREFIX_ONLY", "vmInterpret_entry": "0x1282e8",
@@ -352,7 +421,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False, ta
               "android_object_lifecycles_verified": False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
-    if target_id_boundary:
+    if target_getter_boundary:
+        output = "target-get-boundary.json"
+    elif target_id_boundary:
         output = "target-field-metadata.json"
     elif target_findclass_boundary:
         output = "target-findclass.json"
@@ -381,5 +452,8 @@ if __name__ == "__main__":
                         help="Continue the conditional local-ref prefix exactly to the next FindClass boundary; no class return")
     parser.add_argument("--target-id-boundary", action="store_true",
                         help="Stop at field lookup after explicit opaque class return; never create a field ID")
+    parser.add_argument("--target-getter-boundary", action="store_true",
+                        help="Stop before GetObjectField using only an exact-metadata opaque GetFieldID model and no-op class-sentinel DeleteLocalRef")
     arguments = parser.parse_args()
-    main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame, arguments.target_findclass_boundary, arguments.target_id_boundary)
+    main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame,
+         arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary)

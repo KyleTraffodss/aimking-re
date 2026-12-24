@@ -1,5 +1,11 @@
 # AimKing Working Memory & Evidence Rules
 
+## Conditional GetObjectField boundary without a field-value model
+- New opt-in target-getter-boundary mode reaches **162 original ARM64 instructions** and stops before native `0x12f888`, after wrapper `0x12f880` loads `GetObjectField +0x2f8`. `verify_target_get_boundary.py` **exit0**, compares every original instruction and reruns every old field/prefix mode. Report/JSON `TARGET-GET-BOUNDARY.md`, `target-get-boundary.json`, `target-get-boundary-validation.json` preserve the bounded proof.
+- Conditional inputs remain model-only: NewLocalRef alias, exact-owner class sentinel, exact-metadata GetFieldID opaque token `0x372100`, and delete-localref no-op only on class sentinel. No real jfieldID/class/object/lifecycle, no live JNI, and **no GetObjectField execution or field value**. r0=0/ref0 are untouched model state, not a solved null read.
+- DEX field declaration **30712 private-instance** and native pool operand **261** stay distinct; token is neither. Native cache write at `0x127d48` stores the token; call site **`0x129a54`→helper`0x12f880`** is correct; erroneous neighboring `0x129aa8` assumption was corrected, not blamed on native. `0x12fbb8` is actually the preceding NewLocalRef helper with real continuation `0x128550`.
+- Earlier proven static metadata mapping remains `0x86068` via old base 0x8542c (not wrong extra-zero base). Remote `origin/main` previously confirmed at `deb0d40d8c52da0ba7dc774156822261893fa6fb`. This new batch requires current `NOTES.md` update, relevant build/check, and own commit/push; no APK/game/device used.
+
 ## Static field entry proof (single native operand 0x105)
 - Native metadata base **0x8542c** (not over-zeroed0x85042c); stride12 gives entry **0x86068**. Wrong interim candidate0x851068 is not accepted. Trace x28 agrees with correct entry address. `analyze_field_meta.py` exit0.
 - Raw entry bytes `14010000170500002a010000`; native lookups yield classselector276→1666=`com/core/loadering/guest/IliL1`, field1303=`liI1lll11`, type298→435=`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`. String table addresses/files provided exact in `field-meta-evidence.json`.
