@@ -15,6 +15,7 @@ def load_builder():
 
 
 def main() -> None:
+    (ROOT / "_work").mkdir(parents=True, exist_ok=True)
     builder = load_builder()
     passed = 0
     with (ROOT / "releases").joinpath("AimKing-free-v22-human-signed.apk").open("rb") as stream:

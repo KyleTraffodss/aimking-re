@@ -803,15 +803,15 @@ public final class P00FortressShield {
                 return false;
             }
             snapshotGoliathRealIdentity();
+            Object inst = fGoliathInstance.get(null);
+            if (inst == null || !goliathRealSaved || savedGoliathGaid == null) {
+                return false;
+            }
             if (fGoliathFile != null && activeSlot >= 1 && activeSlot <= 3) {
                 String slotFile = "mcgoliath_info_s" + activeSlot + ".goliath";
                 if (!slotFile.equals(fGoliathFile.get(null))) {
                     fGoliathFile.set(null, slotFile);
                 }
-            }
-            Object inst = fGoliathInstance.get(null);
-            if (inst == null) {
-                return false;
             }
             if (!fakeGaid.equals(fGoliathAdvId.get(inst))) {
                 fGoliathAdvId.set(inst, fakeGaid);
@@ -852,9 +852,11 @@ public final class P00FortressShield {
         if (goliathRealSaved || fGoliathInstance == null || fGoliathAdvId == null) return;
         try {
             Object inst = fGoliathInstance.get(null);
-            Object cur = (inst != null) ? fGoliathAdvId.get(inst) : null;
-            savedGoliathGaid = (cur instanceof String) ? (String) cur : null;
-            if (inst != null && fGoliathLimitAd != null) {
+            if (inst == null) return;
+            Object cur = fGoliathAdvId.get(inst);
+            if (!(cur instanceof String)) return;
+            savedGoliathGaid = (String) cur;
+            if (fGoliathLimitAd != null) {
                 savedGoliathLimitAd = fGoliathLimitAd.getBoolean(inst);
             }
         } catch (Throwable ignored) {}
@@ -1264,7 +1266,7 @@ public final class P00FortressShield {
         if (cocoRealSaved) {
             try { fCocoAdvId.set(null, savedCocoGaid); } catch (Throwable ignored) {}
         }
-        if (goliathRealSaved) {
+        if (goliathRealSaved && savedGoliathGaid != null) {
             try {
                 Object inst = (fGoliathInstance != null) ? fGoliathInstance.get(null) : null;
                 if (inst != null) {

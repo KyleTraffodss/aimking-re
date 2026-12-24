@@ -1,5 +1,32 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 — Fail-closed late-Goliath identity restoration
+
+### Production and harness changes
+
+- `v5work/dumper/com/akfree/P00FortressShield.java`: prevents a missing Goliath singleton or non-String `advertisingID` from being captured as a completed “real” identity snapshot. A real snapshot now requires an instance and a readable string; retrying later can capture a newly available field before first spoof.
+- `enforceGoliathSpoof()` validates readiness before writing a per-slot `goliathFile`, ad-limit flag or fake advertising ID. Prior code could capture `null` during early boot and later restore it over an actual ID. `restoreRealBuildIfSaved()` requires `goliathRealSaved && savedGoliathGaid != null` before assigning the saved Goliath value.
+- `tests/v23_apex_audit.py`: four direct JVM reflection tests for singleton=null, present instance but ID=null, subsequent actual ID captured before spoof, and SPOOF→REAL restoration of late snapshot ID, original filename and ad-limit.
+- `tests/build_cache_audit.py`: creates its isolated `_work` parent before `TemporaryDirectory`. The prior migration cleanup revealed this missing-directory bootstrap issue; test scratch data remains isolated under project `_work`, with no device/shared-user state.
+- This fix captures a readable value before spoof. It does **not** prove authenticity of that value to a server, Miniclip detection status, anti-ban behavior, or successful restoration on a real Android process.
+
+### Verified isolated checks
+
+- `python tests/v23_apex_audit.py`: **122 passed / 0 failed**, including the four new late-initializer cases.
+- `python tests/run_all_audits.py` after scratch-directory bootstrap: **675 passed / 0 failed** across cache 5, v24 UNKNOWN/veto 36, Fortress 122, human 438, v21 25, v20 49, plus host-side static guards. Initial aggregate failed on the missing scratch parent (not an identity-logic failure); creating the parent fixed the isolated harness environment.
+- Synthetic v20 benchmark: 10,000 ticks in **55.24 ms**. Synthetic comparison: Smart Brain 19/20 profitable, 0 ruined; Old Random 4/20 profitable, 15 ruined. This is fixture behavior, not live-game performance or a ban/detection measurement.
+- Full source review confirms no change to AutoPlay/AutoQueue outcome-accounting logic, break predictions, table-selection mask, or native libraries in this hardening batch. Those separate non-table debit, late-payout double-outcome, and evidence-quality issues remain unresolved here.
+- **Real-game behavior:** not verified. ADB is disconnected. Artifact verification is not a substitute for boot/runtime identity readback or anti-ban behavior on the actual game.
+
+### APK and native guard verification
+
+- `python build_v23.py` returned **exit 0**, using cached primary DEX `5901f2af43bd55db` and rebuilding the modified helper DEX. `releases/AimKing-free-v23-apex-signed.apk` is **27,445,991 bytes**, SHA-256 **`1c4e7de772ceaeb53a8f56df21e1a1435e2601ab6cb5cc315b91dafb2710a6a4`**.
+- Independent `zipalign -c -p 4` returned **0** and `apksigner verify --verbose` returned **0**. v1, v2, and v3 signatures are true. No claim is made for v3.1, v4, or Source Stamp. Existing warnings about legacy unprotected META-INF version metadata remain reported by the signer.
+- Real packed native offset **`0x2a10d4`** (file offset, not an inferred VA) contains little-endian **`0x1e6a1001`** (0.25-second gesture guard) and is preserved. Generated `classes3.dex` is `dex\\n038\\0` with valid embedded SHA-1 and Adler-32; the class/member names `goliathRealSaved` and `snapshotGoliathRealIdentity` are present.
+- Project-specific native invariants and existing UNKNOWN/veto logic are unchanged by this identity-only repair. Artifact validation is not an in-game result and does not prove that full vendor anti-ban implementation is preserved.
+
+
+
 ## 2026-12-24 — Guest-prefix proof stops before native locking
 
 - Added `research/guest-unit/`: actual original-ELF emulator, independent validator, full 43-instruction trace, evidence report and hashes. Research only; no APK, production code, ADB or game behavior changed.

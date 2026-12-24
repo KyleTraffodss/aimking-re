@@ -1015,6 +1015,41 @@ public class V23ApexAudit {
                 "Use Real ID publishes REAL identity status after complete physical-identity restoration");
         P00FortressShield.resetForTest();
 
+        // 15g. Late singleton / advertisingID: never turn missing original Goliath state into a real snapshot.
+        P00FortressShield.resetForTest();
+        File dir15g = new File(tmpDir, "s15g_late_goliath"); dir15g.mkdirs();
+        StealthConfig.setBaseDirForTest(dir15g.getAbsolutePath());
+        Humanizer.setBaseDirForTest(dir15g.getAbsolutePath());
+        MockGoliathWrapper.reset();
+        MockGoliathWrapper.instance = null;
+        boolean lateNullInstance = !P00FortressShield.enforceGoliathSpoof(
+                t + 3_070_000L, gaid1, 2, MockGoliathWrapper.class);
+        check(lateNullInstance && "mcgoliath_info.goliath".equals(MockGoliathWrapper.goliathFile)
+                && P00FortressShield.getVerifiedGaidChannelCount() == 0,
+                "Late Goliath singleton=null fails closed without mutating its file or adding fake GAID");
+
+        MockGoliathWrapper.instance = new MockGoliathWrapper();
+        MockGoliathWrapper.instance.advertisingID = null;
+        boolean lateNullId = !P00FortressShield.enforceGoliathSpoof(
+                t + 3_070_050L, gaid1, 2, MockGoliathWrapper.class);
+        check(lateNullId && "mcgoliath_info.goliath".equals(MockGoliathWrapper.goliathFile)
+                && P00FortressShield.getVerifiedGaidChannelCount() == 0,
+                "Late Goliath advertisingID=null is not accepted as a physical snapshot or spoofed");
+
+        MockGoliathWrapper.instance.advertisingID = "late-physical-goliath-gaid";
+        boolean lateOk = P00FortressShield.enforceGoliathSpoof(
+                t + 3_070_100L, gaid1, 2, MockGoliathWrapper.class);
+        check(lateOk && gaid1.equals(MockGoliathWrapper.instance.advertisingID)
+                && "mcgoliath_info_s2.goliath".equals(MockGoliathWrapper.goliathFile),
+                "Late physical Goliath ID is captured before the first spoofed ID can be applied");
+        Humanizer.bindRealDevice(null);
+        P00FortressShield.applyP00IdentityIfNeeded(t + 3_070_150L);
+        check("late-physical-goliath-gaid".equals(MockGoliathWrapper.instance.advertisingID)
+                && "mcgoliath_info.goliath".equals(MockGoliathWrapper.goliathFile)
+                && MockGoliathWrapper.instance.isLimitAdTrackingEnabled,
+                "Use Real ID restores late physical Goliath GAID, original filename and ad-limit, not null");
+        P00FortressShield.resetForTest();
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
     }
