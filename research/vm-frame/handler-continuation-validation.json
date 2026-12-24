@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "cases": [
+    {
+      "chosen_model_input": 0,
+      "original_native_instruction_records": 326,
+      "prior_branch_records_preserved_as_prefix": 317,
+      "newly_executed_native_records": 9,
+      "dispatched_payload": "0x1007",
+      "native_handler_executed": "0x1286d4",
+      "stored_destination_register": 0,
+      "stored_value_by_original_native_code": "0x1",
+      "destination_reference_flag_after_store": 0,
+      "stream_pointer_before_next_fetch": "0xad118",
+      "next_fetch_not_executed": "0x128478",
+      "next_payload_not_fetched": "0x207",
+      "actual_android_jni_executed": false
+    },
+    {
+      "chosen_model_input": 1,
+      "original_native_instruction_records": 323,
+      "prior_branch_records_preserved_as_prefix": 315,
+      "newly_executed_native_records": 8,
+      "dispatched_payload": "0xb1",
+      "native_handler_executed": "0x1286fc",
+      "stored_destination_register": 0,
+      "stored_value_by_original_native_code": "0x2f",
+      "destination_reference_flag_after_store": 0,
+      "stream_pointer_before_next_fetch": "0xad0f8",
+      "next_fetch_not_executed": "0x128728",
+      "next_payload_not_fetched": "0x72",
+      "actual_android_jni_executed": false
+    }
+  ],
+  "zero_input_handler_note": "executes same native handler 0x1286d4 previously used for literal2 to v1; here payload 0x1007 stores 0x1 to v0 and stops before its next fetch",
+  "nonzero_input_handler_note": "executes native handler 0x1286fc on payload 0xb1: stores signed-halfword-backed 0x2f to v0, clears ref flag, stops before pre-indexed next fetch; Java/Dalvik semantic label remains UNKNOWN",
+  "conditional_boundary": "Boolean inputs 0 and 1 remain separately chosen synthetic model values, never observed game state",
+  "actual_android_jni_executed": false,
+  "full_original_Java_Dalvik_bodies": "0/1412"
+}

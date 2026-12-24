@@ -48,7 +48,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
          target_findclass_boundary=False, target_id_boundary=False,
          target_getter_boundary=False, target_primitive_boundary=False,
          target_boolean_result=None, follow_boolean_control=False,
-         follow_branch_offset=False) -> None:
+         follow_branch_offset=False, follow_next_handler=False) -> None:
+    if follow_next_handler:
+        assert follow_branch_offset and target_boolean_result in (0,1)
     if follow_branch_offset:
         assert follow_boolean_control and target_boolean_result in (0,1)
     if follow_boolean_control:
@@ -193,6 +195,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
     events = []
     terminal = []
     resume_operand = None
+    next_dispatch = None
     manifest = {"original_stream_rva": hex(stream),
                 "selected_modeled_frame": "26-register target wrapper" if target_frame else "ten-register nested wrapper",
                 "argument_register_start": arg_start,
@@ -226,7 +229,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
         return data.decode('ascii')
 
     def Hook(_, address, size, _data):
-        nonlocal resume_operand, synthetic_field_id
+        nonlocal resume_operand, synthetic_field_id, next_dispatch
         try:
             if address == synthetic_local:
                 incoming = uc.reg_read(UC_ARM64_REG_X1)
@@ -409,8 +412,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'actual_android_jni_executed': False})
                 uc.emu_stop()
                 return
-            if follow_branch_offset and ((target_boolean_result == 0 and address == 0x128FDC) or
-                                         (target_boolean_result == 1 and address == 0x1290F8)):
+            if follow_branch_offset and not follow_next_handler and (
+                    (target_boolean_result == 0 and address == 0x128FDC) or
+                    (target_boolean_result == 1 and address == 0x1290F8)):
                 prior_pointer = 0xAD0F4
                 assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
                 assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
@@ -435,6 +439,71 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'payload_loaded_from_new_position': hex(uc.reg_read(UC_ARM64_REG_X23)),
                                  'next_native_dispatch_not_executed': hex(address),
                                  'next_handler_target_in_x8': hex(uc.reg_read(UC_ARM64_REG_X8)),
+                                 'actual_android_jni_executed': False})
+                uc.emu_stop()
+                return
+            if follow_next_handler and (
+                    (target_boolean_result == 0 and address == 0x128FDC) or
+                    (target_boolean_result == 1 and address == 0x1290F8)):
+                # Record the incoming dispatch and let the actual pending handler execute.
+                assert next_dispatch is None
+                prior_pointer = 0xAD0F4
+                assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
+                assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
+                assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
+                if target_boolean_result == 0:
+                    expected_pointer = prior_pointer + 0x12 * 2
+                    expected_payload = 0x1007
+                    expected_handler = 0x1286D4
+                    route = 'native_zero_relative_branch'
+                else:
+                    expected_pointer = prior_pointer + 4
+                    expected_payload = 0x00B1
+                    expected_handler = 0x1286FC
+                    route = 'native_nonzero_sequential_advance'
+                assert uc.reg_read(UC_ARM64_REG_X27) == expected_pointer
+                assert uc.reg_read(UC_ARM64_REG_X23) == expected_payload
+                assert uc.reg_read(UC_ARM64_REG_X8) == expected_handler
+                next_dispatch = {'route': route,
+                                 'stream_pointer': hex(expected_pointer),
+                                 'payload': hex(expected_payload),
+                                 'handler': hex(expected_handler)}
+            if follow_next_handler and next_dispatch is not None and (
+                    (target_boolean_result == 0 and address == 0x128478) or
+                    (target_boolean_result == 1 and address == 0x128728)):
+                # The pending handler has stored its operand and cleared the ref flag;
+                # stop before the pre-indexed fetch of the following stream unit.
+                assert next_dispatch is not None
+                assert bytes(uc.mem_read(flags, 1)) == b'\0'
+                assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
+                assert u64(bytes(uc.mem_read(regs, 8))) == (1 if target_boolean_result == 0 else 0x2F)
+                assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
+                if target_boolean_result == 0:
+                    assert address == 0x128478 and uc.reg_read(UC_ARM64_REG_X27) == 0xAD118
+                    assert uc.reg_read(UC_ARM64_REG_X23) == 0x1007
+                    fetch_offset = 2
+                    stored_value = 1
+                else:
+                    assert address == 0x128728 and uc.reg_read(UC_ARM64_REG_X27) == 0xAD0F8
+                    assert uc.reg_read(UC_ARM64_REG_X23) == 0x00B1
+                    fetch_offset = 4
+                    stored_value = 0x2F
+                pointer = uc.reg_read(UC_ARM64_REG_X27)
+                next_payload = cu16(pointer + fetch_offset)
+                terminal.append({'boundary': 'after_pending_native_handler_before_next_fetch',
+                                 'chosen_model_input': target_boolean_result,
+                                 'native_control_route': next_dispatch['route'],
+                                 'resolved_dispatch_pointer': next_dispatch['stream_pointer'],
+                                 'dispatched_payload': next_dispatch['payload'],
+                                 'native_handler_executed': next_dispatch['handler'],
+                                 'stored_destination_register': 0,
+                                 'stored_value_by_original_native_code': hex(stored_value),
+                                 'destination_reference_flag_after_native_store': 0,
+                                 'stream_pointer_before_next_fetch': hex(pointer),
+                                 'next_fetch_not_executed': hex(address),
+                                 'next_fetch_preindex_bytes': fetch_offset,
+                                 'next_payload_at_preindexed_target_not_fetched': hex(next_payload),
+                                 'original_native_handler_consumed_units': 4 if target_boolean_result == 1 else 2,
                                  'actual_android_jni_executed': False})
                 uc.emu_stop()
                 return
@@ -578,7 +647,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
     assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed", "model_only_GetObjectField", "model_only_GetBooleanField")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
-    if follow_branch_offset:
+    if follow_next_handler:
+        assert terminal[0].get('boundary') == 'after_pending_native_handler_before_next_fetch', (terminal, trace[-14:])
+    elif follow_branch_offset:
         assert terminal[0].get('boundary') == 'native_conditional_destination_resolved', (terminal, trace[-14:])
     elif follow_boolean_control:
         assert terminal[0].get('boundary') == 'native_control_split_from_explicit_boolean_model', (terminal, trace[-14:])
@@ -596,7 +667,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
     if target_boolean_result is not None:
-        if follow_branch_offset:
+        if follow_next_handler:
+            output = f"target-handler-{target_boolean_result}.json"
+        elif follow_branch_offset:
             output = f"target-branch-{target_boolean_result}.json"
         elif follow_boolean_control:
             output = f"target-follow-boolean-{target_boolean_result}.json"
@@ -645,8 +718,10 @@ if __name__ == "__main__":
                         help="With --target-boolean-result, execute literal v1,#2 and stop at that input's native zero/nonzero control split")
     parser.add_argument("--follow-branch-offset", action="store_true",
                         help="With --follow-boolean-control, stop before the conditional destination dispatch after genuine relative/fallthrough pointer calculation")
+    parser.add_argument("--follow-next-handler", action="store_true",
+                        help="With --follow-branch-offset, execute the resolved pending native handler and stop before its next stream fetch")
     arguments = parser.parse_args()
     main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame,
          arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary,
          arguments.target_primitive_boundary, arguments.target_boolean_result, arguments.follow_boolean_control,
-         arguments.follow_branch_offset)
+         arguments.follow_branch_offset, arguments.follow_next_handler)
