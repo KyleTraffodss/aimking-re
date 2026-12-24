@@ -9,11 +9,11 @@
 
 - **Workspace:** `c:\Users\acera\Downloads\Projects\aim`
 - **GitHub Repo (private):** `https://github.com/KyleTraffodss/aimking-re` (`origin/main`)
-- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.45 MB`, `v24-fortress` complete Arxan-Overlay + 3-GAID + API36-Settings + ClearData-Bootstrap hardening, GitHub Release `v23-apex`, SHA-256 `49381318382403c542bf6939fb9567a67a4172293651b01514a38dcac2d4a62d`, installed on OPPO CPH2637 Android 16 non-root).
+- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.45 MB`, `v24-fortress` + P01 multi-process telemetry guard, GitHub Release `v23-apex`, SHA-256 `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, installed on OPPO CPH2637 Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `616` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `618` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -67,6 +67,15 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-24` — `v24-fortress` Multi-Process Telemetry Clobber Fix (`P01` `WAIT` vs Main 8BP `BLOCKED`/`SAFE`)
+- **Live Device Finding (`192.168.18.186:42999`):**
+  - `stealth_cfg_s1.properties` confirmed the main `com.miniclip.eightballpool` process (`PID 8848`) achieved `fortressAb=BLOCKED`, `fortressOv=SAFE`, `fortressId=A1+AID+3GAID`, `errCount=0`, and `1` completed win.
+  - However, Excelliance/mcore also kept a secondary helper process (`com.xxxx.seconding:platform.gameplugin.P01`, `PID 12244`) that did not load 8BP's `Anybrain`/`mSAxU1` classes, causing `P01`'s watchdog to overwrite `fortressAb`/`fortressOv` on disk back to `WAIT`.
+- **Changed:**
+  - `P00FortressShield.java`: added `shouldPublishTelemetry()` gating `StealthConfig.recordFortressStatus()` so secondary helper processes without resolved 8BP classes (`WAIT`) never clobber an active `BLOCKED`/`MUTED`/`SAFE` status on disk.
+  - `tests/v23_apex_audit.py`: added Section `15e` regression tests verifying `shouldPublishTelemetry()` blocks `WAIT` overwrites while allowing main 8BP telemetry updates.
+- **Verification:** `618/618` offline checks (`107` v23 + `438` v22 + `25` v21 + `48` v20; `3.502 us/tick`) + static `Table Choice` guard PASS; rebuilt `releases/AimKing-free-v23-apex-signed.apk` (`27.45 MB`, SHA-256 `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, exit `0`); installed on OPPO CPH2637 (`Success`, `MATCH=True`).
 
 ### `2026-12-24` — `v24-fortress` Exhaustive 18-DEX Sweep + Arxan Overlay Shield + 3-Channel GAID + ClearData Vault Bootstrap
 - **Swept all 18 DEXes of 8BP `56.36.3` (`base.apk`) + OPPO CPH2637 Android 16 `framework.jar` and closed all 7 remaining gaps:**

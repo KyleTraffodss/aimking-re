@@ -424,7 +424,32 @@ public final class P00FortressShield {
             arxanOverlayStatus = "OFF";
         }
 
-        StealthConfig.recordFortressStatus(anybrainStatus, identityStatus, arxanOverlayStatus);
+        if (shouldPublishTelemetry(StealthConfig.anybrainShieldEnabled, StealthConfig.p00IdentitySpoofEnabled)) {
+            StealthConfig.recordFortressStatus(anybrainStatus, identityStatus, arxanOverlayStatus);
+        }
+    }
+
+    /**
+     * Prevents secondary helper processes (e.g. `:platform.gameplugin.P01` or WebView child processes
+     * that never load 8BP's classes) from overwriting the main 8BP process's `BLOCKED`/`SAFE`
+     * telemetry on disk with `WAIT`.
+     */
+    public static boolean shouldPublishTelemetry(boolean abEnabled, boolean idEnabled) {
+        boolean hasGuestTargets = anybrainLookupDone || arxanOverlayLookupDone
+                || charonLookupDone || cocoLookupDone || goliathLookupDone;
+        if (hasGuestTargets) {
+            return true;
+        }
+        // Always publish explicit OFF states or initial empty-disk status
+        if (!abEnabled && !idEnabled) {
+            return true;
+        }
+        String diskAb = StealthConfig.fortressAnybrainStatus;
+        String diskOv = StealthConfig.fortressOverlayStatus;
+        if ("BLOCKED".equals(diskAb) || "MUTED".equals(diskAb) || "SAFE".equals(diskOv)) {
+            return false;
+        }
+        return diskAb == null || diskAb.length() == 0;
     }
 
     /**

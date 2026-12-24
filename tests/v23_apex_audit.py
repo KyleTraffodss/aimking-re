@@ -941,6 +941,14 @@ public class V23ApexAudit {
                 && !"NO_VAULT".equals(bootIdStatus) && !"WAIT".equals(bootIdStatus),
                 "applyP00IdentityIfNeeded auto-bootstraps coherent Slot 1 vault after Clear Data (got " + bootIdStatus + ")");
         P00FortressShield.resetForTest();
+        // 15e. Secondary P01 helper process with WAIT must NEVER overwrite main 8BP's BLOCKED/SAFE telemetry
+        StealthConfig.recordFortressStatus("BLOCKED", "A1+AID+3GAID", "SAFE");
+        check(!P00FortressShield.shouldPublishTelemetry(true, true),
+                "Secondary process without 8BP classes (WAIT) does not clobber BLOCKED/SAFE on disk");
+        check(P00FortressShield.enforceAnybrainShield(t + 3_050_000L, MockAnybrainPreInit.class)
+                && P00FortressShield.shouldPublishTelemetry(true, true),
+                "Main 8BP process with resolved Anybrain class DOES publish telemetry");
+        P00FortressShield.resetForTest();
 
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
