@@ -35,6 +35,12 @@
 - `gh release upload ... v23-apex ... --clobber` succeeded: **exit 0** after one transient DNS failure and retry. GitHub asset digest is identical to the local SHA-256. The previous older device snapshot is still `1ac58f3…`; no new APK is declared installed or runtime-verified.
 - `python -u research/migration/verify_migration.py --source C:\Users\acera\Downloads\Projects\aim` returned **0**. It validates **19,269/19,269 source hashes** and archives exactly **111 divergent originals**. `research/migration/verification.json` records `cleanupPerformed=false` and the explicit regenerated `idsig` after later signed builds. Source did not change since the manifest was generated.
 
+### Bounded native-loader evidence and remaining original-code gap
+
+- `research/native-loader/` preserves the independently checked constructor proof and section captures. Parent ran `finalize_results.py`, receiving **0 / `FINAL_RESULT_GATE=PASS`. Exactly **117 CRC** comparisons matched, with no invalid-CRC or unhandled-syscall events; **5,036,084 bytes** were recovered across four sections. The partial ELF is SHA256 `3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8`.
+- This is an isolated Unicorn `DT_INIT` trace with modeled syscall/import behavior, **not Android linker, actual JNI, or game validation**. The literal `0x87e054` return was not executed; a nonzero indirect branch and thunk return reached the harness sentinel. Read `research/native-loader/README.md` for exact model boundaries and contents.
+- Both bounded workers confirmed **the old `C:\Users\acera\Downloads\Projects\aim` directory is unnecessary**. Full original pre-transform Java decoding is still **0/1,412**; VM semantics remains separate open work. A new bounded phase `42857e35…` investigates that with exact artifact evidence. Never report full KingMC recovery or Miniclip anti-ban equivalence from this partial ELF.
+
 ## Active work / migration guardrails
 
 - Native-loader and protected-Java recovery remain open delegated tracks; accept only measured results and retain unresolved cases explicitly.

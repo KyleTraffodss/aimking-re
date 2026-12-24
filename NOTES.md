@@ -22,6 +22,12 @@
 - Actual signing stage: `zipalign -c -p 4` and `apksigner verify --verbose` passed; v1/v2/v3 = true. Standard warnings about unprotected old META-INF metadata remain; v3.1/v4 and Source Stamp are not present.
 - **No installation/current in-game verification** because ADB was disconnected by the user. DEX 038 runtime compatibility, all identity/Arxan gates, and any performance remain unverified at runtime. Successful compilation/signing is not proof of behavior in Miniclip.
 
+### Local native-loading verification (bounded)
+
+- The independently reviewed `finalize_results.py` returned **0** and `FINAL_RESULT_GATE=PASS`: 117 CRC checks matched (7,529,970 bytes), control flow continued through a thunk `ret` to the harness, and four section captures were byte-identical. Total recovered section-content **5,036,084 bytes**. The saved partial sectioned ELF is 13,405,464 bytes, SHA-256 `3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8`.
+- Literal `ret` at `0x87e054` was **not executed**; the actual model trace takes the nonzero branch and `ret` at relative `0x17359c`. This was a bounded Unicorn model with modeled imports/syscalls, not Android/JNI/game validation. See persistent `research/native-loader/README.md`, `RESULT.json`, `independent-audit.json`, and section hashes for the exact limit.
+- The remaining full VM opcode semantics and **0/1,412 original Dalvik bodies recovered** are separate unresolved reconstruction work. A new focused `42857e35…` VM-semantics worker was delegated one exact target-specific stream/opcode proof under `research/vm-semantics/`; it must not claim broad decryption from symbols/registers alone. Both recovery workers' bounded results confirm the original checkout is not required. No device testing has occurred.
+
 ### Migration integrity and release verification
 
 - Actual `python -u research/migration/verify_migration.py --source C:\Users\acera\Downloads\Projects\aim` returned **exit 0**. It checked **19,269 current source paths and SHA-256 values**, 19,102 copy destinations, and **111 archive records with valid CRC**. Only `AimKing-free-v23-apex-signed.apk.idsig` changed after migration, classified as a regenerated output; no other destination differences were accepted. Manifest SHA-256 is `69159ff6b53278fef7b165996f25aff20c5c9001495bdffea6fde3ad1e8be6f1`; archive SHA-256 is `a868602523826891bda260d9ce0efcebf97263e1b65db41fcc05c6414f935609`. `cleanupPerformed=false` until the remaining worker clears its dependencies.

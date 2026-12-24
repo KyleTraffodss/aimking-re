@@ -1,0 +1,40 @@
+{
+  "source_sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82",
+  "output": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\libcrashlytics.decoded.sections.elf",
+  "output_size": 13405464,
+  "output_sha256": "3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8",
+  "elf_machine": "AArch64",
+  "original_headers_preserved_except_file_layout": true,
+  "all_program_headers_checked": 15,
+  "all_section_headers_checked": 30,
+  "load_file_offset_and_alignment_checks": true,
+  "filesz_not_greater_than_memsz_all_loads": true,
+  "captured_sections": {
+    ".rodata": {
+      "rva": "0x91b00",
+      "size": 721356,
+      "sha256": "507615e42f0823508a3c31a4e23effe07646ddb4d7a5d321ded96164e468ed0f"
+    },
+    ".text": {
+      "rva": "0x164000",
+      "size": 4308860,
+      "sha256": "72e846c81bc61cbf02f77d93aa9139cdd387a533bf3b9d215a91b723948fa4cb"
+    },
+    ".mytext": {
+      "rva": "0x57ff7c",
+      "size": 1516,
+      "sha256": "77fc38eaaf8dd7bfab4af53d10fd3f0ec2cc730e65273ba795a636ac8b883935"
+    },
+    ".plt": {
+      "rva": "0x580570",
+      "size": 4352,
+      "sha256": "1a1aeadf83d38472df54a5a361d618f09508848c650be9eed9e154b8e6f92386"
+    }
+  },
+  "old_mapped_byte_differences": 15239,
+  "unexpected_old_mapped_byte_differences": [],
+  "verified_dt_init_caller_return_rva": "0x1160000",
+  "android_linker_validated": false,
+  "jni_or_in_game_validated": false,
+  "scope": "Static ELF section-container reconstruction from emulated loader output; not a complete relocated process image."
+}

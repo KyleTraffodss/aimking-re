@@ -1,0 +1,94 @@
+{
+  "scope": "Bounded DT_INIT reconstruction in Unicorn with modeled syscalls/imports; no Android linker, JNI or in-game validation.",
+  "sourceApkSha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "crc": {
+    "comparisons": 117,
+    "matched": 117,
+    "independentRecomputationPassed": true
+  },
+  "capturedBytes": 5036084,
+  "constructorReturn": "Indirect branch to x16=0x17359c; final ret followed by harness_return; literal ret at 0x87e054 was NOT executed.",
+  "originalOldRootDependency": null,
+  "files": [
+    {
+      "path": "primary/RESULT.json",
+      "bytes": 9299,
+      "sha256": "cf57a1b1150176c15e7aa9561172571fa80c4bdc560bf357f0b72566d3f87054"
+    },
+    {
+      "path": "primary/events.json",
+      "bytes": 285978,
+      "sha256": "dd2a63cb096d71a62439799fad0ab6a8470b47c9654fcf9954360c88d70d5100"
+    },
+    {
+      "path": "primary/independent-audit.json",
+      "bytes": 69020,
+      "sha256": "a4ae9a0671d751554290c02b53060a5439416cb2e4b0415a10b04d18eed5f3c5"
+    },
+    {
+      "path": "primary/final-stream.bin",
+      "bytes": 4401574,
+      "sha256": "e48ea2d733c6a9b6e99a8f8f096651280b7c621e6b70266456deea1097fc3e6c"
+    },
+    {
+      "path": "primary/text.bin",
+      "bytes": 4308860,
+      "sha256": "72e846c81bc61cbf02f77d93aa9139cdd387a533bf3b9d215a91b723948fa4cb"
+    },
+    {
+      "path": "primary/rodata.bin",
+      "bytes": 721356,
+      "sha256": "507615e42f0823508a3c31a4e23effe07646ddb4d7a5d321ded96164e468ed0f"
+    },
+    {
+      "path": "primary/mytext.bin",
+      "bytes": 1516,
+      "sha256": "77fc38eaaf8dd7bfab4af53d10fd3f0ec2cc730e65273ba795a636ac8b883935"
+    },
+    {
+      "path": "primary/plt.bin",
+      "bytes": 4352,
+      "sha256": "1a1aeadf83d38472df54a5a361d618f09508848c650be9eed9e154b8e6f92386"
+    },
+    {
+      "path": "libcrashlytics.decoded.sections.elf",
+      "bytes": 13405464,
+      "sha256": "3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8"
+    },
+    {
+      "path": "decoded-elf-packaging.json",
+      "bytes": 4133,
+      "sha256": "43aefa055deb49fe9f1deff1e884d0fd33c7bcb5ab2e71490a3ad34b2c950c93"
+    },
+    {
+      "path": "decoded-elf-audit.json",
+      "bytes": 1631,
+      "sha256": "5251b0a8d5261e515bed138ea39e6e9210ca55ffbe7831a4c6a0bc4294b2f754"
+    },
+    {
+      "path": "flow-evidence.json",
+      "bytes": 4527,
+      "sha256": "5dfcd783f29af1cf5dbe0d3abd0700e5996b2239c3837724f135b20fd54ec8f2"
+    },
+    {
+      "path": "tools/finalize_results.py",
+      "bytes": 8695,
+      "sha256": "db70640643d17e6d65c313d06201dc34cc78df7e737b6a3563c15963472d599a"
+    },
+    {
+      "path": "tools/final_verified_trace_return.py",
+      "bytes": 8324,
+      "sha256": "f9e06c4329f339f904e968ae2b9c44fe770e660ddb5511aefee4f94af51422de"
+    },
+    {
+      "path": "tools/final_verified_trace_path.py",
+      "bytes": 9211,
+      "sha256": "0474e49126f67d61b310b31e9f3cbf429c6dc7d64332eaa48115ea625e9d6d37"
+    },
+    {
+      "path": "tools/verify_precise.py",
+      "bytes": 3244,
+      "sha256": "f4db2e90d28cf81f7e4363a8eb4f1fab0cadaf6797736603c5e241219596d6d2"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "source_sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82",
+  "output_path": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\libcrashlytics.decoded.sections.elf",
+  "output_size": 13405464,
+  "output_sha256": "3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8",
+  "original_load_delta": "0x4cc000",
+  "file_shift_for_following_unowned_offsets": "0x4cc000",
+  "per_load_deltas": [
+    {
+      "rva": "0x0",
+      "old_offset": "0x0",
+      "new_offset": "0x0",
+      "delta": "0x0",
+      "old_filesz": "0x94000",
+      "new_filesz": "0x140000"
+    },
+    {
+      "rva": "0x140000",
+      "old_offset": "0x94000",
+      "new_offset": "0x140000",
+      "delta": "0xac000",
+      "old_filesz": "0x24000",
+      "new_filesz": "0x441670"
+    },
+    {
+      "rva": "0x585670",
+      "old_offset": "0xb9670",
+      "new_offset": "0x585670",
+      "delta": "0x4cc000",
+      "old_filesz": "0x5dd78",
+      "new_filesz": "0x5dd78"
+    },
+    {
+      "rva": "0x5e73e8",
+      "old_offset": "0x11b3e8",
+      "new_offset": "0x5e73e8",
+      "delta": "0x4cc000",
+      "old_filesz": "0x6230",
+      "new_filesz": "0x6230"
+    },
+    {
+      "rva": "0x604000",
+      "old_offset": "0x124000",
+      "new_offset": "0x604000",
+      "delta": "0x4e0000",
+      "old_filesz": "0x8000",
+      "new_filesz": "0x8000"
+    },
+    {
+      "rva": "0x870000",
+      "old_offset": "0x12c000",
+      "new_offset": "0x870000",
+      "delta": "0x744000",
+      "old_filesz": "0x4650",
+      "new_filesz": "0x4650"
+    },
+    {
+      "rva": "0x878000",
+      "old_offset": "0x134000",
+      "new_offset": "0x878000",
+      "delta": "0x744000",
+      "old_filesz": "0x1f0",
+      "new_filesz": "0x1f0"
+    },
+    {
+      "rva": "0x87c000",
+      "old_offset": "0x138000",
+      "new_offset": "0x87c000",
+      "delta": "0x744000",
+      "old_filesz": "0x449806",
+      "new_filesz": "0x449806"
+    },
+    {
+      "rva": "0xcc8000",
+      "old_offset": "0x584000",
+      "new_offset": "0xcc8000",
+      "delta": "0x744000",
+      "old_filesz": "0x1f0",
+      "new_filesz": "0x1f0"
+    }
+  ],
+  "tail_sections": [
+    {
+      "name": ".comment",
+      "original_offset": "0x5841f0",
+      "file_offset": "0xcc81f0",
+      "size": "0x28b"
+    },
+    {
+      "name": ".shstrtab",
+      "original_offset": "0x58447b",
+      "file_offset": "0xcc847b",
+      "size": "0x11b"
+    }
+  ],
+  "file_shift": "0x4cc000",
+  "section_table_offset": "0xcc8598",
+  "crc_comparisons": 117,
+  "all_crc_matched": true,
+  "observed_unpacker_return": "0x87e034",
+  "full_dt_init_return_checked": true,
+  "dt_init_caller_return_rva": "0x1160000",
+  "sections": [
+    {
+      "name": ".rodata",
+      "rva": "0x91b00",
+      "file_offset": "0x91b00",
+      "original_section_type": "SHT_NOBITS",
+      "original_section_flags": "0x32",
+      "new_section_type": "SHT_PROGBITS",
+      "sha256": "507615e42f0823508a3c31a4e23effe07646ddb4d7a5d321ded96164e468ed0f"
+    },
+    {
+      "name": ".text",
+      "rva": "0x164000",
+      "file_offset": "0x164000",
+      "original_section_type": "SHT_NOBITS",
+      "original_section_flags": "0x6",
+      "new_section_type": "SHT_PROGBITS",
+      "sha256": "72e846c81bc61cbf02f77d93aa9139cdd387a533bf3b9d215a91b723948fa4cb"
+    },
+    {
+      "name": ".mytext",
+      "rva": "0x57ff7c",
+      "file_offset": "0x57ff7c",
+      "original_section_type": "SHT_NOBITS",
+      "original_section_flags": "0x6",
+      "new_section_type": "SHT_PROGBITS",
+      "sha256": "77fc38eaaf8dd7bfab4af53d10fd3f0ec2cc730e65273ba795a636ac8b883935"
+    },
+    {
+      "name": ".plt",
+      "rva": "0x580570",
+      "file_offset": "0x580570",
+      "original_section_type": "SHT_NOBITS",
+      "original_section_flags": "0x6",
+      "new_section_type": "SHT_PROGBITS",
+      "sha256": "1a1aeadf83d38472df54a5a361d618f09508848c650be9eed9e154b8e6f92386"
+    }
+  ],
+  "verified_in_android": false,
+  "original_apk_preserved": true
+}

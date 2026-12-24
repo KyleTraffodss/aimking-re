@@ -1,0 +1,211 @@
+{
+  "control_flow": [
+    {
+      "kind": "wrapper_entry",
+      "rva": 8904728,
+      "regs": [
+        "0x7087e018",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fffb0"
+    },
+    {
+      "kind": "call_unpacker",
+      "rva": 8904752,
+      "regs": [
+        "0x70000000",
+        "0x70892de0",
+        "0x70cc5806",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fffb0"
+    },
+    {
+      "kind": "unpacker_entry",
+      "rva": 8942592,
+      "regs": [
+        "0x70000000",
+        "0x70892de0",
+        "0x70cc5806",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fffb0"
+    },
+    {
+      "kind": "reconstruction_body",
+      "rva": 8909576,
+      "regs": [
+        "0x70000000",
+        "0x70892de0",
+        "0x70cc5806",
+        "0x70892000",
+        "0x712fef90",
+        "0x0",
+        "0x400"
+      ],
+      "sp": "0x712fef90"
+    },
+    {
+      "kind": "wrapper_return",
+      "rva": 8904756,
+      "regs": [
+        "0x70871000",
+        "0x44000",
+        "0x0",
+        "0x0",
+        "0xc7605c27",
+        "0x7e932737",
+        "0x871000"
+      ],
+      "sp": "0x712fffb0",
+      "x16": "0xd6127255",
+      "x30": "0x7087e034",
+      "x29": "0x0",
+      "actual_crc_w0": 1887899648,
+      "expected_crc_sp_cc": "0x0",
+      "checksum_match": false,
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)"
+    },
+    {
+      "kind": "constructor_branch_select",
+      "rva": 8904780,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x70871000",
+      "x30": "0x71160000",
+      "x29": "0x0"
+    },
+    {
+      "kind": "constructor_indirect_branch",
+      "rva": 8904784,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x70871000",
+      "x30": "0x71160000",
+      "x29": "0x0"
+    },
+    {
+      "kind": "constructor_entry_thunk",
+      "rva": 8851456,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x70871000",
+      "x30": "0x71160000",
+      "x29": "0x0",
+      "instructions_hex": "5f2403d5fd7bb2a9fd030091e00701a9e20f02a9e41703a9e61f04a9e82b00f9e00703ade20f04ade41705ade61f06ad8f010094f00300aae61f46ade41745ade20f44ade00743ade82b40f9e61f44a9e41743a9e20f42a9e00741a9fd7bcea8500000b400021fd6c0035fd680000010010040b900c0218bc0035fd694350000"
+    },
+    {
+      "kind": "thunk_inner_return",
+      "rva": 8851508,
+      "regs": [
+        "0x7017359c",
+        "0x3594",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x709e7bac"
+      ],
+      "sp": "0x712fff20",
+      "x16": "0x70871000",
+      "x30": "0x70871034",
+      "x29": "0x712fff20"
+    },
+    {
+      "kind": "thunk_restore_return",
+      "rva": 8851548,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fff20",
+      "x16": "0x7017359c",
+      "x30": "0x70871034",
+      "x29": "0x712fff20"
+    },
+    {
+      "kind": "thunk_indirect_branch",
+      "rva": 8851556,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x7017359c",
+      "x30": "0x71160000",
+      "x29": "0x0"
+    },
+    {
+      "kind": "harness_return",
+      "rva": "0x1160000",
+      "pc_absolute": "0x71160000",
+      "sp": "0x71300000",
+      "lr": "0x71160000"
+    }
+  ],
+  "counts": {
+    "wrapper_entry": 1,
+    "call_unpacker": 1,
+    "unpacker_entry": 1,
+    "reconstruction_body": 1,
+    "syscall": 236,
+    "transform_call": 100,
+    "crc_call": 117,
+    "crc_computed": 117,
+    "crc_compared": 117,
+    "wrapper_return": 1,
+    "constructor_branch_select": 1,
+    "constructor_indirect_branch": 1,
+    "constructor_entry_thunk": 1,
+    "thunk_inner_return": 1,
+    "thunk_restore_return": 1,
+    "thunk_indirect_branch": 1,
+    "harness_return": 1
+  },
+  "section_outputs_identical_to_primary": true
+}

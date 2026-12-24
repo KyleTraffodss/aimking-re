@@ -1,0 +1,332 @@
+{
+  "scope": "Bounded static reconstruction using official ARM64 APK and isolated Unicorn execution of DT_INIT, with modeled Linux syscalls and imported symbols.",
+  "official_apk": {
+    "path": "C:\\Users\\acera\\Downloads\\king-mc-3.6.8.apk",
+    "sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+    "no_bytes_uploaded": true
+  },
+  "primary_capture": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\verified-return-run",
+  "diagnostic_capture": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\verified-path-run",
+  "primary_execution_exit_code": 0,
+  "diagnostic_execution_exit_code": 0,
+  "primary_elapsed_seconds": 188.52019596099854,
+  "diagnostic_elapsed_seconds": 234.6786961555481,
+  "terminal": {
+    "reason": "harness_return",
+    "pc_rva": "0x1160000",
+    "absolute_pc": "0x71160000",
+    "sp": "0x71300000",
+    "lr": "0x71160000"
+  },
+  "observed_control_flow": [
+    {
+      "kind": "wrapper_entry",
+      "rva": 8904728,
+      "regs": [
+        "0x7087e018",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fffb0"
+    },
+    {
+      "kind": "call_unpacker",
+      "rva": 8904752,
+      "regs": [
+        "0x70000000",
+        "0x70892de0",
+        "0x70cc5806",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fffb0"
+    },
+    {
+      "kind": "unpacker_entry",
+      "rva": 8942592,
+      "regs": [
+        "0x70000000",
+        "0x70892de0",
+        "0x70cc5806",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fffb0"
+    },
+    {
+      "kind": "reconstruction_body",
+      "rva": 8909576,
+      "regs": [
+        "0x70000000",
+        "0x70892de0",
+        "0x70cc5806",
+        "0x70892000",
+        "0x712fef90",
+        "0x0",
+        "0x400"
+      ],
+      "sp": "0x712fef90"
+    },
+    {
+      "kind": "wrapper_return",
+      "rva": 8904756,
+      "regs": [
+        "0x70871000",
+        "0x44000",
+        "0x0",
+        "0x0",
+        "0xc7605c27",
+        "0x7e932737",
+        "0x871000"
+      ],
+      "sp": "0x712fffb0",
+      "x16": "0xd6127255",
+      "x30": "0x7087e034",
+      "x29": "0x0",
+      "actual_crc_w0": 1887899648,
+      "expected_crc_sp_cc": "0x0",
+      "checksum_match": false,
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)"
+    },
+    {
+      "kind": "constructor_branch_select",
+      "rva": 8904780,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x70871000",
+      "x30": "0x71160000",
+      "x29": "0x0"
+    },
+    {
+      "kind": "constructor_indirect_branch",
+      "rva": 8904784,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x70871000",
+      "x30": "0x71160000",
+      "x29": "0x0"
+    },
+    {
+      "kind": "constructor_entry_thunk",
+      "rva": 8851456,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x70871000",
+      "x30": "0x71160000",
+      "x29": "0x0",
+      "instructions_hex": "5f2403d5fd7bb2a9fd030091e00701a9e20f02a9e41703a9e61f04a9e82b00f9e00703ade20f04ade41705ade61f06ad8f010094f00300aae61f46ade41745ade20f44ade00743ade82b40f9e61f44a9e41743a9e20f42a9e00741a9fd7bcea8500000b400021fd6c0035fd680000010010040b900c0218bc0035fd694350000"
+    },
+    {
+      "kind": "thunk_inner_return",
+      "rva": 8851508,
+      "regs": [
+        "0x7017359c",
+        "0x3594",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x709e7bac"
+      ],
+      "sp": "0x712fff20",
+      "x16": "0x70871000",
+      "x30": "0x70871034",
+      "x29": "0x712fff20"
+    },
+    {
+      "kind": "thunk_restore_return",
+      "rva": 8851548,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x712fff20",
+      "x16": "0x7017359c",
+      "x30": "0x70871034",
+      "x29": "0x712fff20"
+    },
+    {
+      "kind": "thunk_indirect_branch",
+      "rva": 8851556,
+      "regs": [
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "sp": "0x71300000",
+      "x16": "0x7017359c",
+      "x30": "0x71160000",
+      "x29": "0x0"
+    },
+    {
+      "kind": "harness_return",
+      "rva": "0x1160000",
+      "pc_absolute": "0x71160000",
+      "sp": "0x71300000",
+      "lr": "0x71160000"
+    }
+  ],
+  "nonzero_branch_taken": true,
+  "literal_ret_87e054_executed": false,
+  "final_continuation_rva": "0x17359c",
+  "final_continuation_opcode": "c0035fd6",
+  "final_continuation_instruction": "ret",
+  "crc32": {
+    "count": 117,
+    "total_input_bytes": 7529970,
+    "all_inputs_independently_matched": true,
+    "all_observed_values_match_expected_sp_cc": true,
+    "invalid_crc_events": 0,
+    "comparison_instruction_rva": "0x87f140",
+    "detail_file": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\verified-return-run\\independent-audit.json"
+  },
+  "event_counts": {
+    "wrapper_entry": 1,
+    "call_unpacker": 1,
+    "unpacker_entry": 1,
+    "reconstruction_body": 1,
+    "syscall": 236,
+    "transform_call": 100,
+    "crc_call": 117,
+    "crc_computed": 117,
+    "crc_compared": 117,
+    "wrapper_return": 1,
+    "constructor_branch_select": 1,
+    "constructor_indirect_branch": 1,
+    "constructor_entry_thunk": 1,
+    "thunk_inner_return": 1,
+    "thunk_restore_return": 1,
+    "thunk_indirect_branch": 1,
+    "harness_return": 1
+  },
+  "syscall_counts": {
+    "222": 13,
+    "226": 222,
+    "215": 1
+  },
+  "sections": [
+    {
+      "name": ".rodata",
+      "rva": "0x91b00",
+      "size": 721356,
+      "size_hex": "0xb01cc",
+      "sha256": "507615e42f0823508a3c31a4e23effe07646ddb4d7a5d321ded96164e468ed0f"
+    },
+    {
+      "name": ".text",
+      "rva": "0x164000",
+      "size": 4308860,
+      "size_hex": "0x41bf7c",
+      "sha256": "72e846c81bc61cbf02f77d93aa9139cdd387a533bf3b9d215a91b723948fa4cb"
+    },
+    {
+      "name": ".mytext",
+      "rva": "0x57ff7c",
+      "size": 1516,
+      "size_hex": "0x5ec",
+      "sha256": "77fc38eaaf8dd7bfab4af53d10fd3f0ec2cc730e65273ba795a636ac8b883935"
+    },
+    {
+      "name": ".plt",
+      "rva": "0x580570",
+      "size": 4352,
+      "size_hex": "0x1100",
+      "sha256": "1a1aeadf83d38472df54a5a361d618f09508848c650be9eed9e154b8e6f92386"
+    }
+  ],
+  "total_captured_section_bytes": 5036084,
+  "decoded_elf": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\libcrashlytics.decoded.sections.elf",
+    "size": 13405464,
+    "sha256": "3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8",
+    "program_headers_checked": 15,
+    "section_headers_checked": 30,
+    "complete_relocated_process_image": false
+  },
+  "package_manifest": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\decoded-elf-packaging.json",
+  "structural_audit": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\decoded-elf-audit.json",
+  "stream": {
+    "path": "C:\\Users\\acera\\AppData\\Local\\Temp\\river-pilot-1593deae\\a068f860-1001\\loader-static-de969657\\verified-return-run\\final-stream.bin",
+    "size": 4401574,
+    "sha256": "e48ea2d733c6a9b6e99a8f8f096651280b7c621e6b70266456deea1097fc3e6c",
+    "magic_hex": "564d5a334c5a4d32",
+    "magic_ascii": "VMZ3LZM2"
+  },
+  "trampoline_symbols": {
+    "vmInterpret": {
+      "rva": "0x1282e8",
+      "size": 23668,
+      "size_hex": "0x5c74"
+    },
+    "JNI_OnLoad": {
+      "rva": "0x128254",
+      "size": 148,
+      "size_hex": "0x94"
+    },
+    "cacheInitial": {
+      "rva": "0x12e94c",
+      "size": 3452,
+      "size_hex": "0xd7c"
+    }
+  },
+  "trampoline_relative_handler_table": {
+    "offset": "0x152ef8",
+    "entries": 256,
+    "type": "R_AARCH64_RELATIVE"
+  },
+  "old_root_dependency": null,
+  "unresolved": [
+    "Full VM stream opcode semantics and exact transform dispatcher semantics beyond the executed reconstruction trace and resulting CRC blocks.",
+    "Data outside the four exported ranges, including relocation/application state required for a complete running image.",
+    "Secondary comparison against king_mc_368_installed.apk: absent from both checked temporary roots.",
+    "Android linker, JNI invocation, live-process behavior, and in-game validation."
+  ],
+  "retired_snapshots": [
+    "verified-loader-run",
+    "prior-captures",
+    "stream-trace",
+    "interrupted-360"
+  ],
+  "repository_or_original_apk_modified": false
+}
