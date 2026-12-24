@@ -1,5 +1,15 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Signed-relative zero branch and two-unit nonzero continuation independently verified
+
+- `--follow-branch-offset` in `research/vm-frame/probe_nested.py` extends **only the already mode-led Boolean 0/1 cases** through native pointer arithmetic. Ordinary old 276/290/312 paths are retained as separate CLI modes and their validators were rerun.
+- **Zero branch:**real handler`0x128fc8` executes `ldrsh x8,[x27,#2]` followedby`add x27,x27,x8,lsl #1`. Operand from original stream `oldPointer(0xad0f4)+2` is **`0x0012 = signed +18`**, giving a measured stream destination **0xad118**. The 317-recordtrace stops before dispatch`0x128fdc`; the followingpayloadis0x1007 target 0x1286d4. It proves raw relative computation, not actual app Bool or Dalvik branch family.
+- **Nonzero case:**real`0x1290ec` does`ldrh w23,[x27,#4]!`, advancingfourbytes/two16-bitunitsto0xad0f8 and skipping the relative word (not treating it as next opcode). Next payload raw 0x00b1 resolves tohandler0x1286fc; executionstopsbefore0x1290f8. Handler semantic isleftUNKNOWN, not guessed from dispatch byte. The trace contains 315 instructions.
+- New `verify_branch_destinations.py` independently compares every aforementioned native instruction with pinnedELF, recomputes signed/word-relative destination and sequential offset,checks final reg /flags,string of 12earliermodelevents, and prevents out-going handler execution. `pending`0x1007 can be described as static candidate`const/4 v0,#1` from the existingknown handler encoding but is not entered ;0x00b1hasno asserted operation semantics.
+- Added `BRANCH-DESTINATIONS.md`,`verify_branch_destinations.py`,`target-branch-{0,1}.json`,`branch-destination-validation.json` and expanded source flags. No newObject/field/JNI result was created for these continuations. Fullbodycountstill0/1412; class types /jfieldID/initializers/object lifetime/actualconditional always unknown,onlymodel variables chosen.
+- Actualcommands: pycompileof`probe_nested.py` and`verify_branch_destinations.py` **exit0**; `python -X utf8 research/vm-frame/verify_branch_destinations.py` **exit0**. It regates all previous Boolean equal /literal paths first,then checks both new traces byte-by-byte. No APK /productioncode/releaseartifact changed,no Android /in-gameverification. Signedrelativebranchisnotguessed public mnemonic but proven originalLDRSH/ADD semantics plus actual input pointer data.
+
+
 ## Executed const-four followed by distinct native zero/nonzero CBZ control paths
 
 - Added opt-in `--follow-boolean-control` alongside `--target-boolean-result {0,1}`. It continues the previous290-record paths **only after an explicitly selected Boolean model input**; it adds no new object/JNI result. Baseline old276/both290 modes remain independent and verified.

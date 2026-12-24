@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "conditional_destinations": [
+    {
+      "chosen_model_value": 0,
+      "original_records": 317,
+      "native_control_route": "native_zero_relative_branch",
+      "stream_destination": "0xad118",
+      "pending_next_payload": "0x1007",
+      "not_executed_next_dispatch": "0x128fdc",
+      "verified_pending_operation": {
+        "scope": "statically decoded, UNEXECUTED dispatch target",
+        "payload": "0x1007",
+        "candidate_operation": "const/4 v0,#1"
+      }
+    },
+    {
+      "chosen_model_value": 1,
+      "original_records": 315,
+      "native_control_route": "native_nonzero_sequential_advance",
+      "stream_destination": "0xad0f8",
+      "pending_next_payload": "0xb1",
+      "not_executed_next_dispatch": "0x1290f8",
+      "verified_pending_operation": {
+        "scope": "raw continuation only, UNEXECUTED dispatch target",
+        "payload": "0xb1",
+        "handler": "0x1286fc",
+        "semantic": "UNKNOWN"
+      }
+    }
+  ],
+  "zero_relative_rule": "old pointer plus signed16(codeunit_at_[old+2])*2",
+  "nonzero_sequential_rule": "old pointer plus4bytes/twostandardcodeunits",
+  "shared_branch_offset_word": "0x0012 positive signed 16-bit",
+  "actual_runtime_condition_value": "UNKNOWN; 0 and1 are separately chosen inputs, never observed app boolean",
+  "shared_prefix_warning": "Overlapping 317/315 records on conditional model inputs are NOT additive original-method counts",
+  "real_Android_jni_class_object_value_observed": false,
+  "full_original_Java_Dalvik_bodies": "0/1412"
+}

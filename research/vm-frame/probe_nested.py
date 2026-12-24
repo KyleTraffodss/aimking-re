@@ -47,7 +47,10 @@ def u64(data: bytes) -> int:
 def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
          target_findclass_boundary=False, target_id_boundary=False,
          target_getter_boundary=False, target_primitive_boundary=False,
-         target_boolean_result=None, follow_boolean_control=False) -> None:
+         target_boolean_result=None, follow_boolean_control=False,
+         follow_branch_offset=False) -> None:
+    if follow_branch_offset:
+        assert follow_boolean_control and target_boolean_result in (0,1)
     if follow_boolean_control:
         assert target_boolean_result in (0,1)
     if target_boolean_result is not None:
@@ -384,7 +387,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                 assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
                 assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
                 assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
-            if follow_boolean_control and address in (0x1290EC, 0x128FC8):
+            if follow_boolean_control and address in (0x1290EC, 0x128FC8) and not follow_branch_offset:
                 assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
                 assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
                 assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
@@ -403,6 +406,35 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'code_pointer': hex(uc.reg_read(UC_ARM64_REG_X27)),
                                  'original_unit_value': hex(cu16(uc.reg_read(UC_ARM64_REG_X27))),
                                  'subsequent_code_or_payload_not_executed': True,
+                                 'actual_android_jni_executed': False})
+                uc.emu_stop()
+                return
+            if follow_branch_offset and ((target_boolean_result == 0 and address == 0x128FDC) or
+                                         (target_boolean_result == 1 and address == 0x1290F8)):
+                prior_pointer = 0xAD0F4
+                assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
+                assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
+                assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
+                if target_boolean_result == 0:
+                    operand = struct.unpack('<h', struct.pack('<H', cu16(prior_pointer + 2)))[0]
+                    expected_pointer = prior_pointer + operand * 2
+                    route = 'native_zero_relative_branch'
+                else:
+                    operand = None
+                    expected_pointer = prior_pointer + 4
+                    route = 'native_nonzero_sequential_advance'
+                assert uc.reg_read(UC_ARM64_REG_X27) == expected_pointer
+                terminal.append({'boundary': 'native_conditional_destination_resolved',
+                                 'chosen_model_input': target_boolean_result,
+                                 'native_control_route': route,
+                                 'relative_operand_as_seen_at_plus2': hex(cu16(prior_pointer + 2)),
+                                 'operand_used_for_signed_relative_jump': operand,
+                                 'sequential_advance_units_if_nonzero': 2 if target_boolean_result else None,
+                                 'pointer_before': hex(prior_pointer),
+                                 'computed_stream_pointer_from_original_instructions': hex(expected_pointer),
+                                 'payload_loaded_from_new_position': hex(uc.reg_read(UC_ARM64_REG_X23)),
+                                 'next_native_dispatch_not_executed': hex(address),
+                                 'next_handler_target_in_x8': hex(uc.reg_read(UC_ARM64_REG_X8)),
                                  'actual_android_jni_executed': False})
                 uc.emu_stop()
                 return
@@ -546,7 +578,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
     assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed", "model_only_GetObjectField", "model_only_GetBooleanField")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
-    if follow_boolean_control:
+    if follow_branch_offset:
+        assert terminal[0].get('boundary') == 'native_conditional_destination_resolved', (terminal, trace[-14:])
+    elif follow_boolean_control:
         assert terminal[0].get('boundary') == 'native_control_split_from_explicit_boolean_model', (terminal, trace[-14:])
     elif target_primitive_boundary:
         expected_boundary = ('before_unexecuted_GetBooleanField' if target_boolean_result is None
@@ -562,8 +596,12 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
     if target_boolean_result is not None:
-        output = (f"target-follow-boolean-{target_boolean_result}.json" if follow_boolean_control
-                  else f"target-boolean-{target_boolean_result}.json")
+        if follow_branch_offset:
+            output = f"target-branch-{target_boolean_result}.json"
+        elif follow_boolean_control:
+            output = f"target-follow-boolean-{target_boolean_result}.json"
+        else:
+            output = f"target-boolean-{target_boolean_result}.json"
     elif target_primitive_boundary:
         output = "target-primitive-boundary.json"
     elif target_getter_boundary:
@@ -605,7 +643,10 @@ if __name__ == "__main__":
                         help="Explicitly hypothetical Boolean get return; stop after original native result store, before next stream fetch")
     parser.add_argument("--follow-boolean-control", action="store_true",
                         help="With --target-boolean-result, execute literal v1,#2 and stop at that input's native zero/nonzero control split")
+    parser.add_argument("--follow-branch-offset", action="store_true",
+                        help="With --follow-boolean-control, stop before the conditional destination dispatch after genuine relative/fallthrough pointer calculation")
     arguments = parser.parse_args()
     main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame,
          arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary,
-         arguments.target_primitive_boundary, arguments.target_boolean_result, arguments.follow_boolean_control)
+         arguments.target_primitive_boundary, arguments.target_boolean_result, arguments.follow_boolean_control,
+         arguments.follow_branch_offset)

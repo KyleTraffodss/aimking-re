@@ -1,5 +1,14 @@
 # AimKing Working Memory & Evidence Rules
 
+## VM branch destinations: signed-zero-relative and nonzero sequential
+- New `--follow-branch-offset` requires explicit chosen Boolean case and previousfollowcontrol. Original CBZ family is not reduced to guessed Java `if`. Direct native instruction /us vm pointer movement revealed meaningful semantics: zero `0x128fc8 ldrsh[x27,2]` + `addx27,x27,x8,lsl1`, nonzero `0x1290ec ldrh[x27,4]!`.
+- Model0: raw operand**0x0012=signed18** at0xad0f6(map `oldPC=0xad0f4`) -> measuredstream destination**0xad118** =old +18*2. Its next payload0x1007 anddispatch target0x1286d4 are read but not executed; stop beforeBR0x128fdc. Candidate `const/4 v0,#1` static because already-known bits /consthandlerproven, not runtimefield assignment.
+- Model1: no relative signed jump; sequential advance +4bytes/two16units to0xad0f8, skipoperand,read0x00b1.Handler0x1286fc known but body **UNKNOWN**. Stop before 0x1290f8 br raw not incoming op guessed.
+- **317 nativezero instructions and315 nonzero** compared per-byte independently. r0 syntheticchosen0 or1 unchanged,r1=2 from actual const handler andrefflags0. 12earlier callback events unchanged, no new JNI/lookup decoder invented. `verify_branch_destinations.py` **exit0**,calls previous full control tests with older 276 etc. No Java originals recovered 0/1412.Virtual target computation is conditional model evidence, not observabilityofrealGameBOOL.
+- Files BRANCH -DESTINATIONS.md,target-branch-0/1.json,verifier pass, branch-destination-validation.json. Need then note/shaft54andcommitpush; parent last remote77c92aa to be updated only after actual proof. Don'tcallthese1of1412methods,source labels or SDK signature.
+- Delegated child **2ec0a79c-3fe7...** was actuallyspawnedonownworktree `C:\Users\acera\Downloads\Projects\aim-aim-aim` at 77, request a75cf292...; parent verifiedworktreeclean, ownfile writes only `research/nmm-const-handlers/`,no childcommit/push. Parent binding restored to aim-aim. Accept only evidence revalidated by parent, not report on intended prompts. IfHTTPblock,parentcontinues binary analysis without waiting on child assumption.
+
+
 ## Conditional constant + native CBZ paths, 312 native instructions per case
 - `--follow-boolean-control` requires separately chosen `--target-boolean-result {0,1}`. Baseline all older cases stays intact. It continues after modeled Bool store through actual native **const/4 v1,#2**, then `0x006c` handler **0x1290e0**. No additional synthetic callbacks, objects or JNI values needed; event ledger still12.
 - Literal facts now executed in model(rather than static-only):1286d4 dest1,sbfx bits12..15 value2,store128470,flagclear128474,nextoneunitfetch128478. `verify_boolean_control.py` byte-checksall **312 percase** including these operations and callback ledgers /endstate.
