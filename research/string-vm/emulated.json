@@ -1087,7 +1087,7 @@
     }
   ],
   "third_probe_mode": false,
-  "third_receiver_model": "zero",
+  "third_receiver_model": "opaque_x1_from_ii_wrapper",
   "third_exception_model": null,
   "status": "UNVALIDATED",
   "runtime_or_android_observed": false,

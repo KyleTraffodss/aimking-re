@@ -78,6 +78,11 @@
           "stream_pointer": "0xad49a"
         },
         {
+          "kind": "explicit_zero_receiver_override",
+          "index": 2,
+          "not_observed_in_game": true
+        },
+        {
           "kind": "third_receiver_state",
           "receiver_index": 2,
           "receiver_value": "0x0",
@@ -789,6 +794,11 @@
           "stream_pointer": "0xad49a"
         },
         {
+          "kind": "explicit_zero_receiver_override",
+          "index": 2,
+          "not_observed_in_game": true
+        },
+        {
           "kind": "third_receiver_state",
           "receiver_index": 2,
           "receiver_value": "0x0",
@@ -1283,7 +1293,7 @@
     }
   ],
   "third_probe_mode": true,
-  "third_receiver_model": "zero",
+  "third_receiver_model": "explicit_zero_override",
   "third_exception_model": "gVm binding and +0x20 NPE field from verified native/public structure; class object itself is synthetic",
   "status": "UNVALIDATED",
   "runtime_or_android_observed": false,

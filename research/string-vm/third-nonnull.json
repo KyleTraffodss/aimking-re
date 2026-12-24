@@ -78,15 +78,16 @@
           "stream_pointer": "0xad49a"
         },
         {
-          "kind": "controlled_non_null_receiver",
+          "kind": "incoming_wrapper_receiver",
           "index": 2,
-          "model_value": "0x306040",
-          "not_an_observed_android_object": true
+          "value": "0x305000",
+          "from_actual_ii_wrapper": "stp xzr,x1,[fp-0x18]",
+          "opaque_arg_not_observed_java_object": true
         },
         {
           "kind": "third_receiver_state",
           "receiver_index": 2,
-          "receiver_value": "0x306040",
+          "receiver_value": "0x305000",
           "native_operand_mask": "low_nibble_of_w21_and_x8"
         },
         {
@@ -1089,15 +1090,16 @@
           "stream_pointer": "0xad49a"
         },
         {
-          "kind": "controlled_non_null_receiver",
+          "kind": "incoming_wrapper_receiver",
           "index": 2,
-          "model_value": "0x306040",
-          "not_an_observed_android_object": true
+          "value": "0x305000",
+          "from_actual_ii_wrapper": "stp xzr,x1,[fp-0x18]",
+          "opaque_arg_not_observed_java_object": true
         },
         {
           "kind": "third_receiver_state",
           "receiver_index": 2,
-          "receiver_value": "0x306040",
+          "receiver_value": "0x305000",
           "native_operand_mask": "low_nibble_of_w21_and_x8"
         },
         {
@@ -1883,7 +1885,7 @@
     }
   ],
   "third_probe_mode": true,
-  "third_receiver_model": "synthetic_non_null_opaque_object",
+  "third_receiver_model": "opaque_x1_from_ii_wrapper",
   "third_exception_model": "gVm binding and +0x20 NPE field from verified native/public structure; class object itself is synthetic",
   "status": "UNVALIDATED",
   "runtime_or_android_observed": false,

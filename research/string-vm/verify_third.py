@@ -31,8 +31,9 @@ def main() -> None:
     for args in [
         [sys.executable, "-m", "py_compile", str(HERE / "emulate.py"), str(HERE / "verify.py")],
         [sys.executable, "-X", "utf8", str(HERE / "verify.py")],
+        [sys.executable, "-X", "utf8", str(HERE / "emulate.py"), "--third-boundary", "--zero-receiver"],
         [sys.executable, "-X", "utf8", str(HERE / "emulate.py"), "--third-boundary"],
-        [sys.executable, "-X", "utf8", str(HERE / "emulate.py"), "--third-boundary", "--non-null-receiver"],
+        [sys.executable, "-X", "utf8", str(BASE / "research/vm-frame/analyze_frame.py")],
     ]:
         proc = subprocess.run(args, capture_output=True, text=True, check=False)
         commands.append({"command": " ".join(str(x) for x in args), "exit": proc.returncode})
@@ -133,6 +134,8 @@ def main() -> None:
                 assert pending["jni_function"] == "ThrowNew" and pending["jni_vtable_offset"] == "0x70"
                 assert pending["jni_class_argument"] == "0x306020" and pending["message_argument"] == "0x0"
                 assert pending["synthetic_exception_class_provided_by_this_model"] is True
+                overrode = next(e for e in events if e.get("kind") == "explicit_zero_receiver_override")
+                assert overrode["not_observed_in_game"] is True
                 # The actual native null branch reaches ThrowNew, before calling it.
                 assemblies = {int(row["rva"], 16): row["assembly"] for row in case["original_target_instruction_trace"]}
                 assert assemblies[0x12C774] == "cbz x24, #0x12c7d4"
@@ -141,9 +144,10 @@ def main() -> None:
                 assert assemblies[0x12E258] == "ldr x8, [x8, #0x20]"
             else:
                 receiver = next(e for e in events if e.get("kind") == "third_receiver_state")
-                assert receiver["receiver_value"] == "0x306040"
-                injected = next(e for e in events if e.get("kind") == "controlled_non_null_receiver")
-                assert injected["not_an_observed_android_object"] is True and injected["index"] == 2
+                assert receiver["receiver_value"] == "0x305000"
+                injected = next(e for e in events if e.get("kind") == "incoming_wrapper_receiver")
+                assert injected["from_actual_ii_wrapper"] == "stp xzr,x1,[fp-0x18]"
+                assert injected["opaque_arg_not_observed_java_object"] is True and injected["index"] == 2
                 found = next(e for e in events if e.get("kind") == "synthetic_find_class_return")
                 assert found["owner_utf8"] == "com/core/loadering/guest/IliL1"
                 assert found["model_class_handle"] == "0x306060"
@@ -162,6 +166,8 @@ def main() -> None:
                                      "result": "stopped before unmodeled callback; not a complete VM operation"})
     result["checked_instruction_records_including_common_prefix"] = sum(s["checked_original_instructions"] for s in result["stages"])
     assert result["checked_instruction_records_including_common_prefix"] == 546
+    result["frame_index_provenance"] = json.loads((BASE / "research/vm-frame/frame-evidence.json").read_text())["caller_frame_index_proof"]
+    result["nested_native_stream"] = json.loads((BASE / "research/vm-frame/frame-evidence.json").read_text())["nested_stream"]
     (HERE / "third-validation.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("THIRD_BRANCH_VALIDATION_PASS: null->ThrowNew; nonnull->IliL1.OoOOoOooo(String,String,List)GetMethodID")
     print("TOTAL_NEW_ORIGINAL_BYTECHECKS", result["checked_instruction_records_including_common_prefix"])

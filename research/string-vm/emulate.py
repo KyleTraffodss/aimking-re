@@ -40,7 +40,7 @@ def sha(data: bytes) -> str:
     return sha256(data).hexdigest()
 
 
-def main(proceed_third=False, non_null_receiver=False) -> None:
+def main(proceed_third=False, zero_receiver=False) -> None:
     assert sha(APK.read_bytes()) == APK_HASH
     with zipfile.ZipFile(APK) as archive:
         raw = archive.read("lib/arm64-v8a/libcrashlytics-tranpoline.so")
@@ -64,7 +64,7 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
     vtable = 0x310000
     local_string, global_string = 0x306000, 0x306008
     npe_class = 0x306020
-    controlled_receiver = 0x306040
+    incoming_x1 = 0x305000
     unexpected_return = 0x304000
     outputs = []
 
@@ -102,8 +102,10 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
         uc.mem_write(caller + 0x10, struct.pack("<Q", regs))
         uc.mem_write(caller + 0x18, struct.pack("<Q", flags))
         uc.mem_write(caller + 0x20, struct.pack("<Q", 0))
+        # Actual II wrapper stp xzr,x1,[fp-0x18]: r1=0 and r2=x1.
         uc.mem_write(regs, struct.pack("<Q", 0))
-        uc.mem_write(regs + 8, struct.pack("<Q", 0x305000))
+        uc.mem_write(regs + 8, struct.pack("<Q", 0))
+        uc.mem_write(regs + 16, struct.pack("<Q", incoming_x1))
         uc.mem_write(flags, bytes([0, 0, 1]))
         uc.mem_write(env, struct.pack("<Q", vtable))
         # Only the three JNI entries needed for this proven resolver are set.
@@ -112,7 +114,7 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
         uc.mem_write(vtable + 0x538, struct.pack("<Q", SYN_NEW_STR))
         uc.mem_write(vtable + 0xA8, struct.pack("<Q", SYN_NEW_GLOBAL))
         uc.mem_write(vtable + 0xC8, struct.pack("<Q", SYN_NEW_LOCAL))
-        if proceed_third and non_null_receiver:
+        if proceed_third and not zero_receiver:
             uc.mem_write(vtable + 0x30, struct.pack("<Q", SYN_FIND_CLASS))
             uc.mem_write(vtable + 0x108, struct.pack("<Q", SYN_GET_METHOD))
             uc.mem_write(vtable + 0x388, struct.pack("<Q", SYN_GET_STATIC_METHOD))
@@ -221,7 +223,7 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
                                    "synthetic_exception_class_provided_by_this_model": True})
                     uc.emu_stop()
                     return
-                if proceed_third and address == 0x127F70 and not non_null_receiver:
+                if proceed_third and address == 0x127F70 and zero_receiver:
                     argument = uc.reg_read(UC_ARM64_REG_X1)
                     assert argument != 0
                     payload = bytes(uc.mem_read(argument, 512)).split(b"\0", 1)[0]
@@ -236,13 +238,18 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
                 if proceed_third and address == 0x12C76C:
                     events.append({"kind": "third_operand_read", "native_operand_word": hex(uc.reg_read(UC_ARM64_REG_X21)),
                                    "stream_pointer": hex(uc.reg_read(UC_ARM64_REG_X27))})
-                if proceed_third and address == 0x12C770 and non_null_receiver:
+                if proceed_third and address == 0x12C770:
                     receiver_index = uc.reg_read(UC_ARM64_REG_X8)
                     assert receiver_index == 2, receiver_index
-                    uc.mem_write(regs + receiver_index * 8, struct.pack("<Q", controlled_receiver))
-                    events.append({"kind": "controlled_non_null_receiver", "index": receiver_index,
-                                   "model_value": hex(controlled_receiver),
-                                   "not_an_observed_android_object": True})
+                    if zero_receiver:
+                        uc.mem_write(regs + receiver_index * 8, struct.pack("<Q", 0))
+                        events.append({"kind": "explicit_zero_receiver_override", "index": receiver_index,
+                                       "not_observed_in_game": True})
+                    else:
+                        assert struct.unpack("<Q", uc.mem_read(regs + receiver_index * 8, 8))[0] == incoming_x1
+                        events.append({"kind": "incoming_wrapper_receiver", "index": receiver_index,
+                                       "value": hex(incoming_x1), "from_actual_ii_wrapper": "stp xzr,x1,[fp-0x18]",
+                                       "opaque_arg_not_observed_java_object": True})
                 if proceed_third and address == 0x12C774:
                     events.append({"kind": "third_receiver_state", "receiver_index": uc.reg_read(UC_ARM64_REG_X8),
                                    "receiver_value": hex(uc.reg_read(UC_ARM64_REG_X24)),
@@ -341,7 +348,7 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
                              "pthread_mutex_lock/unlock returning zero as synthetic native imports"],
         "cases": outputs,
         "third_probe_mode": proceed_third,
-        "third_receiver_model": "zero" if not non_null_receiver else "synthetic_non_null_opaque_object",
+        "third_receiver_model": "explicit_zero_override" if zero_receiver else "opaque_x1_from_ii_wrapper",
         "third_exception_model": "gVm binding and +0x20 NPE field from verified native/public structure; class object itself is synthetic" if proceed_third else None,
         "status": "UNVALIDATED",
         "runtime_or_android_observed": False,
@@ -349,7 +356,7 @@ def main(proceed_third=False, non_null_receiver=False) -> None:
         "not_proven": ["original full Dalvik/Java method body", "actual runtime cache, jobject or JNIEnv values",
                        "runtime execution order, exception behavior, return to Android", "Miniclip or network behavior"],
     }
-    (HERE / ("third-nonnull.json" if non_null_receiver else ("third-null.json" if proceed_third else "emulated.json"))).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    (HERE / ("third-null.json" if zero_receiver else ("third-nonnull.json" if proceed_third else "emulated.json"))).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print("DUAL_STRING_RESOLVER_EXECUTION_FINISHED")
     if not all(case["next_unit_reached"] and case["final_registers_0_1"] == [hex(local_string), "0x0"]
                and case["flags_0_1"] == [1, 0] for case in outputs) or (proceed_third and any(not case["third_pending_jni_boundary"] for case in outputs)):
@@ -362,8 +369,12 @@ if __name__ == "__main__":
     parser.add_argument("--third-boundary", action="store_true",
                         help="Continue only to the third handler's pending JNI call; never call it full recovery")
     parser.add_argument("--non-null-receiver", action="store_true",
-                        help="With --third-boundary, choose an explicitly synthetic non-null receiver branch")
+                        help="Compatibility alias; the measured II wrapper already initializes receiver index 2 from x1")
+    parser.add_argument("--zero-receiver", action="store_true",
+                        help="With --third-boundary, explicitly override the wrapper-provided receiver to zero to probe its null branch")
     arguments = parser.parse_args()
-    if arguments.non_null_receiver and not arguments.third_boundary:
-        parser.error("--non-null-receiver requires --third-boundary")
-    main(arguments.third_boundary, arguments.non_null_receiver)
+    if (arguments.zero_receiver or arguments.non_null_receiver) and not arguments.third_boundary:
+        parser.error("receiver overrides require --third-boundary")
+    if arguments.zero_receiver and arguments.non_null_receiver:
+        parser.error("--zero-receiver and legacy --non-null-receiver are ambiguous together")
+    main(arguments.third_boundary, arguments.zero_receiver)

@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_vm_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "caller_frame_index_proof": {
+    "initial_r0": "zero from stur xzr at fp-0x20",
+    "initial_r1": "zero, first 8-byte element of stp at fp-0x18",
+    "initial_r2": "incoming x1, second 8-byte element of stp at fp-0x18",
+    "initial_flags_0_1_2": [
+      0,
+      0,
+      1
+    ],
+    "registers_pointer": "fp-0x20",
+    "reg_flags_pointer": "fp-0x24"
+  },
+  "correction_to_old_model": "The stp instruction writes zero to r1 and x1 to r2. Old r1=x1 and r2=zero was the wrong initialization of the modeled registers.",
+  "private_method_frame_relative_to_interpreter_pointers": {
+    "regs_pointer": "x0",
+    "reg_flags_pointer": "x0+0x50",
+    "preserved_source_registers": [
+      "x1",
+      "x2",
+      "x3",
+      "x4"
+    ],
+    "values_relative_to_regs": {
+      "6": "x1",
+      "7": "x2",
+      "8": "x3",
+      "9": "x4"
+    },
+    "flags_relative_to_flags_pointer": {
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 1
+    },
+    "argument_object_lifetimes_or_app_semantics": "UNKNOWN; only native writes/copy operations are established. Standard JNI prototype matching is not a runtime object observation."
+  },
+  "nested_stream": {
+    "rva": "0xacb68",
+    "unit_count": 10,
+    "raw_20_bytes": "070407059d609d719d829d9319069d0300005200",
+    "units": [
+      "0x407",
+      "0x507",
+      "0x609d",
+      "0x719d",
+      "0x829d",
+      "0x939d",
+      "0x619",
+      "0x39d",
+      "0x0",
+      "0x52"
+    ],
+    "semantics_not_yet_decoded": true
+  },
+  "method_record": {
+    "class": "Lcom/core/loadering/guest/IliL1;",
+    "name": "OoOOoOooo",
+    "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V",
+    "native_wrapper_rva": "1136016",
+    "method_record_rva": "1380424",
+    "access_flags": "258",
+    "body_status": "JNI native replacement wrapper mapped; original Java/Dalvik body not reconstructed"
+  },
+  "imports_checked": {
+    "vmInterpret_at_plt_0x14c1e0": "vmInterpret",
+    "called_bl_0x14c1f0": "strlen",
+    "called_bl_0x14c1c0": "__strncpy_chk",
+    "allocator_was_not_assumed": true
+  },
+  "real_android_jni_or_game_observed": false,
+  "original_full_Java_Dalvik_method_bodies_recovered": "0/1412"
+}

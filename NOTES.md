@@ -1,6 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
-## Continuation — third-handler receiver and protected-method metadata
+## Continuation — corrected wrapper register layout and nested stream
+
+- **Correction with direct byte evidence**: `II()` wrapper `0x115c3c` is `stp xzr,x1,[fp-0x18]`. That store initializes **`regs[1]=0` and `regs[2]=x1`**, not `regs[1]=x1`. Added `research/vm-frame/analyze_frame.py`, `frame-evidence.json`, `REPORT.md`. The legacy `guest-unit` and newer string VM models were updated to match this provenance. The zero-receiver behavior remains an explicitly selected override, not an uninitialized real caller.
+- **New native frame facts**: private `IliL1.OoOOoOooo` preserves `x1..x4` into register-region indices 6..9 and writes reference flags `1` at relative flag indices 6..9. These are exact native data movement facts, not a claim about real Java objects, argument semantics or initialized class-loader state. `strlen`/`__strncpy_chk` imports are identified, not mislabeled as allocation calls.
+- **Next target**: `research/vm-frame/frame-evidence.json` confirms a nested stream at **`0xacb68`, 10 code units / 20 bytes**, raw `070407059d609d719d829d9319069d0300005200`. It is available for bounded decoding; no semantics are invented yet. Private native method and record binding were independently rechecked.
+- **Checks run**: `python -X utf8 research/vm-frame/analyze_frame.py` exit **0**. `python -X utf8 research/guest-unit/validate.py` exit **0**, retaining the earlier 43-instruction prefix to its native locking boundary. `python -X utf8 research/string-vm/verify_third.py` exit **0**, including the baseline two ops, explicit zero receiver and wrapper-X1 metadata branch. This also executes the frame evidence as an input dependency. Counts remain **184** two-op native instructions and **546** third-probe records.
+- **Files affected**: two existing emulator scripts, updated receiver JSON/validation report, new VM-frame proof/report, notes/memory/handoff. Original APK, production Java and release APK are unchanged. Guest pool prefix output was regenerated after correcting inputs, and its checksum evidence is retained.
+- **Runtime boundary**: wrapper-derived incoming X1 values remain opaque synthetic placeholders. `FindClass` returning a class handle is still conditional model behavior, not a proof of JVM/Android class availability. There is no ADB/game use, no full JNI method execution, and no Miniclip/networking or anti-ban claim. NMM full-body recovery remains **0/1412**.
+
 
 - **Files**: expanded `research/string-vm/emulate.py` with opt-in receiver/JNI-boundary cases; added `verify_third.py`, `third-null.json`, `third-nonnull.json`, and `third-validation.json`; updated REPORT, source-reference manifest and baseline JSON. Previous intermediate `third-probe.json` was not promoted.
 - **Checked commands**: `python -m py_compile research/string-vm/emulate.py research/string-vm/verify.py research/string-vm/verify_third.py` exit **0**, followed by `python -X utf8 research/string-vm/verify_third.py` exit **0**. That command reruns the original two-op validator, then both receiver test variants.

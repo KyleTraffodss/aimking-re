@@ -92,17 +92,19 @@ The validator compiles and runs the generator, independently recomputes original
 
 ## Third-handler receiver and JNI metadata — separately validated addition
 
-The optional `--third-boundary` switch preserves the default two-operation behavior. It enables only a further receiver/JNI-boundary probe, not a third completed VM operation. `--non-null-receiver` explicitly injects a synthetic non-null object; no valid Java object lifecycle is inferred.
+The optional `--third-boundary` switch preserves the default two-operation behavior. It enables only a receiver/JNI-boundary probe, not a third completed VM operation. The later frame inspection directly checked the II wrapper's paired `stp xzr,x1,[fp-0x18]`: the earlier model mistakenly assigned `regs[1]=x1`; **`regs[1]=0` and `regs[2]=x1` are the actual paired stores**. The collector now initializes opaque `regs[2]=x1` from that wrapper, while `--zero-receiver` explicitly chooses a separate null-branch experiment. The earlier empty receiver is now identified as an artificial missing-input condition, not a real runtime receiver observation.
 
-### Receiver-null branch
+### Explicit zero-receiver control
+
+The direct frame proof at `research/vm-frame/analyze_frame.py` verifies `r0=0`, `r1=0`, `r2=x1`, and flag bytes `[0,0,1]`. This is a correction to the initial synthetic register layout, not a new claim about a device-side Java instance. When no zero override is requested, the probe retains that opaque X1 argument. A separate `--zero-receiver` override selects zero only as a negative control. X1's actual object life cycle remains UNKNOWN.
 
 The third handler reads native operand word **`0x1102`**, masks its low nibble, and selects receiver **index 2** at `0x12c76c`. In the intentionally zero-initialized model register slot, `receiver_value=0` drives `cbz x24` at `0x12c774` into `0x12c7d4`.
 
 The branch reaches the helper at `0x12e244`, loads the JNI function pointer from **+0x70 = `ThrowNew`**, and stops **before executing that JNI function**. Its message argument is null. JNI's concrete `gVm` symbol is at **`0x17ce98`, size 96 bytes** (twelve pointers under LP64 ABI); relocation `0x156e78` is `R_AARCH64_GLOB_DAT`, symbol type **1025**. Public `vmGlobals` has `exNullPointerException` in slot **+0x20**, and its `dvmThrowNullPointerException` issues `env->ThrowNew(gVm.exNullPointerException,msg)`. The probe supplies a synthetic class marker in that field; it does not assert an initialized Android exception class or observed Java exception.
 
-### Controlled synthetic non-null branch
+### Wrapper-provided non-null argument and class lookup
 
-Only the register selected by the native receiver computation is modified, and the modification is explicitly tagged synthetic. This allows the instance-method-resolution branch to be compared without fabricating a valid Java heap/object lifecycle.
+The provider was corrected to use the opaque incoming `x1` initialized by the real II wrapper, not a made-up receiver object. `research/vm-frame/analyze_frame.py` verifies the paired store directly; it exits **0**. X1's actual Java object life cycle is still not observed. The class-return helper and method lookup are modeled separately as explicitly synthetic values.
 
 Observed data flow:
 
@@ -117,10 +119,10 @@ The exact DEX declaration was independently re-read: `IliL1.OoOOoOooo`, method I
 
 | Receiver model / cache | Native instructions checked | Explicit stop |
 |---|---:|---|
-| Zero / cold | 125 | before `ThrowNew` |
-| Zero / warm | 91 | before `ThrowNew` |
-| Synthetic non-null / cold | 182 | before `GetMethodID` |
-| Synthetic non-null / warm | 148 | before `GetMethodID` |
+| Explicit zero override / cold | 125 | before `ThrowNew` |
+| Explicit zero override / warm | 91 | before `ThrowNew` |
+| Wrapper X1 opaque / cold | 182 | before `GetMethodID` |
+| Wrapper X1 opaque / warm | 148 | before `GetMethodID` |
 
 The total **546** instruction records includes common prefixes and is not 546 distinct recovered functions. Each executed native record was re-read in the original ELF (`PT_LOAD` mapping), not accepted from the generator's text.
 
@@ -130,8 +132,30 @@ The total **546** instruction records includes common prefixes and is not 546 di
 python -m py_compile research/string-vm/emulate.py research/string-vm/verify.py research/string-vm/verify_third.py
 python -X utf8 research/string-vm/verify.py
 python -X utf8 research/string-vm/verify_third.py
+python -X utf8 research/vm-frame/analyze_frame.py
 ```
 
 Both validators exited **0**. Default `validation.json` remains a **184-instruction, two-operation PASS**. `third-validation.json` independently records the **546 additional checks**, declaration/record/wrapper binding, pending callback kinds, receiver values and actual source-input qualification.
 
 Next concrete input: `(IliL1,String,String,List)->GetMethodID` returning a **model-only** method ID if another invocation boundary is pursued. That future input is not yet modeled. The actual invocation family, JNI call dispatch, completion of the third VM operation and underlying private native method implementation remain UNKNOWN. The real receiver/default registered classes and exception states have not been observed in-game. NMM full-method recovery remains **0/1412**.
+
+## Corrected nested wrapper-frame and next native stream
+
+`research/vm-frame/analyze_frame.py` independently exits **0** and emits `frame-evidence.json`. It reads the original `II` wrapper's `stp xzr,x1,[x29,-0x18]` and confirms that `regs[0]=0`, `regs[1]=0`, `regs[2]=x1`. Its flag pointer yields `[0,0,1]`. The earlier incorrect `r1=x1, r2=0` synthetic initialization has been replaced; the null branch remains only an explicitly chosen override.
+
+The newly identified private native target `IliL1.OoOOoOooo` preserves source registers `x1,x2,x3,x4`, writes them at offsets `0x30` and `0x40` in the register-region pointer passed to the interpreter, and stores four `1` reference flags at indices 6–9 relative to the interpreter flags pointer. In that measured representation these correspond to:
+
+```text
+regs[6]=x1, regs[7]=x2, regs[8]=x3, regs[9]=x4
+flags[6..9]=1,1,1,1
+```
+
+These are exact native write/index relationships, not observations of live Java objects. Standard JNI declaration matching is kept distinct from observed parameter values, object identity or method behavior.
+
+The same wrapper supplies a nested stream at **`0xacb68`**, **10 code units (20 bytes)**:
+
+```text
+0704 0705 9d60 9d71 9d82 9d93 0619 039d 0000 0052
+```
+
+Its import-call sites are explicitly checked as `vmInterpret`, `strlen`, and `__strncpy_chk`. **No `calloc` or `free` semantics are invented for those native calls.** The stream is a concrete next object for bounded instruction analysis; no semantics of its first unit or of the private method body are claimed here. The source DEX declaration remains private native, and it still has no ordinary Dalvik code item.

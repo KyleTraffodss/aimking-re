@@ -95,7 +95,10 @@ def main():
     uc.mem_write(caller + 0x18, struct.pack("<Q", flags))
     uc.mem_write(caller + 0x20, struct.pack("<Q", 0))
     uc.mem_write(registers, struct.pack("<Q", 0))
-    uc.mem_write(registers + 8, struct.pack("<Q", opaque_arg))
+    # Measured II wrapper stp xzr,x1,[fp-0x18]: r1=0 and r2=x1.
+    uc.mem_write(registers + 8, struct.pack("<Q", 0))
+    uc.mem_write(registers + 16, struct.pack("<Q", opaque_arg))
+    assert bytes(uc.mem_read(0x115C3C, 4)).hex() == "bf873ea9"
     uc.mem_write(flags, bytes([0, 0, 1]))
 
     events = []

@@ -37,8 +37,10 @@ The initial wrapper state uses the actual guest-wrapper field construction:
 
 - stream `0xad494`, counted as 7 little-endian units (14 bytes);
 - `regs[0]` initially zero;
-- `regs[1]` gets original native X1, represented here by an explicitly
-  artificial opaque stand-in: no real caller argument/object is recovered;
+- `regs[0]` and `regs[1]` are zero; `regs[2]` receives incoming native `x1`;
+- that `x1` is represented by an explicitly artificial opaque stand-in, not a
+  recovered real caller argument or Java object. The later frame proof of
+  `stp xzr,x1,[fp-0x18]` corrects an earlier r1/r2 initialization mistake;
 - `flags[0]=0`, `flags[1]=0`, while `flags[2]=1`;
 - the caller-context pointer layout follows the wrapper offsets rather than
   the previous, different method's stack layout.

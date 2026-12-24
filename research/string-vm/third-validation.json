@@ -10,11 +10,15 @@
       "exit": 0
     },
     {
+      "command": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -X utf8 C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\string-vm\\emulate.py --third-boundary --zero-receiver",
+      "exit": 0
+    },
+    {
       "command": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -X utf8 C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\string-vm\\emulate.py --third-boundary",
       "exit": 0
     },
     {
-      "command": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -X utf8 C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\string-vm\\emulate.py --third-boundary --non-null-receiver",
+      "command": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -X utf8 C:\\Users\\acera\\Downloads\\Projects\\aim-aim\\research\\vm-frame\\analyze_frame.py",
       "exit": 0
     }
   ],
@@ -75,5 +79,35 @@
   "android_or_game_observed": false,
   "third_operation_complete": false,
   "original_full_Java_or_Dalvik_bodies_recovered": "0/1412",
-  "checked_instruction_records_including_common_prefix": 546
+  "checked_instruction_records_including_common_prefix": 546,
+  "frame_index_provenance": {
+    "initial_r0": "zero from stur xzr at fp-0x20",
+    "initial_r1": "zero, first 8-byte element of stp at fp-0x18",
+    "initial_r2": "incoming x1, second 8-byte element of stp at fp-0x18",
+    "initial_flags_0_1_2": [
+      0,
+      0,
+      1
+    ],
+    "registers_pointer": "fp-0x20",
+    "reg_flags_pointer": "fp-0x24"
+  },
+  "nested_native_stream": {
+    "rva": "0xacb68",
+    "unit_count": 10,
+    "raw_20_bytes": "070407059d609d719d829d9319069d0300005200",
+    "units": [
+      "0x407",
+      "0x507",
+      "0x609d",
+      "0x719d",
+      "0x829d",
+      "0x939d",
+      "0x619",
+      "0x39d",
+      "0x0",
+      "0x52"
+    ],
+    "semantics_not_yet_decoded": true
+  }
 }
