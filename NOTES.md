@@ -25,6 +25,13 @@
 - Real packed native offset **`0x2a10d4`** (file offset, not an inferred VA) contains little-endian **`0x1e6a1001`** (0.25-second gesture guard) and is preserved. Generated `classes3.dex` is `dex\\n038\\0` with valid embedded SHA-1 and Adler-32; the class/member names `goliathRealSaved` and `snapshotGoliathRealIdentity` are present.
 - Project-specific native invariants and existing UNKNOWN/veto logic are unchanged by this identity-only repair. Artifact validation is not an in-game result and does not prove that full vendor anti-ban implementation is preserved.
 
+### Git and release verification
+
+- Commit `708302a500111a84db52593f7e19fa9768cae1fa` was pushed to `origin/main`; `git push` returned **0** and the remote matches the same SHA.
+- `gh release upload v23-apex releases/AimKing-free-v23-apex-signed.apk --repo KyleTraffodss/aimking-re --clobber` returned **0**. The release at [v23-apex](https://github.com/KyleTraffodss/aimking-re/releases/tag/v23-apex) reports asset size **27,445,991 bytes** and digest **`sha256:1c4e7de772ceaeb53a8f56df21e1a1435e2601ab6cb5cc315b91dafb2710a6a4`**, identical to the independently verified local APK.
+- Cosmetic organization only: owned bridge diagnostic logs and `verify_parent.py` were grouped under `research/nmm-bridge/parent/`, preserving hashes and refusing overwrites. Its README explicitly labels those exploration artifacts as unaccepted diagnostics, not validated production data or anti-ban implementations. The accepted bridge collector and validator remain directly under `research/nmm-bridge/`.
+- **No new APK installation or Goliath lifecycle/readback observation was performed on the phone.** Existing ADB disconnection remains the verification boundary. This release proves the source-level correction, deterministic isolated tests, native invariant and signed-artifact integrity—not Miniclip ban immunity or full original-app recovery.
+
 
 
 ## 2026-12-24 — Guest-prefix proof stops before native locking

@@ -9,12 +9,18 @@
 - After relevant verification, commit and push to `origin/main`. Update corresponding release APKs with `--clobber` only after actual build verification. Always keep `NOTES.md` in the same changeset as the change it documents.
 - Preserve all existing project hard invariants. No claim of zero ban risk, working anti-cheat bypass, full decryption, or in-game success without the actual matching evidence.
 
-## 2026-12-24 — production hardening: late-Goliath snapshot, currently uncommitted
+## Production hardening — completed late-Goliath artifact
+
+- Commit `708302a500111a84db52593f7e19fa9768cae1fa` is verified on `origin/main`. Signed repair APK is published in [release v23-apex](https://github.com/KyleTraffodss/aimking-re/releases/tag/v23-apex). Server digest matches local independently verified SHA-256 `1c4e7de772ceaeb53a8f56df21e1a1435e2601ab6cb5cc315b91dafb2710a6a4` (27,445,991 bytes); upload exit **0**.
+- Verified: six suites **675/675** (Fortress **122**, includes new late-null/late-ID tests); build **0**; independent zipalign/signature checks **0**; file offset **0x2a10d4 = 0x1e6a1001**. Fix snapshots Goliath only when its instance and readable ID exist, so later actual ID is captured before spoof and restored; no null overwriting from missing snapshot. Other channels/outcome bugs/anti-ban evidence are not claimed fixed.
+- Real Goliath/Android lifecycle, authentic-phone identity, Miniclip networking and ban behavior are **not verified**; ADB remains disconnected. This is not the previous APK `917e745c…`, and not a full original-app/anti-ban recovery. Non-table debit and late payout outcome accounting remain open for separate work.
+- Local debug `verify_parent.py`, logs and draft bridge files were grouped under `research/nmm-bridge/parent/`, now with explicit non-validated-reader README. Main accepted bridge data stays at root of `research/nmm-bridge/`; builder uses neither draft source nor interpretive co/network labels.
+
 
 - `P00FortressShield.snapshotGoliathRealIdentity()` captured null and set `goliathRealSaved=true` before a singleton/GAID existed. Fixed narrowly: only snapshot after instance and readable String ID exist, and only then spoof ad ID/file; the first invalid attempts do not mutate those fields. Restore requires non-null saved ID. Reflection mock covers singleton-null, ID-null, late actual String, and SPOOF→REAL preserving captured ID/file/limit, but does not prove mobile authentic identity or an anti-ban outcome.
 - `tests/v23_apex_audit.py` passed **122** including four new cases. `build_cache_audit.py` now bootstraps missing isolated `_work` parent discovered after migration cleanup. All six suites rerun with actual exit **0**: **675** checks (5 cache +36 UNKNOWN/veto +122 Fortress +438 human +25 v21 +49 v20). Benchmark fixture 10,000 ticks 55.24 ms; this is synthetic, not live-game performance.
 - **Build independently verified:** `python build_v23.py` returned **0**. APK `releases/AimKing-free-v23-apex-signed.apk` SHA-256 `1c4e7de772ceaeb53a8f56df21e1a1435e2601ab6cb5cc315b91dafb2710a6a4`, size 27,445,991 B. `zipalign` and `apksigner verify --verbose` return **0**, v1/v2/v3 true. Native file offset 0x2a10d4 retains 0x1e6a1001; helper DEX checks valid and Goliath snapshot members present. No ADB or game-runtime validation was performed.
-- **Next:** commit/push this hardening batch and upload the verified APK to `v23-apex` with --clobber. The earlier published APK hash `917e745c…` remains the previous release until this artifact is uploaded. No 0% ban claim, and AqTuner non-table debit/late payout and anti-ban evidence problems remain other open tracks.
+
 - AqTuner non-table debit->loss, late payout double-outcome, and anti-ban/evidence authenticity remain open other tracks. Native guest recovery still has its explicit missing cache/caller/JNI UNKNOWNs; no part of the original 1,412-body Java census is newly claimed by this production fix.
 
 
