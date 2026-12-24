@@ -1,0 +1,1591 @@
+{
+  "status": "PREFIX_ONLY",
+  "vmInterpret_entry": "0x1282e8",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_vm_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "original_instruction_records": 276,
+  "original_target_trace": [
+    {
+      "rva": "0x1282e8",
+      "bytes_hex": "ffc304d1",
+      "assembly": "sub sp, sp, #0x130"
+    },
+    {
+      "rva": "0x1282ec",
+      "bytes_hex": "e86300fd",
+      "assembly": "str d8, [sp, #0xc0]"
+    },
+    {
+      "rva": "0x1282f0",
+      "bytes_hex": "fd7b0da9",
+      "assembly": "stp x29, x30, [sp, #0xd0]"
+    },
+    {
+      "rva": "0x1282f4",
+      "bytes_hex": "fc6f0ea9",
+      "assembly": "stp x28, x27, [sp, #0xe0]"
+    },
+    {
+      "rva": "0x1282f8",
+      "bytes_hex": "fa670fa9",
+      "assembly": "stp x26, x25, [sp, #0xf0]"
+    },
+    {
+      "rva": "0x1282fc",
+      "bytes_hex": "f85f10a9",
+      "assembly": "stp x24, x23, [sp, #0x100]"
+    },
+    {
+      "rva": "0x128300",
+      "bytes_hex": "f65711a9",
+      "assembly": "stp x22, x21, [sp, #0x110]"
+    },
+    {
+      "rva": "0x128304",
+      "bytes_hex": "f44f12a9",
+      "assembly": "stp x20, x19, [sp, #0x120]"
+    },
+    {
+      "rva": "0x128308",
+      "bytes_hex": "fd430391",
+      "assembly": "add x29, sp, #0xd0"
+    },
+    {
+      "rva": "0x12830c",
+      "bytes_hex": "48d03bd5",
+      "assembly": "mrs x8, tpidr_el0"
+    },
+    {
+      "rva": "0x128310",
+      "bytes_hex": "e80b00f9",
+      "assembly": "str x8, [sp, #0x10]"
+    },
+    {
+      "rva": "0x128314",
+      "bytes_hex": "081540f9",
+      "assembly": "ldr x8, [x8, #0x28]"
+    },
+    {
+      "rva": "0x128318",
+      "bytes_hex": "f50302aa",
+      "assembly": "mov x21, x2"
+    },
+    {
+      "rva": "0x12831c",
+      "bytes_hex": "f30300aa",
+      "assembly": "mov x19, x0"
+    },
+    {
+      "rva": "0x128320",
+      "bytes_hex": "a8031ef8",
+      "assembly": "stur x8, [x29, #-0x20]"
+    },
+    {
+      "rva": "0x128324",
+      "bytes_hex": "3c5041a9",
+      "assembly": "ldp x28, x20, [x1, #0x10]"
+    },
+    {
+      "rva": "0x128328",
+      "bytes_hex": "3b0040f9",
+      "assembly": "ldr x27, [x1]"
+    },
+    {
+      "rva": "0x12832c",
+      "bytes_hex": "e12b00f9",
+      "assembly": "str x1, [sp, #0x50]"
+    },
+    {
+      "rva": "0x128330",
+      "bytes_hex": "cc8f0094",
+      "assembly": "bl #0x14c260"
+    },
+    {
+      "rva": "0x14c260",
+      "bytes_hex": "500000d0",
+      "assembly": "adrp x16, #0x156000"
+    },
+    {
+      "rva": "0x14c264",
+      "bytes_hex": "11de47f9",
+      "assembly": "ldr x17, [x16, #0xfb8]"
+    },
+    {
+      "rva": "0x14c268",
+      "bytes_hex": "10e23e91",
+      "assembly": "add x16, x16, #0xfb8"
+    },
+    {
+      "rva": "0x14c26c",
+      "bytes_hex": "20021fd6",
+      "assembly": "br x17"
+    },
+    {
+      "rva": "0x12f754",
+      "bytes_hex": "20010090",
+      "assembly": "adrp x0, #0x153000"
+    },
+    {
+      "rva": "0x12f758",
+      "bytes_hex": "00e01b91",
+      "assembly": "add x0, x0, #0x6f8"
+    },
+    {
+      "rva": "0x12f75c",
+      "bytes_hex": "c0035fd6",
+      "assembly": "ret"
+    },
+    {
+      "rva": "0x128334",
+      "bytes_hex": "a8220091",
+      "assembly": "add x8, x21, #8"
+    },
+    {
+      "rva": "0x128338",
+      "bytes_hex": "1ae00391",
+      "assembly": "add x26, x0, #0xf8"
+    },
+    {
+      "rva": "0x12833c",
+      "bytes_hex": "e85704a9",
+      "assembly": "stp x8, x21, [sp, #0x40]"
+    },
+    {
+      "rva": "0x128340",
+      "bytes_hex": "a8a20091",
+      "assembly": "add x8, x21, #0x28"
+    },
+    {
+      "rva": "0x128344",
+      "bytes_hex": "faa302a9",
+      "assembly": "stp x26, x8, [sp, #0x28]"
+    },
+    {
+      "rva": "0x128348",
+      "bytes_hex": "580100d0",
+      "assembly": "adrp x24, #0x152000"
+    },
+    {
+      "rva": "0x12834c",
+      "bytes_hex": "18e33b91",
+      "assembly": "add x24, x24, #0xef8"
+    },
+    {
+      "rva": "0x128350",
+      "bytes_hex": "e02f00f9",
+      "assembly": "str x0, [sp, #0x58]"
+    },
+    {
+      "rva": "0x128354",
+      "bytes_hex": "e81300f9",
+      "assembly": "str x8, [sp, #0x20]"
+    },
+    {
+      "rva": "0x128358",
+      "bytes_hex": "e80f00f9",
+      "assembly": "str x8, [sp, #0x18]"
+    },
+    {
+      "rva": "0x12835c",
+      "bytes_hex": "77034079",
+      "assembly": "ldrh w23, [x27]"
+    },
+    {
+      "rva": "0x128360",
+      "bytes_hex": "e81e4092",
+      "assembly": "and x8, x23, #0xff"
+    },
+    {
+      "rva": "0x128364",
+      "bytes_hex": "087b68f8",
+      "assembly": "ldr x8, [x24, x8, lsl #3]"
+    },
+    {
+      "rva": "0x128368",
+      "bytes_hex": "00011fd6",
+      "assembly": "br x8"
+    },
+    {
+      "rva": "0x128534",
+      "bytes_hex": "68074079",
+      "assembly": "ldrh w8, [x27, #2]"
+    },
+    {
+      "rva": "0x128538",
+      "bytes_hex": "e92f40f9",
+      "assembly": "ldr x9, [sp, #0x58]"
+    },
+    {
+      "rva": "0x12853c",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x128540",
+      "bytes_hex": "f5fe48d3",
+      "assembly": "lsr x21, x23, #8"
+    },
+    {
+      "rva": "0x128544",
+      "bytes_hex": "817b68f8",
+      "assembly": "ldr x1, [x28, x8, lsl #3]"
+    },
+    {
+      "rva": "0x128548",
+      "bytes_hex": "297141f9",
+      "assembly": "ldr x9, [x9, #0x2e0]"
+    },
+    {
+      "rva": "0x12854c",
+      "bytes_hex": "20013fd6",
+      "assembly": "blr x9"
+    },
+    {
+      "rva": "0x12fbb0",
+      "bytes_hex": "080040f9",
+      "assembly": "ldr x8, [x0]"
+    },
+    {
+      "rva": "0x12fbb4",
+      "bytes_hex": "026540f9",
+      "assembly": "ldr x2, [x8, #0xc8]"
+    },
+    {
+      "rva": "0x12fbb8",
+      "bytes_hex": "40001fd6",
+      "assembly": "br x2"
+    },
+    {
+      "rva": "0x128550",
+      "bytes_hex": "886a7538",
+      "assembly": "ldrb w8, [x20, x21]"
+    },
+    {
+      "rva": "0x128554",
+      "bytes_hex": "f80300aa",
+      "assembly": "mov x24, x0"
+    },
+    {
+      "rva": "0x128558",
+      "bytes_hex": "a8000034",
+      "assembly": "cbz w8, #0x12856c"
+    },
+    {
+      "rva": "0x12856c",
+      "bytes_hex": "28008052",
+      "assembly": "mov w8, #1"
+    },
+    {
+      "rva": "0x128570",
+      "bytes_hex": "987b35f8",
+      "assembly": "str x24, [x28, x21, lsl #3]"
+    },
+    {
+      "rva": "0x128574",
+      "bytes_hex": "886a3538",
+      "assembly": "strb w8, [x20, x21]"
+    },
+    {
+      "rva": "0x128578",
+      "bytes_hex": "6c030014",
+      "assembly": "b #0x129328"
+    },
+    {
+      "rva": "0x129328",
+      "bytes_hex": "580100b0",
+      "assembly": "adrp x24, #0x152000"
+    },
+    {
+      "rva": "0x12932c",
+      "bytes_hex": "18e33b91",
+      "assembly": "add x24, x24, #0xef8"
+    },
+    {
+      "rva": "0x129330",
+      "bytes_hex": "774f4078",
+      "assembly": "ldrh w23, [x27, #4]!"
+    },
+    {
+      "rva": "0x129334",
+      "bytes_hex": "e81e4092",
+      "assembly": "and x8, x23, #0xff"
+    },
+    {
+      "rva": "0x129338",
+      "bytes_hex": "087b68f8",
+      "assembly": "ldr x8, [x24, x8, lsl #3]"
+    },
+    {
+      "rva": "0x12933c",
+      "bytes_hex": "00011fd6",
+      "assembly": "br x8"
+    },
+    {
+      "rva": "0x129a14",
+      "bytes_hex": "e87e4cd3",
+      "assembly": "ubfx x8, x23, #0xc, #0x14"
+    },
+    {
+      "rva": "0x129a18",
+      "bytes_hex": "985b68f8",
+      "assembly": "ldr x24, [x28, w8, uxtw #3]"
+    },
+    {
+      "rva": "0x129a1c",
+      "bytes_hex": "d86d01b4",
+      "assembly": "cbz x24, #0x12c7d4"
+    },
+    {
+      "rva": "0x129a20",
+      "bytes_hex": "e82340f9",
+      "assembly": "ldr x8, [sp, #0x40]"
+    },
+    {
+      "rva": "0x129a24",
+      "bytes_hex": "61074079",
+      "assembly": "ldrh w1, [x27, #2]"
+    },
+    {
+      "rva": "0x129a28",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x129a2c",
+      "bytes_hex": "e2031f2a",
+      "assembly": "mov w2, wzr"
+    },
+    {
+      "rva": "0x129a30",
+      "bytes_hex": "080140f9",
+      "assembly": "ldr x8, [x8]"
+    },
+    {
+      "rva": "0x129a34",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x127c00",
+      "bytes_hex": "fd7bbaa9",
+      "assembly": "stp x29, x30, [sp, #-0x60]!"
+    },
+    {
+      "rva": "0x127c04",
+      "bytes_hex": "fc6f01a9",
+      "assembly": "stp x28, x27, [sp, #0x10]"
+    },
+    {
+      "rva": "0x127c08",
+      "bytes_hex": "fa6702a9",
+      "assembly": "stp x26, x25, [sp, #0x20]"
+    },
+    {
+      "rva": "0x127c0c",
+      "bytes_hex": "f85f03a9",
+      "assembly": "stp x24, x23, [sp, #0x30]"
+    },
+    {
+      "rva": "0x127c10",
+      "bytes_hex": "f65704a9",
+      "assembly": "stp x22, x21, [sp, #0x40]"
+    },
+    {
+      "rva": "0x127c14",
+      "bytes_hex": "f44f05a9",
+      "assembly": "stp x20, x19, [sp, #0x50]"
+    },
+    {
+      "rva": "0x127c18",
+      "bytes_hex": "fd030091",
+      "assembly": "mov x29, sp"
+    },
+    {
+      "rva": "0x127c1c",
+      "bytes_hex": "390200d0",
+      "assembly": "adrp x25, #0x16d000"
+    },
+    {
+      "rva": "0x127c20",
+      "bytes_hex": "39232491",
+      "assembly": "add x25, x25, #0x908"
+    },
+    {
+      "rva": "0x127c24",
+      "bytes_hex": "3453218b",
+      "assembly": "add x20, x25, w1, uxtw #4"
+    },
+    {
+      "rva": "0x127c28",
+      "bytes_hex": "f80314aa",
+      "assembly": "mov x24, x20"
+    },
+    {
+      "rva": "0x127c2c",
+      "bytes_hex": "088f40f8",
+      "assembly": "ldr x8, [x24, #8]!"
+    },
+    {
+      "rva": "0x127c30",
+      "bytes_hex": "a80a00b5",
+      "assembly": "cbnz x8, #0x127d84"
+    },
+    {
+      "rva": "0x127c34",
+      "bytes_hex": "e9faffd0",
+      "assembly": "adrp x9, #0x85000"
+    },
+    {
+      "rva": "0x127c38",
+      "bytes_hex": "fa03012a",
+      "assembly": "mov w26, w1"
+    },
+    {
+      "rva": "0x127c3c",
+      "bytes_hex": "88018052",
+      "assembly": "mov w8, #0xc"
+    },
+    {
+      "rva": "0x127c40",
+      "bytes_hex": "29b11091",
+      "assembly": "add x9, x9, #0x42c"
+    },
+    {
+      "rva": "0x127c44",
+      "bytes_hex": "5c27089b",
+      "assembly": "madd x28, x26, x8, x9"
+    },
+    {
+      "rva": "0x127c48",
+      "bytes_hex": "9b034079",
+      "assembly": "ldrh w27, [x28]"
+    },
+    {
+      "rva": "0x127c4c",
+      "bytes_hex": "e8faff90",
+      "assembly": "adrp x8, #0x83000"
+    },
+    {
+      "rva": "0x127c50",
+      "bytes_hex": "08713e91",
+      "assembly": "add x8, x8, #0xf9c"
+    },
+    {
+      "rva": "0x127c54",
+      "bytes_hex": "090040f9",
+      "assembly": "ldr x9, [x0]"
+    },
+    {
+      "rva": "0x127c58",
+      "bytes_hex": "08797bb8",
+      "assembly": "ldr w8, [x8, x27, lsl #2]"
+    },
+    {
+      "rva": "0x127c5c",
+      "bytes_hex": "cafaffd0",
+      "assembly": "adrp x10, #0x81000"
+    },
+    {
+      "rva": "0x127c60",
+      "bytes_hex": "4a210291",
+      "assembly": "add x10, x10, #0x88"
+    },
+    {
+      "rva": "0x127c64",
+      "bytes_hex": "291940f9",
+      "assembly": "ldr x9, [x9, #0x30]"
+    },
+    {
+      "rva": "0x127c68",
+      "bytes_hex": "487968b8",
+      "assembly": "ldr w8, [x10, x8, lsl #2]"
+    },
+    {
+      "rva": "0x127c6c",
+      "bytes_hex": "2afaffb0",
+      "assembly": "adrp x10, #0x6c000"
+    },
+    {
+      "rva": "0x127c70",
+      "bytes_hex": "4ad11b91",
+      "assembly": "add x10, x10, #0x6f4"
+    },
+    {
+      "rva": "0x127c74",
+      "bytes_hex": "f503022a",
+      "assembly": "mov w21, w2"
+    },
+    {
+      "rva": "0x127c78",
+      "bytes_hex": "5701088b",
+      "assembly": "add x23, x10, x8"
+    },
+    {
+      "rva": "0x127c7c",
+      "bytes_hex": "e10317aa",
+      "assembly": "mov x1, x23"
+    },
+    {
+      "rva": "0x127c80",
+      "bytes_hex": "f30300aa",
+      "assembly": "mov x19, x0"
+    },
+    {
+      "rva": "0x127c84",
+      "bytes_hex": "20013fd6",
+      "assembly": "blr x9"
+    },
+    {
+      "rva": "0x127c88",
+      "bytes_hex": "400300b4",
+      "assembly": "cbz x0, #0x127cf0"
+    },
+    {
+      "rva": "0x127c8c",
+      "bytes_hex": "88134079",
+      "assembly": "ldrh w8, [x28, #8]"
+    },
+    {
+      "rva": "0x127c90",
+      "bytes_hex": "e9faffb0",
+      "assembly": "adrp x9, #0x84000"
+    },
+    {
+      "rva": "0x127c94",
+      "bytes_hex": "29112891",
+      "assembly": "add x9, x9, #0xa04"
+    },
+    {
+      "rva": "0x127c98",
+      "bytes_hex": "ccfaffd0",
+      "assembly": "adrp x12, #0x81000"
+    },
+    {
+      "rva": "0x127c9c",
+      "bytes_hex": "287968b8",
+      "assembly": "ldr w8, [x9, x8, lsl #2]"
+    },
+    {
+      "rva": "0x127ca0",
+      "bytes_hex": "8c210291",
+      "assembly": "add x12, x12, #0x88"
+    },
+    {
+      "rva": "0x127ca4",
+      "bytes_hex": "2bfaffb0",
+      "assembly": "adrp x11, #0x6c000"
+    },
+    {
+      "rva": "0x127ca8",
+      "bytes_hex": "6bd11b91",
+      "assembly": "add x11, x11, #0x6f4"
+    },
+    {
+      "rva": "0x127cac",
+      "bytes_hex": "887968b8",
+      "assembly": "ldr w8, [x12, x8, lsl #2]"
+    },
+    {
+      "rva": "0x127cb0",
+      "bytes_hex": "890740b9",
+      "assembly": "ldr w9, [x28, #4]"
+    },
+    {
+      "rva": "0x127cb4",
+      "bytes_hex": "8a098052",
+      "assembly": "mov w10, #0x4c"
+    },
+    {
+      "rva": "0x127cb8",
+      "bytes_hex": "9b020079",
+      "assembly": "strh w27, [x20]"
+    },
+    {
+      "rva": "0x127cbc",
+      "bytes_hex": "6301088b",
+      "assembly": "add x3, x11, x8"
+    },
+    {
+      "rva": "0x127cc0",
+      "bytes_hex": "68004039",
+      "assembly": "ldrb w8, [x3]"
+    },
+    {
+      "rva": "0x127cc4",
+      "bytes_hex": "897969b8",
+      "assembly": "ldr w9, [x12, x9, lsl #2]"
+    },
+    {
+      "rva": "0x127cc8",
+      "bytes_hex": "f60300aa",
+      "assembly": "mov x22, x0"
+    },
+    {
+      "rva": "0x127ccc",
+      "bytes_hex": "1f6d0171",
+      "assembly": "cmp w8, #0x5b"
+    },
+    {
+      "rva": "0x127cd0",
+      "bytes_hex": "4801881a",
+      "assembly": "csel w8, w10, w8, eq"
+    },
+    {
+      "rva": "0x127cd4",
+      "bytes_hex": "2a131a8b",
+      "assembly": "add x10, x25, x26, lsl #4"
+    },
+    {
+      "rva": "0x127cd8",
+      "bytes_hex": "48090039",
+      "assembly": "strb w8, [x10, #2]"
+    },
+    {
+      "rva": "0x127cdc",
+      "bytes_hex": "680240f9",
+      "assembly": "ldr x8, [x19]"
+    },
+    {
+      "rva": "0x127ce0",
+      "bytes_hex": "7701098b",
+      "assembly": "add x23, x11, x9"
+    },
+    {
+      "rva": "0x127ce4",
+      "bytes_hex": "b5010036",
+      "assembly": "tbz w21, #0, #0x127d18"
+    },
+    {
+      "rva": "0x127d18",
+      "bytes_hex": "087941f9",
+      "assembly": "ldr x8, [x8, #0x2f0]"
+    },
+    {
+      "rva": "0x127d1c",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x127d20",
+      "bytes_hex": "e10316aa",
+      "assembly": "mov x1, x22"
+    },
+    {
+      "rva": "0x127d24",
+      "bytes_hex": "e20317aa",
+      "assembly": "mov x2, x23"
+    },
+    {
+      "rva": "0x127d28",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x127d2c",
+      "bytes_hex": "680240f9",
+      "assembly": "ldr x8, [x19]"
+    },
+    {
+      "rva": "0x127d30",
+      "bytes_hex": "f50300aa",
+      "assembly": "mov x21, x0"
+    },
+    {
+      "rva": "0x127d34",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x127d38",
+      "bytes_hex": "e10316aa",
+      "assembly": "mov x1, x22"
+    },
+    {
+      "rva": "0x127d3c",
+      "bytes_hex": "085d40f9",
+      "assembly": "ldr x8, [x8, #0xb8]"
+    },
+    {
+      "rva": "0x127d40",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x127d44",
+      "bytes_hex": "750000b4",
+      "assembly": "cbz x21, #0x127d50"
+    },
+    {
+      "rva": "0x127d48",
+      "bytes_hex": "150300f9",
+      "assembly": "str x21, [x24]"
+    },
+    {
+      "rva": "0x127d4c",
+      "bytes_hex": "0e000014",
+      "assembly": "b #0x127d84"
+    },
+    {
+      "rva": "0x127d84",
+      "bytes_hex": "e00314aa",
+      "assembly": "mov x0, x20"
+    },
+    {
+      "rva": "0x127d88",
+      "bytes_hex": "f44f45a9",
+      "assembly": "ldp x20, x19, [sp, #0x50]"
+    },
+    {
+      "rva": "0x127d8c",
+      "bytes_hex": "f65744a9",
+      "assembly": "ldp x22, x21, [sp, #0x40]"
+    },
+    {
+      "rva": "0x127d90",
+      "bytes_hex": "f85f43a9",
+      "assembly": "ldp x24, x23, [sp, #0x30]"
+    },
+    {
+      "rva": "0x127d94",
+      "bytes_hex": "fa6742a9",
+      "assembly": "ldp x26, x25, [sp, #0x20]"
+    },
+    {
+      "rva": "0x127d98",
+      "bytes_hex": "fc6f41a9",
+      "assembly": "ldp x28, x27, [sp, #0x10]"
+    },
+    {
+      "rva": "0x127d9c",
+      "bytes_hex": "fd7bc6a8",
+      "assembly": "ldp x29, x30, [sp], #0x60"
+    },
+    {
+      "rva": "0x127da0",
+      "bytes_hex": "c0035fd6",
+      "assembly": "ret"
+    },
+    {
+      "rva": "0x129a38",
+      "bytes_hex": "a09500b4",
+      "assembly": "cbz x0, #0x12acec"
+    },
+    {
+      "rva": "0x129a3c",
+      "bytes_hex": "e82f40f9",
+      "assembly": "ldr x8, [sp, #0x58]"
+    },
+    {
+      "rva": "0x129a40",
+      "bytes_hex": "020440f9",
+      "assembly": "ldr x2, [x0, #8]"
+    },
+    {
+      "rva": "0x129a44",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x129a48",
+      "bytes_hex": "e10318aa",
+      "assembly": "mov x1, x24"
+    },
+    {
+      "rva": "0x129a4c",
+      "bytes_hex": "086140f9",
+      "assembly": "ldr x8, [x8, #0xc0]"
+    },
+    {
+      "rva": "0x129a50",
+      "bytes_hex": "f52e48d3",
+      "assembly": "ubfx x21, x23, #8, #4"
+    },
+    {
+      "rva": "0x129a54",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x12f880",
+      "bytes_hex": "080040f9",
+      "assembly": "ldr x8, [x0]"
+    },
+    {
+      "rva": "0x12f884",
+      "bytes_hex": "037d41f9",
+      "assembly": "ldr x3, [x8, #0x2f8]"
+    },
+    {
+      "rva": "0x12f888",
+      "bytes_hex": "60001fd6",
+      "assembly": "br x3"
+    },
+    {
+      "rva": "0x129a58",
+      "bytes_hex": "886a7538",
+      "assembly": "ldrb w8, [x20, x21]"
+    },
+    {
+      "rva": "0x129a5c",
+      "bytes_hex": "f80300aa",
+      "assembly": "mov x24, x0"
+    },
+    {
+      "rva": "0x129a60",
+      "bytes_hex": "e857ff35",
+      "assembly": "cbnz w8, #0x12855c"
+    },
+    {
+      "rva": "0x129a64",
+      "bytes_hex": "c2faff17",
+      "assembly": "b #0x12856c"
+    },
+    {
+      "rva": "0x12856c",
+      "bytes_hex": "28008052",
+      "assembly": "mov w8, #1"
+    },
+    {
+      "rva": "0x128570",
+      "bytes_hex": "987b35f8",
+      "assembly": "str x24, [x28, x21, lsl #3]"
+    },
+    {
+      "rva": "0x128574",
+      "bytes_hex": "886a3538",
+      "assembly": "strb w8, [x20, x21]"
+    },
+    {
+      "rva": "0x128578",
+      "bytes_hex": "6c030014",
+      "assembly": "b #0x129328"
+    },
+    {
+      "rva": "0x129328",
+      "bytes_hex": "580100b0",
+      "assembly": "adrp x24, #0x152000"
+    },
+    {
+      "rva": "0x12932c",
+      "bytes_hex": "18e33b91",
+      "assembly": "add x24, x24, #0xef8"
+    },
+    {
+      "rva": "0x129330",
+      "bytes_hex": "774f4078",
+      "assembly": "ldrh w23, [x27, #4]!"
+    },
+    {
+      "rva": "0x129334",
+      "bytes_hex": "e81e4092",
+      "assembly": "and x8, x23, #0xff"
+    },
+    {
+      "rva": "0x129338",
+      "bytes_hex": "087b68f8",
+      "assembly": "ldr x8, [x24, x8, lsl #3]"
+    },
+    {
+      "rva": "0x12933c",
+      "bytes_hex": "00011fd6",
+      "assembly": "br x8"
+    },
+    {
+      "rva": "0x129a68",
+      "bytes_hex": "e87e4cd3",
+      "assembly": "ubfx x8, x23, #0xc, #0x14"
+    },
+    {
+      "rva": "0x129a6c",
+      "bytes_hex": "985b68f8",
+      "assembly": "ldr x24, [x28, w8, uxtw #3]"
+    },
+    {
+      "rva": "0x129a70",
+      "bytes_hex": "386b01b4",
+      "assembly": "cbz x24, #0x12c7d4"
+    },
+    {
+      "rva": "0x129a74",
+      "bytes_hex": "e82340f9",
+      "assembly": "ldr x8, [sp, #0x40]"
+    },
+    {
+      "rva": "0x129a78",
+      "bytes_hex": "61074079",
+      "assembly": "ldrh w1, [x27, #2]"
+    },
+    {
+      "rva": "0x129a7c",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x129a80",
+      "bytes_hex": "e2031f2a",
+      "assembly": "mov w2, wzr"
+    },
+    {
+      "rva": "0x129a84",
+      "bytes_hex": "080140f9",
+      "assembly": "ldr x8, [x8]"
+    },
+    {
+      "rva": "0x129a88",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x127c00",
+      "bytes_hex": "fd7bbaa9",
+      "assembly": "stp x29, x30, [sp, #-0x60]!"
+    },
+    {
+      "rva": "0x127c04",
+      "bytes_hex": "fc6f01a9",
+      "assembly": "stp x28, x27, [sp, #0x10]"
+    },
+    {
+      "rva": "0x127c08",
+      "bytes_hex": "fa6702a9",
+      "assembly": "stp x26, x25, [sp, #0x20]"
+    },
+    {
+      "rva": "0x127c0c",
+      "bytes_hex": "f85f03a9",
+      "assembly": "stp x24, x23, [sp, #0x30]"
+    },
+    {
+      "rva": "0x127c10",
+      "bytes_hex": "f65704a9",
+      "assembly": "stp x22, x21, [sp, #0x40]"
+    },
+    {
+      "rva": "0x127c14",
+      "bytes_hex": "f44f05a9",
+      "assembly": "stp x20, x19, [sp, #0x50]"
+    },
+    {
+      "rva": "0x127c18",
+      "bytes_hex": "fd030091",
+      "assembly": "mov x29, sp"
+    },
+    {
+      "rva": "0x127c1c",
+      "bytes_hex": "390200d0",
+      "assembly": "adrp x25, #0x16d000"
+    },
+    {
+      "rva": "0x127c20",
+      "bytes_hex": "39232491",
+      "assembly": "add x25, x25, #0x908"
+    },
+    {
+      "rva": "0x127c24",
+      "bytes_hex": "3453218b",
+      "assembly": "add x20, x25, w1, uxtw #4"
+    },
+    {
+      "rva": "0x127c28",
+      "bytes_hex": "f80314aa",
+      "assembly": "mov x24, x20"
+    },
+    {
+      "rva": "0x127c2c",
+      "bytes_hex": "088f40f8",
+      "assembly": "ldr x8, [x24, #8]!"
+    },
+    {
+      "rva": "0x127c30",
+      "bytes_hex": "a80a00b5",
+      "assembly": "cbnz x8, #0x127d84"
+    },
+    {
+      "rva": "0x127c34",
+      "bytes_hex": "e9faffd0",
+      "assembly": "adrp x9, #0x85000"
+    },
+    {
+      "rva": "0x127c38",
+      "bytes_hex": "fa03012a",
+      "assembly": "mov w26, w1"
+    },
+    {
+      "rva": "0x127c3c",
+      "bytes_hex": "88018052",
+      "assembly": "mov w8, #0xc"
+    },
+    {
+      "rva": "0x127c40",
+      "bytes_hex": "29b11091",
+      "assembly": "add x9, x9, #0x42c"
+    },
+    {
+      "rva": "0x127c44",
+      "bytes_hex": "5c27089b",
+      "assembly": "madd x28, x26, x8, x9"
+    },
+    {
+      "rva": "0x127c48",
+      "bytes_hex": "9b034079",
+      "assembly": "ldrh w27, [x28]"
+    },
+    {
+      "rva": "0x127c4c",
+      "bytes_hex": "e8faff90",
+      "assembly": "adrp x8, #0x83000"
+    },
+    {
+      "rva": "0x127c50",
+      "bytes_hex": "08713e91",
+      "assembly": "add x8, x8, #0xf9c"
+    },
+    {
+      "rva": "0x127c54",
+      "bytes_hex": "090040f9",
+      "assembly": "ldr x9, [x0]"
+    },
+    {
+      "rva": "0x127c58",
+      "bytes_hex": "08797bb8",
+      "assembly": "ldr w8, [x8, x27, lsl #2]"
+    },
+    {
+      "rva": "0x127c5c",
+      "bytes_hex": "cafaffd0",
+      "assembly": "adrp x10, #0x81000"
+    },
+    {
+      "rva": "0x127c60",
+      "bytes_hex": "4a210291",
+      "assembly": "add x10, x10, #0x88"
+    },
+    {
+      "rva": "0x127c64",
+      "bytes_hex": "291940f9",
+      "assembly": "ldr x9, [x9, #0x30]"
+    },
+    {
+      "rva": "0x127c68",
+      "bytes_hex": "487968b8",
+      "assembly": "ldr w8, [x10, x8, lsl #2]"
+    },
+    {
+      "rva": "0x127c6c",
+      "bytes_hex": "2afaffb0",
+      "assembly": "adrp x10, #0x6c000"
+    },
+    {
+      "rva": "0x127c70",
+      "bytes_hex": "4ad11b91",
+      "assembly": "add x10, x10, #0x6f4"
+    },
+    {
+      "rva": "0x127c74",
+      "bytes_hex": "f503022a",
+      "assembly": "mov w21, w2"
+    },
+    {
+      "rva": "0x127c78",
+      "bytes_hex": "5701088b",
+      "assembly": "add x23, x10, x8"
+    },
+    {
+      "rva": "0x127c7c",
+      "bytes_hex": "e10317aa",
+      "assembly": "mov x1, x23"
+    },
+    {
+      "rva": "0x127c80",
+      "bytes_hex": "f30300aa",
+      "assembly": "mov x19, x0"
+    },
+    {
+      "rva": "0x127c84",
+      "bytes_hex": "20013fd6",
+      "assembly": "blr x9"
+    },
+    {
+      "rva": "0x127c88",
+      "bytes_hex": "400300b4",
+      "assembly": "cbz x0, #0x127cf0"
+    },
+    {
+      "rva": "0x127c8c",
+      "bytes_hex": "88134079",
+      "assembly": "ldrh w8, [x28, #8]"
+    },
+    {
+      "rva": "0x127c90",
+      "bytes_hex": "e9faffb0",
+      "assembly": "adrp x9, #0x84000"
+    },
+    {
+      "rva": "0x127c94",
+      "bytes_hex": "29112891",
+      "assembly": "add x9, x9, #0xa04"
+    },
+    {
+      "rva": "0x127c98",
+      "bytes_hex": "ccfaffd0",
+      "assembly": "adrp x12, #0x81000"
+    },
+    {
+      "rva": "0x127c9c",
+      "bytes_hex": "287968b8",
+      "assembly": "ldr w8, [x9, x8, lsl #2]"
+    },
+    {
+      "rva": "0x127ca0",
+      "bytes_hex": "8c210291",
+      "assembly": "add x12, x12, #0x88"
+    },
+    {
+      "rva": "0x127ca4",
+      "bytes_hex": "2bfaffb0",
+      "assembly": "adrp x11, #0x6c000"
+    },
+    {
+      "rva": "0x127ca8",
+      "bytes_hex": "6bd11b91",
+      "assembly": "add x11, x11, #0x6f4"
+    },
+    {
+      "rva": "0x127cac",
+      "bytes_hex": "887968b8",
+      "assembly": "ldr w8, [x12, x8, lsl #2]"
+    },
+    {
+      "rva": "0x127cb0",
+      "bytes_hex": "890740b9",
+      "assembly": "ldr w9, [x28, #4]"
+    },
+    {
+      "rva": "0x127cb4",
+      "bytes_hex": "8a098052",
+      "assembly": "mov w10, #0x4c"
+    },
+    {
+      "rva": "0x127cb8",
+      "bytes_hex": "9b020079",
+      "assembly": "strh w27, [x20]"
+    },
+    {
+      "rva": "0x127cbc",
+      "bytes_hex": "6301088b",
+      "assembly": "add x3, x11, x8"
+    },
+    {
+      "rva": "0x127cc0",
+      "bytes_hex": "68004039",
+      "assembly": "ldrb w8, [x3]"
+    },
+    {
+      "rva": "0x127cc4",
+      "bytes_hex": "897969b8",
+      "assembly": "ldr w9, [x12, x9, lsl #2]"
+    },
+    {
+      "rva": "0x127cc8",
+      "bytes_hex": "f60300aa",
+      "assembly": "mov x22, x0"
+    },
+    {
+      "rva": "0x127ccc",
+      "bytes_hex": "1f6d0171",
+      "assembly": "cmp w8, #0x5b"
+    },
+    {
+      "rva": "0x127cd0",
+      "bytes_hex": "4801881a",
+      "assembly": "csel w8, w10, w8, eq"
+    },
+    {
+      "rva": "0x127cd4",
+      "bytes_hex": "2a131a8b",
+      "assembly": "add x10, x25, x26, lsl #4"
+    },
+    {
+      "rva": "0x127cd8",
+      "bytes_hex": "48090039",
+      "assembly": "strb w8, [x10, #2]"
+    },
+    {
+      "rva": "0x127cdc",
+      "bytes_hex": "680240f9",
+      "assembly": "ldr x8, [x19]"
+    },
+    {
+      "rva": "0x127ce0",
+      "bytes_hex": "7701098b",
+      "assembly": "add x23, x11, x9"
+    },
+    {
+      "rva": "0x127ce4",
+      "bytes_hex": "b5010036",
+      "assembly": "tbz w21, #0, #0x127d18"
+    },
+    {
+      "rva": "0x127d18",
+      "bytes_hex": "087941f9",
+      "assembly": "ldr x8, [x8, #0x2f0]"
+    },
+    {
+      "rva": "0x127d1c",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x127d20",
+      "bytes_hex": "e10316aa",
+      "assembly": "mov x1, x22"
+    },
+    {
+      "rva": "0x127d24",
+      "bytes_hex": "e20317aa",
+      "assembly": "mov x2, x23"
+    },
+    {
+      "rva": "0x127d28",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x127d2c",
+      "bytes_hex": "680240f9",
+      "assembly": "ldr x8, [x19]"
+    },
+    {
+      "rva": "0x127d30",
+      "bytes_hex": "f50300aa",
+      "assembly": "mov x21, x0"
+    },
+    {
+      "rva": "0x127d34",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x127d38",
+      "bytes_hex": "e10316aa",
+      "assembly": "mov x1, x22"
+    },
+    {
+      "rva": "0x127d3c",
+      "bytes_hex": "085d40f9",
+      "assembly": "ldr x8, [x8, #0xb8]"
+    },
+    {
+      "rva": "0x127d40",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x127d44",
+      "bytes_hex": "750000b4",
+      "assembly": "cbz x21, #0x127d50"
+    },
+    {
+      "rva": "0x127d48",
+      "bytes_hex": "150300f9",
+      "assembly": "str x21, [x24]"
+    },
+    {
+      "rva": "0x127d4c",
+      "bytes_hex": "0e000014",
+      "assembly": "b #0x127d84"
+    },
+    {
+      "rva": "0x127d84",
+      "bytes_hex": "e00314aa",
+      "assembly": "mov x0, x20"
+    },
+    {
+      "rva": "0x127d88",
+      "bytes_hex": "f44f45a9",
+      "assembly": "ldp x20, x19, [sp, #0x50]"
+    },
+    {
+      "rva": "0x127d8c",
+      "bytes_hex": "f65744a9",
+      "assembly": "ldp x22, x21, [sp, #0x40]"
+    },
+    {
+      "rva": "0x127d90",
+      "bytes_hex": "f85f43a9",
+      "assembly": "ldp x24, x23, [sp, #0x30]"
+    },
+    {
+      "rva": "0x127d94",
+      "bytes_hex": "fa6742a9",
+      "assembly": "ldp x26, x25, [sp, #0x20]"
+    },
+    {
+      "rva": "0x127d98",
+      "bytes_hex": "fc6f41a9",
+      "assembly": "ldp x28, x27, [sp, #0x10]"
+    },
+    {
+      "rva": "0x127d9c",
+      "bytes_hex": "fd7bc6a8",
+      "assembly": "ldp x29, x30, [sp], #0x60"
+    },
+    {
+      "rva": "0x127da0",
+      "bytes_hex": "c0035fd6",
+      "assembly": "ret"
+    },
+    {
+      "rva": "0x129a8c",
+      "bytes_hex": "009300b4",
+      "assembly": "cbz x0, #0x12acec"
+    },
+    {
+      "rva": "0x129a90",
+      "bytes_hex": "e82f40f9",
+      "assembly": "ldr x8, [sp, #0x58]"
+    },
+    {
+      "rva": "0x129a94",
+      "bytes_hex": "020440f9",
+      "assembly": "ldr x2, [x0, #8]"
+    },
+    {
+      "rva": "0x129a98",
+      "bytes_hex": "e00313aa",
+      "assembly": "mov x0, x19"
+    },
+    {
+      "rva": "0x129a9c",
+      "bytes_hex": "e10318aa",
+      "assembly": "mov x1, x24"
+    },
+    {
+      "rva": "0x129aa0",
+      "bytes_hex": "080d40f9",
+      "assembly": "ldr x8, [x8, #0x18]"
+    },
+    {
+      "rva": "0x129aa4",
+      "bytes_hex": "f52e48d3",
+      "assembly": "ubfx x21, x23, #8, #4"
+    },
+    {
+      "rva": "0x129aa8",
+      "bytes_hex": "00013fd6",
+      "assembly": "blr x8"
+    },
+    {
+      "rva": "0x12f784",
+      "bytes_hex": "080040f9",
+      "assembly": "ldr x8, [x0]"
+    },
+    {
+      "rva": "0x12f788",
+      "bytes_hex": "038141f9",
+      "assembly": "ldr x3, [x8, #0x300]"
+    }
+  ],
+  "bound_original_definition_plus_model_only_inputs": {
+    "original_stream_rva": "0xad0e6",
+    "selected_modeled_frame": "26-register target wrapper",
+    "argument_register_start": 20,
+    "opaque_argument_count": 6,
+    "native_frame_factory_executed": false,
+    "argument_storage_model": {
+      "20": "0x306100",
+      "21": "0x306200",
+      "22": "0x306300",
+      "23": "0x306400",
+      "24": "0x306500",
+      "25": "0x306600"
+    },
+    "uninitialized_registers": "zero; hypothetical locals, NOT recovered runtime values",
+    "incoming_arg_lifetime_or_classes": "UNKNOWN",
+    "jni_vtable": "zero by default; only the requested opaque alias or class sentinel after CLI opt-in",
+    "original_symbol_bindings": [
+      {
+        "slot": "0x156f78",
+        "symbol": "vmInterpret",
+        "entry_rva": "0x1282e8",
+        "defined_in_original": true
+      },
+      {
+        "slot": "0x156fb8",
+        "symbol": "getJNIWrapper",
+        "entry_rva": "0x12f754",
+        "defined_in_original": true
+      }
+    ],
+    "hypothetical_object_field_value": {
+      "token": "0x375000",
+      "modeled_from_declared_field": {
+        "native_pool_operand": 261,
+        "root_dex_field_id": 30712,
+        "field_name": "liI1lll11"
+      },
+      "declared_type_not_runtime_class_proven": "Lcom/core/loadering/guest/Oo0OOo$IIi1i;",
+      "actual_object_or_boolean_value_observed": false
+    }
+  },
+  "model_only_events": [
+    {
+      "kind": "model_only_NewLocalRef",
+      "incoming_opaque_jni_value": "0x306100",
+      "returned_opaque_alias": "0x306100",
+      "next_operand": "0xc87",
+      "actual_android_jni_executed": false,
+      "input_object_class_or_lifecycle": "UNKNOWN"
+    },
+    {
+      "kind": "model_only_FindClass",
+      "actual_original_metadata_owner": "com/core/loadering/guest/IliL1",
+      "returned_opaque_class_sentinel": "0x365000",
+      "actual_android_jni_executed": false,
+      "actual_classloader_initialization_lifecycle": "UNKNOWN_NOT_MODELED"
+    },
+    {
+      "kind": "model_only_GetFieldID",
+      "lookup": "GetFieldID",
+      "native_owner": "com/core/loadering/guest/IliL1",
+      "field_name": "liI1lll11",
+      "field_signature": "Lcom/core/loadering/guest/Oo0OOo$IIi1i;",
+      "returned_opaque_field_id_token": "0x372100",
+      "actual_android_jni_executed": false,
+      "live_jfieldID_or_class_initialization_observed": false
+    },
+    {
+      "kind": "model_only_DeleteLocalRef",
+      "deleted_opaque_class_sentinel": "0x365000",
+      "actual_android_jni_executed": false,
+      "delete_lifecycle_semantics": "not modeled; no native memory freed"
+    },
+    {
+      "kind": "native_field_cache_store_path_observed",
+      "source_rva": "0x127d4c",
+      "target_rva": "0x127d84",
+      "opaque_cached_field_id_token": "0x372100",
+      "original_cache_slot_rva": "0x16e960",
+      "actual_android_jni_executed": false
+    },
+    {
+      "kind": "model_only_GetObjectField",
+      "conditioned_receiver_opaque": "0x306100",
+      "conditioned_field_token": "0x372100",
+      "expected_declared_field_type": "Lcom/core/loadering/guest/Oo0OOo$IIi1i;",
+      "returned_opaque_NOT_observed_real_object": "0x375000",
+      "actual_android_jni_executed": false
+    },
+    {
+      "kind": "model_only_FindClass",
+      "actual_original_metadata_owner": "com/core/loadering/guest/Oo0OOo$IIi1i",
+      "returned_opaque_class_sentinel": "0x366000",
+      "actual_android_jni_executed": false,
+      "actual_classloader_initialization_lifecycle": "UNKNOWN_NOT_MODELED"
+    },
+    {
+      "kind": "model_only_GetFieldID",
+      "lookup": "GetFieldID",
+      "native_owner": "com/core/loadering/guest/Oo0OOo$IIi1i",
+      "field_name": "IIi1i",
+      "field_signature": "Z",
+      "returned_opaque_field_id_token": "0x372200",
+      "actual_android_jni_executed": false,
+      "live_jfieldID_or_class_initialization_observed": false
+    },
+    {
+      "kind": "model_only_DeleteLocalRef",
+      "deleted_opaque_class_sentinel": "0x366000",
+      "actual_android_jni_executed": false,
+      "delete_lifecycle_semantics": "not modeled; no native memory freed"
+    },
+    {
+      "kind": "native_field_cache_store_path_observed",
+      "source_rva": "0x127d4c",
+      "target_rva": "0x127d84",
+      "opaque_cached_field_id_token": "0x372200",
+      "original_cache_slot_rva": "0x16f2c0",
+      "actual_android_jni_executed": false
+    }
+  ],
+  "terminal_before_unexecuted_callback_or_return": [
+    {
+      "boundary": "before_unexecuted_GetBooleanField",
+      "source_rva": "0x12f78c",
+      "called": false,
+      "native_call_site": "0x129aa8",
+      "helper_entry": "0x12f784",
+      "jni_table_offset": "0x300",
+      "incoming_opaque_NOT_real_object": "0x375000",
+      "opaque_field_id_token": "0x372200",
+      "boolean_value_returned_or_modeled": false,
+      "actual_android_jni_executed": false
+    }
+  ],
+  "final_state": {
+    "pc": "0x12f78c",
+    "payload": 40,
+    "code_pointer": "0xad0ee",
+    "regs": "0x306000",
+    "flags": "0x3060d0",
+    "register_values": [
+      "0x375000",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x306100",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x306100",
+      "0x306200",
+      "0x306300",
+      "0x306400",
+      "0x306500",
+      "0x306600"
+    ],
+    "reference_flags": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "android_object_lifecycles_verified": false,
+  "complete_method_or_native_java_body_recovered": false,
+  "original_Dalvik_bodies_recovered": "0/1412"
+}

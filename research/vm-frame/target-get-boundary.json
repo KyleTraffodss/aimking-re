@@ -885,6 +885,7 @@
       "source_rva": "0x127d4c",
       "target_rva": "0x127d84",
       "opaque_cached_field_id_token": "0x372100",
+      "original_cache_slot_rva": "0x16e960",
       "actual_android_jni_executed": false
     }
   ],

@@ -46,7 +46,14 @@ def u64(data: bytes) -> int:
 
 def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
          target_findclass_boundary=False, target_id_boundary=False,
-         target_getter_boundary=False) -> None:
+         target_getter_boundary=False, target_primitive_boundary=False) -> None:
+    if target_primitive_boundary:
+        target_getter_boundary = True
+        next_field = json.loads((HERE/'next-field-evidence.json').read_text(encoding='utf-8'))
+        assert next_field['original_apk_sha256'] == APK_SHA
+        assert next_field['raw_root_DEX_field_id'] == 35580
+        assert next_field['root_DEX_declaration'] == {'encoded_group': 'instance', 'access_flags': '0x11', 'dex_def_index': 4358}
+        assert next_field['JNI_function'] == 'GetBooleanField' and next_field['JNI_offset'] == '0x300'
     if target_findclass_boundary and (target_id_boundary or target_getter_boundary):
         raise ValueError('choose exactly one bounded target stop')
     if target_getter_boundary or target_id_boundary:
@@ -136,6 +143,19 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
     synthetic_local = 0x370000
     synthetic_class_stub = 0x371000
     synthetic_class = 0x365000
+    owner_classes = {'com/core/loadering/guest/IliL1': synthetic_class}
+    field_ids = {('com/core/loadering/guest/IliL1',
+                  'liI1lll11', 'Lcom/core/loadering/guest/Oo0OOo$IIi1i;'): 0x372100}
+    class_owners = {value: key for key,value in owner_classes.items()}
+    opaque_object_value = 0x375000
+    get_object_stub = 0x374000
+    if target_primitive_boundary:
+        nested_owner = next_field['owner']['literal_utf8']
+        assert nested_owner not in owner_classes
+        owner_classes[nested_owner] = 0x366000
+        class_owners[owner_classes[nested_owner]] = nested_owner
+        field_ids[(nested_owner, 'IIi1i', 'Z')] = 0x372200
+        uc.mem_write(vtable + 0x2F8, struct.pack('<Q', get_object_stub))
     synthetic_field_id_stub = 0x372000
     synthetic_field_id = 0x372100
     synthetic_delete_ref = 0x373000
@@ -172,6 +192,13 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                 "jni_vtable": "zero by default; only the requested opaque alias or class sentinel after CLI opt-in",
                 "original_symbol_bindings": linked}
 
+    if target_primitive_boundary:
+        manifest['hypothetical_object_field_value'] = {
+            'token': hex(opaque_object_value),
+            'modeled_from_declared_field': {'native_pool_operand': 261, 'root_dex_field_id': 30712, 'field_name': 'liI1lll11'},
+            'declared_type_not_runtime_class_proven': 'Lcom/core/loadering/guest/Oo0OOo$IIi1i;',
+            'actual_object_or_boolean_value_observed': False}
+
     def cu16(address):
         return struct.unpack("<H", bytes(uc.mem_read(address, 2)))[0]
 
@@ -187,11 +214,12 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
         return data.decode('ascii')
 
     def Hook(_, address, size, _data):
-        nonlocal resume_operand
+        nonlocal resume_operand, synthetic_field_id
         try:
             if address == synthetic_local:
                 incoming = uc.reg_read(UC_ARM64_REG_X1)
-                assert local_ref_model and incoming in opaque_args
+                assert local_ref_model and (incoming in opaque_args or
+                          (target_primitive_boundary and incoming == opaque_object_value))
                 events.append({"kind": "model_only_NewLocalRef",
                                "incoming_opaque_jni_value": hex(incoming),
                                "returned_opaque_alias": hex(incoming),
@@ -203,24 +231,25 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                 return
             if address == synthetic_class_stub:
                 owner = read_ascii(uc.reg_read(UC_ARM64_REG_X1))
-                assert class_lookup_model and owner == "com/core/loadering/guest/IliL1"
+                assert class_lookup_model and owner in owner_classes
+                returned_class = owner_classes[owner]
                 events.append({"kind": "model_only_FindClass",
                                "actual_original_metadata_owner": owner,
-                               "returned_opaque_class_sentinel": hex(synthetic_class),
+                               "returned_opaque_class_sentinel": hex(returned_class),
                                "actual_android_jni_executed": False,
                                "actual_classloader_initialization_lifecycle": "UNKNOWN_NOT_MODELED"})
-                uc.reg_write(UC_ARM64_REG_X0, synthetic_class)
+                uc.reg_write(UC_ARM64_REG_X0, returned_class)
                 uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
                 return
             if address == synthetic_field_id_stub:
                 assert target_getter_boundary
-                assert uc.reg_read(UC_ARM64_REG_X1) == synthetic_class
+                owner = class_owners.get(uc.reg_read(UC_ARM64_REG_X1))
+                assert owner is not None
                 field_name = read_ascii(uc.reg_read(UC_ARM64_REG_X2))
                 signature = read_ascii(uc.reg_read(UC_ARM64_REG_X3))
-                assert field_name == "liI1lll11"
-                assert signature == "Lcom/core/loadering/guest/Oo0OOo$IIi1i;"
+                synthetic_field_id = field_ids[(owner, field_name, signature)]
                 events.append({"kind": "model_only_GetFieldID",
-                               "lookup": "GetFieldID", "native_owner": "com/core/loadering/guest/IliL1",
+                               "lookup": "GetFieldID", "native_owner": owner,
                                "field_name": field_name, "field_signature": signature,
                                "returned_opaque_field_id_token": hex(synthetic_field_id),
                                "actual_android_jni_executed": False,
@@ -231,11 +260,24 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
             if address == synthetic_delete_ref:
                 assert target_getter_boundary
                 deleted = uc.reg_read(UC_ARM64_REG_X1)
-                assert deleted == synthetic_class
+                assert deleted in class_owners
                 events.append({"kind": "model_only_DeleteLocalRef",
                                "deleted_opaque_class_sentinel": hex(deleted),
                                "actual_android_jni_executed": False,
                                "delete_lifecycle_semantics": "not modeled; no native memory freed"})
+                uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+                return
+            if address == get_object_stub:
+                assert target_primitive_boundary
+                assert uc.reg_read(UC_ARM64_REG_X1) == opaque_args[0]
+                assert uc.reg_read(UC_ARM64_REG_X2) == 0x372100
+                events.append({'kind': 'model_only_GetObjectField',
+                               'conditioned_receiver_opaque': hex(opaque_args[0]),
+                               'conditioned_field_token': '0x372100',
+                               'expected_declared_field_type': 'Lcom/core/loadering/guest/Oo0OOo$IIi1i;',
+                               'returned_opaque_NOT_observed_real_object': hex(opaque_object_value),
+                               'actual_android_jni_executed': False})
+                uc.reg_write(UC_ARM64_REG_X0, opaque_object_value)
                 uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
                 return
             if address == RETURN:
@@ -261,7 +303,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'actual_android_jni_executed':False})
                 uc.emu_stop()
                 return
-            if address == 0x12F888 and target_getter_boundary:
+            if address == 0x12F888 and target_getter_boundary and not target_primitive_boundary:
                 # Stop on the final wrapper branch, before performing a field read.
                 assert uc.reg_read(UC_ARM64_REG_X2) == synthetic_field_id
                 assert uc.reg_read(UC_ARM64_REG_X3) == 0
@@ -282,6 +324,20 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  "actual_android_jni_executed": False})
                 uc.emu_stop()
                 return
+            if address == 0x12F78C and target_primitive_boundary:
+                assert uc.reg_read(UC_ARM64_REG_X2) == 0x372200
+                assert uc.reg_read(UC_ARM64_REG_X3) == 0
+                assert uc.reg_read(UC_ARM64_REG_X1) == opaque_object_value
+                terminal.append({'boundary': 'before_unexecuted_GetBooleanField',
+                                 'source_rva': hex(address), 'called': False,
+                                 'native_call_site': '0x129aa8', 'helper_entry': '0x12f784',
+                                 'jni_table_offset': '0x300',
+                                 'incoming_opaque_NOT_real_object': hex(opaque_object_value),
+                                 'opaque_field_id_token': hex(uc.reg_read(UC_ARM64_REG_X2)),
+                                 'boolean_value_returned_or_modeled': False,
+                                 'actual_android_jni_executed': False})
+                uc.emu_stop()
+                return
             mapped = file_at(address, 4)
             actual = bytes(uc.mem_read(address, 4))
             assert actual == raw[mapped:mapped+4], hex(address)
@@ -292,9 +348,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                 raise AssertionError("hard execution limit reached")
             if ins.mnemonic in ("blr", "br"):
                 operand = ins.op_str
-                if operand in ("x8", "x9", "x16", "x17", "x0", "x1", "x2"):
+                if operand in ("x8", "x9", "x16", "x17", "x0", "x1", "x2", "x3"):
                     registers = {"x0": UC_ARM64_REG_X0, "x1": UC_ARM64_REG_X1,
-                                 "x2": UC_ARM64_REG_X2, "x8": UC_ARM64_REG_X8,
+                                 "x2": UC_ARM64_REG_X2, "x3": UC_ARM64_REG_X3, "x8": UC_ARM64_REG_X8,
                                  "x9": UC_ARM64_REG_X9, "x16": UC_ARM64_REG_X16,
                                  "x17": UC_ARM64_REG_X17}
                     target_value = uc.reg_read(registers[operand])
@@ -371,6 +427,13 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                 else:
                     callback = {"name": "UNKNOWN", "called": False}
                 if target_value <= 0:
+                    if target_primitive_boundary and address == 0x12F888:
+                        env_at_helper = uc.reg_read(UC_ARM64_REG_X0)
+                        callback['diagnostic_field_helper'] = {'x0': hex(env_at_helper),
+                            'vtable_at_x0': hex(u64(bytes(uc.mem_read(env_at_helper,8)))),
+                            'requested_opaque_GetObjectField_stub': hex(get_object_stub),
+                            'configured_vtable': hex(vtable),
+                            'actual_vtable_GetObjectField_slot': hex(u64(bytes(uc.mem_read(vtable + 0x2F8,8))))}
                     terminal.append({"callback_before_execution": callback,"boundary": "unmapped_indirect_target_before_execution",
                                      "source_rva": hex(address), "operand": operand,
                                      "target": hex(max(0, target_value)),
@@ -385,7 +448,8 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                     assert address == 0x127D4C
                     events.append({"kind": "native_field_cache_store_path_observed",
                                    "source_rva": hex(address), "target_rva": hex(dest),
-                                   "opaque_cached_field_id_token": hex(synthetic_field_id),
+                                   "opaque_cached_field_id_token": hex(uc.reg_read(UC_ARM64_REG_X21)),
+                                   "original_cache_slot_rva": hex(uc.reg_read(UC_ARM64_REG_X24)),
                                    "actual_android_jni_executed": False})
                 elif not (interpreter[0].entry.st_value <= dest < interpreter[0].entry.st_value + interpreter[0].entry.st_size):
                     events.append({"kind": "interpreter_internal_branch_outside_symbol_bounds", "address": hex(address), "target": hex(dest)})
@@ -397,6 +461,8 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
             uc.emu_stop()
 
     uc.hook_add(UC_HOOK_CODE, Hook)
+    if target_primitive_boundary:
+        assert u64(bytes(uc.mem_read(vtable + 0x2F8, 8))) == get_object_stub
     try:
         uc.emu_start(interpreter[0].entry.st_value, 0, count=1801)
         error = None
@@ -409,9 +475,11 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
              "flags": hex(uc.reg_read(UC_ARM64_REG_X20)),
              "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(register_count)],
              "reference_flags": list(bytes(uc.mem_read(flags, register_count)))}
-    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed")], (events, state, trace[-5:])
+    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed", "model_only_GetObjectField")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
+    if target_primitive_boundary:
+        assert terminal[0].get('boundary') == 'before_unexecuted_GetBooleanField', (terminal, trace[-14:])
     result = {"status": "PREFIX_ONLY", "vmInterpret_entry": "0x1282e8",
               "original_apk_sha256": APK_SHA, "original_vm_library_sha256": VM_SHA,
               "original_instruction_records": len(trace), "original_target_trace": trace,
@@ -421,7 +489,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
               "android_object_lifecycles_verified": False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
-    if target_getter_boundary:
+    if target_primitive_boundary:
+        output = "target-primitive-boundary.json"
+    elif target_getter_boundary:
         output = "target-get-boundary.json"
     elif target_id_boundary:
         output = "target-field-metadata.json"
@@ -454,6 +524,9 @@ if __name__ == "__main__":
                         help="Stop at field lookup after explicit opaque class return; never create a field ID")
     parser.add_argument("--target-getter-boundary", action="store_true",
                         help="Stop before GetObjectField using only an exact-metadata opaque GetFieldID model and no-op class-sentinel DeleteLocalRef")
+    parser.add_argument("--target-primitive-boundary", action="store_true",
+                        help="Stop before GetBooleanField using explicit opaque prior object value and separately checked metadata; no boolean result model")
     arguments = parser.parse_args()
     main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame,
-         arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary)
+         arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary,
+         arguments.target_primitive_boundary)

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "original_instruction_records": 276,
+  "shared_prefix_warning": "Conditional overlapping prefixes, not additive native coverage or recovered bodies",
+  "prior_real_getter_boundary_records": 162,
+  "declared_field1_root_DEX_field_id": 30712,
+  "declared_field2_root_DEX_field_id": 35580,
+  "field2_metadata_entry": "0x86770",
+  "native_cache_slots_from_original_code": [
+    "0x16e960",
+    "0x16f2c0"
+  ],
+  "conditional_not_runtime_inputs": [
+    "opaque NewLocalRef alias",
+    "two exact-owner class sentinels",
+    "two exact field declaration ID tokens",
+    "one hypothetical prior object-field result"
+  ],
+  "hypothetical_object_field_value_model": "0x375000; NOT a discovered real object or verified type",
+  "Boolean_function": "GetBooleanField +0x300",
+  "Boolean_getter_called": false,
+  "boolean_value_returned": false,
+  "Boolean_value_stored": false,
+  "real_Android_JNI_calls_executed": false,
+  "actual_first_object_field_value": "UNKNOWN",
+  "actual_runtime_object_type_or_lifecycle": "UNKNOWN",
+  "original_complete_Java_Dalvik_bodies": "0/1412"
+}
