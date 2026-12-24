@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "analysis_scope": "One explicit native metadata entry and one original next JNI helper only; no live field read",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "next_payload": "0x0028",
+  "native_pool_operand": 411,
+  "native_metadata_entry": "0x86770",
+  "native_metadata_bytes": "2a0100003900000079020000",
+  "owner": {
+    "selector": 298,
+    "intermediate": 1966,
+    "byte_offset": "0xaf81",
+    "pointer": "0x77675",
+    "literal_utf8": "com/core/loadering/guest/Oo0OOo$IIi1i"
+  },
+  "field_name": {
+    "selector": 57,
+    "intermediate": 57,
+    "byte_offset": "0x1b4",
+    "pointer": "0x6c8a8",
+    "literal_utf8": "IIi1i"
+  },
+  "field_type": {
+    "selector": 633,
+    "intermediate": 904,
+    "byte_offset": "0x5651",
+    "pointer": "0x71d45",
+    "literal_utf8": "Z"
+  },
+  "raw_root_DEX_field_id": 35580,
+  "root_DEX_declaration": {
+    "encoded_group": "instance",
+    "access_flags": "0x11",
+    "dex_def_index": 4358
+  },
+  "handler_rva": "0x129a68",
+  "source_register": 0,
+  "destination_register": 0,
+  "helper_descriptor": "0x153710",
+  "helper_original_function": "0x12f784",
+  "JNI_function": "GetBooleanField",
+  "JNI_offset": "0x300",
+  "JNI_header_url": "https://raw.githubusercontent.com/openjdk/jdk/2c90cf519f15c4e118f7f76c27f95e04032eaf49/src/java.base/share/native/include/jni.h",
+  "JNI_header_sha256": "42330664d1cccf2e4aa7b46e38674a1598f57a9822923aabdeb45649cb25842b",
+  "previous_object_field_is_runtime_UNKNOWN": true,
+  "next_native_operand_executed": false,
+  "actual_field_value_read_or_stored": false,
+  "actual_live_Java_or_Android_run": false,
+  "full_original_Java_Dalvik_bodies": "0/1412"
+}

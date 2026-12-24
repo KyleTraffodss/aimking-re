@@ -1,5 +1,11 @@
 # AimKing Working Memory & Evidence Rules
 
+## Next field static metadata: GetBooleanField, not GetByteField
+- After r12→r0 object-get candidate (`0xc0a0/pool261`), new raw stream operation **`0x0028/pool411(0x019b)`** maps to handler0x129a68 with source/dest r0. Native selector metadata entry **0x86770** raw `2a0100003900000079020000` decodes owner`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`, name `IIi1i`, signature**`Z`**. Raw DEX root field ID **35580**, flags**0x11 public final instance**, not411 alias. Full body still0/1412 and live object/bool never read.
+- Native descriptor0x153710→0x12f784 →JNI **GetBooleanField+0x300**. Never confuse with GetByteField+0x308: initially wrong label rejected/corrected against official OpenJDK header commit2c90...; hash42330664...; exact raw headers ordered function table proves both. No game boolean/antiban meaning inferred.
+- `analyze_next_field.py` static binary/DEX/JNI header verification exit0 with pycompile. Header cached hash known in `$TMPDIR`, no AndroidJNI called. New `NEXT-FIELD.md`,`next-field-evidence.json` require their own commit/push after NOTES/MEMORY. Last published6912898b retains 162 pre-getterprefix ; this metadata batch is next not already executed.
+
+
 ## Conditional GetObjectField boundary without a field-value model
 - New opt-in target-getter-boundary mode reaches **162 original ARM64 instructions** and stops before native `0x12f888`, after wrapper `0x12f880` loads `GetObjectField +0x2f8`. `verify_target_get_boundary.py` **exit0**, compares every original instruction and reruns every old field/prefix mode. Report/JSON `TARGET-GET-BOUNDARY.md`, `target-get-boundary.json`, `target-get-boundary-validation.json` preserve the bounded proof.
 - Conditional inputs remain model-only: NewLocalRef alias, exact-owner class sentinel, exact-metadata GetFieldID opaque token `0x372100`, and delete-localref no-op only on class sentinel. No real jfieldID/class/object/lifecycle, no live JNI, and **no GetObjectField execution or field value**. r0=0/ref0 are untouched model state, not a solved null read.

@@ -1,5 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Static next-field mapping: native pool 411 and boolean-field ABI
+
+- Added `research/vm-frame/analyze_next_field.py`, `next-field-evidence.json` and `NEXT-FIELD.md`. It resolves target payload `0x0028`, selector `0x019b=411` through actual native metadata entry **0x86770**. Raw bytes `2a0100003900000079020000`, checked for exact string-table paths, not filled with synthetic Java values.
+- Native/dex proof establishes owner `Lcom/core/loadering/guest/Oo0OOo$IIi1i;`, field **`IIi1i:Z`**, independent root DEX **field ID 35580**, flags **0x11 public final**, encoded **instance**. Native selector411 remains a separate domain from DEX35580. Handler0x129a68 reads source/dest r0; previous object-get result remains UNKNOWN.
+- Descriptor `0x153710→0x12f784` was independently matched to JNI **`GetBooleanField +0x300`**, not `GetByteField +0x308`. Initial draft's GetByteField label at+300 was rejected by the downloaded reference and corrected. OpenJDK JNI header commit2c90cf519f15c4e118f7f76c27f95e04032eaf49, SHA`42330664d1cccf2e4aa7b46e38674a1598f57a9822923aabdeb45649cb25842b` is recorded; field declaration Z also matches the real native slot.
+- **Checks**: `python -m py_compile research/vm-frame/analyze_next_field.py research/vm-frame/analyze_field_meta.py` exit0; `python -X utf8 research/vm-frame/analyze_next_field.py` exit0. Independent bounded selector-string, DEX class_data and original raw-instruction/header assertions passed. No getter was executed and no field value/class hypothetically introduced for this static batch.
+- No APK, production Java, native trampoline or release bytes modified. This identifies declaration structure and original JNI helper only. It does not prove object validity, a runtime boolean, a next-program branch or game/SDK/network meaning. Original protected Java/Dalvik bodies still **0/1412**.
+
+
 ## Native stop before object field access, with no fabricated field value
 
 - Added the opt-in `--target-getter-boundary` mode to `research/vm-frame/probe_nested.py`. It preserves the actual original `vmInterpret` and `getJNIWrapper` code. Four explicitly conditional inputs are used: measured NewLocalRef alias, exact-owner class sentinel, exact-declaration opaque field-ID token, and a no-op DeleteLocalRef limited to that sentinel. **There is no actual Android JNI or classloader invocation, no real `jfieldID`, and no field value model.**
