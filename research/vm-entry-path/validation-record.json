@@ -1,0 +1,49 @@
+{
+  "scope": "actual stream entry unit and one bounded reachable next-unit edge",
+  "commands": [
+    {
+      "command": "python research/vm-entry-path/analyze_entry.py",
+      "resolved_python": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "{\n  \"first_unit\": {\n    \"stream_unit_index\": 0,\n    \"pc_rva\": \"0x91d1a\",\n    \"encoded\": \"0x2007\",\n    \"dispatch_index\": \"0x7\",\n    \"dispatch_slot_rva\": \"0x152f30\",\n    \"dispatch_slot_file_offset\": \"0x151f30\",\n    \"dispatch_slot_raw_file_hex\": \"0000000000000000\",\n    \"handler_rva\": \"0x1286d4\",\n    \"handler_file_offset\": \"0x1286d4\",\n    \"destination_register\": 0,\n    \"signed_high_nibble\": 2,\n    \"initial_reg0_bits\": \"0\",\n    \"initial_reg_flag0\": 0,\n    \"old_reg0_release_branch_taken_on_actual_initial_entry\": false,\n    \"conditional_old_reg0_path\": \"if a destination flag is nonzero, call x26[0] with old 64-bit register value; not taken here\",\n    \"written_reg0_bits64\": \"0x2\",\n    \"written_reg_flag0\": 0,\n    \"width_rule\": \"sbfx w8,w23,#12,#4 then mov w8,w8; for 0x2007 the stored full x8 is exactly 2\",\n    \"input_registers_read_before_write\": [],\n    \"pc_advance_bytes\": 2,\n    \"pc_after_rva\": \"0x91d1c\",\n    \"next_unit_index\": 1,\n    \"next_encoded\": \"0x72\"\n  },\n  \"next_unit_summary\": {\n    \"encoded\": \"0x72\",\n    \"handler_rva\": \"0x128bf0\",\n    \"operand\": \"0x285\",\n    \"resolved_descriptor\": \"[Ljava/lang/Object;\",\n    \"jump_target_rva\": \"0x128c40\",\n    \"next_success_unit_index\": 3,\n    \"next_success_encoded\": \"0x107\"\n  },\n  \"android_jni_or_game_behavior_observed\": false\n}\nENTRY_STATIC_ASSERTIONS_PASSED True\n",
+      "stderr": ""
+    },
+    {
+      "command": "python research/vm-entry-path/emulate_entry.py",
+      "resolved_python": "C:\\Users\\acera\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "cwd": "C:\\Users\\acera\\Downloads\\Projects\\aim-aim",
+      "exit_code": 0,
+      "stdout": "{\n  \"mode\": \"stop_at_class_resolution\",\n  \"instructions\": 71,\n  \"class_boundary\": true,\n  \"unit3_boundary\": false,\n  \"common_boundary\": false,\n  \"final\": {\n    \"pc_rva\": \"0x127da4\",\n    \"vm_instruction_pointer_rva\": \"0x91d1c\",\n    \"encoded_unit_w23\": \"0x72\",\n    \"regs\": [\n      \"0x2\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      0,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\n{\n  \"mode\": \"synthetic_success\",\n  \"instructions\": 105,\n  \"class_boundary\": true,\n  \"unit3_boundary\": true,\n  \"common_boundary\": false,\n  \"final\": {\n    \"pc_rva\": \"0x1286d4\",\n    \"vm_instruction_pointer_rva\": \"0x91d20\",\n    \"encoded_unit_w23\": \"0x107\",\n    \"regs\": [\n      \"0x317000\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      1,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\n{\n  \"mode\": \"synthetic_null_class\",\n  \"instructions\": 72,\n  \"class_boundary\": true,\n  \"unit3_boundary\": false,\n  \"common_boundary\": true,\n  \"final\": {\n    \"pc_rva\": \"0x12acec\",\n    \"vm_instruction_pointer_rva\": \"0x91d1c\",\n    \"encoded_unit_w23\": \"0x72\",\n    \"regs\": [\n      \"0x2\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      0,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\n{\n  \"mode\": \"synthetic_null_allocation\",\n  \"instructions\": 91,\n  \"class_boundary\": true,\n  \"unit3_boundary\": false,\n  \"common_boundary\": true,\n  \"final\": {\n    \"pc_rva\": \"0x12acec\",\n    \"vm_instruction_pointer_rva\": \"0x91d1c\",\n    \"encoded_unit_w23\": \"0x72\",\n    \"regs\": [\n      \"0x2\",\n      \"0x0\",\n      \"0x2222222222222222\",\n      \"0xffffffff80000001\",\n      \"0x4444444444444444\"\n    ],\n    \"register_flags\": [\n      0,\n      0,\n      1,\n      0,\n      1\n    ]\n  },\n  \"error\": null\n}\nENTRY_EMULATION_ASSERTIONS_PASSED True\n",
+      "stderr": ""
+    }
+  ],
+  "checks": {
+    "final_evidence_validation_passed": true,
+    "static_decoded_instructions_rechecked_against_apk_elf": 240,
+    "emulated_target_instructions_rechecked_against_apk_elf": 339,
+    "dispatch_slot_file_offsets_and_relocations_rechecked": 2,
+    "cases_validated": [
+      "stop_at_class_resolution",
+      "synthetic_success",
+      "synthetic_null_class",
+      "synthetic_null_allocation"
+    ],
+    "all_external_results_explicitly_synthetic_or_fail_closed": true,
+    "android_jni_or_game_observation": false
+  },
+  "tool_versions": {
+    "python": "3.14.7",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "unicorn": "2.1.4"
+  },
+  "artifact_sha256": {
+    "analyze_entry.py": "e49b7eeb2d4fa5b8b53727283097df54ed0266442477ff11e2a6406f6cacb486",
+    "emulate_entry.py": "5efc8051f9ced76bdfbad62cac398b16bb6a8282f183919252fdb1d1deb1054f",
+    "validate_evidence.py": "a2a74851ec67342d4f2a2e705ebd34ff522810d9b13b9d4bae20375ce13041be",
+    "entry-static.json": "fa100117d650bb4623646da5a58a1876850fbdd8b5f33ed8a792c65a53fce4d4",
+    "entry-emulation.json": "9e54b7e2ca78352a352e2b809c7e4bda3394187bddb067550e3f9034b1da3fbc",
+    "entry-handlers-aarch64.txt": "486eafd3bcb3a6e7776d20445465a72f8edceef3185d0195ad4ec881da7b8ebf"
+  }
+}

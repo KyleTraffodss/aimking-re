@@ -1,0 +1,263 @@
+[wrapper_initial_context] RVA 0x10d4b4..0x10d4e8
+0x10d4b4 (file 0x10d4b4): ebc30091  add x11, sp, #0x30
+0x10d4b8 (file 0x10d4b8): ff2b00b9  str wzr, [sp, #0x28]
+0x10d4bc (file 0x10d4bc): eaab0039  strb w10, [sp, #0x2a]
+0x10d4c0 (file 0x10d4c0): eab30039  strb w10, [sp, #0x2c]
+0x10d4c4 (file 0x10d4c4): eaa30091  add x10, sp, #0x28
+0x10d4c8 (file 0x10d4c8): 42203b91  add x2, x2, #0xec8
+0x10d4cc (file 0x10d4cc): e1030091  mov x1, sp
+0x10d4d0 (file 0x10d4d0): e32b00f9  str x3, [sp, #0x50]
+0x10d4d4 (file 0x10d4d4): ff7f03a9  stp xzr, xzr, [sp, #0x30]
+0x10d4d8 (file 0x10d4d8): e80300f9  str x8, [sp]
+0x10d4dc (file 0x10d4dc): e90b00b9  str w9, [sp, #8]
+0x10d4e0 (file 0x10d4e0): eb2b01a9  stp x11, x10, [sp, #0x10]
+0x10d4e4 (file 0x10d4e4): ff1300f9  str xzr, [sp, #0x20]
+
+[interpreter_entry_and_dispatch] RVA 0x128324..0x12836c
+0x128324 (file 0x128324): 3c5041a9  ldp x28, x20, [x1, #0x10]
+0x128328 (file 0x128328): 3b0040f9  ldr x27, [x1]
+0x12832c (file 0x12832c): e12b00f9  str x1, [sp, #0x50]
+0x128330 (file 0x128330): cc8f0094  bl #0x14c260
+0x128334 (file 0x128334): a8220091  add x8, x21, #8
+0x128338 (file 0x128338): 1ae00391  add x26, x0, #0xf8
+0x12833c (file 0x12833c): e85704a9  stp x8, x21, [sp, #0x40]
+0x128340 (file 0x128340): a8a20091  add x8, x21, #0x28
+0x128344 (file 0x128344): faa302a9  stp x26, x8, [sp, #0x28]
+0x128348 (file 0x128348): 580100d0  adrp x24, #0x152000
+0x12834c (file 0x12834c): 18e33b91  add x24, x24, #0xef8
+0x128350 (file 0x128350): e02f00f9  str x0, [sp, #0x58]
+0x128354 (file 0x128354): e81300f9  str x8, [sp, #0x20]
+0x128358 (file 0x128358): e80f00f9  str x8, [sp, #0x18]
+0x12835c (file 0x12835c): 77034079  ldrh w23, [x27]
+0x128360 (file 0x128360): e81e4092  and x8, x23, #0xff
+0x128364 (file 0x128364): 087b68f8  ldr x8, [x24, x8, lsl #3]
+0x128368 (file 0x128368): 00011fd6  br x8
+
+[first_unit_handler] RVA 0x1286d4..0x1286fc
+0x1286d4 (file 0x1286d4): f52e48d3  ubfx x21, x23, #8, #4
+0x1286d8 (file 0x1286d8): 886a7538  ldrb w8, [x20, x21]
+0x1286dc (file 0x1286dc): a8000034  cbz w8, #0x1286f0
+0x1286e0 (file 0x1286e0): 480340f9  ldr x8, [x26]
+0x1286e4 (file 0x1286e4): 817b75f8  ldr x1, [x28, x21, lsl #3]
+0x1286e8 (file 0x1286e8): e00313aa  mov x0, x19
+0x1286ec (file 0x1286ec): 00013fd6  blr x8
+0x1286f0 (file 0x1286f0): e83e0c13  sbfx w8, w23, #0xc, #4
+0x1286f4 (file 0x1286f4): e803082a  mov w8, w8
+0x1286f8 (file 0x1286f8): 5effff17  b #0x128470
+
+[first_unit_shared_store_and_advance] RVA 0x128470..0x128488
+0x128470 (file 0x128470): 887b35f8  str x8, [x28, x21, lsl #3]
+0x128474 (file 0x128474): 9f6a3538  strb wzr, [x20, x21]
+0x128478 (file 0x128478): 772f4078  ldrh w23, [x27, #2]!
+0x12847c (file 0x12847c): e81e4092  and x8, x23, #0xff
+0x128480 (file 0x128480): 087b68f8  ldr x8, [x24, x8, lsl #3]
+0x128484 (file 0x128484): 00011fd6  br x8
+
+[next_unit_handler] RVA 0x128bf0..0x128d38
+0x128bf0 (file 0x128bf0): e87e4cd3  ubfx x8, x23, #0xc, #0x14
+0x128bf4 (file 0x128bf4): 985b68f8  ldr x24, [x28, w8, uxtw #3]
+0x128bf8 (file 0x128bf8): d804f837  tbnz w24, #0x1f, #0x128c90
+0x128bfc (file 0x128bfc): e82740f9  ldr x8, [sp, #0x48]
+0x128c00 (file 0x128c00): 61074079  ldrh w1, [x27, #2]
+0x128c04 (file 0x128c04): e00313aa  mov x0, x19
+0x128c08 (file 0x128c08): 080140f9  ldr x8, [x8]
+0x128c0c (file 0x128c0c): 00013fd6  blr x8
+0x128c10 (file 0x128c10): e00601b4  cbz x0, #0x12acec
+0x128c14 (file 0x128c14): e10300aa  mov x1, x0
+0x128c18 (file 0x128c18): 281c4038  ldrb w8, [x1, #1]!
+0x128c1c (file 0x128c1c): 08090151  sub w8, w8, #0x42
+0x128c20 (file 0x128c20): 1f650071  cmp w8, #0x19
+0x128c24 (file 0x128c24): 08050054  b.hi #0x128cc4
+0x128c28 (file 0x128c28): 89fdfff0  adrp x9, #0xdb000
+0x128c2c (file 0x128c2c): 29193891  add x9, x9, #0xe06
+0x128c30 (file 0x128c30): 8a000010  adr x10, #0x128c40
+0x128c34 (file 0x128c34): 2b696838  ldrb w11, [x9, x8]
+0x128c38 (file 0x128c38): 4a090b8b  add x10, x10, x11, lsl #2
+0x128c3c (file 0x128c3c): 40011fd6  br x10
+0x128c40 (file 0x128c40): e82740f9  ldr x8, [sp, #0x48]
+0x128c44 (file 0x128c44): e00313aa  mov x0, x19
+0x128c48 (file 0x128c48): 080940f9  ldr x8, [x8, #0x10]
+0x128c4c (file 0x128c4c): 00013fd6  blr x8
+0x128c50 (file 0x128c50): e00401b4  cbz x0, #0x12acec
+0x128c54 (file 0x128c54): e82f40f9  ldr x8, [sp, #0x58]
+0x128c58 (file 0x128c58): f90300aa  mov x25, x0
+0x128c5c (file 0x128c5c): 087140f9  ldr x8, [x8, #0xe0]
+0x128c60 (file 0x128c60): e00313aa  mov x0, x19
+0x128c64 (file 0x128c64): e103182a  mov w1, w24
+0x128c68 (file 0x128c68): e20319aa  mov x2, x25
+0x128c6c (file 0x128c6c): e3031faa  mov x3, xzr
+0x128c70 (file 0x128c70): 00013fd6  blr x8
+0x128c74 (file 0x128c74): 680240f9  ldr x8, [x19]
+0x128c78 (file 0x128c78): f80300aa  mov x24, x0
+0x128c7c (file 0x128c7c): 085d40f9  ldr x8, [x8, #0xb8]
+0x128c80 (file 0x128c80): e00313aa  mov x0, x19
+0x128c84 (file 0x128c84): e10319aa  mov x1, x25
+0x128c88 (file 0x128c88): 00013fd6  blr x8
+0x128c8c (file 0x128c8c): 23000014  b #0x128d18
+0x128c90 (file 0x128c90): e00313aa  mov x0, x19
+0x128c94 (file 0x128c94): e103182a  mov w1, w24
+0x128c98 (file 0x128c98): 3e150094  bl #0x12e190
+0x128c9c (file 0x128c9c): 14080014  b #0x12acec
+0x128ca0 (file 0x128ca0): e82f40f9  ldr x8, [sp, #0x58]
+0x128ca4 (file 0x128ca4): 087941f9  ldr x8, [x8, #0x2f0]
+0x128ca8 (file 0x128ca8): 18000014  b #0x128d08
+0x128cac (file 0x128cac): e82f40f9  ldr x8, [sp, #0x58]
+0x128cb0 (file 0x128cb0): 08f540f9  ldr x8, [x8, #0x1e8]
+0x128cb4 (file 0x128cb4): 15000014  b #0x128d08
+0x128cb8 (file 0x128cb8): e82f40f9  ldr x8, [sp, #0x58]
+0x128cbc (file 0x128cbc): 08a541f9  ldr x8, [x8, #0x348]
+0x128cc0 (file 0x128cc0): 12000014  b #0x128d08
+0x128cc4 (file 0x128cc4): 81f7ffb0  adrp x1, #0x19000
+0x128cc8 (file 0x128cc8): 21242391  add x1, x1, #0x8c9
+0x128ccc (file 0x128ccc): 18000014  b #0x128d2c
+0x128cd0 (file 0x128cd0): e82f40f9  ldr x8, [sp, #0x58]
+0x128cd4 (file 0x128cd4): 08fd40f9  ldr x8, [x8, #0x1f8]
+0x128cd8 (file 0x128cd8): 0c000014  b #0x128d08
+0x128cdc (file 0x128cdc): e82f40f9  ldr x8, [sp, #0x58]
+0x128ce0 (file 0x128ce0): 083540f9  ldr x8, [x8, #0x68]
+0x128ce4 (file 0x128ce4): 09000014  b #0x128d08
+0x128ce8 (file 0x128ce8): e82f40f9  ldr x8, [sp, #0x58]
+0x128cec (file 0x128cec): 08cd40f9  ldr x8, [x8, #0x198]
+0x128cf0 (file 0x128cf0): 06000014  b #0x128d08
+0x128cf4 (file 0x128cf4): e82f40f9  ldr x8, [sp, #0x58]
+0x128cf8 (file 0x128cf8): 082141f9  ldr x8, [x8, #0x240]
+0x128cfc (file 0x128cfc): 03000014  b #0x128d08
+0x128d00 (file 0x128d00): e82f40f9  ldr x8, [sp, #0x58]
+0x128d04 (file 0x128d04): 086141f9  ldr x8, [x8, #0x2c0]
+0x128d08 (file 0x128d08): e00313aa  mov x0, x19
+0x128d0c (file 0x128d0c): e103182a  mov w1, w24
+0x128d10 (file 0x128d10): 00013fd6  blr x8
+0x128d14 (file 0x128d14): f80300aa  mov x24, x0
+0x128d18 (file 0x128d18): b8fe00b4  cbz x24, #0x12acec
+0x128d1c (file 0x128d1c): f52e48d3  ubfx x21, x23, #8, #4
+0x128d20 (file 0x128d20): 886a7538  ldrb w8, [x20, x21]
+0x128d24 (file 0x128d24): c8c1ff35  cbnz w8, #0x12855c
+0x128d28 (file 0x128d28): 11feff17  b #0x12856c
+0x128d2c (file 0x128d2c): e00313aa  mov x0, x19
+0x128d30 (file 0x128d30): 3d150094  bl #0x12e224
+0x128d34 (file 0x128d34): ee070014  b #0x12acec
+
+[next_unit_success_store] RVA 0x12856c..0x12857c
+0x12856c (file 0x12856c): 28008052  mov w8, #1
+0x128570 (file 0x128570): 987b35f8  str x24, [x28, x21, lsl #3]
+0x128574 (file 0x128574): 886a3538  strb w8, [x20, x21]
+0x128578 (file 0x128578): 6c030014  b #0x129328
+
+[next_unit_advance] RVA 0x129328..0x129340
+0x129328 (file 0x129328): 580100b0  adrp x24, #0x152000
+0x12932c (file 0x12932c): 18e33b91  add x24, x24, #0xef8
+0x129330 (file 0x129330): 774f4078  ldrh w23, [x27, #4]!
+0x129334 (file 0x129334): e81e4092  and x8, x23, #0xff
+0x129338 (file 0x129338): 087b68f8  ldr x8, [x24, x8, lsl #3]
+0x12933c (file 0x12933c): 00011fd6  br x8
+
+[static_descriptor_resolver] RVA 0x127bd8..0x127c00
+0x127bd8 (file 0x127bd8): e8faffb0  adrp x8, #0x84000
+0x127bdc (file 0x127bdc): 08112891  add x8, x8, #0xa04
+0x127be0 (file 0x127be0): 085961b8  ldr w8, [x8, w1, uxtw #2]
+0x127be4 (file 0x127be4): c9faffd0  adrp x9, #0x81000
+0x127be8 (file 0x127be8): 29210291  add x9, x9, #0x88
+0x127bec (file 0x127bec): 287968b8  ldr w8, [x9, x8, lsl #2]
+0x127bf0 (file 0x127bf0): 29faffb0  adrp x9, #0x6c000
+0x127bf4 (file 0x127bf4): 29d11b91  add x9, x9, #0x6f4
+0x127bf8 (file 0x127bf8): 2001088b  add x0, x9, x8
+0x127bfc (file 0x127bfc): c0035fd6  ret
+
+[class_resolver_with_jni_dependencies] RVA 0x127da4..0x127eec
+0x127da4 (file 0x127da4): ff0302d1  sub sp, sp, #0x80
+0x127da8 (file 0x127da8): fd7b05a9  stp x29, x30, [sp, #0x50]
+0x127dac (file 0x127dac): f65706a9  stp x22, x21, [sp, #0x60]
+0x127db0 (file 0x127db0): f44f07a9  stp x20, x19, [sp, #0x70]
+0x127db4 (file 0x127db4): fd430191  add x29, sp, #0x50
+0x127db8 (file 0x127db8): 56d03bd5  mrs x22, tpidr_el0
+0x127dbc (file 0x127dbc): c81640f9  ldr x8, [x22, #0x28]
+0x127dc0 (file 0x127dc0): f40301aa  mov x20, x1
+0x127dc4 (file 0x127dc4): f30300aa  mov x19, x0
+0x127dc8 (file 0x127dc8): a8831ff8  stur x8, [x29, #-8]
+0x127dcc (file 0x127dcc): 0d910094  bl #0x14c200
+0x127dd0 (file 0x127dd0): 600100b4  cbz x0, #0x127dfc
+0x127dd4 (file 0x127dd4): 680240f9  ldr x8, [x19]
+0x127dd8 (file 0x127dd8): e10300aa  mov x1, x0
+0x127ddc (file 0x127ddc): e00313aa  mov x0, x19
+0x127de0 (file 0x127de0): 086540f9  ldr x8, [x8, #0xc8]
+0x127de4 (file 0x127de4): 00013fd6  blr x8
+0x127de8 (file 0x127de8): c81640f9  ldr x8, [x22, #0x28]
+0x127dec (file 0x127dec): a9835ff8  ldur x9, [x29, #-8]
+0x127df0 (file 0x127df0): 1f0109eb  cmp x8, x9
+0x127df4 (file 0x127df4): 00070054  b.eq #0x127ed4
+0x127df8 (file 0x127df8): 3c000014  b #0x127ee8
+0x127dfc (file 0x127dfc): 88024039  ldrb w8, [x20]
+0x127e00 (file 0x127e00): 1f310171  cmp w8, #0x4c
+0x127e04 (file 0x127e04): 81030054  b.ne #0x127e74
+0x127e08 (file 0x127e08): e00314aa  mov x0, x20
+0x127e0c (file 0x127e0c): 01910094  bl #0x14c210
+0x127e10 (file 0x127e10): 150800d1  sub x21, x0, #2
+0x127e14 (file 0x127e14): 81060091  add x1, x20, #1
+0x127e18 (file 0x127e18): e0130091  add x0, sp, #4
+0x127e1c (file 0x127e1c): 83088052  mov w3, #0x44
+0x127e20 (file 0x127e20): e20315aa  mov x2, x21
+0x127e24 (file 0x127e24): f4130091  add x20, sp, #4
+0x127e28 (file 0x127e28): fe900094  bl #0x14c220
+0x127e2c (file 0x127e2c): 9f6a3538  strb wzr, [x20, x21]
+0x127e30 (file 0x127e30): 680240f9  ldr x8, [x19]
+0x127e34 (file 0x127e34): e1130091  add x1, sp, #4
+0x127e38 (file 0x127e38): e00313aa  mov x0, x19
+0x127e3c (file 0x127e3c): 081940f9  ldr x8, [x8, #0x30]
+0x127e40 (file 0x127e40): 00013fd6  blr x8
+0x127e44 (file 0x127e44): f50300aa  mov x21, x0
+0x127e48 (file 0x127e48): c00300b5  cbnz x0, #0x127ec0
+0x127e4c (file 0x127e4c): 680240f9  ldr x8, [x19]
+0x127e50 (file 0x127e50): e00313aa  mov x0, x19
+0x127e54 (file 0x127e54): 084540f9  ldr x8, [x8, #0x88]
+0x127e58 (file 0x127e58): 00013fd6  blr x8
+0x127e5c (file 0x127e5c): 690100f0  adrp x9, #0x156000
+0x127e60 (file 0x127e60): 680240f9  ldr x8, [x19]
+0x127e64 (file 0x127e64): 293d47f9  ldr x9, [x9, #0xe78]
+0x127e68 (file 0x127e68): e2130091  add x2, sp, #4
+0x127e6c (file 0x127e6c): e00313aa  mov x0, x19
+0x127e70 (file 0x127e70): 11000014  b #0x127eb4
+0x127e74 (file 0x127e74): 680240f9  ldr x8, [x19]
+0x127e78 (file 0x127e78): e00313aa  mov x0, x19
+0x127e7c (file 0x127e7c): e10314aa  mov x1, x20
+0x127e80 (file 0x127e80): 081940f9  ldr x8, [x8, #0x30]
+0x127e84 (file 0x127e84): 00013fd6  blr x8
+0x127e88 (file 0x127e88): f50300aa  mov x21, x0
+0x127e8c (file 0x127e8c): a00100b5  cbnz x0, #0x127ec0
+0x127e90 (file 0x127e90): 680240f9  ldr x8, [x19]
+0x127e94 (file 0x127e94): e00313aa  mov x0, x19
+0x127e98 (file 0x127e98): 084540f9  ldr x8, [x8, #0x88]
+0x127e9c (file 0x127e9c): 00013fd6  blr x8
+0x127ea0 (file 0x127ea0): 690100f0  adrp x9, #0x156000
+0x127ea4 (file 0x127ea4): 680240f9  ldr x8, [x19]
+0x127ea8 (file 0x127ea8): 293d47f9  ldr x9, [x9, #0xe78]
+0x127eac (file 0x127eac): e00313aa  mov x0, x19
+0x127eb0 (file 0x127eb0): e20314aa  mov x2, x20
+0x127eb4 (file 0x127eb4): 083940f9  ldr x8, [x8, #0x70]
+0x127eb8 (file 0x127eb8): 210140f9  ldr x1, [x9]
+0x127ebc (file 0x127ebc): 00013fd6  blr x8
+0x127ec0 (file 0x127ec0): c81640f9  ldr x8, [x22, #0x28]
+0x127ec4 (file 0x127ec4): a9835ff8  ldur x9, [x29, #-8]
+0x127ec8 (file 0x127ec8): 1f0109eb  cmp x8, x9
+0x127ecc (file 0x127ecc): e1000054  b.ne #0x127ee8
+0x127ed0 (file 0x127ed0): e00315aa  mov x0, x21
+0x127ed4 (file 0x127ed4): f44f47a9  ldp x20, x19, [sp, #0x70]
+0x127ed8 (file 0x127ed8): f65746a9  ldp x22, x21, [sp, #0x60]
+0x127edc (file 0x127edc): fd7b45a9  ldp x29, x30, [sp, #0x50]
+0x127ee0 (file 0x127ee0): ff030291  add sp, sp, #0x80
+0x127ee4 (file 0x127ee4): c0035fd6  ret
+0x127ee8 (file 0x127ee8): ba900094  bl #0x14c1d0
+
+[global_array_allocation_thunk] RVA 0x12f8b0..0x12f8bc
+0x12f8b0 (file 0x12f8b0): 080040f9  ldr x8, [x0]
+0x12f8b4 (file 0x12f8b4): 04b142f9  ldr x4, [x8, #0x560]
+0x12f8b8 (file 0x12f8b8): 80001fd6  br x4
+
+[global_local_reference_cleanup_thunk] RVA 0x12f8d4..0x12f8e0
+0x12f8d4 (file 0x12f8d4): 080040f9  ldr x8, [x0]
+0x12f8d8 (file 0x12f8d8): 025d40f9  ldr x2, [x8, #0xb8]
+0x12f8dc (file 0x12f8dc): 40001fd6  br x2
+
+[get_jni_wrapper_target] RVA 0x12f754..0x12f760
+0x12f754 (file 0x12f754): 20010090  adrp x0, #0x153000
+0x12f758 (file 0x12f758): 00e01b91  add x0, x0, #0x6f8
+0x12f75c (file 0x12f75c): c0035fd6  ret

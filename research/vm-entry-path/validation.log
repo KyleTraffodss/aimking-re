@@ -1,0 +1,170 @@
+$ python research/vm-entry-path/analyze_entry.py
+{
+  "first_unit": {
+    "stream_unit_index": 0,
+    "pc_rva": "0x91d1a",
+    "encoded": "0x2007",
+    "dispatch_index": "0x7",
+    "dispatch_slot_rva": "0x152f30",
+    "dispatch_slot_file_offset": "0x151f30",
+    "dispatch_slot_raw_file_hex": "0000000000000000",
+    "handler_rva": "0x1286d4",
+    "handler_file_offset": "0x1286d4",
+    "destination_register": 0,
+    "signed_high_nibble": 2,
+    "initial_reg0_bits": "0",
+    "initial_reg_flag0": 0,
+    "old_reg0_release_branch_taken_on_actual_initial_entry": false,
+    "conditional_old_reg0_path": "if a destination flag is nonzero, call x26[0] with old 64-bit register value; not taken here",
+    "written_reg0_bits64": "0x2",
+    "written_reg_flag0": 0,
+    "width_rule": "sbfx w8,w23,#12,#4 then mov w8,w8; for 0x2007 the stored full x8 is exactly 2",
+    "input_registers_read_before_write": [],
+    "pc_advance_bytes": 2,
+    "pc_after_rva": "0x91d1c",
+    "next_unit_index": 1,
+    "next_encoded": "0x72"
+  },
+  "next_unit_summary": {
+    "encoded": "0x72",
+    "handler_rva": "0x128bf0",
+    "operand": "0x285",
+    "resolved_descriptor": "[Ljava/lang/Object;",
+    "jump_target_rva": "0x128c40",
+    "next_success_unit_index": 3,
+    "next_success_encoded": "0x107"
+  },
+  "android_jni_or_game_behavior_observed": false
+}
+ENTRY_STATIC_ASSERTIONS_PASSED True
+
+
+EXIT_CODE=0
+$ python research/vm-entry-path/emulate_entry.py
+{
+  "mode": "stop_at_class_resolution",
+  "instructions": 71,
+  "class_boundary": true,
+  "unit3_boundary": false,
+  "common_boundary": false,
+  "final": {
+    "pc_rva": "0x127da4",
+    "vm_instruction_pointer_rva": "0x91d1c",
+    "encoded_unit_w23": "0x72",
+    "regs": [
+      "0x2",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+{
+  "mode": "synthetic_success",
+  "instructions": 105,
+  "class_boundary": true,
+  "unit3_boundary": true,
+  "common_boundary": false,
+  "final": {
+    "pc_rva": "0x1286d4",
+    "vm_instruction_pointer_rva": "0x91d20",
+    "encoded_unit_w23": "0x107",
+    "regs": [
+      "0x317000",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      1,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+{
+  "mode": "synthetic_null_class",
+  "instructions": 72,
+  "class_boundary": true,
+  "unit3_boundary": false,
+  "common_boundary": true,
+  "final": {
+    "pc_rva": "0x12acec",
+    "vm_instruction_pointer_rva": "0x91d1c",
+    "encoded_unit_w23": "0x72",
+    "regs": [
+      "0x2",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+{
+  "mode": "synthetic_null_allocation",
+  "instructions": 91,
+  "class_boundary": true,
+  "unit3_boundary": false,
+  "common_boundary": true,
+  "final": {
+    "pc_rva": "0x12acec",
+    "vm_instruction_pointer_rva": "0x91d1c",
+    "encoded_unit_w23": "0x72",
+    "regs": [
+      "0x2",
+      "0x0",
+      "0x2222222222222222",
+      "0xffffffff80000001",
+      "0x4444444444444444"
+    ],
+    "register_flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "error": null
+}
+ENTRY_EMULATION_ASSERTIONS_PASSED True
+
+
+EXIT_CODE=0
+FINAL_EVIDENCE_VALIDATION_PASSED True
+{
+  "final_evidence_validation_passed": true,
+  "static_decoded_instructions_rechecked_against_apk_elf": 240,
+  "emulated_target_instructions_rechecked_against_apk_elf": 339,
+  "dispatch_slot_file_offsets_and_relocations_rechecked": 2,
+  "cases_validated": [
+    "stop_at_class_resolution",
+    "synthetic_success",
+    "synthetic_null_class",
+    "synthetic_null_allocation"
+  ],
+  "all_external_results_explicitly_synthetic_or_fail_closed": true,
+  "android_jni_or_game_observation": false
+}
