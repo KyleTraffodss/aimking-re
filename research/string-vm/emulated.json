@@ -638,7 +638,9 @@
       "actual_android_jni_or_game_observed": false,
       "second_unit_reached_and_completed": true,
       "completed_vm_instruction_count_under_model": 2,
-      "second_unit_after_003b_dispatch": "0x0107 -> const/4 v1, #0; stop at third handler 0x12c764 before executing it"
+      "third_pending_jni_boundary": null,
+      "third_operation_completed": false,
+      "second_unit_after_003b_dispatch": "0x0107 -> const/4 v1, #0; default stops before third handler; optional probe stops before its JNI boundary"
     },
     {
       "mode": "warm",
@@ -1079,9 +1081,14 @@
       "actual_android_jni_or_game_observed": false,
       "second_unit_reached_and_completed": true,
       "completed_vm_instruction_count_under_model": 2,
-      "second_unit_after_003b_dispatch": "0x0107 -> const/4 v1, #0; stop at third handler 0x12c764 before executing it"
+      "third_pending_jni_boundary": null,
+      "third_operation_completed": false,
+      "second_unit_after_003b_dispatch": "0x0107 -> const/4 v1, #0; default stops before third handler; optional probe stops before its JNI boundary"
     }
   ],
+  "third_probe_mode": false,
+  "third_receiver_model": "zero",
+  "third_exception_model": null,
   "status": "UNVALIDATED",
   "runtime_or_android_observed": false,
   "nmm_original_bodies_recovered": "0/1412",

@@ -6,6 +6,7 @@ JNIEnv table and model-only interned strings. This is not an Android/JNI/ART
 runtime and must not be reported as an observed game method execution.
 """
 from __future__ import annotations
+import argparse
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -17,9 +18,9 @@ from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
 from elftools.elf.elffile import ELFFile
 from unicorn import Uc, UcError, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE, UC_PROT_ALL
 from unicorn.arm64_const import (
-    UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2,
+    UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3,
     UC_ARM64_REG_X19, UC_ARM64_REG_X21, UC_ARM64_REG_X23, UC_ARM64_REG_X27,
-    UC_ARM64_REG_X8,
+    UC_ARM64_REG_X8, UC_ARM64_REG_X24,
     UC_ARM64_REG_X29,
 )
 
@@ -30,6 +31,8 @@ VM_HASH = "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0"
 PLT_LOCK, PLT_UNLOCK = 0x14C230, 0x14C240
 SYN_LOCK, SYN_UNLOCK = 0x321000, 0x322000
 SYN_NEW_STR, SYN_NEW_GLOBAL, SYN_NEW_LOCAL = 0x323000, 0x324000, 0x325000
+SYN_FIND_CLASS, SYN_GET_METHOD, SYN_GET_STATIC_METHOD = 0x327000, 0x328000, 0x329000
+SYN_CLASS = 0x306060
 THREAD_LOCAL_SYN = {"pthread_mutex_lock": SYN_LOCK, "pthread_mutex_unlock": SYN_UNLOCK}
 
 
@@ -37,7 +40,7 @@ def sha(data: bytes) -> str:
     return sha256(data).hexdigest()
 
 
-def main() -> None:
+def main(proceed_third=False, non_null_receiver=False) -> None:
     assert sha(APK.read_bytes()) == APK_HASH
     with zipfile.ZipFile(APK) as archive:
         raw = archive.read("lib/arm64-v8a/libcrashlytics-tranpoline.so")
@@ -60,6 +63,8 @@ def main() -> None:
     env = 0x303000
     vtable = 0x310000
     local_string, global_string = 0x306000, 0x306008
+    npe_class = 0x306020
+    controlled_receiver = 0x306040
     unexpected_return = 0x304000
     outputs = []
 
@@ -107,8 +112,26 @@ def main() -> None:
         uc.mem_write(vtable + 0x538, struct.pack("<Q", SYN_NEW_STR))
         uc.mem_write(vtable + 0xA8, struct.pack("<Q", SYN_NEW_GLOBAL))
         uc.mem_write(vtable + 0xC8, struct.pack("<Q", SYN_NEW_LOCAL))
+        if proceed_third and non_null_receiver:
+            uc.mem_write(vtable + 0x30, struct.pack("<Q", SYN_FIND_CLASS))
+            uc.mem_write(vtable + 0x108, struct.pack("<Q", SYN_GET_METHOD))
+            uc.mem_write(vtable + 0x388, struct.pack("<Q", SYN_GET_STATIC_METHOD))
         if mode == "warm":
             uc.mem_write(0x17CCA0, struct.pack("<Q", global_string))
+        if proceed_third:
+            gvm_relocations = [entry for entry in elf.get_section_by_name(".rela.dyn").iter_relocations()
+                               if entry.entry.r_offset == 0x156E78]
+            assert len(gvm_relocations) == 1
+            assert gvm_relocations[0].entry.r_info_type == 1025
+            gvm = symbols[gvm_relocations[0].entry.r_info_sym]
+            assert gvm.name == "gVm"
+            assert gvm.entry.st_value == 0x17CE98
+            assert gvm.entry.st_size >= 0x28
+            # Only for the conditional third-operation probe: symbol structure
+            # is supplied by the pinned ELF. NPE jobject is a synthetic marker,
+            # not an observation of initialized Android classes.
+            uc.mem_write(gvm_relocations[0].entry.r_offset, struct.pack("<Q", gvm.entry.st_value))
+            uc.mem_write(gvm.entry.st_value + 0x20, struct.pack("<Q", npe_class))
         events, trace = [], []
         seen_store = False
         seen_unit_tail = False
@@ -142,6 +165,28 @@ def main() -> None:
                                       else "pthread_mutex_unlock", "return": 0})
                     model_return(0)
                     return
+                if address in (SYN_FIND_CLASS, SYN_GET_METHOD, SYN_GET_STATIC_METHOD):
+                    if address == SYN_FIND_CLASS:
+                        payload = bytes(uc.mem_read(uc.reg_read(UC_ARM64_REG_X1), 512)).split(b"\0", 1)[0]
+                        owner = payload.decode("utf-8", errors="strict")
+                        events.append({"kind": "synthetic_find_class_return", "jni_function": "FindClass",
+                                       "jni_vtable_offset": "0x30", "owner_utf8": owner,
+                                       "model_class_handle": hex(SYN_CLASS),
+                                       "real_class_or_android_lookup_observed": False})
+                        model_return(SYN_CLASS)
+                        return
+                    name = bytes(uc.mem_read(uc.reg_read(UC_ARM64_REG_X2), 512)).split(b"\0", 1)[0].decode("utf-8", errors="strict")
+                    signature = bytes(uc.mem_read(uc.reg_read(UC_ARM64_REG_X3), 512)).split(b"\0", 1)[0].decode("utf-8", errors="strict")
+                    fn = "GetMethodID" if address == SYN_GET_METHOD else "GetStaticMethodID"
+                    terminal["next_unit"] = True
+                    terminal["jni_boundary"] = fn
+                    events.append({"kind": "stop_before_unmodeled_jni", "jni_function": fn,
+                                   "jni_vtable_offset": "0x108" if fn == "GetMethodID" else "0x388",
+                                   "method_name": name, "method_signature": signature,
+                                   "class_argument": hex(uc.reg_read(UC_ARM64_REG_X1)),
+                                   "jni_function_not_executed": True})
+                    uc.emu_stop()
+                    return
                 if address in (SYN_NEW_STR, SYN_NEW_GLOBAL, SYN_NEW_LOCAL):
                     if address == SYN_NEW_STR:
                         argument = uc.reg_read(UC_ARM64_REG_X1)
@@ -166,6 +211,42 @@ def main() -> None:
                         model_return(local_string)
                     return
                 word = uc.reg_read(UC_ARM64_REG_X23) & 0xFFFF
+                if proceed_third and address == 0x12E260:
+                    assert uc.reg_read(UC_ARM64_REG_X1) == npe_class
+                    terminal["next_unit"] = True
+                    terminal["jni_boundary"] = "ThrowNew"
+                    events.append({"kind": "stop_before_unmodeled_jni", "jni_function": "ThrowNew",
+                                   "jni_vtable_offset": "0x70", "jni_class_argument": hex(uc.reg_read(UC_ARM64_REG_X1)),
+                                   "message_argument": hex(uc.reg_read(UC_ARM64_REG_X2)),
+                                   "synthetic_exception_class_provided_by_this_model": True})
+                    uc.emu_stop()
+                    return
+                if proceed_third and address == 0x127F70 and not non_null_receiver:
+                    argument = uc.reg_read(UC_ARM64_REG_X1)
+                    assert argument != 0
+                    payload = bytes(uc.mem_read(argument, 512)).split(b"\0", 1)[0]
+                    owner = payload.decode("utf-8", errors="strict")
+                    terminal["next_unit"] = True
+                    terminal["jni_boundary"] = "FindClass"
+                    events.append({"kind": "stop_before_unmodeled_jni", "jni_function": "FindClass",
+                                   "jni_vtable_offset": "0x30", "owner_utf8": owner,
+                                   "native_instruction_not_executed": True})
+                    uc.emu_stop()
+                    return
+                if proceed_third and address == 0x12C76C:
+                    events.append({"kind": "third_operand_read", "native_operand_word": hex(uc.reg_read(UC_ARM64_REG_X21)),
+                                   "stream_pointer": hex(uc.reg_read(UC_ARM64_REG_X27))})
+                if proceed_third and address == 0x12C770 and non_null_receiver:
+                    receiver_index = uc.reg_read(UC_ARM64_REG_X8)
+                    assert receiver_index == 2, receiver_index
+                    uc.mem_write(regs + receiver_index * 8, struct.pack("<Q", controlled_receiver))
+                    events.append({"kind": "controlled_non_null_receiver", "index": receiver_index,
+                                   "model_value": hex(controlled_receiver),
+                                   "not_an_observed_android_object": True})
+                if proceed_third and address == 0x12C774:
+                    events.append({"kind": "third_receiver_state", "receiver_index": uc.reg_read(UC_ARM64_REG_X8),
+                                   "receiver_value": hex(uc.reg_read(UC_ARM64_REG_X24)),
+                                   "native_operand_mask": "low_nibble_of_w21_and_x8"})
                 if address == 0x128BE0:
                     seen_unit_tail = True
                 if address == 0x1286D4 and seen_store and seen_unit_tail:
@@ -184,13 +265,18 @@ def main() -> None:
                     events.append({"kind": "second_unit_tail", "rva": hex(address),
                                    "stream_pointer_before": hex(uc.reg_read(UC_ARM64_REG_X27))})
                 if address == 0x12C764 and seen_const4_tail:
-                    terminal["next_unit"] = True
-                    events.append({"kind": "stop_before_third_handler", "native_rva": "0x12c764",
-                                   "encoded_selector_word": hex(word),
-                                   "stream_pointer": hex(uc.reg_read(UC_ARM64_REG_X27)),
-                                   "native_instruction_not_executed": True})
-                    uc.emu_stop()
-                    return
+                    if proceed_third:
+                        events.append({"kind": "third_handler_entry", "native_rva": "0x12c764",
+                                       "encoded_selector_word": hex(word),
+                                       "stream_pointer": hex(uc.reg_read(UC_ARM64_REG_X27))})
+                    else:
+                        terminal["next_unit"] = True
+                        events.append({"kind": "stop_before_third_handler", "native_rva": "0x12c764",
+                                       "encoded_selector_word": hex(word),
+                                       "stream_pointer": hex(uc.reg_read(UC_ARM64_REG_X27)),
+                                       "native_instruction_not_executed": True})
+                        uc.emu_stop()
+                        return
                 if address == 0x128880:
                     seen_store = True
                     events.append({"kind": "string_reference_store", "rva": hex(address),
@@ -233,7 +319,9 @@ def main() -> None:
             "actual_android_jni_or_game_observed": False,
             "second_unit_reached_and_completed": terminal["next_unit"],
             "completed_vm_instruction_count_under_model": 2 if terminal["next_unit"] else 0,
-            "second_unit_after_003b_dispatch": "0x0107 -> const/4 v1, #0; stop at third handler 0x12c764 before executing it",
+            "third_pending_jni_boundary": terminal.get("jni_boundary"),
+            "third_operation_completed": False,
+            "second_unit_after_003b_dispatch": "0x0107 -> const/4 v1, #0; default stops before third handler; optional probe stops before its JNI boundary",
         }
         outputs.append(result)
         print(mode, "trace", len(trace), "next", terminal["next_unit"],
@@ -242,7 +330,7 @@ def main() -> None:
     # The report is emitted even when a model fails. It is marked unvalidated
     # until an independent validator accepts all fields and all traced bytes.
     record = {
-        "scope": "two explicitly conditioned local Unicorn cases for the original guest stream unit 0x003b",
+        "scope": "optional third-handler receiver and pending JNI boundary probe" if proceed_third else "two explicitly conditioned local Unicorn cases for the original guest stream unit 0x003b",
         "apk_sha256": APK_HASH,
         "original_arm64_library_sha256": VM_HASH,
         "stream_rva": "0xad494", "stream_count": 7, "raw_stream": "3b00000007019a40900302115200",
@@ -252,19 +340,30 @@ def main() -> None:
                              "model-only local/global Java string references and cache for each mode",
                              "pthread_mutex_lock/unlock returning zero as synthetic native imports"],
         "cases": outputs,
+        "third_probe_mode": proceed_third,
+        "third_receiver_model": "zero" if not non_null_receiver else "synthetic_non_null_opaque_object",
+        "third_exception_model": "gVm binding and +0x20 NPE field from verified native/public structure; class object itself is synthetic" if proceed_third else None,
         "status": "UNVALIDATED",
         "runtime_or_android_observed": False,
         "nmm_original_bodies_recovered": "0/1412",
         "not_proven": ["original full Dalvik/Java method body", "actual runtime cache, jobject or JNIEnv values",
                        "runtime execution order, exception behavior, return to Android", "Miniclip or network behavior"],
     }
-    (HERE / "emulated.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    (HERE / ("third-nonnull.json" if non_null_receiver else ("third-null.json" if proceed_third else "emulated.json"))).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print("DUAL_STRING_RESOLVER_EXECUTION_FINISHED")
     if not all(case["next_unit_reached"] and case["final_registers_0_1"] == [hex(local_string), "0x0"]
-               and case["flags_0_1"] == [1, 0] for case in outputs):
-        raise SystemExit("String-resolver execution did not meet its next-unit assertions; see emulated.json")
+               and case["flags_0_1"] == [1, 0] for case in outputs) or (proceed_third and any(not case["third_pending_jni_boundary"] for case in outputs)):
+        raise SystemExit("Execution did not meet its scoped next-unit/JNI-stop assertions; see the probe JSON")
     print("STRING_RESOLVER_MODEL_ASSERTIONS_PASS")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--third-boundary", action="store_true",
+                        help="Continue only to the third handler's pending JNI call; never call it full recovery")
+    parser.add_argument("--non-null-receiver", action="store_true",
+                        help="With --third-boundary, choose an explicitly synthetic non-null receiver branch")
+    arguments = parser.parse_args()
+    if arguments.non_null_receiver and not arguments.third_boundary:
+        parser.error("--non-null-receiver requires --third-boundary")
+    main(arguments.third_boundary, arguments.non_null_receiver)

@@ -88,4 +88,50 @@ The validator compiles and runs the generator, independently recomputes original
 3. **Isolated checks**: generator and independent validator both **exit 0**. **109 cold + 75 warm = 184** original instruction records checked; all state, callback and stream assertions passed. This is a **two-operation** result, not the entire seven-unit stream.
 4. **Real game**: **not verified in-game**. No ADB/app launch was performed; no Android execution, full original NativeUtil/JniHook registration, original Java body, Miniclip networking or anti-ban equivalence is established. NMM full-method recovery remains **0/1412**.
 
-`emulated.json` intentionally separates raw synthetic-model records from `validation.json`'s independent `PASS` result. It is not an Android conformance report.
+`emulated.json` intentionally separates raw synthetic-model records from `validation.json`'s independent `PASS` result. It is not an Android conformance report. Its default assertion remains exactly two operations.
+
+## Third-handler receiver and JNI metadata — separately validated addition
+
+The optional `--third-boundary` switch preserves the default two-operation behavior. It enables only a further receiver/JNI-boundary probe, not a third completed VM operation. `--non-null-receiver` explicitly injects a synthetic non-null object; no valid Java object lifecycle is inferred.
+
+### Receiver-null branch
+
+The third handler reads native operand word **`0x1102`**, masks its low nibble, and selects receiver **index 2** at `0x12c76c`. In the intentionally zero-initialized model register slot, `receiver_value=0` drives `cbz x24` at `0x12c774` into `0x12c7d4`.
+
+The branch reaches the helper at `0x12e244`, loads the JNI function pointer from **+0x70 = `ThrowNew`**, and stops **before executing that JNI function**. Its message argument is null. JNI's concrete `gVm` symbol is at **`0x17ce98`, size 96 bytes** (twelve pointers under LP64 ABI); relocation `0x156e78` is `R_AARCH64_GLOB_DAT`, symbol type **1025**. Public `vmGlobals` has `exNullPointerException` in slot **+0x20**, and its `dvmThrowNullPointerException` issues `env->ThrowNew(gVm.exNullPointerException,msg)`. The probe supplies a synthetic class marker in that field; it does not assert an initialized Android exception class or observed Java exception.
+
+### Controlled synthetic non-null branch
+
+Only the register selected by the native receiver computation is modified, and the modification is explicitly tagged synthetic. This allows the instance-method-resolution branch to be compared without fabricating a valid Java heap/object lifecycle.
+
+Observed data flow:
+
+1. `0x12c784` sets `w2=0`, leading the resolver to non-static lookup.
+2. The pending JNI lookup at `0x127f70` requests `FindClass("com/core/loadering/guest/IliL1")` through JNI **+0x30**.
+3. **The model supplies** opaque synthetic class handle `0x306060`. That normal-class-return assumption is not proof the class loader succeeded on Android.
+4. The original JNI resolver reaches **`GetMethodID` at +0x108**, and the probe stops before executing it. Raw metadata arguments identify `OoOOoOooo` with signature `(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V`.
+
+The exact DEX declaration was independently re-read: `IliL1.OoOOoOooo`, method ID **31193**, flags **0x102 = private native, non-static**, `code_off=0`. The separate NMM-method CSV row maps its method record **`0x151048`** through relocation at **record+8** to native wrapper **`0x115590`**; its first bytes are file-backed in the original ELF. This binds a **real protected native target**, not just an arbitrary name extracted from the interpreter. It does **not** recover that method's Java body or prove that the real Android invocation succeeded.
+
+### Four additional checked model paths
+
+| Receiver model / cache | Native instructions checked | Explicit stop |
+|---|---:|---|
+| Zero / cold | 125 | before `ThrowNew` |
+| Zero / warm | 91 | before `ThrowNew` |
+| Synthetic non-null / cold | 182 | before `GetMethodID` |
+| Synthetic non-null / warm | 148 | before `GetMethodID` |
+
+The total **546** instruction records includes common prefixes and is not 546 distinct recovered functions. Each executed native record was re-read in the original ELF (`PT_LOAD` mapping), not accepted from the generator's text.
+
+### Commands for all validators
+
+```powershell
+python -m py_compile research/string-vm/emulate.py research/string-vm/verify.py research/string-vm/verify_third.py
+python -X utf8 research/string-vm/verify.py
+python -X utf8 research/string-vm/verify_third.py
+```
+
+Both validators exited **0**. Default `validation.json` remains a **184-instruction, two-operation PASS**. `third-validation.json` independently records the **546 additional checks**, declaration/record/wrapper binding, pending callback kinds, receiver values and actual source-input qualification.
+
+Next concrete input: `(IliL1,String,String,List)->GetMethodID` returning a **model-only** method ID if another invocation boundary is pursued. That future input is not yet modeled. The actual invocation family, JNI call dispatch, completion of the third VM operation and underlying private native method implementation remain UNKNOWN. The real receiver/default registered classes and exception states have not been observed in-game. NMM full-method recovery remains **0/1412**.

@@ -1,6 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
-## 2026-12-24 — two verified VM operations and a double-checked string cache
+## Continuation — third-handler receiver and protected-method metadata
+
+- **Files**: expanded `research/string-vm/emulate.py` with opt-in receiver/JNI-boundary cases; added `verify_third.py`, `third-null.json`, `third-nonnull.json`, and `third-validation.json`; updated REPORT, source-reference manifest and baseline JSON. Previous intermediate `third-probe.json` was not promoted.
+- **Checked commands**: `python -m py_compile research/string-vm/emulate.py research/string-vm/verify.py research/string-vm/verify_third.py` exit **0**, followed by `python -X utf8 research/string-vm/verify_third.py` exit **0**. That command reruns the original two-op validator, then both receiver test variants.
+- **Null receiver**: operand word `0x1102` selects receiver index 2. Zero receiver reaches `0x12e244` just before `ThrowNew` at JNI `+0x70`, with synthetic class marker and message 0. ELF pins `gVm` at RVA `0x17ce98`, size 96, plus `+0x20` exception-class slot. Public vmGlobals layout and ThrowNew implementation agree; actual initialized Android exception class is not observed. This is a conditional null-receiver boundary, not a successful exception lifecycle.
+- **Synthetic non-null receiver**: FindClass requests `com/core/loadering/guest/IliL1`. A class handle supplied by the model leads to pending `GetMethodID` at `+0x108`, whose raw metadata is `OoOOoOooo` `(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V`. The root DEX confirms private-native flags `0x102`, code_off=0; map verifies record `0x151048` and `+0x8` binding to native wrapper `0x115590`. This does not execute the native method or reconstruct its original Java body.
+- **Counts**: independent validator now rechecks **184** prefix instructions for the two operations plus **546** additional instruction executions across four third-probe cases: cold/warm null **125/91** and cold/warm synthetic non-null **182/148**. Counts include common prefix, not unique method bodies or covered runtime code. Full original bodies remain **0/1412**.
+- **Constraints**: all receiver objects, FindClass return handling, JNIEnv objects and mutex results are explicitly synthetic; FindClass was not observed succeeding on Android. Neither `ThrowNew` nor `GetMethodID` is executed by the probe, and the third operation is not called completed. Original APK unchanged. No app/ADB/game use, no anti-ban or Miniclip/network attribution, no APK build for this research-only update.
+
 
 - **1. Files**: added `research/string-vm/emulate.py`, `verify.py`, `emulated.json`, `validation.json`, `REPORT.md`, `SOURCE-REFERENCE.json`, `SHA256SUMS.txt`. Research only; no production Java, game payload or released APK changed.
 - **2. Commands/build**: `python -m py_compile research/string-vm/emulate.py research/string-vm/verify.py` and `python -X utf8 research/string-vm/verify.py`, both exit **0**. These are Python validators with native Unicorn execution, not a new production APK/native build.

@@ -30,11 +30,20 @@
     "nmmvm/nmmvm/src/main/cpp/vm/include/vm.h": {
       "bytes": 1559,
       "sha256": "df796d6aa2bd3d1145d33d5d58ca8b0830ed211cf016990837f86727b1f4fa7a"
+    },
+    "nmmvm/nmmvm/src/main/cpp/vm/include/GlobalCache.h": {
+      "bytes": 969,
+      "sha256": "f55508eec55372d872e9742567ffb343c04a59a48955951473e0f6dd154cf805"
+    },
+    "nmmvm/nmmvm/src/main/cpp/vm/Exception.cpp": {
+      "bytes": 5294,
+      "sha256": "beea5d459299dfe2c1fe93575f252587a6184deae013e8e90673cb156992429a"
     }
   },
   "license_headers": {
     "nmm-protect/LICENSE": "GNU GENERAL PUBLIC LICENSE",
     "nmmvm/LICENSE": "Apache License"
   },
-  "not_proven": "Upstream text is reference material, not proof of target-build identity or opcode mappings."
+  "not_proven": "Upstream text is reference material, not proof of target-build identity or opcode mappings.",
+  "third_comparison_basis": "Read-only vmGlobals +0x20 NullPointerException and ThrowNew slot compare; original gVm definition and relocation are independently pinned by ELF. License is comparison metadata, not source/build equivalence."
 }
