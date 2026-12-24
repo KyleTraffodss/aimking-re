@@ -386,7 +386,7 @@
     },
     "uninitialized_registers": "zero; hypothetical locals, NOT recovered runtime values",
     "incoming_arg_lifetime_or_classes": "UNKNOWN",
-    "jni_vtable": "all zero; fail closed at an attempted callback",
+    "jni_vtable": "zero by default; only the requested opaque alias or class sentinel after CLI opt-in",
     "original_symbol_bindings": [
       {
         "slot": "0x156f78",

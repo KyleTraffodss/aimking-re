@@ -22,8 +22,8 @@ from elftools.elf.elffile import ELFFile
 from unicorn import Uc, UcError, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE, UC_PROT_ALL
 from unicorn.arm64_const import (
     UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_X0,
-    UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X8, UC_ARM64_REG_X9,
-    UC_ARM64_REG_X16, UC_ARM64_REG_X17, UC_ARM64_REG_X20, UC_ARM64_REG_X23,
+    UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X8, UC_ARM64_REG_X9,
+    UC_ARM64_REG_X16, UC_ARM64_REG_X17, UC_ARM64_REG_X20, UC_ARM64_REG_X23, UC_ARM64_REG_X22,
     UC_ARM64_REG_X24, UC_ARM64_REG_X25, UC_ARM64_REG_X26, UC_ARM64_REG_X27,
     UC_ARM64_REG_X28, UC_ARM64_REG_X29,
 )
@@ -44,7 +44,7 @@ def u64(data: bytes) -> int:
     return struct.unpack("<Q", data)[0]
 
 
-def main(local_ref_model=False) -> None:
+def main(local_ref_model=False, class_lookup_model=False) -> None:
     assert sha256(APK.read_bytes()).hexdigest() == APK_SHA
     with zipfile.ZipFile(APK) as apk:
         raw = apk.read("lib/arm64-v8a/libcrashlytics-tranpoline.so")
@@ -113,6 +113,12 @@ def main(local_ref_model=False) -> None:
     uc.mem_write(flags + 6, bytes([1, 1, 1, 1]))
     uc.mem_write(env, struct.pack("<Q", vtable))
     synthetic_local = 0x370000
+    synthetic_class_stub = 0x371000
+    synthetic_class = 0x365000
+    if class_lookup_model:
+        # Return only an opaque stand-in for a class. No initialization/loader is executed.
+        local_ref_model = True
+        uc.mem_write(vtable + 0x30, struct.pack("<Q", synthetic_class_stub))
     if local_ref_model:
         # Strictly opt-in: an opaque local-reference alias, never a real jobject
         # observation. All other entries remain zero and fail closed.
@@ -130,11 +136,22 @@ def main(local_ref_model=False) -> None:
                 "argument_storage_model": {str(i): hex(v) for i,v in enumerate(opaque_args,6)},
                 "uninitialized_registers": "zero; hypothetical locals, NOT recovered runtime values",
                 "incoming_arg_lifetime_or_classes": "UNKNOWN",
-                "jni_vtable": "all zero; fail closed at an attempted callback",
+                "jni_vtable": "zero by default; only the requested opaque alias or class sentinel after CLI opt-in",
                 "original_symbol_bindings": linked}
 
     def cu16(address):
         return struct.unpack("<H", bytes(uc.mem_read(address, 2)))[0]
+
+    def read_ascii(pointer):
+        data = bytearray()
+        for offset in range(256):
+            value = bytes(uc.mem_read(pointer+offset,1))
+            if value == b"\0":
+                break
+            assert 32 <= value[0] < 127
+            data += value
+        assert data
+        return data.decode('ascii')
 
     def Hook(_, address, size, _data):
         nonlocal resume_operand
@@ -149,6 +166,17 @@ def main(local_ref_model=False) -> None:
                                "actual_android_jni_executed": False,
                                "input_object_class_or_lifecycle": "UNKNOWN"})
                 uc.reg_write(UC_ARM64_REG_X0, incoming)
+                uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+                return
+            if address == synthetic_class_stub:
+                owner = read_ascii(uc.reg_read(UC_ARM64_REG_X1))
+                assert class_lookup_model and owner == "com/core/loadering/guest/IliL1"
+                events.append({"kind": "model_only_FindClass",
+                               "actual_original_metadata_owner": owner,
+                               "returned_opaque_class_sentinel": hex(synthetic_class),
+                               "actual_android_jni_executed": False,
+                               "actual_classloader_initialization_lifecycle": "UNKNOWN_NOT_MODELED"})
+                uc.reg_write(UC_ARM64_REG_X0, synthetic_class)
                 uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
                 return
             if address == RETURN:
@@ -175,7 +203,23 @@ def main(local_ref_model=False) -> None:
                     target_value = uc.reg_read(registers[operand])
                 else:
                     target_value = -1
-                if address == 0x127F70:
+                if address == 0x128010:
+                    method_name = read_ascii(uc.reg_read(UC_ARM64_REG_X2))
+                    signature = read_ascii(uc.reg_read(UC_ARM64_REG_X3))
+                    selected_static = bool(uc.reg_read(UC_ARM64_REG_X22) & 1)
+                    kind = "GetStaticMethodID" if selected_static else "GetMethodID"
+                    offset = 0x388 if selected_static else 0x108
+                    terminal.append({"boundary": "before_unexecuted_method_lookup",
+                                     "lookup": kind, "jni_table_offset": hex(offset),
+                                     "source_rva": hex(address), "called": False,
+                                     "owner_class_sentinel": hex(uc.reg_read(UC_ARM64_REG_X1)),
+                                     "method_name_from_native_argument": method_name,
+                                     "signature_from_native_argument": signature,
+                                     "actual_method_id_returned": False,
+                                     "actual_android_jni_executed": False})
+                    uc.emu_stop()
+                    return
+                if address == 0x127F70 and not class_lookup_model:
                     name_pointer = uc.reg_read(UC_ARM64_REG_X1)
                     metadata = b""
                     for offset in range(256):
@@ -193,6 +237,8 @@ def main(local_ref_model=False) -> None:
                                      "JNI_table_offset": "0x30"})
                     uc.emu_stop()
                     return
+                if address == 0x127F70:
+                    assert target_value == synthetic_class_stub
                 if address == 0x12FBB8:
                     assert trace[-3:][0]["assembly"] == "ldr x8, [x0]"
                     assert trace[-2:][0]["assembly"] == "ldr x2, [x8, #0xc8]"
@@ -239,7 +285,7 @@ def main(local_ref_model=False) -> None:
              "flags": hex(uc.reg_read(UC_ARM64_REG_X20)),
              "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(10)],
              "reference_flags": list(bytes(uc.mem_read(flags, 10)))}
-    assert not [event for event in events if event["kind"] != "model_only_NewLocalRef"], (events, state, trace[-5:])
+    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
     result = {"status": "PREFIX_ONLY", "vmInterpret_entry": "0x1282e8",
@@ -251,7 +297,10 @@ def main(local_ref_model=False) -> None:
               "android_object_lifecycles_verified": False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
-    output = "nested-localrefs.json" if local_ref_model else "nested-prefix.json"
+    if class_lookup_model:
+        output = "nested-lookup.json"
+    else:
+        output = "nested-localrefs.json" if local_ref_model else "nested-prefix.json"
     (HERE / output).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print("NESTED_REAL_VMINTERPRET_PREFIX", len(trace), "instructions")
     print("TERMINAL", terminal)
@@ -263,4 +312,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model-local-refs", action="store_true",
                         help="Opt-in alias returns for NewLocalRef on known opaque arguments only")
-    main(parser.parse_args().model_local_refs)
+    parser.add_argument("--model-class-lookup", action="store_true",
+                        help="Explicit non-Android FindClass sentinel; continue to stop before method lookup")
+    arguments = parser.parse_args()
+    main(arguments.model_local_refs, arguments.model_class_lookup)

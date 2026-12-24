@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "original_instruction_byte_checks": 226,
+  "baseline_validators": "PASS (74 zero-callback and 198 local-ref cases; these were re-run)",
+  "opaque_NewLocalRef_returns_used": 4,
+  "opaque_FindClass_return_used": 1,
+  "real_Android_FindClass_or_GetMethodID_executed": false,
+  "lookup": {
+    "boundary": "before_unexecuted_method_lookup",
+    "lookup": "GetMethodID",
+    "jni_table_offset": "0x108",
+    "source_rva": "0x128010",
+    "called": false,
+    "owner_class_sentinel": "0x365000",
+    "method_name_from_native_argument": "ooo0oOoo0OO",
+    "signature_from_native_argument": "(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lorg/json/JSONObject;)V",
+    "actual_method_id_returned": false,
+    "actual_android_jni_executed": false
+  },
+  "protected_declaration": {
+    "dex": "classes.dex",
+    "class": "Lcom/core/loadering/guest/IliL1;",
+    "name": "ooo0oOoo0OO",
+    "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lorg/json/JSONObject;)V",
+    "method_id": 31207,
+    "access_flags": "0x102",
+    "code_off": 0,
+    "native_record_rva": "0x1510d8",
+    "native_wrapper_rva": "0x115b28",
+    "original_full_Java_Dalvik_body_recovered": false
+  },
+  "SDK_or_network_semantics": "UNKNOWN",
+  "classloader_and_object_lifetimes": "UNKNOWN_not_modeled",
+  "no_MethodID_or_java_invocation_fabricated": true,
+  "original_full_bodies": "0/1412"
+}

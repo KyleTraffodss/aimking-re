@@ -1,5 +1,11 @@
 # AimKing Working Memory & Evidence Rules
 
+## Nested lookup instance target and large native target stream
+- Class-sentinel mode is separate and conditional: four opaque local-ref aliases plus FindClass (owner exactly com/core/loadering/guest/IliL1); no real classloader/init/object semantics. Current original-code trace is **226** records to pending GetMethodID(+0x108), not executed. Baselines74/198 revalidated.
+- Actual method&sig: **ooo0oOoo0OO** `(String,String,List,String,JSONObject)void`, owner com/core/loadering/guest/IliL1. Raw root DEX id31207 flags0x102 codeoff0. Relocation at0x1510d8+8 -> **0x115b28**. Matching declaration is no java-invocation proof.
+- New wrapper preserves x1..x6 at r20..25, flags1, x0+0xd0 (26*8). New stream **0xad0e6**, 471 units/942 bytes, hash4cd9032a…83c393. This doesn't imply 471 Java bytecodes/source statements, or allocator/Free semantics from imported strlen/strncpy_chk labels. Static target wrappers/direct ELF facts; runtime JNI/helper/object state UNKNOWN.
+- `verify_nested_lookup.py` plus `analyze_next_stream.py` actually exit0. Native body's full recovery is **0/1412**. Release/game unmodified. Report `LOOKUP-NEXT-STREAM.md`; next analyze large stream keeping input factory opaque rather than fabricated calloc/free.
+
 ## Nested stream progress: real vmInterpreter + conditional local-ref projection
 - Native dynamic-symbol definitions prove `vmInterpret` RVA **`0x1282e8`**, size0x5c74 and `getJNIWrapper` RVA0x12f754; execution starts at actual original entry. Don't call these unresolved PLT stubs; don't imply external dynamic linker behavior is established.
 - Validators `research/vm-frame/verify_nested.py` and parent `verify_nested_model.py` exit 0. Default **74** real original instruction records verifies `const/4 v4,#0` and `v5,#0`, then stops before NewLocalRef(+0xc8) on r6. Separate local-ref projection returns same four opaque inputs and reaches **198** real original instruction records, with pending `FindClass(com/core/loadering/guest/IliL1)` unexecuted.

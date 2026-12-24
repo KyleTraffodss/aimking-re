@@ -1,5 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Nested method metadata and the targeted 471-unit native stream
+
+- **Conditional resolver input**: `--model-class-lookup` enables only the four previously measured opaque local-reference aliases and one explicitly non-Android `FindClass` sentinel for metadata owner `com/core/loadering/guest/IliL1`. This resolves class-loader behavior neither in Android nor at runtime. A harness gate erroneously stopped this mode before FindClass; the gate is fixed and both older configurations pass again.
+- **Measured lookup**: original execution reaches **226 records** before `GetMethodID` at `0x128010` (`+0x108`), with `method=ooo0oOoo0OO` and signature `(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lorg/json/JSONObject;)V`. The branch/load path selects instance-not-static lookup. GetMethodID is not executed, no method ID is returned, and no Java method is invoked.
+- **Independent DEX/binding proof**: `verify_nested_lookup.py` rechecks all trace bytes, branch instructions, five model events and two baseline validators. Raw root DEX establishes method ID **31207**, access flags `0x102`, code_off=0; the native relocation `0x1510d8 + 8` binds to wrapper **0x115b28**. This is a native declaration/binding, not a recovered body.
+- **Next stream**: `analyze_next_stream.py` directly validates the native wrapper. The target stream is **0xad0e6**, **471 units / 942 bytes**, SHA256 `4cd9032a2c7d9c18edaa747f1f67e3c0229231e6c825e8201c4b19743483c393`. x1..x6 are preserved into indexed frames r20..r25, reference flags=1, flag pointer x0+0xd0. `w0=26`, `w1=9` before a helper call does not prove helper function allocation semantics.
+- **Import behavior**: the import-symbol labels `strlen` / `__strncpy_chk` are not treated as runtime function-body identity. Factory, dynamic-linker-selected behavior, real cache/object lifetime and JNI object values remain UNKNOWN. No calloc/free or successful native method call was fabricated.
+- **Build and tests**: Python compilation of probe, nested validators and `analyze_next_stream.py` exited 0. `verify_nested_lookup.py` passed, including both prior modes; `analyze_next_stream.py` passed. Byte-level native analyses only: no APK rebuild, production Java change or device-game verification. Original full Dalvik body count remains **0/1412**, no network/SDK/anti-ban inference.
+
 ## Continuation — nested vmInterpret, two literals, and four conditional reference copies
 
 - **Original function location**: `vmInterpret` is a defined ELF dynamic symbol at **`0x1282e8`**, size `0x5c74`; `getJNIWrapper` is defined at `0x12f754`. New `research/vm-frame/probe_nested.py` executes the actual entry, not an assumed import or a hand-written Java replacement. The proven incoming private frame supplies `r6..r9` from native x1..x4 with reference flags, while their object identity/lifetime remain explicitly synthetic.

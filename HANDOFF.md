@@ -1,5 +1,12 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## Nested instance method lookup identification
+- Latest validated command `python -X utf8 research/vm-frame/verify_nested_lookup.py` **exit 0**. Its 226 native records have exact original bytes/disassembly, four model local-ref aliases and one model-only FindClass sentinel for exact owner `com/core/loadering/guest/IliL1`. Selected API is **GetMethodID +0x108**, pending at0x128010. It is NOT executed, no MethodID is supplied.
+- Metadata: **ooo0oOoo0OO(String,String,List,String,JSONObject)void**, root DEX method31207/private-native flags0x102/codeoff0; relocation0x1510d8+8 -> native wrapper **0x115b28**. This is proof of matching native declaration under the stated conditional inputs, not proof Java execution/body/SDK/network behavior.
+- `analyze_next_stream.py` **exit 0**: wrapper new stream **0xad0e6**, **471 16-bit VM units / 942 bytes**, SHA2564cd9032a2c7d9c18edaa747f1f67e3c0229231e6c825e8201c4b19743483c393. x1..x6 -> indexed frames20..25 with reference flags1; frame flags pointerx0+0xd0. Names strlen/strncpy_chk on PLT imports do not establish actual function behavior or allocation identity; don't substitute arbitrary calloc/free into emulator.
+- See `LOOKUP-NEXT-STREAM.md`, `nested-lookup-validation.json`, and `next-stream-evidence.json`. Default74 and local-only198 inputs remain validated through the ancestry in verifier. Requirement of opaque factory/cache/arg lifecycle intact; no actual class initialization was performed.
+- Full body recovery still **0/1412**, original APK/release untouched, no Android/device observed. All new scripts known compiled; validate again after edits and commit/push via user rule. Older remote HEAD54f7cc88 confirmed through real git ls-remote; this second batch waits own commit/push.
+
 ## Nested private stream — completed bounded fragment
 - `research/vm-frame/probe_nested.py` now executes the defined original `vmInterpret` entry **0x1282e8**, not only a dispatch-handler excerpt. `getJNIWrapper` is defined at **0x12f754**; the code and symbols were mapped against ELF and original APK hashes.
 - Strict default: **74** native instruction records checked; **const/4 v4,#0** and **const/4 v5,#0**, then **stop before `NewLocalRef` +0xc8**, source0x12fbb8. No returned jobject was fabricated.

@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "method_identity": {
+    "class": "Lcom/core/loadering/guest/IliL1;",
+    "name": "ooo0oOoo0OO",
+    "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lorg/json/JSONObject;)V",
+    "raw_root_dex_declarations": [
+      {
+        "method_id": 31207,
+        "access_flags": "0x102",
+        "code_off": 0
+      }
+    ],
+    "record_rva": "0x1510d8",
+    "wrapper": "0x115b28"
+  },
+  "arg_frame_layout": {
+    "returned_pointer_read_by_wrapper": "x0",
+    "other_registers": "UNKNOWN",
+    "flags_pointer": "x0+0xd0",
+    "derived_register_count": 26,
+    "preserved_inputs": [
+      {
+        "register_index": 20,
+        "from": "x1",
+        "relative_value_offset": "0xa0"
+      },
+      {
+        "register_index": 21,
+        "from": "x2",
+        "relative_value_offset": "0xa8"
+      },
+      {
+        "register_index": 22,
+        "from": "x3",
+        "relative_value_offset": "0xb0"
+      },
+      {
+        "register_index": 23,
+        "from": "x4",
+        "relative_value_offset": "0xb8"
+      },
+      {
+        "register_index": 24,
+        "from": "x5",
+        "relative_value_offset": "0xc0"
+      },
+      {
+        "register_index": 25,
+        "from": "x6",
+        "relative_value_offset": "0xc8"
+      }
+    ],
+    "reference_flags_20_25": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "target_vm_stream": {
+    "rva": "0xad0e6",
+    "unit_count": 471,
+    "byte_count": 942,
+    "raw_sha256": "4cd9032a2c7d9c18edaa747f1f67e3c0229231e6c825e8201c4b19743483c393",
+    "first_16_code_units": [
+      "0xc87",
+      "0x14",
+      "0xc0a0",
+      "0x105",
+      "0x28",
+      "0x19b",
+      "0x2107",
+      "0x6c",
+      "0x12",
+      "0xb1",
+      "0x2f",
+      "0x72",
+      "0x27a",
+      "0xd3",
+      "0xff",
+      "0x0"
+    ]
+  },
+  "literal_asm_proofs": {
+    "0x115b28": "sub sp, sp, #0x90",
+    "0x115b50": "mov x24, x1",
+    "0x115b54": "mov x25, x0",
+    "0x115b58": "mov w0, #0x1a",
+    "0x115b5c": "mov w1, #9",
+    "0x115b60": "mov x19, x6",
+    "0x115b64": "mov x20, x5",
+    "0x115b68": "mov x21, x4",
+    "0x115b6c": "mov x22, x3",
+    "0x115b70": "mov x23, x2",
+    "0x115b78": "bl #0x14c1f0",
+    "0x115b7c": "add x8, x0, #0xd0",
+    "0x115b84": "adrp x10, #0xad000",
+    "0x115b9c": "add x10, x10, #0xe6",
+    "0x115b90": "stp x24, x23, [x0, #0xa0]",
+    "0x115b94": "stp x22, x21, [x0, #0xb0]",
+    "0x115b98": "stp x20, x19, [x0, #0xc0]",
+    "0x115ba4": "str w9, [x0, #0xe4]",
+    "0x115ba8": "strh w9, [x0, #0xe8]",
+    "0x115ba0": "mov w11, #0x1d7",
+    "0x115bbc": "str x10, [sp]",
+    "0x115bc0": "str w11, [sp, #8]",
+    "0x115bc8": "bl #0x14c1e0"
+  },
+  "imports": {
+    "0x156f78": {
+      "name": "vmInterpret",
+      "defined_local": true
+    },
+    "0x156f90": {
+      "name": "strlen",
+      "defined_local": false
+    },
+    "0x156f98": {
+      "name": "__strncpy_chk",
+      "defined_local": false
+    }
+  },
+  "strict_unknowns": [
+    "actual function body selected through each dynamic import/PLT at runtime",
+    "helper return semantics, helper allocation identity, and actual lifetime of x0 memory",
+    "any method ID, GetMethodID success, or real invocation of this target",
+    "actual classes, JNI objects, type-specific values, and uninitialized registers",
+    "both VK/Java/business behavior and network/SDK purpose"
+  ],
+  "original_java_dalvik_body_reconstructed": false,
+  "full_body_count": "0/1412"
+}
