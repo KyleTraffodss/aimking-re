@@ -508,9 +508,9 @@ public final class InGameStealthUi {
         c1.addView(c1Actions);
         page.addView(c1);
 
-        // === CARD 1B: APEX AUTOQUEUE AI & HUMAN STEALTH (v23) ===
+        // === CARD 1B: APEX AUTOQUEUE AI & HUMAN STEALTH (v24) ===
         LinearLayout cSmart = cardBox(ctx, 8);
-        cSmart.addView(sectionTitle(ctx, "APEX AI & HUMAN STEALTH  (v23)"));
+        cSmart.addView(sectionTitle(ctx, "APEX AI & HUMAN STEALTH  (v24)"));
         final TextView tvSmartHud = mutedLine(ctx, 3);
         final TextView tvUebaHud = mutedLine(ctx, 2);
         final TextView tvHumanHud = mutedLine(ctx, 2);

@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Build AimKing-free-v23-apex-signed.apk from AimKing-free-v22-human-signed.apk (or v21).
+"""Build AimKing-free-v24-fortress-signed.apk from AimKing-free-v22-human-signed.apk (or v21).
 
 Pipeline:
 1. Reuse verified v21/v22 classes.dex (Humanizer with REAL_DEVICE bindRealDevice) or rebuild with --rebuild-dex1.
 2. Preserve InGameStealthUi.attach hook in com/xyz/line/AutoQueueLayout.<init> (classes2.dex).
-3. Compile v5work/dumper/com/akfree/*.java -> classes3.dex (v23 Apex Mastermind:
-   Native AutoPlay Tactical Autopilot on verified LOO/lI1I1I1 fields [liI1lll11, OOOOOo00, i1LI1LI],
-   Break-Preserving WR Governor + Smooth Dynamic Kelly, Live Bot Heatmap on Win,
-   Auto-hiding superseded native AimKing UI controls & vendor links, live 1s Stealth cooldown ticker).
+3. Compile v5work/dumper/com/akfree/*.java -> classes3.dex (v24 Fortress:
+   Apex Mastermind AutoPlay/AutoQueue + Anybrain shield, per-slot coherent P00 identity
+   and Settings.Secure generation-tracker eviction, multi-process telemetry guard).
 4. Ensure lib/arm64-v8a/libcrashlytics.so @ 0x2a10d4 stays native 0.25s (0x1e6a1001).
 5. Repack, zipalign -f -p 4, sign with aimking.keystore, and apksigner verify --verbose.
 """
@@ -42,7 +41,7 @@ KEYSTORE = ROOT / "tools" / "aimking.keystore"
 RELEASES_DIR = ROOT / "releases"
 SRC_V22 = RELEASES_DIR / "AimKing-free-v22-human-signed.apk"
 SRC_V21 = RELEASES_DIR / "archive" / "AimKing-free-v21-ultimate-signed.apk"
-OUT_APK = RELEASES_DIR / "AimKing-free-v23-apex-signed.apk"
+OUT_APK = RELEASES_DIR / "AimKing-free-v24-fortress-signed.apk"
 DUMPER_DIR = ROOT / "v5work" / "dumper"
 HUMANIZER_JAVA = ROOT / "tools" / "Humanizer.java"
 
@@ -219,14 +218,14 @@ def main() -> int:
         raise SystemExit(f"Missing base APK: {src_apk}")
 
     RELEASES_DIR.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix="ak_v23_"))
+    work = Path(tempfile.mkdtemp(prefix="ak_v24_"))
     try:
         new_dex3 = build_classes3_dex(work)
         _require(b"Lcom/akfree/AutoPlayHumanizer;" in new_dex3, "classes3.dex missing AutoPlayHumanizer")
         _require(b"Lcom/akfree/P00FortressShield;" in new_dex3, "classes3.dex missing P00FortressShield")
         _require(b"Anybrain:" in new_dex3, "classes3.dex missing v24 Fortress UI toggle")
         _require(b"AutoSpin:" in new_dex3, "classes3.dex missing v23 AutoSpin UI toggle")
-        _require(b"APEX AI & HUMAN STEALTH" in new_dex3, "classes3.dex missing v23 UI header")
+        _require(b"APEX AI & HUMAN STEALTH  (v24)" in new_dex3, "classes3.dex missing v24 UI header")
         _require(b"OOOOOo00" in new_dex3 and b"i1LI1LI" in new_dex3, "classes3.dex missing native autopilot fields")
 
         hum_newer = HUMANIZER_JAVA.is_file() and (HUMANIZER_JAVA.stat().st_mtime > src_apk.stat().st_mtime)

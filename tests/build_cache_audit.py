@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load_builder():
-    spec = importlib.util.spec_from_file_location("aimking_cache_audit", ROOT / "build_v23.py")
+    spec = importlib.util.spec_from_file_location("aimking_cache_audit", ROOT / "build_v24.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -22,7 +22,7 @@ def main() -> None:
         import zipfile
         with zipfile.ZipFile(stream) as base_zip:
             original = base_zip.read("classes.dex")
-        with zipfile.ZipFile(ROOT / "releases" / "AimKing-free-v23-apex-signed.apk") as output_zip:
+        with zipfile.ZipFile(ROOT / "releases" / "AimKing-free-v24-fortress-signed.apk") as output_zip:
             patched = output_zip.read("classes.dex")
     with tempfile.TemporaryDirectory(prefix="cache-audit-", dir=ROOT / "_work") as scratch:
         builder.ROOT = Path(scratch)

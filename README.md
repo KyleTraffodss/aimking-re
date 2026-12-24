@@ -1,10 +1,10 @@
-# AimKing 3.6.8 — `v23 Apex Mastermind` (8 Ball Pool Research & Tooling)
+# AimKing 3.6.8 — `v24 Fortress` (8 Ball Pool Research & Tooling)
 
 Local/offline reverse-engineering, physics calibration, dynamic native AutoPlay autopilot, and adaptive AutoQueue + Stealth tooling for AimKing 3.6.8 (`com.xxxx.seconding`) targeting 8 Ball Pool (`56.36.3`, 64-bit).
 
 ---
 
-## Key Features (`v23 Apex Mastermind`)
+## Key Features (`v24 Fortress`)
 
 - **Native AutoPlay Tactical Autopilot (`AutoPlayHumanizer.java` + `LOO/lI1I1I1`)**
   - Dynamically orchestrates **3 ARM64-verified native AimKing controls** (`libcrashlytics.so @ 0x25f424..0x25f66c`): `Enable AutoPlay` (`liI1lll11`), `Random Spin %` (`OOOOOo00`, `0..100`), and `Fast Mode` (`i1LI1LI`) while preserving and restoring the user's exact baseline values after every turn/match.
@@ -37,10 +37,10 @@ Local/offline reverse-engineering, physics calibration, dynamic native AutoPlay 
 
 ## Installation & Quick Setup
 
-1. Download `AimKing-free-v23-apex-signed.apk` from [GitHub Releases](https://github.com/KyleTraffodss/aimking-re/releases).
+1. Download `AimKing-free-v24-fortress-signed.apk` from [GitHub Releases](https://github.com/KyleTraffodss/aimking-re/releases).
 2. If an older AimKing signed with a different key is installed, uninstall it first; otherwise update directly:
    ```bash
-   adb install -r AimKing-free-v23-apex-signed.apk
+   adb install -r AimKing-free-v24-fortress-signed.apk
    ```
 3. Launch **AimKing01** -> **START GAME** -> open the floating 8-ball menu -> **AutoQueue** -> tap **Stealth** (bottom of left sidebar).
 4. **Recommended balanced preset (profit + low cheater exposure + human feel):**
@@ -60,7 +60,7 @@ All Stealth settings and counters are isolated per Account Vault slot (`Acc 1`�
 - **`Cap <=20K: ON/OFF`:** Hard-caps 8-Ball selection to `100..20K` prize tables.
 - **`Reset Break`:** Immediately clears any active cooldown (`BREAK`, `TILT BREAK`, `SHADOW POOL`, `STOP-LOSS`, `STREAK COOL`), resets win/loss streaks, clears the Shadow-Pool canary, and resets near-cap daily counters.
 
-### 2. Apex AI & Human Stealth (`v23`)
+### 2. Apex AI & Human Stealth (`v24`)
 - **`Smart AI: ON/OFF`:** Enables the adaptive EV/Kelly AutoQueue engine. Uses your checked `Table Choice` buttons as a strict whitelist and automatically excludes the 7 special/locked 8-Ball tiers (`15K`, `150K`, `1.5M`, `15M`, `150M`, `200M`, `2B`) unless you only check special tiers.
 - **`BrkTrick: ON/OFF`:** Break-cycle steering. Plays high-EV tables (`STRIKE`) when `P(My Break)` is high (`>= 62%`), and drops to `SHIELD` when opponent's break is expected (`<= 38%`). Includes the **Wait-for-Opp-Break Guard** (holds `SHIELD` up to 4 burns until the opponent actually takes their break, then immediately fires `STRIKE`).
 - **`Burn: 100-5K / Mask`:** In `SHIELD` mode, `100-5K` burns opponent break turns cheaply on `100..5K` tables; `Mask` restricts `SHIELD` to the cheapest table checked in `Table Choice`.
@@ -98,20 +98,20 @@ Requires JDK 21 (targeting Java 8 bytecode), Android SDK Platform 35 + Build-Too
 
 ```bash
 python tests/run_all_audits.py
-python build_v23.py
+python build_v24.py
 ```
 
-Output APK is written and verified at `releases/AimKing-free-v23-apex-signed.apk`.
+Output APK is written and verified at `releases/AimKing-free-v24-fortress-signed.apk`.
 
 ---
 
 ## Repository Structure
 
-- `build_v23.py` — Active reproducible DEX compile, `classes.dex` patch (`effectiveConfigVersion`), binary integrity check, `zipalign`, and `apksigner` pipeline.
-- `releases/` — Built APKs (`AimKing-free-v23-apex-signed.apk`, base `v22`) and `releases/archive/` (stock & legacy builds, gitignored).
+- `build_v24.py` — Active reproducible DEX compile, `classes.dex` patch (`effectiveConfigVersion`), binary integrity check, `zipalign`, and `apksigner` pipeline.
+- `releases/` — Built APKs (`AimKing-free-v24-fortress-signed.apk`, base `v22`, plus canonical phone-captured `AimKing-free-v23-apex-signed.apk` backup) and `releases/archive/` (stock & legacy builds, gitignored).
 - `v5work/dumper/com/akfree/` — Injected `classes3.dex` sources: **production** (`SmartAutoQueueBrain`, `AqTuner`, `AutoPlayHumanizer`, `GameMemoryProbe`, `StealthConfig`, `InGameStealthUi`) and **experimental/scaffold** (`SmarterAimEngine`, `ShotOverlayRenderer`, `ShotOverlayController`).
 - `tools/` — `Humanizer.java` (persistent 3-slot Account Vault), `live_monitor.py` (human-readable Indonesian PC live ADB dashboard — terminal & local Web UI via `python tools/live_monitor.py --web`), `smali.jar`, `baksmali.jar`, and `aimking.keystore` (binaries gitignored).
-- `tests/` — Permanent offline regression, hot-path benchmark, and synthetic Monte Carlo suite (`python tests/run_all_audits.py`, `590` checks). Note: offline checks & Monte Carlo validate internal math/logic consistency and prevent regressions; `UEBA Heat`, `ShadowPool`, `WR Gov`, and `Two-Speed Break` are local risk/pacing heuristics (not a Miniclip server replica) and do not guarantee real-world profit or ban immunity.
+- `tests/` — Permanent offline regression, hot-path benchmark, and synthetic Monte Carlo suite (`python tests/run_all_audits.py`, `686` checks). Note: offline checks & Monte Carlo validate internal math/logic consistency and prevent regressions; `UEBA Heat`, `ShadowPool`, `WR Gov`, and `Two-Speed Break` are local risk/pacing heuristics (not a Miniclip server replica) and do not guarantee real-world profit or ban immunity.
 - `smarter_aim/` — PC research Python 3D-spin billiard physics model, shot planner (direct + 1-cushion bank + `find_best_fit`), Unicorn ARM64 calibration suite, and offline AutoQueue research scheduler.
 - `research/` — Static analysis dumps, notes, probes (`dumps/`, `re/`, `rea-analysis/`, `probe/`, separate screen-color prototype `aimking-clone/`) and gitignored unpacked binaries (`unpacked/{ak,apk,lib}/`).
 - `scripts/legacy/` — Archived pre-reorganization `build_v16..v22.py`, `patch*.py`, and Frida/decryption scripts (historical reference; paths not maintained).
