@@ -46,7 +46,12 @@ def u64(data: bytes) -> int:
 
 def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
          target_findclass_boundary=False, target_id_boundary=False,
-         target_getter_boundary=False, target_primitive_boundary=False) -> None:
+         target_getter_boundary=False, target_primitive_boundary=False,
+         target_boolean_result=None) -> None:
+    if target_boolean_result is not None:
+        assert target_boolean_result in (0,1)
+        target_primitive_boundary = True
+        target_getter_boundary = True
     if target_primitive_boundary:
         target_getter_boundary = True
         next_field = json.loads((HERE/'next-field-evidence.json').read_text(encoding='utf-8'))
@@ -164,6 +169,8 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
         # It is not a live jfieldID, class initialization or a field-value model.
         uc.mem_write(vtable + 0x2F0, struct.pack("<Q", synthetic_field_id_stub))
         uc.mem_write(vtable + 0xB8, struct.pack("<Q", synthetic_delete_ref))
+        if target_boolean_result is not None:
+            uc.mem_write(vtable + 0x300, struct.pack("<Q", 0x376000))
     if class_lookup_model:
         # Return only an opaque stand-in for a class. No initialization/loader is executed.
         local_ref_model = True
@@ -260,11 +267,27 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
             if address == synthetic_delete_ref:
                 assert target_getter_boundary
                 deleted = uc.reg_read(UC_ARM64_REG_X1)
-                assert deleted in class_owners
+                assert deleted in class_owners or (target_boolean_result is not None and deleted == opaque_object_value)
+                deleted_role = ('class_sentinel' if deleted in class_owners else
+                                'hypothetical_first_object_result')
                 events.append({"kind": "model_only_DeleteLocalRef",
                                "deleted_opaque_class_sentinel": hex(deleted),
+                               "deleted_opaque_token": hex(deleted),
+                               "deleted_input_role": deleted_role,
                                "actual_android_jni_executed": False,
                                "delete_lifecycle_semantics": "not modeled; no native memory freed"})
+                uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+                return
+            if address == 0x376000:
+                assert target_boolean_result in (0,1)
+                assert uc.reg_read(UC_ARM64_REG_X1) == opaque_object_value
+                assert uc.reg_read(UC_ARM64_REG_X2) == 0x372200
+                events.append({'kind': 'model_only_GetBooleanField',
+                               'conditioned_object_value_opaque_NOT_real': hex(opaque_object_value),
+                               'conditioned_field_id_token': '0x372200',
+                               'chosen_hypothetical_return': target_boolean_result,
+                               'actual_android_jni_executed': False})
+                uc.reg_write(UC_ARM64_REG_X0, target_boolean_result)
                 uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
                 return
             if address == get_object_stub:
@@ -324,7 +347,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  "actual_android_jni_executed": False})
                 uc.emu_stop()
                 return
-            if address == 0x12F78C and target_primitive_boundary:
+            if address == 0x12F78C and target_primitive_boundary and target_boolean_result is None:
                 assert uc.reg_read(UC_ARM64_REG_X2) == 0x372200
                 assert uc.reg_read(UC_ARM64_REG_X3) == 0
                 assert uc.reg_read(UC_ARM64_REG_X1) == opaque_object_value
@@ -335,6 +358,22 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'incoming_opaque_NOT_real_object': hex(opaque_object_value),
                                  'opaque_field_id_token': hex(uc.reg_read(UC_ARM64_REG_X2)),
                                  'boolean_value_returned_or_modeled': False,
+                                 'actual_android_jni_executed': False})
+                uc.emu_stop()
+                return
+            if address == 0x129AD4 and target_boolean_result is not None:
+                stored = u64(bytes(uc.mem_read(regs, 8)))
+                assert stored == target_boolean_result
+                assert bytes(uc.mem_read(flags, 1)) == b'\0'
+                terminal.append({'boundary': 'before_next_stream_fetch_after_synthetic_boolean_store',
+                                 'native_store_rva': '0x129acc', 'native_clear_flag_rva': '0x129ad0',
+                                 'current_branch_not_executed': hex(address),
+                                 'chosen_model_input_value': target_boolean_result,
+                                 'value_stored_by_original_native_code': stored,
+                                 'stored_destination_register': 0,
+                                 'destination_reference_flag': 0,
+                                 'code_pointer_before_fetch': hex(uc.reg_read(UC_ARM64_REG_X27)),
+                                 'next_payload_not_executed': hex(cu16(uc.reg_read(UC_ARM64_REG_X27) + 4)),
                                  'actual_android_jni_executed': False})
                 uc.emu_stop()
                 return
@@ -475,11 +514,13 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
              "flags": hex(uc.reg_read(UC_ARM64_REG_X20)),
              "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(register_count)],
              "reference_flags": list(bytes(uc.mem_read(flags, register_count)))}
-    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed", "model_only_GetObjectField")], (events, state, trace[-5:])
+    assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed", "model_only_GetObjectField", "model_only_GetBooleanField")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
     if target_primitive_boundary:
-        assert terminal[0].get('boundary') == 'before_unexecuted_GetBooleanField', (terminal, trace[-14:])
+        expected_boundary = ('before_unexecuted_GetBooleanField' if target_boolean_result is None
+                             else 'before_next_stream_fetch_after_synthetic_boolean_store')
+        assert terminal[0].get('boundary') == expected_boundary, (terminal, trace[-14:])
     result = {"status": "PREFIX_ONLY", "vmInterpret_entry": "0x1282e8",
               "original_apk_sha256": APK_SHA, "original_vm_library_sha256": VM_SHA,
               "original_instruction_records": len(trace), "original_target_trace": trace,
@@ -489,7 +530,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
               "android_object_lifecycles_verified": False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
-    if target_primitive_boundary:
+    if target_boolean_result is not None:
+        output = f"target-boolean-{target_boolean_result}.json"
+    elif target_primitive_boundary:
         output = "target-primitive-boundary.json"
     elif target_getter_boundary:
         output = "target-get-boundary.json"
@@ -526,7 +569,9 @@ if __name__ == "__main__":
                         help="Stop before GetObjectField using only an exact-metadata opaque GetFieldID model and no-op class-sentinel DeleteLocalRef")
     parser.add_argument("--target-primitive-boundary", action="store_true",
                         help="Stop before GetBooleanField using explicit opaque prior object value and separately checked metadata; no boolean result model")
+    parser.add_argument("--target-boolean-result", type=int, choices=[0,1], default=None,
+                        help="Explicitly hypothetical Boolean get return; stop after original native result store, before next stream fetch")
     arguments = parser.parse_args()
     main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame,
          arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary,
-         arguments.target_primitive_boundary)
+         arguments.target_primitive_boundary, arguments.target_boolean_result)

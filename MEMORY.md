@@ -1,5 +1,13 @@
 # AimKing Working Memory & Evidence Rules
 
+## Two chosen Boolean model values, not runtime observations
+- Added `--target-boolean-result 0` and `1`, separate guarded tests. Each runs **290 original-native instruction records** (previous 276 prefix + measured actual helper Native->model handling/cleanup/store), and end **before** `0x129ad4`/next fetch. `verify_boolean_outcomes.py` exit0 runs old 276 and all earlier cases and independently checks both traces and exact 12-event sequence. Do not add overlapping counts as full-body progress;0/1412.
+- Chosen model boolean r0 becomes0 or1 via original native `andmask0xff`, realstore `0x129acc`, flagclearat `0x129ad0`. These values are explicitly modelNOT observed app field values. Actual JNI always false. `GetBooleanField` accepted only expected nested token372200 with previous hypothetical Opaque object375000. `isnot None` guards correctly accept0.
+- Actual original cleanup: descriptor get JNIW rapper +0xf8=`0x1537f0`→`0x12f8d4`→**DeleteLocalRef+0xb8**. Only allowed for class sentinel or explicit hypothetical Object 375000(not general jobject ), `deleted_input_role='hypothetical_first_object_result'` tracked; no objectnative memory freed. From native IR this proves plumbing conditional on object Ref, not actual field read/lifespan.
+- Static nextunit**`0x2107`→`const/4 v1,#2`** via handler1286d4 ubfxdest8..11 andsb fx literal12..15 (sign4bits ->2, not rough-guess6), actual store128470flagclear128474and oneunitfetch128478. It is decoded format-only **not executed** in this phase. Bool dependent later branch must remain distinct conditional cases, no branch/game-meaning claim.
+- Published remote previous **3479fc0da75cc38e5dac0a2e9f9669448c2825eb** for276prefix; this new batch requires NOTES/passed suite/commit+push. New report BOOLEAN -OUTCOMES.md; sourceold hashes in manifest rehashed for role additional metadata as everyupdate, debug untracked exclusions retain.
+
+
 ## Conditional path to pre-GetBooleanField — 276 real native records
 - New `--target-primitive-boundary` reaches original helper0x12f784 before`GetBooleanField+0x300` through nativecalls `0x129aa8`, actual stop `0x12f78c` unexecuted. `verify_target_primitive.py` exit0 independently compares **276 instructions**, class/fieldconditions, terminal r0/pointer, raw DEX meta and old162/all older regressions.
 - Prior Get Object Field can now be explicitly modelled in this NEW separate mode only: record receiver alias0x306100+IDtoken0x372100 and **hypothetical object token0x375000**. This is notobserved class, runtime type or objectvalue; no Boolean or second-field actual value ever returned/stored. Flags and unmanaged references remain conditional, no life-cycle claims, no game branch/business meaning.

@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "boolean_input_cases": [
+    {
+      "case_number": 0,
+      "chosen_hypo_model_input": 0,
+      "original_native_records": 290,
+      "r0_after_original_store": 0,
+      "reference_flag_after_original_store": 0,
+      "actual_Android_or_game_value_observed": false
+    },
+    {
+      "case_number": 1,
+      "chosen_hypo_model_input": 1,
+      "original_native_records": 290,
+      "r0_after_original_store": 1,
+      "reference_flag_after_original_store": 0,
+      "actual_Android_or_game_value_observed": false
+    }
+  ],
+  "shared_prefix_warning": "0 and1 separate explicitly chosen hypothetical runs; do not sum overlapping coverage",
+  "cleanup_actual_native_helper": "0x12f8d4",
+  "cleanup_actual_JNI": "DeleteLocalRef +0xb8",
+  "actual_native_value_mask": "and x8,x24,#0xff",
+  "actual_store": "0x129acc",
+  "actual_reference_flag_clear": "0x129ad0",
+  "next_dispatch_not_executed": "0x129ad4",
+  "real_getObjectField_observed": false,
+  "real_GetBooleanField_observed": false,
+  "actual_object_class_or_object_lifecycle": "UNKNOWN",
+  "live_Android_object_or_field_identity": "UNKNOWN",
+  "static_next_unit_decoding": {
+    "payload": "0x2107",
+    "semantic": "const/4 v1,#2",
+    "handler": "0x1286d4",
+    "decoder_bit_lsb": 12,
+    "decoder_width": 4,
+    "destination_shift": 8,
+    "destination_width": 4,
+    "executed_on_this_probe": false
+  },
+  "full_original_Dalvik_Java_bodies": "0/1412"
+}

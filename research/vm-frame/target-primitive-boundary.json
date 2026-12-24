@@ -1457,6 +1457,8 @@
     {
       "kind": "model_only_DeleteLocalRef",
       "deleted_opaque_class_sentinel": "0x365000",
+      "deleted_opaque_token": "0x365000",
+      "deleted_input_role": "class_sentinel",
       "actual_android_jni_executed": false,
       "delete_lifecycle_semantics": "not modeled; no native memory freed"
     },
@@ -1496,6 +1498,8 @@
     {
       "kind": "model_only_DeleteLocalRef",
       "deleted_opaque_class_sentinel": "0x366000",
+      "deleted_opaque_token": "0x366000",
+      "deleted_input_role": "class_sentinel",
       "actual_android_jni_executed": false,
       "delete_lifecycle_semantics": "not modeled; no native memory freed"
     },
