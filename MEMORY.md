@@ -1,5 +1,11 @@
 # AimKing Working Memory & Evidence Rules
 
+## Target object-field operation and actual root DEX field identity
+- Target next operation `0xc0a0` uses source r12 (established from r20 by one explicit opaque NewLocalRef alias), dest r0. Actual **GetObjectField +0x2f8** helper is `0x12f880`, selected through slot0x1537b8. Path requests class `com/core/loadering/guest/IliL1` at0x747f6 through newly identified FindClass callsite **0x127c84**, not only older0x127f70. Strict path stops there at **106 records**.
+- Class-sentinel projection (explicit, conditional on exact owner) reaches **135 records**, stopping before **GetFieldID +0x2f0** at0x127d28. Field name **`liI1lll11`**, type **`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`**. Static counterpart +0x480 is not selected.
+- Direct root DEX parse verifies **field ID 30712**, **0x2 private**, **instance** encoded group. Native resolver operand **0x0105=261** is not that global DEX id; never silently equate them. Actual ID/value/initialized Android class missing, no claim actual field read or object lifecycle. `verify_target_field.py` exit0; old74/198/226 and target50/59 rerun.
+- `TARGET-FIELD-OPERATION.md` and `target-field-validation.json` store verified native/DEX proof. Full original Dalvik bodies remain **0/1412**. Only research files changed, never production/APK/native game lib. Prior first-op commit3c4268d pushed; this field phase awaits own commit/push.
+
 ## First operation on target's 471-unit native stream
 - **Native first operation**: payload units `0x0c87,0x0014` go to real handler **0x128534**, source r20 and destination r12. Native handler calls its reference-producing helper; stores returned value and sets flag12=1. Shared continuation `ldrh [x27,#4]!` proves two units consumed. Next **0xc0a0 at0xad0ea** is untouched and undecoded.
 - **26-frame probe** doesn't execute frame factory/helper; other local slots are intended zero model input, actual contents unknown. x1..x6 are opaque sources at r20..r25 withref1, not real objects. Strict **50** record prefix stops before NewLocalRef. Opt-in one opaquealias model **59** records reaches real r12=source alias and flag12=1; next fetch stopped before execution.

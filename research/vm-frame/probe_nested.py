@@ -23,7 +23,7 @@ from unicorn import Uc, UcError, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE, UC_PR
 from unicorn.arm64_const import (
     UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_X0,
     UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X8, UC_ARM64_REG_X9,
-    UC_ARM64_REG_X16, UC_ARM64_REG_X17, UC_ARM64_REG_X20, UC_ARM64_REG_X23, UC_ARM64_REG_X22,
+    UC_ARM64_REG_X16, UC_ARM64_REG_X17, UC_ARM64_REG_X20, UC_ARM64_REG_X21, UC_ARM64_REG_X23, UC_ARM64_REG_X22,
     UC_ARM64_REG_X24, UC_ARM64_REG_X25, UC_ARM64_REG_X26, UC_ARM64_REG_X27,
     UC_ARM64_REG_X28, UC_ARM64_REG_X29,
 )
@@ -44,9 +44,19 @@ def u64(data: bytes) -> int:
     return struct.unpack("<Q", data)[0]
 
 
-def main(local_ref_model=False, class_lookup_model=False, target_frame=False) -> None:
-    if target_frame and class_lookup_model:
-        raise ValueError('target-frame probe is bounded before any FindClass; no class-sentinel offered')
+def main(local_ref_model=False, class_lookup_model=False, target_frame=False, target_findclass_boundary=False, target_id_boundary=False) -> None:
+    if target_findclass_boundary and target_id_boundary:
+        raise ValueError('choose exactly one bounded target stop')
+    if target_id_boundary:
+        target_frame = True
+        local_ref_model = True
+        class_lookup_model = True
+    if target_findclass_boundary:
+        target_frame = True
+        local_ref_model = True
+        assert not class_lookup_model
+    if target_frame and class_lookup_model and not target_id_boundary:
+        raise ValueError('target-frame probe requires the separately bounded ID lookup mode')
     assert sha256(APK.read_bytes()).hexdigest() == APK_SHA
     with zipfile.ZipFile(APK) as apk:
         raw = apk.read("lib/arm64-v8a/libcrashlytics-tranpoline.so")
@@ -198,7 +208,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False) ->
                                  "code_rva": hex(address)})
                 uc.emu_stop()
                 return
-            if target_frame and local_ref_model and address == 0x129330:
+            if target_frame and local_ref_model and not (target_findclass_boundary or target_id_boundary) and address == 0x129330:
                 assert struct.unpack('<HH', bytes(uc.mem_read(stream, 4))) == (0x0C87, 0x0014)
                 source = struct.unpack('<Q', bytes(uc.mem_read(regs + 20*8, 8)))[0]
                 destination = struct.unpack('<Q', bytes(uc.mem_read(regs + 12*8, 8)))[0]
@@ -233,6 +243,21 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False) ->
                     target_value = uc.reg_read(registers[operand])
                 else:
                     target_value = -1
+                if address == 0x127D28:
+                    assert target_id_boundary
+                    selected_static = bool(uc.reg_read(UC_ARM64_REG_X21) & 1)
+                    lookup = "GetStaticFieldID" if selected_static else "GetFieldID"
+                    offset = 0x480 if selected_static else 0x2f0
+                    terminal.append({"boundary": "before_unexecuted_field_lookup",
+                                     "lookup": lookup, "jni_table_offset": hex(offset),
+                                     "source_rva": hex(address), "called": False,
+                                     "owner_class_sentinel": hex(uc.reg_read(UC_ARM64_REG_X1)),
+                                     "field_name_from_native_argument": read_ascii(uc.reg_read(UC_ARM64_REG_X2)),
+                                     "field_signature_from_native_argument": read_ascii(uc.reg_read(UC_ARM64_REG_X3)),
+                                     "actual_field_id_returned": False,
+                                     "actual_android_jni_executed": False})
+                    uc.emu_stop()
+                    return
                 if address == 0x128010:
                     method_name = read_ascii(uc.reg_read(UC_ARM64_REG_X2))
                     signature = read_ascii(uc.reg_read(UC_ARM64_REG_X3))
@@ -249,7 +274,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False) ->
                                      "actual_android_jni_executed": False})
                     uc.emu_stop()
                     return
-                if address == 0x127F70 and not class_lookup_model:
+                if address in (0x127C84, 0x127F70) and not class_lookup_model:
                     name_pointer = uc.reg_read(UC_ARM64_REG_X1)
                     metadata = b""
                     for offset in range(256):
@@ -267,7 +292,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False) ->
                                      "JNI_table_offset": "0x30"})
                     uc.emu_stop()
                     return
-                if address == 0x127F70:
+                if address in (0x127C84, 0x127F70):
                     assert target_value == synthetic_class_stub
                 if address == 0x12FBB8:
                     assert trace[-3:][0]["assembly"] == "ldr x8, [x0]"
@@ -327,7 +352,11 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False) ->
               "android_object_lifecycles_verified": False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
-    if target_frame:
+    if target_id_boundary:
+        output = "target-field-metadata.json"
+    elif target_findclass_boundary:
+        output = "target-findclass.json"
+    elif target_frame:
         output = "target-local-prefix.json" if local_ref_model else "target-native-prefix.json"
     elif class_lookup_model:
         output = "nested-lookup.json"
@@ -342,11 +371,15 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False) ->
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--target-frame", action="store_true",
+                        help="Use explicitly modeled 26-register frame for the verified stream at 0xad0e6")
     parser.add_argument("--model-local-refs", action="store_true",
                         help="Opt-in alias returns for NewLocalRef on known opaque arguments only")
     parser.add_argument("--model-class-lookup", action="store_true",
                         help="Explicit non-Android FindClass sentinel; continue to stop before method lookup")
-    parser.add_argument("--target-frame", action="store_true",
-                        help="Use explicitly modeled 26-register frame for the verified stream at 0xad0e6")
+    parser.add_argument("--target-findclass-boundary", action="store_true",
+                        help="Continue the conditional local-ref prefix exactly to the next FindClass boundary; no class return")
+    parser.add_argument("--target-id-boundary", action="store_true",
+                        help="Stop at field lookup after explicit opaque class return; never create a field ID")
     arguments = parser.parse_args()
-    main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame)
+    main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame, arguments.target_findclass_boundary, arguments.target_id_boundary)

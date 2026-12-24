@@ -1,5 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Target object-field lookup, real DEX field identity, and ABI helper
+
+- **Native continuation**: added separate bounded target FindClass and class-sentinel field-metadata paths. First unit plus all old modes remain validated. This next resolver has FindClass at `0x127c84` (+0x30), distinct from the older `0x127f70`; both are recognized. Target field path requests `com/core/loadering/guest/IliL1`; callback remains stopped in strict mode.
+- **Object-get proof**: `getJNIWrapper +0xc0`, slot `0x1537b8`, and native helper `0x12f880` prove **GetObjectField +0x2f8**, with receiver index 12 and destination index 0. It identifies native object-field structure, not a completed field read or network/SDK meaning.
+- **Conditional metadata**: one measured NewLocalRef opaque alias and one `FindClass` sentinel after exact owner match bring the interpreter to **135 original records** before `GetFieldID` at `0x127d28`. Instance lookup is `+0x2f0`; static-field alternative is `+0x480`. Captured name is **`liI1lll11`**, type **`Lcom/core/loadering/guest/Oo0OOo$IIi1i;`**.
+- **Independent DEX proof**: `verify_target_field.py` exit **0**. Root `classes.dex` header fields plus class_data prove **`field_id=30712`**, access **`0x2` private**, encoded group **instance**. Native operand 0x0105=261 is a separate pool selector, **not** DEX field id30712. Root DEX owner and type match the metadata.
+- **Validation boundary**: per-record bytes/disassembly are compared for 106-record no-class-return and 135-record conditional paths. `verify_target_prefix.py` is rerun and keeps older 74/198/226 and 50/59 paths. Native-Java invocation, real field ID/value and initialized Android classes remain unobserved. JNI ABI reference is the public OpenJDK JNINativeInterface declaration at commit `2c90cf519f15c4e118f7f76c27f95e04032eaf49`.
+- **Release/build boundary**: no GetFieldID/GetObjectField was actually invoked by the probe, no fabricated field ID/value or class declaration. Instead, native object-get structure and the root DEX field declaration are established. Full original Dalvik body count remains **0/1412**; no production Java, APK, device or release bytes changed.
+
 ## First reference operation of the 471-unit target stream
 
 - **Target frame**: `probe_nested.py` now has an explicit `target_frame` configuration from the verified wrapper, with 26 zero-modeled slots, six opaque incoming values at r20..r25 and matching ref flags. It enters the original `vmInterpret` and explicitly **does not call the frame factory/helper** or infer allocator behavior. Indices represent the measured native copy layout, not observed Android objects.

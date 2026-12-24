@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "class_boundary_original_instruction_records": 106,
+  "field_lookup_original_instruction_records": 135,
+  "shared_prefix_warning": "These are separate conditional paths; records are not unique instruction totals.",
+  "owner": "com/core/loadering/guest/IliL1",
+  "field_name": "liI1lll11",
+  "field_type": "Lcom/core/loadering/guest/Oo0OOo$IIi1i;",
+  "field_id_from_root_dex_table": 30712,
+  "native_resolver_operand": "0x0105",
+  "root_dex_definition": {
+    "field_id": 30712,
+    "encoded_group": "instance",
+    "access_flags": "0x2",
+    "dex_def_index": 4324
+  },
+  "lookup": "GetFieldID +0x2f0",
+  "lookup_called": false,
+  "real_Android_FindClass_or_GetFieldID_executed": false,
+  "opaque_inputs": [
+    "one NewLocalRef identity alias",
+    "one FindClass sentinel only after exact owner match"
+  ],
+  "field_value_retrieved": false,
+  "field_id_fabricated": false,
+  "object_field_get_structure": {
+    "native_handler": "0x129a14",
+    "source_register": 12,
+    "destination_register": 0,
+    "lookup_helper_target": "0x12f880",
+    "JNI_GetObjectField_offset": "0x2f8",
+    "cache_and_field_id_required": true,
+    "actual_value_read": false
+  },
+  "JNI_ABI_reference": "https://raw.githubusercontent.com/openjdk/jdk/2c90cf519f15c4e118f7f76c27f95e04032eaf49/src/java.base/share/native/include/jni.h",
+  "expected_object_type_signature_not_a_live_class_observation": true,
+  "original_full_Java_Dalvik_bodies": "0/1412"
+}
