@@ -1,5 +1,15 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Executed const-four followed by distinct native zero/nonzero CBZ control paths
+
+- Added opt-in `--follow-boolean-control` alongside `--target-boolean-result {0,1}`. It continues the previous290-record paths **only after an explicitly selected Boolean model input**; it adds no new object/JNI result. Baseline old276/both290 modes remain independent and verified.
+- Each expanded trace has **312 original native instruction records**. Existing static payload `0x2107` actually executes handler`0x1286d4`: destination extraction gives index1,`sbfx` #12,#4 gives2, raw store at0x128470, refernce flag clearat0x128474 and single-unit advance at0x128478. This verifies **`const/4 v1,#2` under the conditional inputs**, not merely a fixed opcode-table assertion.
+- Following `0x006c`, native handler `0x1290e0` reads r0 and executes `cbz w8,#0x128fc8` at `0x1290e8`. Under chosenmodel0 it stops before **0x128fc8** (zero-target),underchosenmodel1 before **0x1290ec** (nonzero continuation). It proves **ARM64 control selection**, not whether the app contains true/false,nor a guessed Java if-eqz/if-nez condition, source meaning or game feature.
+- Strict final-state and byte validation: event count stays**12**percase; no extra callback synthesized after literal /comparison. `verify_boolean_control.py` invokes both prior Bool outcomes (itselfpreserving earlier primitive /field/decoder cases) then compares **312** instructions percase byte-for-byte to pinned original ELF. Independence of two literal/branch trace files and their distinct terminal addresses is enforced, while the common prefix is not double counted.
+- **Checks:** `python -m py_compile research/vm-frame/probe_nested.py research/vm-frame/verify_boolean_control.py` exit0; `python -X utf8 research/vm-frame/verify_boolean_control.py` **exit0**. Documented final stream pointer `0xad0f4`, rawunit0x6c, actual literal2/flagstate andtwo next stop addresses. Invalid branch instr decoder or native callback stops before execution rather than allowed silent unknown -success.
+- Newfiles `BOOLEAN-CONTROL.md`,`verify_boolean_control.py`,`target-follow-boolean-{0,1}.json`,`boolean-control-validation.json`. OlderBoolean outcome JSONs remain valid. Original Java/Dalvik full body recovery still **0/1412**. No live Android/JNIcalls,field or Object discovery,APK/release/game behavior was observed. Continuing requires analysis of branch -target families percase,not assuming observed Boolean control chooses actual app route.
+
+
 ## Separately modeled Boolean 0/1 paths; native store/flag behavior validated
 
 - `probe_nested.py` adds an explicit `--target-boolean-result {0,1}` parameter. It is not a real Boolean observation. It enables only the previously verified object-value/`GetBooleanField` argument pair, plus a constrained no-op `DeleteLocalRef` for the same **hypothetical object** (`0x375000`). New event role `deleted_input_role` separates class sentinel deletion from hypothetical object-reference deletion without implying real object memory/lifetime.

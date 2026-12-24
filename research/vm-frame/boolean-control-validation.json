@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "original_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "original_elf_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "actual_executed_VM_operation": "const/4 v1,#2",
+  "control_cases": [
+    {
+      "chosen_model_value": 0,
+      "original_instruction_records": 312,
+      "r0_from_model_projection": 0,
+      "r1_stored_by_original_const_handler": 2,
+      "native_cbz_selected_stop_before_rva": "0x128fc8",
+      "actual_Android_or_runtime_field_observed": false
+    },
+    {
+      "chosen_model_value": 1,
+      "original_instruction_records": 312,
+      "r0_from_model_projection": 1,
+      "r1_stored_by_original_const_handler": 2,
+      "native_cbz_selected_stop_before_rva": "0x1290ec",
+      "actual_Android_or_runtime_field_observed": false
+    }
+  ],
+  "native_operation_handler": "0x1286d4",
+  "literal_native_store": "0x128470",
+  "literal_flag_clear": "0x128474",
+  "one_unit_advance": "0x128478",
+  "conditional_unit": "0x006c",
+  "conditional_original_handler": "0x1290e0",
+  "conditional_actual_instruction": "cbz w8,0x128fc8",
+  "zero_target_not_executed": "0x128fc8",
+  "immediate_nonzero_continuation_not_executed": "0x1290ec",
+  "overlap_warning": "Both shares almost all tracing inputs;312 records are separate conditional paths, not unique coverage or bodies",
+  "actual_GetBooleanField_or_object_value_from_Android": false,
+  "actual_class_field_value_or_lifetime": "UNKNOWN",
+  "full_original_Java_Dalvik_bodies": "0/1412"
+}

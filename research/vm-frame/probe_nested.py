@@ -47,7 +47,9 @@ def u64(data: bytes) -> int:
 def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
          target_findclass_boundary=False, target_id_boundary=False,
          target_getter_boundary=False, target_primitive_boundary=False,
-         target_boolean_result=None) -> None:
+         target_boolean_result=None, follow_boolean_control=False) -> None:
+    if follow_boolean_control:
+        assert target_boolean_result in (0,1)
     if target_boolean_result is not None:
         assert target_boolean_result in (0,1)
         target_primitive_boundary = True
@@ -361,7 +363,7 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'actual_android_jni_executed': False})
                 uc.emu_stop()
                 return
-            if address == 0x129AD4 and target_boolean_result is not None:
+            if address == 0x129AD4 and target_boolean_result is not None and not follow_boolean_control:
                 stored = u64(bytes(uc.mem_read(regs, 8)))
                 assert stored == target_boolean_result
                 assert bytes(uc.mem_read(flags, 1)) == b'\0'
@@ -374,6 +376,33 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
                                  'destination_reference_flag': 0,
                                  'code_pointer_before_fetch': hex(uc.reg_read(UC_ARM64_REG_X27)),
                                  'next_payload_not_executed': hex(cu16(uc.reg_read(UC_ARM64_REG_X27) + 4)),
+                                 'actual_android_jni_executed': False})
+                uc.emu_stop()
+                return
+            if follow_boolean_control and address == 0x1290E0:
+                assert cu16(uc.reg_read(UC_ARM64_REG_X27)) == 0x006C
+                assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
+                assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
+                assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
+            if follow_boolean_control and address in (0x1290EC, 0x128FC8):
+                assert u64(bytes(uc.mem_read(regs, 8))) == target_boolean_result
+                assert u64(bytes(uc.mem_read(regs + 8, 8))) == 2
+                assert bytes(uc.mem_read(flags, 2)) == b'\0\0'
+                if target_boolean_result == 0:
+                    assert address == 0x128FC8
+                else:
+                    assert address == 0x1290EC
+                terminal.append({'boundary': 'native_control_split_from_explicit_boolean_model',
+                                 'chosen_hypo_model_input': target_boolean_result,
+                                 'literal_value_stored_in_original_native_r1': 2,
+                                 'r0_after_original_boolean_model_store': target_boolean_result,
+                                 'conditional_handler_rva': '0x1290e0',
+                                 'conditional_cbz_rva': '0x1290e8',
+                                 'native_zero_branch_target_if_zero': '0x128fc8',
+                                 'actual_stop_before_rva': hex(address),
+                                 'code_pointer': hex(uc.reg_read(UC_ARM64_REG_X27)),
+                                 'original_unit_value': hex(cu16(uc.reg_read(UC_ARM64_REG_X27))),
+                                 'subsequent_code_or_payload_not_executed': True,
                                  'actual_android_jni_executed': False})
                 uc.emu_stop()
                 return
@@ -517,7 +546,9 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
     assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass", "model_only_GetFieldID", "model_only_DeleteLocalRef", "native_field_cache_store_path_observed", "model_only_GetObjectField", "model_only_GetBooleanField")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
-    if target_primitive_boundary:
+    if follow_boolean_control:
+        assert terminal[0].get('boundary') == 'native_control_split_from_explicit_boolean_model', (terminal, trace[-14:])
+    elif target_primitive_boundary:
         expected_boundary = ('before_unexecuted_GetBooleanField' if target_boolean_result is None
                              else 'before_next_stream_fetch_after_synthetic_boolean_store')
         assert terminal[0].get('boundary') == expected_boundary, (terminal, trace[-14:])
@@ -531,7 +562,8 @@ def main(local_ref_model=False, class_lookup_model=False, target_frame=False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
     if target_boolean_result is not None:
-        output = f"target-boolean-{target_boolean_result}.json"
+        output = (f"target-follow-boolean-{target_boolean_result}.json" if follow_boolean_control
+                  else f"target-boolean-{target_boolean_result}.json")
     elif target_primitive_boundary:
         output = "target-primitive-boundary.json"
     elif target_getter_boundary:
@@ -571,7 +603,9 @@ if __name__ == "__main__":
                         help="Stop before GetBooleanField using explicit opaque prior object value and separately checked metadata; no boolean result model")
     parser.add_argument("--target-boolean-result", type=int, choices=[0,1], default=None,
                         help="Explicitly hypothetical Boolean get return; stop after original native result store, before next stream fetch")
+    parser.add_argument("--follow-boolean-control", action="store_true",
+                        help="With --target-boolean-result, execute literal v1,#2 and stop at that input's native zero/nonzero control split")
     arguments = parser.parse_args()
     main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame,
          arguments.target_findclass_boundary, arguments.target_id_boundary, arguments.target_getter_boundary,
-         arguments.target_primitive_boundary, arguments.target_boolean_result)
+         arguments.target_primitive_boundary, arguments.target_boolean_result, arguments.follow_boolean_control)

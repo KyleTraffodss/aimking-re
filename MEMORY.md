@@ -1,5 +1,13 @@
 # AimKing Working Memory & Evidence Rules
 
+## Conditional constant + native CBZ paths, 312 native instructions per case
+- `--follow-boolean-control` requires separately chosen `--target-boolean-result {0,1}`. Baseline all older cases stays intact. It continues after modeled Bool store through actual native **const/4 v1,#2**, then `0x006c` handler **0x1290e0**. No additional synthetic callbacks, objects or JNI values needed; event ledger still12.
+- Literal facts now executed in model(rather than static-only):1286d4 dest1,sbfx bits12..15 value2,store128470,flagclear128474,nextoneunitfetch128478. `verify_boolean_control.py` byte-checksall **312 percase** including these operations and callback ledgers /endstate.
+- Native conditional is **`cbz w8,0x128fc8` at0x1290e8**, reading r0. Model 0 ends before zero-target**0x128fc8**;model1 ends before fall-through 0x1290ec. Runtimeflagsr0/r1 remain0 andfinalstream ptr 0xad0f4/payload0x006c. Note outgoing target instructions deliberatelyhaven'tbeenexecuted by this transition. This is raw ARM controlflow, not a specific Java if opcode or runtime measured Bool /gamechoice.
+- `verify_boolean_control.py` **exit0** calls all earlier `verify_boolean_outcomes.py` (which includes276/162/static meta /others) plus two 312 separate branch traces and their state/flags/event roles. Full Java bodies0/1412 persists:no original method reconstructedonlyfinite conditional operation prefix; input Boolean remains hypothetical case as always.
+- Published prior db db 51e3two290boolpaths;next current follow cases need own commit/push after docs /hashMANIFEST49. See BOOLEAN-CONTROL.md,validation and target-follow-two JSONs. Next can decode actualzero-target handlerfamily via raw bytes and nonzero continuation separately on explicit models only, never claim branch semantics/game truth oranticheat effect from abstract choice.
+
+
 ## Two chosen Boolean model values, not runtime observations
 - Added `--target-boolean-result 0` and `1`, separate guarded tests. Each runs **290 original-native instruction records** (previous 276 prefix + measured actual helper Native->model handling/cleanup/store), and end **before** `0x129ad4`/next fetch. `verify_boolean_outcomes.py` exit0 runs old 276 and all earlier cases and independently checks both traces and exact 12-event sequence. Do not add overlapping counts as full-body progress;0/1412.
 - Chosen model boolean r0 becomes0 or1 via original native `andmask0xff`, realstore `0x129acc`, flagclearat `0x129ad0`. These values are explicitly modelNOT observed app field values. Actual JNI always false. `GetBooleanField` accepted only expected nested token372200 with previous hypothetical Opaque object375000. `isnot None` guards correctly accept0.
