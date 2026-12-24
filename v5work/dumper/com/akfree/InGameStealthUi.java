@@ -1039,8 +1039,11 @@ public final class InGameStealthUi {
 
                 String fortAb = StealthConfig.fortressAnybrainStatus;
                 String fortId = StealthConfig.fortressIdentityStatus;
+                String fortOv = StealthConfig.fortressOverlayStatus;
                 String fortSuffix = (fortAb != null && fortAb.length() > 0)
-                        ? ("  |  AB:" + fortAb + "  ID:" + (fortId != null && fortId.length() > 0 ? fortId : "--"))
+                        ? ("  |  AB:" + fortAb
+                                + "  OV:" + (fortOv != null && fortOv.length() > 0 ? fortOv : "--")
+                                + "  ID:" + (fortId != null && fortId.length() > 0 ? fortId : "--"))
                         : "";
                 tvIdentity.setText(callHumanizerSummary(ctx) + fortSuffix);
                 int activeSlot = callHumanizerActiveSlot(ctx);

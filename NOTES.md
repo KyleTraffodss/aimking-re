@@ -9,11 +9,11 @@
 
 - **Workspace:** `c:\Users\acera\Downloads\Projects\aim`
 - **GitHub Repo (private):** `https://github.com/KyleTraffodss/aimking-re` (`origin/main`)
-- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.44 MB`, `v24-fortress` GAID + SafePlay + Guest-CL hardening, GitHub Release `v23-apex`, SHA-256 `46603f6bbb50ca84cd61816392a9246c02a62a6e2e23094aa88ae015ad55fae6`, installed on OPPO CPH2637 Android 16 non-root).
+- **Latest Build & Release:** `releases/AimKing-free-v23-apex-signed.apk` (`27.45 MB`, `v24-fortress` complete Arxan-Overlay + 3-GAID + API36-Settings + ClearData-Bootstrap hardening, GitHub Release `v23-apex`, SHA-256 `49381318382403c542bf6939fb9567a67a4172293651b01514a38dcac2d4a62d`, installed on OPPO CPH2637 Android 16 non-root).
 - **Target Package:** `com.xxxx.seconding` (AimKing 3.6.8, dual ABI `arm64-v8a` + `armeabi-v7a`, API 26+, signed with `tools/aimking.keystore` pass `android` alias `aimking`).
 - **Directory Layout:** `releases/` (active APKs + `archive/`), `research/` (`dumps/`, `re/`, `rea-analysis/`, `probe/`, `aimking-clone/`, `unpacked/{ak,apk,lib}/`), `scripts/legacy/` (older build/RE scripts), `smarter_aim/`, `tests/`, `tools/`, `v5work/`.
 - **Build Command:** `python build_v23.py` (uses JDK 21 `-source 8 -target 8`, Android SDK 35 `d8`, `zipalign -f -p 4`, `apksigner`).
-- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `610` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
+- **Offline Regression Suite:** `python tests/run_all_audits.py` (runs tracked `tests/v23_apex_audit.py`, `v22_human_audit.py`, `v21_ultimate_audit.py`, and `v20_smart_audit.py` — `616` deterministic checks + hot-path benchmark + synthetic Monte Carlo).
 - **Persistent Device Storage:** `/sdcard/Android/data/com.xxxx.seconding/files/`
   - `humanizer_vault.properties` (`activeSlot=1..3`, coherent `{model, board, codename, brand}` or `REAL`)
   - `stealth_cfg_s{1..3}.properties` (per-slot Stealth Pro & Apex settings + counters)
@@ -67,6 +67,17 @@
 ---
 
 ## 4. Chronological Change Log
+
+### `2026-12-24` — `v24-fortress` Exhaustive 18-DEX Sweep + Arxan Overlay Shield + 3-Channel GAID + ClearData Vault Bootstrap
+- **Swept all 18 DEXes of 8BP `56.36.3` (`base.apk`) + OPPO CPH2637 Android 16 `framework.jar` and closed all 7 remaining gaps:**
+  1. **Digital.ai / Arxan Overlay Detector (`classes14.dex`: `hfa4g2.lMWC27.mSAxU1` + `hfa4g2.s8JwB5.eG2Tj5`):** neutralized `sent_overlay_event = true`, `registered = true`, and stripped any `mSAxU1` callback from `eG2Tj5$gfLgM9.INSTANCE.motionEventsCallbackList` so `MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED` (caused by AimKing's floating overlay) never invokes `miPwr7.nGxDk4()` (`OV:SAFE`).
+  2. **All 3 Miniclip GAID Channels Isolated (`classes3.dex`):** added `cocojava.mAdvertisingID` (`cocojava$2`) and `MCGoliathWrapper.instance.advertisingID` (`MCGoliathWrapper$1`) alongside `charon.utils.SystemUtils.uniqueID` (`ID:A<slot>+AID+3GAID`).
+  3. **Per-Slot Goliath Cache File Isolation:** set `MCGoliathWrapper.goliathFile = "mcgoliath_info_s" + slot + ".goliath"`.
+  4. **Android 16 (API 36) Verified `Settings$Secure` Priming:** primed `mProviderHolder.mContentProvider` (`UNSUPPORTED`) via public `getString(cr, "default_input_method")` so real `android_id` is never cached in `mValues` (`BLOCKED`), wrapped under `mLock`, and evicted `"android_id"` from `mGenerationTrackers`.
+  5. **Post-Clear-Data Cold-Boot Vault Auto-Bootstrap (`P00FortressShield.bootstrapVaultIfMissing()`):** prevents `NO_VAULT` real-ID leak if 8BP launches right after Clear Data before the Stealth tab is opened.
+  6. **Reversible `Build.*` Snapshot/Restore:** snapshots all 13 original `Build.*` fields before first spoof and restores them cleanly when switching to `REAL` or toggling `P00 ID: REAL`.
+  7. **Live `fortressOv` Telemetry:** persisted to `stealth_cfg_s*.properties` and surfaced in `InGameStealthUi` (`AB:.. OV:.. ID:..`) + `tools/live_monitor.py` (CLI & Web UI).
+- **Verification:** `616/616` offline checks via `python tests/run_all_audits.py` (`105` v23 including Sections 15c/15d + `438` v22 + `25` v21 + `48` v20; hot-path `4.031 us/tick`) + static `Table Choice` guard PASS; rebuilt `releases/AimKing-free-v23-apex-signed.apk` (`27.45 MB`, SHA-256 `49381318382403c542bf6939fb9567a67a4172293651b01514a38dcac2d4a62d`, exit `0`); installed via wireless ADB on OPPO CPH2637 (`192.168.18.186:42999`, `Success`, `MATCH=True`). Live in-game match verification is pending next play session.
 
 ### `2026-12-24` — `v24-fortress` Ban-Vector Closure (Miniclip Charon GAID + Guest ClassLoader + Release-Matched `Build.*` + Safe-Play Lock)
 - **Verified Ban Vectors Closed:**

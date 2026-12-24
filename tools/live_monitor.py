@@ -286,6 +286,7 @@ class MonitorTracker:
         last_err = cfg.get("lastErr", "").strip()
         fortress_ab = cfg.get("fortressAb", "").strip() or "WAIT"
         fortress_id = cfg.get("fortressId", "").strip() or "WAIT"
+        fortress_ov = cfg.get("fortressOv", "").strip() or "WAIT"
         aging_days = safe_int(cfg, "accountActiveDays", 1)
         aging_on = cfg.get("accountAgingEnabled", "true").strip().lower() != "false"
 
@@ -493,6 +494,7 @@ class MonitorTracker:
             "lastError": last_err,
             "fortressAb": fortress_ab,
             "fortressId": fortress_id,
+            "fortressOv": fortress_ov,
             "agingDays": aging_days,
             "agingEnabled": aging_on,
             "hasBrain": has_brain,
@@ -524,7 +526,7 @@ def render_cli(state: dict[str, object]) -> str:
         f" Saldo Sekarang : {state['coins']:,} ({state['coinsShort']})   |  Selama Dipantau: {state['watchDeltaShort']} ({state['ratePerHourShort']})",
         f" Modal / Puncak : Awal hari {state['dayStartShort']} · Puncak sesi {state['peakShort']}   |  Status: {state['statusText']}",
         f" Batas Taruhan  : {state['riskCapLabel']}   |  Error Sistem: {err_str}",
-        f" Fortress Shield: Anybrain={state['fortressAb']} · P00 ID={state['fortressId']} · Aging={'Hari ' + str(state['agingDays']) if state['agingEnabled'] else 'OFF'}",
+        f" Fortress Shield: Anybrain={state['fortressAb']} · Overlay={state['fortressOv']} · P00 ID={state['fortressId']} · Aging={'Hari ' + str(state['agingDays']) if state['agingEnabled'] else 'OFF'}",
         f" Aktivitas Main : {state['matchesToday']} match hari ini ({state['matchesSession']} sesi) · Jam {int(state['currentHour']):02d}:00 = {state['hourMatchesNow']} match ({state['hourCheatsNow']} lawan curiga)",
         f" Rekor Menang   : {state['totalWins']} Menang / {state['totalLosses']} Kalah ({state['winRateAllPct']}%) · 20 Match Terakhir: {wr20_str} · {stk_str}",
         f" Strategi Otak  : {state['modeName']} ({state['modeCode']}) -> Meja {state['targetLabel']} (Taruhan {state['targetBetShort']})",
@@ -970,7 +972,7 @@ function applyState(d) {
   $("poolNote").textContent = `Jam ${String(d.currentHour).padStart(2,"0")}:00 → ${d.hourMatchesNow} match (${d.hourCheatsNow} lawan curiga)`;
 
   $("riskVal").textContent = d.riskCapLabel;
-  const fortTxt = `AB:${d.fortressAb || "WAIT"} · ID:${d.fortressId || "WAIT"} · ${d.agingEnabled ? ("Hari " + (d.agingDays || 1)) : "Aging OFF"}`;
+  const fortTxt = `AB:${d.fortressAb || "WAIT"} · OV:${d.fortressOv || "WAIT"} · ID:${d.fortressId || "WAIT"} · ${d.agingEnabled ? ("Hari " + (d.agingDays || 1)) : "Aging OFF"}`;
   const errTxt = d.errorCount > 0 ? `${fortTxt} · Error: ${d.errorCount} (${d.lastError})` : `${fortTxt} · 0 error`;
   $("sysNote").textContent = errTxt;
   $("sysNote").className = "m-note " + (d.errorCount > 0 ? "danger-txt" : "");

@@ -86,6 +86,7 @@ public final class StealthConfig {
     public static volatile String lastError = "";
     public static volatile String fortressAnybrainStatus = "";
     public static volatile String fortressIdentityStatus = "";
+    public static volatile String fortressOverlayStatus = "";
 
     // 24 local-hour buckets (persisted as comma-separated ints)
     public static final int[] hourMatches = new int[24];
@@ -170,6 +171,7 @@ public final class StealthConfig {
         lastError = "";
         fortressAnybrainStatus = "";
         fortressIdentityStatus = "";
+        fortressOverlayStatus = "";
         for (int i = 0; i < 24; i++) {
             hourMatches[i] = 0;
             hourCheats[i] = 0;
@@ -353,6 +355,7 @@ public final class StealthConfig {
                 else if ("lastErr".equals(k)) lastError = v;
                 else if ("fortressAb".equals(k)) fortressAnybrainStatus = v;
                 else if ("fortressId".equals(k)) fortressIdentityStatus = v;
+                else if ("fortressOv".equals(k)) fortressOverlayStatus = v;
                 else if ("hourMatches".equals(k)) parseCsv24(v, hourMatches);
                 else if ("hourCheats".equals(k)) parseCsv24(v, hourCheats);
             }
@@ -445,6 +448,9 @@ public final class StealthConfig {
             if (fortressIdentityStatus != null && fortressIdentityStatus.length() > 0) {
                 sb.append("fortressId=").append(fortressIdentityStatus).append('\n');
             }
+            if (fortressOverlayStatus != null && fortressOverlayStatus.length() > 0) {
+                sb.append("fortressOv=").append(fortressOverlayStatus).append('\n');
+            }
             sb.append("hourMatches=").append(formatCsv24(hourMatches)).append('\n');
             sb.append("hourCheats=").append(formatCsv24(hourCheats)).append('\n');
 
@@ -474,13 +480,21 @@ public final class StealthConfig {
 
     /** Persists live P00FortressShield telemetry only when status actually changes (zero steady-state I/O). */
     public static synchronized void recordFortressStatus(String abStatus, String idStatus) {
+        recordFortressStatus(abStatus, idStatus, fortressOverlayStatus);
+    }
+
+    public static synchronized void recordFortressStatus(String abStatus, String idStatus, String ovStatus) {
         String ab = abStatus == null ? "" : abStatus.trim();
         String id = idStatus == null ? "" : idStatus.trim();
-        if (ab.equals(fortressAnybrainStatus) && id.equals(fortressIdentityStatus)) {
+        String ov = ovStatus == null ? "" : ovStatus.trim();
+        if (ab.equals(fortressAnybrainStatus)
+                && id.equals(fortressIdentityStatus)
+                && ov.equals(fortressOverlayStatus)) {
             return;
         }
         fortressAnybrainStatus = ab;
         fortressIdentityStatus = id;
+        fortressOverlayStatus = ov;
         save();
     }
 
@@ -531,6 +545,7 @@ public final class StealthConfig {
         lastError = "";
         fortressAnybrainStatus = "";
         fortressIdentityStatus = "";
+        fortressOverlayStatus = "";
         if (lastCoins > 0L) {
             sessionPeakCoins = lastCoins;
         }

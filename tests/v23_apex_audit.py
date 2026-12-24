@@ -897,8 +897,91 @@ public class V23ApexAudit {
                 "Fortress Safe-Play Lock forces FastMode=false & RealGesture=true during Human AutoPlay");
         AutoPlayHumanizer.onMatchEnded();
 
+        // 15c. v24 Fortress Arxan Overlay Detector + 3-Channel GAID (Charon + cocojava + MCGoliathWrapper)
+        P00FortressShield.resetForTest();
+        MockArxanOverlay.reset();
+        MockArxanMotionHolder.reset();
+        boolean ovOk = P00FortressShield.enforceArxanOverlayShield(
+                t + 3_030_000L, MockArxanOverlay.class, MockArxanMotionHolder.class);
+        check(ovOk && MockArxanOverlay.sent_overlay_event && MockArxanOverlay.registered
+                && MockArxanMotionHolder.INSTANCE.motionEventsCallbackList.size() == 1
+                && "SAFE".equals(P00FortressShield.getArxanOverlayStatus()),
+                "Arxan Overlay Shield neutralizes mSAxU1 & strips overlay listener while keeping unrelated callbacks");
+
+        MockCocojava.mAdvertisingID = "real-phone-gaid-leaked";
+        boolean cocoOk = P00FortressShield.enforceCocojavaGaidSpoof(t + 3_031_000L, gaid1, MockCocojava.class);
+        check(cocoOk && gaid1.equals(MockCocojava.mAdvertisingID),
+                "enforceCocojavaGaidSpoof isolates core JNI cocojava.mAdvertisingID");
+
+        MockGoliathWrapper.reset();
+        boolean golOk = P00FortressShield.enforceGoliathSpoof(t + 3_032_000L, gaid1, 2, MockGoliathWrapper.class);
+        check(golOk && gaid1.equals(MockGoliathWrapper.instance.advertisingID)
+                && !MockGoliathWrapper.instance.isLimitAdTrackingEnabled
+                && "mcgoliath_info_s2.goliath".equals(MockGoliathWrapper.goliathFile)
+                && P00FortressShield.getVerifiedGaidChannelCount() == 2,
+                "enforceGoliathSpoof isolates MCGoliathWrapper GAID + per-slot goliathFile cache");
+
+        StealthConfig.recordFortressStatus("BLOCKED", "A2+AID+3GAID", "SAFE");
+        StealthConfig.fortressOverlayStatus = "";
+        StealthConfig.reload(true);
+        check("SAFE".equals(StealthConfig.fortressOverlayStatus)
+                && "A2+AID+3GAID".equals(StealthConfig.fortressIdentityStatus),
+                "fortressOv telemetry persists cleanly across save/reload");
+
+        // 15d. Post-Clear-Data Empty-Directory Vault Auto-Bootstrap (prevents NO_VAULT real-ID leak on cold boot!)
+        P00FortressShield.resetForTest();
+        File emptyClearDataDir = new File(tmpDir, "s15d_cleardata");
+        emptyClearDataDir.mkdirs();
+        StealthConfig.setBaseDirForTest(emptyClearDataDir.getAbsolutePath());
+        File bootVault = new File(emptyClearDataDir, "humanizer_vault.properties");
+        check(!bootVault.exists(), "Precondition: vault file absent right after Clear Data");
+        P00FortressShield.applyP00IdentityIfNeeded(t + 3_040_000L);
+        String bootIdStatus = P00FortressShield.getIdentityStatus();
+        check(bootVault.exists() && bootIdStatus.startsWith("A1+")
+                && !"NO_VAULT".equals(bootIdStatus) && !"WAIT".equals(bootIdStatus),
+                "applyP00IdentityIfNeeded auto-bootstraps coherent Slot 1 vault after Clear Data (got " + bootIdStatus + ")");
+        P00FortressShield.resetForTest();
+
         System.out.println("V23 APEX MASTERMIND AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
+    }
+
+    static class MockArxanOverlay {
+        public static boolean registered = false;
+        public static boolean sent_overlay_event = false;
+        public static void reset() {
+            registered = false;
+            sent_overlay_event = false;
+        }
+        static class Listener {}
+    }
+
+    static class MockArxanMotionHub {
+        public final java.util.List<Object> motionEventsCallbackList = new java.util.ArrayList<Object>();
+    }
+
+    static class MockArxanMotionHolder {
+        public static final MockArxanMotionHub INSTANCE = new MockArxanMotionHub();
+        public static void reset() {
+            INSTANCE.motionEventsCallbackList.clear();
+            INSTANCE.motionEventsCallbackList.add(new MockArxanOverlay.Listener());
+            INSTANCE.motionEventsCallbackList.add("unrelated_callback");
+        }
+    }
+
+    static class MockCocojava {
+        public static String mAdvertisingID = null;
+    }
+
+    static class MockGoliathWrapper {
+        public static String goliathFile = "mcgoliath_info.goliath";
+        public static MockGoliathWrapper instance = new MockGoliathWrapper();
+        public String advertisingID = "real-phone-gaid-leaked";
+        public boolean isLimitAdTrackingEnabled = true;
+        public static void reset() {
+            goliathFile = "mcgoliath_info.goliath";
+            instance = new MockGoliathWrapper();
+        }
     }
 
     static final class SafePlayTestGate implements AutoPlayHumanizer.SafePlayGate {

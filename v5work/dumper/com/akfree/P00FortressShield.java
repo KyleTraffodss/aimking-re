@@ -2,6 +2,7 @@ package com.akfree;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -9,41 +10,85 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 
 /**
  * v24 Fortress Anti-Ban Shield running exclusively inside 8 Ball Pool's virtual process
  * (:platform.gameplugin.P00).
  *
- * Verified against 8 Ball Pool 56.36.3 (versionCode=4100) binaries & Android 16 (API 36):
- *  1. Early Process-Birth Initialization + Fast-Boot Watchdog (`onProcessInit` via `MemDumper.start()`):
- *     - Executes from `MainApp.<clinit>()` BEFORE 8BP's `Application.onCreate()` and login SDK
- *       read `Build.*`, `Settings.Secure.ANDROID_ID`, or GAID (`SystemUtils.deviceID()`).
- *     - Fast-polls every 100ms during the first 15s of `P00` boot to catch 8BP's guest `LoadedApk`
- *       ClassLoader (`ActivityThread.mPackages["com.miniclip.eightballpool"]`) BEFORE `Anybrain.init()`
- *       or `SystemUtils.init()` execute, then drops to a low-power 1.5s loop (active even when AutoQueue is OFF).
+ * Verified against 8 Ball Pool 56.36.3 (versionCode=4100) binaries & OPPO CPH2637 Android 16 (API 36):
+ *  1. Early Process-Birth Initialization + 100ms Fast-Boot Watchdog (`onProcessInit` via `MemDumper.start()`):
+ *     - Executes from `MainApp.<clinit>()` BEFORE 8BP's `Application.onCreate()` and login SDK read
+ *       `Build.*`, `Settings.Secure.ANDROID_ID`, or GAID (`SystemUtils`, `cocojava`, `MCGoliathWrapper`).
+ *     - Fast-polls every 100ms during the first 15s of `P00` boot across 8BP's guest `LoadedApk`
+ *       ClassLoader (`ActivityThread.mPackages["com.miniclip.eightballpool"]`), then drops to a
+ *       low-power 1.5s loop (remains active even when AutoQueue is OFF).
  *  2. Anybrain AI Biometrics Pre-Init Kill-Switch & Touch Mute (`com.miniclip.mcanybrain.Anybrain`):
  *     - Pre-init path: pre-marks `initialized = true`, `loadedLibrary = false`, `shouldRegisterTouches = false`,
- *       and releases `loadLibraryCountDown` so `libanybrainSDK.so` NEVER loads — stopping BOTH synthetic touch
- *       capture AND NDK `ASensorManager` Accelerometer/Gyroscope streaming to `deeep-storage.anybrain.gg`.
+ *       and releases `loadLibraryCountDown` so `libanybrainSDK.so` NEVER loads — stopping BOTH synthetic
+ *       touch capture AND NDK `ASensorManager` Accelerometer/Gyroscope streaming to `deeep-storage.anybrain.gg`.
  *     - Post-init fallback: continuously enforces `shouldRegisterTouches(false)`.
- *     - Touches ZERO bytes of `libgame-*.so` or `libanybrainSDK.so`, keeping `libloader.so` (Arxan) checksums intact.
- *  3. Per-Slot P00 Device Identity Spoofer (Build.* + Android 8–16 ANDROID_ID + Miniclip GAID):
- *     - Spoofs ALL coherent `android.os.Build.*` fields (`MODEL`, `BRAND`, `MANUFACTURER`, `DEVICE`, `PRODUCT`,
- *       `BOARD`, `HARDWARE`, `ID`, `DISPLAY`, `BOOTLOADER`, `TAGS`, `TYPE`, `FINGERPRINT`) matched to the
- *       runtime `Build.VERSION.RELEASE` so `DeviceInfo.operatingSystemVersion()` never mismatches `FINGERPRINT`.
- *     - Wraps `Settings$Secure.sNameValueCache.mProviderHolder.mContentProvider` (`IContentProvider`) with a
- *       dynamic `Proxy` intercepting `GET_secure`/`android_id` (surviving Android 12–16 `mGenerationTracker`
- *       cache invalidations) + updates `mValues`, verified via honest `Settings.Secure.getString()` read-back.
- *     - Isolates `com.miniclip.charon.utils.SystemUtils.uniqueID` (Google Advertising ID / GAID) per Account
- *       Vault slot with a deterministic RFC-4122 UUIDv4 so new accounts are never linked by real phone GAID.
+ *  3. Digital.ai / Arxan Java Overlay-Detector Shield (`8BP 56.36.3 / versionCode=4100, classes14.dex`):
+ *     - Neutralizes `hfa4g2.lMWC27.mSAxU1` (`sent_overlay_event = true`, `registered = true`) and strips any
+ *       registered `mSAxU1` listener from `hfa4g2.s8JwB5.eG2Tj5$gfLgM9.INSTANCE.motionEventsCallbackList` so
+ *       Android's `MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED` (caused by AimKing's floating overlay)
+ *       NEVER fires `miPwr7.nGxDk4()` into native `libloader.so`.
+ *     - Touches ZERO bytes of `libgame-*.so`, `libanybrainSDK.so`, or `libloader.so` (Arxan checksums 100% intact).
+ *  4. Full Per-Slot P00 Device Identity Spoofer (Build.* + Android 8–16 ANDROID_ID + 3-Channel GAID + Goliath):
+ *     - Spoofs ALL coherent `android.os.Build.*` fields matched to runtime `Build.VERSION.RELEASE`.
+ *     - Primes `Settings$Secure.sNameValueCache.mProviderHolder.mContentProvider` via public `"default_input_method"`
+ *       lookup (never caching real `android_id`!), wraps `mContentProvider` under `mLock` with a dynamic
+ *       `IContentProvider` `Proxy`, updates `mValues` + clears `mGenerationTrackers`/`mGenerationTracker`,
+ *       and verifies via honest `Settings.Secure.getString()` read-back.
+ *     - Isolates ALL 3 verified GAID channels in 8BP `56.36.3` (`com.miniclip.charon.utils.SystemUtils`,
+ *       `com.miniclip.nativeJNI.cocojava`, `com.miniclip.mcgoliath.MCGoliathWrapper`) plus per-slot
+ *       `MCGoliathWrapper.goliathFile` cache isolation.
  */
 public final class P00FortressShield {
     private static final String TARGET_PKG = "com.miniclip.eightballpool";
     private static final String ANYBRAIN_CLASS = "com.miniclip.mcanybrain.Anybrain";
     private static final String CHARON_SYSUTILS_CLASS = "com.miniclip.charon.utils.SystemUtils";
+    private static final String COCOJAVA_CLASS = "com.miniclip.nativeJNI.cocojava";
+    private static final String GOLIATH_CLASS = "com.miniclip.mcgoliath.MCGoliathWrapper";
+
+    // Build-specific obfuscated Arxan Java overlay detector (verified on 8BP 56.36.3 / versionCode=4100, classes14.dex)
+    private static final String ARXAN_OVERLAY_CLASS_56363 = "hfa4g2.lMWC27.mSAxU1";
+    private static final String ARXAN_MOTION_HOLDER_56363 = "hfa4g2.s8JwB5.eG2Tj5$gfLgM9";
+
+    // Exact 16 coherent real-world {model, board, codename, brand} tuples matching Humanizer.PROFILES
+    // Used to auto-bootstrap humanizer_vault.properties on cold boot immediately after Clear Data!
+    private static final String[][] BOOTSTRAP_PROFILES = {
+        {"SM-A125F",      "mt6765",    "a12",           "samsung"},
+        {"SM-A325F",      "mt6768",    "a32",           "samsung"},
+        {"SM-A525F",      "atoll",     "a52q",          "samsung"},
+        {"SM-A546E",      "s5e8835",   "a54x",          "samsung"},
+        {"SM-M127F",      "exynos850", "m12",           "samsung"},
+        {"CPH2173",       "lahaina",   "OP4E5D",        "OPPO"},
+        {"CPH2387",       "holi",      "OP535DL1",      "OPPO"},
+        {"CPH2477",       "mt6833",    "OP565BL1",      "OPPO"},
+        {"RMX3231",       "ums9230",   "RE5499",        "realme"},
+        {"RMX3363",       "lahaina",   "RE548B",        "realme"},
+        {"220333QAG",     "bengal",    "fog",           "Xiaomi"},
+        {"2201117TG",     "bengal",    "spes",          "Xiaomi"},
+        {"M2003J15SC",    "mt6768",    "merlin",        "Xiaomi"},
+        {"23021RAA2Y",    "bengal",    "tapas",         "Xiaomi"},
+        {"V2026",         "bengal",    "PD2038F",       "vivo"},
+        {"Infinix X688B", "mt6765",    "Infinix-X688B", "Infinix"}
+    };
+
+    private static final String[] BUILD_FIELD_NAMES = {
+        "MODEL", "BRAND", "MANUFACTURER", "DEVICE", "PRODUCT",
+        "BOARD", "HARDWARE", "ID", "DISPLAY", "BOOTLOADER",
+        "TAGS", "TYPE", "FINGERPRINT"
+    };
+    private static volatile boolean realBuildSaved = false;
+    private static final String[] savedRealBuildValues = new String[BUILD_FIELD_NAMES.length];
 
     private static volatile boolean processChecked = false;
     private static volatile boolean isGamePluginProcess = false;
@@ -63,13 +108,37 @@ public final class P00FortressShield {
     private static volatile int anybrainSuppressCount = 0;
     private static volatile String anybrainStatus = "WAIT";
 
-    // Cached reflection handles for com.miniclip.charon.utils.SystemUtils (Miniclip GAID deviceID)
+    // Cached reflection handles for Digital.ai / Arxan overlay detector (8BP 56.36.3)
+    private static volatile boolean arxanOverlayLookupDone = false;
+    private static volatile long lastArxanOverlayLookupMs = 0L;
+    private static Class<?> arxanOverlayClass = null;
+    private static Field fArxanSentOverlay = null;
+    private static Field fArxanRegistered = null;
+    private static Class<?> arxanMotionHolderClass = null;
+    private static volatile String arxanOverlayStatus = "WAIT";
+
+    // Cached reflection handles for ALL 3 Miniclip GAID channels (SystemUtils, cocojava, MCGoliathWrapper)
     private static volatile boolean charonLookupDone = false;
     private static volatile long lastCharonLookupMs = 0L;
     private static Class<?> charonClass = null;
     private static Field fCharonInit = null;
     private static Field fCharonUniqueId = null;
-    private static volatile boolean gaidVerified = false;
+    private static volatile boolean charonGaidVerified = false;
+
+    private static volatile boolean cocoLookupDone = false;
+    private static volatile long lastCocoLookupMs = 0L;
+    private static Class<?> cocoClass = null;
+    private static Field fCocoAdvId = null;
+    private static volatile boolean cocoGaidVerified = false;
+
+    private static volatile boolean goliathLookupDone = false;
+    private static volatile long lastGoliathLookupMs = 0L;
+    private static Class<?> goliathClass = null;
+    private static Field fGoliathInstance = null;
+    private static Field fGoliathAdvId = null;
+    private static Field fGoliathLimitAd = null;
+    private static Field fGoliathFile = null;
+    private static volatile boolean goliathGaidVerified = false;
 
     // Per-slot P00 identity state & live IContentProvider proxy target
     private static volatile int appliedIdentitySlot = -1;
@@ -100,12 +169,32 @@ public final class P00FortressShield {
         mShouldRegisterTouches = null;
         anybrainSuppressCount = 0;
         anybrainStatus = "WAIT";
+        arxanOverlayLookupDone = false;
+        lastArxanOverlayLookupMs = 0L;
+        arxanOverlayClass = null;
+        fArxanSentOverlay = null;
+        fArxanRegistered = null;
+        arxanMotionHolderClass = null;
+        arxanOverlayStatus = "WAIT";
         charonLookupDone = false;
         lastCharonLookupMs = 0L;
         charonClass = null;
         fCharonInit = null;
         fCharonUniqueId = null;
-        gaidVerified = false;
+        charonGaidVerified = false;
+        cocoLookupDone = false;
+        lastCocoLookupMs = 0L;
+        cocoClass = null;
+        fCocoAdvId = null;
+        cocoGaidVerified = false;
+        goliathLookupDone = false;
+        lastGoliathLookupMs = 0L;
+        goliathClass = null;
+        fGoliathInstance = null;
+        fGoliathAdvId = null;
+        fGoliathLimitAd = null;
+        fGoliathFile = null;
+        goliathGaidVerified = false;
         appliedIdentitySlot = -1;
         appliedIdentitySeed = "";
         activeFakeGaid = null;
@@ -124,16 +213,24 @@ public final class P00FortressShield {
         return anybrainSuppressCount;
     }
 
+    public static String getArxanOverlayStatus() {
+        return arxanOverlayStatus;
+    }
+
     public static String getIdentityStatus() {
         return identityStatus;
     }
 
     public static boolean isGaidVerified() {
-        return gaidVerified;
+        return charonGaidVerified || cocoGaidVerified || goliathGaidVerified;
+    }
+
+    public static int getVerifiedGaidChannelCount() {
+        return (charonGaidVerified ? 1 : 0) + (cocoGaidVerified ? 1 : 0) + (goliathGaidVerified ? 1 : 0);
     }
 
     public static String getCompactHudTag() {
-        return "AB:" + anybrainStatus + " | ID:" + identityStatus;
+        return "AB:" + anybrainStatus + " | OV:" + arxanOverlayStatus + " | ID:" + identityStatus;
     }
 
     /**
@@ -149,14 +246,12 @@ public final class P00FortressShield {
 
     /**
      * Pure deterministic helper: derives a valid lowercase RFC-4122 UUIDv4 Google Advertising ID
-     * (GAID) unique to a Vault slot's seed + model so `com.miniclip.charon.utils.SystemUtils.deviceID()`
-     * never links a new account to the real phone's banned GAID.
+     * (GAID) unique to a Vault slot's seed + model for all 3 Miniclip GAID channels.
      */
     public static String deriveSlotGaid(String seedHex, String model) {
         String s = (seedHex == null || seedHex.length() == 0) ? "1" : seedHex.trim();
         String m = (model == null || model.length() == 0) ? "unknown" : model.trim();
         String h = sha256Hex(s + ":p00_gaid_v24:" + m);
-        // Set UUID version nibble = '4' and RFC-4122 variant nibble in {8,9,a,b}
         char varNib = "89ab".charAt(Character.digit(h.charAt(16), 16) & 3);
         return h.substring(0, 8) + "-"
                 + h.substring(8, 12) + "-4"
@@ -190,8 +285,7 @@ public final class P00FortressShield {
 
     /**
      * Pure helper: constructs a coherent Android Build.FINGERPRINT string matching the slot's
-     * {brand, codename, model} tuple AND the exact runtime `Build.VERSION.RELEASE` so
-     * `DeviceInfo.operatingSystemVersion()` never conflicts with `Build.FINGERPRINT`.
+     * {brand, codename, model} tuple AND the exact runtime `Build.VERSION.RELEASE`.
      */
     public static String buildCoherentFingerprint(String brand, String codename, String model) {
         return buildCoherentFingerprintForRelease(brand, codename, model, runtimeAndroidRelease());
@@ -209,9 +303,7 @@ public final class P00FortressShield {
 
     /**
      * Pure testable matcher for `IContentProvider.call(...)` interception across Android 8–16.
-     * Matches any `call` overload where `"GET_secure"` is immediately followed by `"android_id"`
-     * (Android 10-11 4-arg and Android 12-16 AttributionSource 5-arg signatures alike).
-     * Returns `fakeId` when matched, or null to delegate unchanged to the real provider.
+     * Matches any `call` overload where `"GET_secure"` is immediately followed by `"android_id"`.
      */
     public static String matchSettingsSecureAndroidIdCall(String methodName, Object[] args, String fakeId) {
         if (fakeId == null || fakeId.length() == 0) return null;
@@ -228,6 +320,13 @@ public final class P00FortressShield {
         if (s == null) return fallback;
         String t = s.trim().replace(' ', '_').replace('/', '_').replace(':', '_');
         return t.length() > 0 ? t : fallback;
+    }
+
+    private static boolean isInFastBootWindow(long nowMs) {
+        return bootStartedMs > 0L
+                && (nowMs - bootStartedMs) < 15_000L
+                && (!anybrainLookupDone || !arxanOverlayLookupDone || !charonLookupDone
+                        || !cocoLookupDone || !goliathLookupDone);
     }
 
     /**
@@ -253,8 +352,10 @@ public final class P00FortressShield {
             }
             if (StealthConfig.anybrainShieldEnabled) {
                 enforceAnybrainShield(now, null);
+                enforceArxanOverlayShield(now, null, null);
             } else {
                 anybrainStatus = "OFF";
+                arxanOverlayStatus = "OFF";
             }
         } catch (Throwable t) {
             StealthConfig.recordError("fortress.init", t);
@@ -267,10 +368,9 @@ public final class P00FortressShield {
                     while (true) {
                         try {
                             long nowLoop = System.currentTimeMillis();
-                            boolean fastBootWindow = (nowLoop - bootStartedMs) < 15_000L
-                                    && (!anybrainLookupDone || !charonLookupDone);
-                            Thread.sleep(fastBootWindow ? 100L : 1500L);
-                            onTick(System.currentTimeMillis(), fastBootWindow);
+                            boolean fastBoot = isInFastBootWindow(nowLoop);
+                            Thread.sleep(fastBoot ? 100L : 1500L);
+                            onTick(System.currentTimeMillis(), fastBoot);
                         } catch (InterruptedException ie) {
                             return;
                         } catch (Throwable ignored) {}
@@ -291,8 +391,7 @@ public final class P00FortressShield {
         if (!isRunningInGamePluginProcess()) {
             return;
         }
-        boolean fastBoot = bootStartedMs > 0L && (nowMs - bootStartedMs) < 15_000L
-                && (!anybrainLookupDone || !charonLookupDone);
+        boolean fastBoot = isInFastBootWindow(nowMs);
         long minInterval = fastBoot ? 90L : (inMatchOrFastBoot ? 750L : 1500L);
         if (lastTickMs != 0L && (nowMs - lastTickMs) < minInterval) {
             return;
@@ -305,20 +404,118 @@ public final class P00FortressShield {
         if (StealthConfig.p00IdentitySpoofEnabled) {
             applyP00IdentityIfNeeded(nowMs);
         } else {
+            restoreRealBuildIfSaved();
+            appliedIdentitySlot = -1;
+            appliedIdentitySeed = "";
             activeFakeAndroidId = null;
             activeFakeGaid = null;
             androidIdVerified = false;
-            gaidVerified = false;
+            charonGaidVerified = false;
+            cocoGaidVerified = false;
+            goliathGaidVerified = false;
             identityStatus = "OFF";
         }
 
         if (StealthConfig.anybrainShieldEnabled) {
             enforceAnybrainShield(nowMs, null);
+            enforceArxanOverlayShield(nowMs, null, null);
         } else {
             anybrainStatus = "OFF";
+            arxanOverlayStatus = "OFF";
         }
 
-        StealthConfig.recordFortressStatus(anybrainStatus, identityStatus);
+        StealthConfig.recordFortressStatus(anybrainStatus, identityStatus, arxanOverlayStatus);
+    }
+
+    /**
+     * Neutralizes Digital.ai / Arxan's Java overlay detector (`hfa4g2.lMWC27.mSAxU1` + `eG2Tj5` in
+     * 8BP `56.36.3` `classes14.dex`):
+     *  - Sets `mSAxU1.sent_overlay_event = true` and `mSAxU1.registered = true` so `miPwr7.nGxDk4()`
+     *    never fires when `MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED` (2) is present.
+     *  - Removes any already-registered `mSAxU1` callback from `eG2Tj5$gfLgM9.INSTANCE.motionEventsCallbackList`.
+     * Gracefully no-ops if future 8BP builds rename the obfuscated classes.
+     */
+    public static synchronized boolean enforceArxanOverlayShield(
+            long nowMs, Class<?> overrideOverlayCls, Class<?> overrideMotionHolderCls) {
+        try {
+            Class<?> ovCls = overrideOverlayCls;
+            Class<?> mhCls = overrideMotionHolderCls;
+            if (ovCls == null) {
+                long cooldown = (bootStartedMs > 0L && (nowMs - bootStartedMs) < 15_000L) ? 80L : 1500L;
+                if (!arxanOverlayLookupDone && (nowMs - lastArxanOverlayLookupMs) >= cooldown) {
+                    lastArxanOverlayLookupMs = nowMs;
+                    arxanOverlayClass = resolveGuestClass(ARXAN_OVERLAY_CLASS_56363);
+                    arxanMotionHolderClass = resolveGuestClass(ARXAN_MOTION_HOLDER_56363);
+                    if (arxanOverlayClass != null) {
+                        arxanOverlayLookupDone = true;
+                        fArxanSentOverlay = findDeclaredField(arxanOverlayClass, "sent_overlay_event");
+                        fArxanRegistered = findDeclaredField(arxanOverlayClass, "registered");
+                    }
+                }
+                ovCls = arxanOverlayClass;
+                mhCls = arxanMotionHolderClass;
+            } else {
+                if (ovCls != arxanOverlayClass) {
+                    arxanOverlayClass = ovCls;
+                    arxanOverlayLookupDone = true;
+                    fArxanSentOverlay = findDeclaredField(ovCls, "sent_overlay_event");
+                    fArxanRegistered = findDeclaredField(ovCls, "registered");
+                }
+                if (mhCls != null) {
+                    arxanMotionHolderClass = mhCls;
+                }
+            }
+
+            if (ovCls == null) {
+                arxanOverlayStatus = "WAIT";
+                return false;
+            }
+
+            boolean ok = false;
+            if (fArxanSentOverlay != null) {
+                fArxanSentOverlay.setBoolean(null, true);
+                ok = true;
+            }
+            if (fArxanRegistered != null) {
+                fArxanRegistered.setBoolean(null, true);
+                ok = true;
+            }
+
+            // Also strip any already-registered mSAxU1 listener from eG2Tj5.motionEventsCallbackList
+            if (mhCls != null) {
+                try {
+                    Field fInst = findDeclaredField(mhCls, "INSTANCE");
+                    Object hub = (fInst != null) ? fInst.get(null) : null;
+                    if (hub != null) {
+                        Field fList = findDeclaredField(hub.getClass(), "motionEventsCallbackList");
+                        Object listObj = (fList != null) ? fList.get(hub) : null;
+                        if (listObj instanceof List) {
+                            List<?> list = (List<?>) listObj;
+                            synchronized (list) {
+                                Iterator<?> it = list.iterator();
+                                while (it.hasNext()) {
+                                    Object cb = it.next();
+                                    if (cb != null) {
+                                        String cn = cb.getClass().getName();
+                                        if (cn.contains("mSAxU1") || cn.startsWith(ovCls.getName())) {
+                                            it.remove();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            }
+
+            if (ok) {
+                arxanOverlayStatus = "SAFE";
+                return true;
+            }
+        } catch (Throwable t) {
+            StealthConfig.recordError("fortress.ov", t);
+        }
+        return false;
     }
 
     /**
@@ -427,14 +624,12 @@ public final class P00FortressShield {
     }
 
     /**
-     * Spoofs `com.miniclip.charon.utils.SystemUtils` (`initialized = true`, `uniqueID = fakeGaid`)
-     * so `SystemUtils.deviceID()` returns our per-slot deterministic UUIDv4 GAID instead of fetching
-     * the real phone's Google Advertising ID via `AdvertisingIdClient.getAdvertisingIdInfo()`.
+     * GAID Channel 1: Spoofs `com.miniclip.charon.utils.SystemUtils` (`initialized = true`, `uniqueID = fakeGaid`).
      */
     public static synchronized boolean enforceCharonGaidSpoof(
             long nowMs, String fakeGaid, Class<?> overrideClassForTest) {
         if (fakeGaid == null || fakeGaid.length() == 0) {
-            gaidVerified = false;
+            charonGaidVerified = false;
             return false;
         }
         try {
@@ -468,10 +663,115 @@ public final class P00FortressShield {
             if (!fakeGaid.equals(cur)) {
                 fCharonUniqueId.set(null, fakeGaid);
             }
-            gaidVerified = fakeGaid.equals(fCharonUniqueId.get(null));
-            return gaidVerified;
+            charonGaidVerified = fakeGaid.equals(fCharonUniqueId.get(null));
+            return charonGaidVerified;
         } catch (Throwable t) {
             StealthConfig.recordError("fortress.gaid", t);
+            return false;
+        }
+    }
+
+    /**
+     * GAID Channel 2: Spoofs `com.miniclip.nativeJNI.cocojava.mAdvertisingID` (core JNI bridge into `libgame-*.so`).
+     */
+    public static synchronized boolean enforceCocojavaGaidSpoof(
+            long nowMs, String fakeGaid, Class<?> overrideClassForTest) {
+        if (fakeGaid == null || fakeGaid.length() == 0) {
+            cocoGaidVerified = false;
+            return false;
+        }
+        try {
+            Class<?> cls = overrideClassForTest;
+            if (cls == null) {
+                long lookupCooldown = (bootStartedMs > 0L && (nowMs - bootStartedMs) < 15_000L) ? 80L : 1200L;
+                if (!cocoLookupDone && (nowMs - lastCocoLookupMs) >= lookupCooldown) {
+                    lastCocoLookupMs = nowMs;
+                    cocoClass = resolveGuestClass(COCOJAVA_CLASS);
+                    if (cocoClass != null) {
+                        cocoLookupDone = true;
+                        fCocoAdvId = findDeclaredField(cocoClass, "mAdvertisingID");
+                    }
+                }
+                cls = cocoClass;
+            } else if (cls != cocoClass) {
+                cocoClass = cls;
+                cocoLookupDone = true;
+                fCocoAdvId = findDeclaredField(cls, "mAdvertisingID");
+            }
+
+            if (cls == null || fCocoAdvId == null) {
+                return false;
+            }
+            Object cur = fCocoAdvId.get(null);
+            if (!fakeGaid.equals(cur)) {
+                fCocoAdvId.set(null, fakeGaid);
+            }
+            cocoGaidVerified = fakeGaid.equals(fCocoAdvId.get(null));
+            return cocoGaidVerified;
+        } catch (Throwable t) {
+            StealthConfig.recordError("fortress.coco", t);
+            return false;
+        }
+    }
+
+    /**
+     * GAID Channel 3 + Cache Isolation: Spoofs `com.miniclip.mcgoliath.MCGoliathWrapper` singleton's
+     * `advertisingID`, sets `isLimitAdTrackingEnabled = false`, and isolates `goliathFile` per Vault slot.
+     */
+    public static synchronized boolean enforceGoliathSpoof(
+            long nowMs, String fakeGaid, int activeSlot, Class<?> overrideClassForTest) {
+        if (fakeGaid == null || fakeGaid.length() == 0) {
+            goliathGaidVerified = false;
+            return false;
+        }
+        try {
+            Class<?> cls = overrideClassForTest;
+            if (cls == null) {
+                long lookupCooldown = (bootStartedMs > 0L && (nowMs - bootStartedMs) < 15_000L) ? 80L : 1200L;
+                if (!goliathLookupDone && (nowMs - lastGoliathLookupMs) >= lookupCooldown) {
+                    lastGoliathLookupMs = nowMs;
+                    goliathClass = resolveGuestClass(GOLIATH_CLASS);
+                    if (goliathClass != null) {
+                        goliathLookupDone = true;
+                        fGoliathInstance = findDeclaredField(goliathClass, "instance");
+                        fGoliathAdvId = findDeclaredField(goliathClass, "advertisingID");
+                        fGoliathLimitAd = findDeclaredField(goliathClass, "isLimitAdTrackingEnabled");
+                        fGoliathFile = findDeclaredField(goliathClass, "goliathFile");
+                    }
+                }
+                cls = goliathClass;
+            } else if (cls != goliathClass) {
+                goliathClass = cls;
+                goliathLookupDone = true;
+                fGoliathInstance = findDeclaredField(cls, "instance");
+                fGoliathAdvId = findDeclaredField(cls, "advertisingID");
+                fGoliathLimitAd = findDeclaredField(cls, "isLimitAdTrackingEnabled");
+                fGoliathFile = findDeclaredField(cls, "goliathFile");
+            }
+
+            if (cls == null || fGoliathInstance == null || fGoliathAdvId == null) {
+                return false;
+            }
+            if (fGoliathFile != null && activeSlot >= 1 && activeSlot <= 3) {
+                String slotFile = "mcgoliath_info_s" + activeSlot + ".goliath";
+                if (!slotFile.equals(fGoliathFile.get(null))) {
+                    fGoliathFile.set(null, slotFile);
+                }
+            }
+            Object inst = fGoliathInstance.get(null);
+            if (inst == null) {
+                return false;
+            }
+            if (!fakeGaid.equals(fGoliathAdvId.get(inst))) {
+                fGoliathAdvId.set(inst, fakeGaid);
+            }
+            if (fGoliathLimitAd != null) {
+                try { fGoliathLimitAd.setBoolean(inst, false); } catch (Throwable ignored) {}
+            }
+            goliathGaidVerified = fakeGaid.equals(fGoliathAdvId.get(inst));
+            return goliathGaidVerified;
+        } catch (Throwable t) {
+            StealthConfig.recordError("fortress.gol", t);
             return false;
         }
     }
@@ -509,16 +809,13 @@ public final class P00FortressShield {
     /**
      * Resolves an 8 Ball Pool guest class inside `:platform.gameplugin.P00` across ALL ClassLoader
      * registries (`ActivityThread.mPackages["com.miniclip.eightballpool"]`, `mAllApplications`,
-     * `mActivities`, `currentApplication`, thread context, and self) so virtual sandbox isolation
-     * in `mcore.jar` never hides 8BP's `PathClassLoader`.
+     * `mActivities`, `currentApplication`, thread context, and self).
      */
     private static Class<?> resolveGuestClass(String name) {
-        // 1. Inspect ActivityThread's guest LoadedApk (mPackages), mAllApplications, and mActivities
         try {
             Class<?> atCls = Class.forName("android.app.ActivityThread");
             Object at = atCls.getMethod("currentActivityThread").invoke(null);
             if (at != null) {
-                // 1a. mPackages -> LoadedApk("com.miniclip.eightballpool").getClassLoader()
                 Field fPkgs = findDeclaredField(atCls, "mPackages");
                 if (fPkgs != null) {
                     Object pkgsObj = fPkgs.get(at);
@@ -532,7 +829,6 @@ public final class P00FortressShield {
                         }
                     }
                 }
-                // 1b. mAllApplications (covers guest Application instances alongside host MainApp)
                 Field fApps = findDeclaredField(atCls, "mAllApplications");
                 if (fApps != null) {
                     Object appsObj = fApps.get(at);
@@ -544,7 +840,6 @@ public final class P00FortressShield {
                         }
                     }
                 }
-                // 1c. mActivities (live EightBallPoolBaseActivity's ClassLoader)
                 Field fActs = findDeclaredField(atCls, "mActivities");
                 if (fActs != null) {
                     Object actsObj = fActs.get(at);
@@ -565,7 +860,6 @@ public final class P00FortressShield {
             }
         } catch (Throwable ignored) {}
 
-        // 2. Current Application ClassLoader
         try {
             Object app = getCurrentApplication();
             if (app != null) {
@@ -574,7 +868,6 @@ public final class P00FortressShield {
             }
         } catch (Throwable ignored) {}
 
-        // 3. Thread context ClassLoader & self fallback
         Class<?> found = tryLoadClass(Thread.currentThread().getContextClassLoader(), name);
         if (found != null) return found;
         return tryLoadClass(P00FortressShield.class.getClassLoader(), name);
@@ -629,13 +922,13 @@ public final class P00FortressShield {
         return b;
     }
 
-    private static String readSettingsSecureAndroidId(Object cr) {
+    private static String readSettingsSecureKey(Object cr, String key) {
         if (cr == null) return null;
         try {
             Class<?> sec = Class.forName("android.provider.Settings$Secure");
             Class<?> crCls = Class.forName("android.content.ContentResolver");
             Method mGet = sec.getMethod("getString", crCls, String.class);
-            Object v = mGet.invoke(null, cr, "android_id");
+            Object v = mGet.invoke(null, cr, key);
             return (v instanceof String) ? (String) v : null;
         } catch (Throwable ignored) {
             return null;
@@ -649,10 +942,13 @@ public final class P00FortressShield {
 
     /**
      * Reads active slot profile from `humanizer_vault.properties` and applies coherent `Build.*`
-     * + Android 8–16 `Settings.Secure.ANDROID_ID` proxy/cache spoofing + Miniclip GAID isolation.
+     * + Android 8–16 `Settings.Secure.ANDROID_ID` proxy/cache spoofing + 3-channel GAID isolation.
      */
     public static synchronized void applyP00IdentityIfNeeded(long nowMs) {
         File vf = new File(StealthConfig.getBaseDir(), "humanizer_vault.properties");
+        if (!vf.exists()) {
+            bootstrapVaultIfMissing(vf);
+        }
         if (!vf.exists()) {
             activeFakeAndroidId = null;
             activeFakeGaid = null;
@@ -718,12 +1014,15 @@ public final class P00FortressShield {
         }
 
         if (prof == -2 || "REAL".equalsIgnoreCase(model)) {
+            restoreRealBuildIfSaved();
             appliedIdentitySlot = activeSlot;
             appliedIdentitySeed = "REAL";
             activeFakeAndroidId = null;
             activeFakeGaid = null;
             androidIdVerified = false;
-            gaidVerified = false;
+            charonGaidVerified = false;
+            cocoGaidVerified = false;
+            goliathGaidVerified = false;
             identityStatus = "REAL";
             return;
         }
@@ -738,6 +1037,7 @@ public final class P00FortressShield {
         activeFakeGaid = fakeGaid;
 
         if (!sameSlot) {
+            snapshotRealBuildOnce();
             String rel = runtimeAndroidRelease();
             String bid = buildIdForRelease(rel);
             String fakeFp = buildCoherentFingerprintForRelease(brand, codename, model, rel);
@@ -758,7 +1058,9 @@ public final class P00FortressShield {
             appliedIdentitySlot = activeSlot;
             appliedIdentitySeed = seed;
             androidIdVerified = false;
-            gaidVerified = false;
+            charonGaidVerified = false;
+            cocoGaidVerified = false;
+            goliathGaidVerified = false;
         }
 
         int aidState = androidIdVerified ? 2 : injectAndVerifySettingsSecureAndroidId(fakeAndroidId);
@@ -766,19 +1068,98 @@ public final class P00FortressShield {
             androidIdVerified = true;
         }
 
-        // Continuously keep Miniclip's Charon GAID isolated per slot (re-asserts if SystemUtils$2 finished late)
+        // Continuously keep ALL 3 Miniclip GAID channels + Goliath cache isolated per slot
         enforceCharonGaidSpoof(nowMs, fakeGaid, null);
+        enforceCocojavaGaidSpoof(nowMs, fakeGaid, null);
+        enforceGoliathSpoof(nowMs, fakeGaid, activeSlot, null);
 
-        if (androidIdVerified && gaidVerified) {
-            identityStatus = "A" + activeSlot + "+AID+GAID";
-        } else if (androidIdVerified) {
-            identityStatus = "A" + activeSlot + "+AID";
-        } else if (gaidVerified) {
-            identityStatus = "A" + activeSlot + "+GAID";
+        int gCount = getVerifiedGaidChannelCount();
+        String gTag = (gCount > 0) ? ("+" + gCount + "GAID") : "";
+        if (androidIdVerified) {
+            identityStatus = "A" + activeSlot + "+AID" + gTag;
+        } else if (gCount > 0) {
+            identityStatus = "A" + activeSlot + gTag;
         } else if (aidState == 1) {
             identityStatus = "A" + activeSlot + "+BOOT";
         } else {
             identityStatus = "A" + activeSlot + "+BUILD";
+        }
+    }
+
+    private static void bootstrapVaultIfMissing(File vf) {
+        // 1. Ask Humanizer (in classes.dex) to initialize its standard 3-slot vault if loaded
+        try {
+            Class<?> humCls = Class.forName("com.akfree.Humanizer");
+            Class<?> ctxCls = Class.forName("android.content.Context");
+            humCls.getMethod("getCurrentSummary", ctxCls).invoke(null, new Object[] { null });
+            if (vf.exists()) return;
+        } catch (Throwable ignored) {}
+
+        // 2. Standalone atomic fallback: create coherent Slot 1 immediately so post-Clear-Data cold boot never leaks real IDs
+        FileOutputStream o = null;
+        try {
+            File parent = vf.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            long s = new SecureRandom().nextLong();
+            if (s == 0L) s = 1L;
+            int idx = new Random(s).nextInt(BOOTSTRAP_PROFILES.length);
+            String[] p = BOOTSTRAP_PROFILES[idx];
+            StringBuilder sb = new StringBuilder(256);
+            sb.append("# AimKing v24 Auto-Bootstrapped Coherent Device Vault\n");
+            sb.append("activeSlot=1\n");
+            sb.append("slot1_seed=").append(Long.toHexString(s)).append('\n');
+            sb.append("slot1_profile=").append(idx).append('\n');
+            sb.append("slot1_model=").append(p[0]).append('\n');
+            sb.append("slot1_board=").append(p[1]).append('\n');
+            sb.append("slot1_codename=").append(p[2]).append('\n');
+            sb.append("slot1_brand=").append(p[3]).append('\n');
+            sb.append("updated_ms=").append(System.currentTimeMillis()).append('\n');
+            File tmp = new File(parent, vf.getName() + ".tmp");
+            o = new FileOutputStream(tmp, false);
+            o.write(sb.toString().getBytes("UTF-8"));
+            o.flush();
+            o.close();
+            o = null;
+            if (!tmp.renameTo(vf)) {
+                o = new FileOutputStream(vf, false);
+                o.write(sb.toString().getBytes("UTF-8"));
+                o.flush();
+                o.close();
+                o = null;
+                tmp.delete();
+            }
+        } catch (Throwable t) {
+            StealthConfig.recordError("fortress.boot", t);
+        } finally {
+            try { if (o != null) o.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static void snapshotRealBuildOnce() {
+        if (realBuildSaved) return;
+        try {
+            Class<?> c = Class.forName("android.os.Build");
+            for (int i = 0; i < BUILD_FIELD_NAMES.length; i++) {
+                try {
+                    Field f = c.getDeclaredField(BUILD_FIELD_NAMES[i]);
+                    f.setAccessible(true);
+                    Object v = f.get(null);
+                    savedRealBuildValues[i] = (v instanceof String) ? (String) v : null;
+                } catch (Throwable ignored) {}
+            }
+            realBuildSaved = true;
+        } catch (Throwable ignored) {}
+    }
+
+    private static void restoreRealBuildIfSaved() {
+        if (!realBuildSaved) return;
+        for (int i = 0; i < BUILD_FIELD_NAMES.length; i++) {
+            if (savedRealBuildValues[i] != null) {
+                setStaticStringField("android.os.Build", BUILD_FIELD_NAMES[i], savedRealBuildValues[i]);
+            }
+        }
+        if (fGoliathFile != null) {
+            try { fGoliathFile.set(null, "mcgoliath_info.goliath"); } catch (Throwable ignored) {}
         }
     }
 
@@ -793,22 +1174,31 @@ public final class P00FortressShield {
     }
 
     /**
-     * Installs Android 8–16 safe `IContentProvider` proxy on `Settings$Secure.sNameValueCache.mProviderHolder`
-     * + updates `mValues` cache, then verifies via real `Settings.Secure.getString(cr, "android_id")`.
-     * Returns: 2 = verified read-back match, 1 = waiting for ContentResolver attachment, 0 = failed.
+     * Android 8–16 verified `Settings.Secure.ANDROID_ID` hook (field names & hiddenapi flags verified
+     * directly against OPPO CPH2637 Android 16 / API 36 `/system/framework/framework.jar`):
+     *  - Primes `mProviderHolder.mContentProvider` via public `getString(cr, "default_input_method")`
+     *    so `mContentProvider` (UNSUPPORTED) is populated WITHOUT caching the real `android_id` in `mValues`!
+     *  - Installs dynamic `IContentProvider` `Proxy` under `mProviderHolder.mLock`.
+     *  - Updates `mValues` and evicts `"android_id"` from `mGenerationTrackers` (API 35-36) / `mGenerationTracker`.
+     *  - Performs honest read-back via `Settings.Secure.getString(cr, "android_id")`.
      */
     @SuppressWarnings("unchecked")
     private static int injectAndVerifySettingsSecureAndroidId(String fakeAndroidId) {
         activeFakeAndroidId = fakeAndroidId;
         Object cr = getCurrentContentResolver();
         try {
+            // Prime mContentProvider via public API on a harmless key so real android_id is NEVER cached!
+            if (cr != null && !providerProxyInstalled) {
+                readSettingsSecureKey(cr, "default_input_method");
+            }
+
             Class<?> sec = Class.forName("android.provider.Settings$Secure");
             Field fCache = findDeclaredField(sec, "sNameValueCache");
             if (fCache == null) return cr == null ? 1 : 0;
             Object cache = fCache.get(null);
             if (cache == null) return cr == null ? 1 : 0;
 
-            // Layer 1: Wrap mProviderHolder.mContentProvider (survives Android 12–16 mGenerationTracker clears!)
+            // Layer 1: Wrap mProviderHolder.mContentProvider (both UNSUPPORTED on API 36!)
             Field fHolder = findDeclaredField(cache.getClass(), "mProviderHolder");
             if (fHolder != null) {
                 Object holder = fHolder.get(cache);
@@ -845,7 +1235,13 @@ public final class P00FortressShield {
                                                 }
                                             }
                                         });
-                                synchronized (holder) {
+                                Object lockObj = holder;
+                                Field fLock = findDeclaredField(holder.getClass(), "mLock");
+                                if (fLock != null) {
+                                    Object ml = fLock.get(holder);
+                                    if (ml != null) lockObj = ml;
+                                }
+                                synchronized (lockObj) {
                                     fProvider.set(holder, proxy);
                                 }
                                 providerProxyInstalled = true;
@@ -855,7 +1251,7 @@ public final class P00FortressShield {
                 }
             }
 
-            // Layer 2: Update in-process mValues cache as well
+            // Layer 2: Update mValues & evict stale generation tracker entry (if accessible via HiddenApiBypass)
             Field fValues = findDeclaredField(cache.getClass(), "mValues");
             if (fValues != null) {
                 Object mapObj = fValues.get(cache);
@@ -865,12 +1261,21 @@ public final class P00FortressShield {
                     }
                 }
             }
+            Field fGenMap = findDeclaredField(cache.getClass(), "mGenerationTrackers");
+            if (fGenMap != null) {
+                Object genObj = fGenMap.get(cache);
+                if (genObj instanceof Map) {
+                    synchronized (cache) {
+                        ((Map<?, ?>) genObj).remove("android_id");
+                    }
+                }
+            }
 
             // Layer 3: Honest read-back check once ContentResolver is attached
             if (cr == null) {
                 return 1;
             }
-            String observed = readSettingsSecureAndroidId(cr);
+            String observed = readSettingsSecureKey(cr, "android_id");
             return fakeAndroidId.equals(observed) ? 2 : 0;
         } catch (Throwable t) {
             if (cr != null) {
