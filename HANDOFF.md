@@ -1,5 +1,11 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## Latest completed batch: real v24-fortress release + canonical v23 phone backup (2026-12-25)
+- **v23 backup:** pulled installed `com.xxxx.seconding` base APK from OPPO CPH2637 (`192.168.18.186:33457`): 27,445,991 bytes, SHA-256 `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, version 3.6.8/368, CN=AimKing signer, zipalign OK, v1/v2/v3 verified. Saved byte-identical to `releases/AimKing-free-v23-apex-signed.apk` and `releases/archive/AimKing-free-v23-apex-phone-backup-signed.apk`; restored GitHub Release `v23-apex` asset (`uploaded`, matching size/digest) and updated its title/notes. Its `classes3.dex` lacks the later `evictAndroidIdGenerationTrackers`/`destroyGenerationTracker` methods.
+- **Real v24:** renamed `build_v23.py` -> `build_v24.py`, outputs `releases/AimKing-free-v24-fortress-signed.apk`, asserts UI header `APEX AI & HUMAN STEALTH  (v24)`; `InGameStealthUi.java` header and `tests/build_cache_audit.py` updated; README updated to v24 Fortress. `python tests/run_all_audits.py` exit **0**, **686/686** checks in 6 suites (5 cache + 36 v24 + 132 v23 + 438 v22 + 25 v21 + 50 v20). `python build_v24.py` exit **0**; new APK 27,445,991 bytes, SHA-256 `c8cb4d8f349b878b5a27ea34891830434c4cf9c5a766b762efcae4ad6642e84f`; `classes3.dex` 178,472 bytes SHA-256 `220c5a47…`; native guard `0x2a10d4` remains `0x1e6a1001`; APK v1/v2/v3 verified.
+- **Published:** code commit `f0fe9da85d82f25f7393c82462cc1f7ff62a2086` pushed to `origin/main`; GitHub Release `v24-fortress` created at that commit with title `v24-fortress: Fortress Identity Hardening + Apex Mastermind` and asset uploaded (API-confirmed `uploaded`, matching size/digest); remote tag `v24-fortress` peels to `f0fe9da8…`.
+- **Boundary:** no new APK installed; phone remains on original `1ac58f31…` v23 install; no live Android/in-game test of v24. Original protected Java/Dalvik bodies remain **0/1412**. Existing audit follow-ups remain: `sameSlot` compares slot+seed only; `onProcessInit` identity-OFF branch leaves applied slot/seed stale.
+
 ## Latest completed batch: v24 generation-tracker eviction (2026-12-25)
 - **Changed files:** `v5work/dumper/com/akfree/P00FortressShield.java` (shared `evictAndroidIdGenerationTrackers` for API 34+ plural map and API 31-33 singular tracker, called by spoof injection and REAL cache clearance), `tests/v23_apex_audit.py` (mock regressions for both layouts and static guard), plus `NOTES.md`, `MEMORY.md`, and this file.
 - **Verified:** `python tests/run_all_audits.py` exit **0**, all 6 suites, **686 checks** (V23 **132/132**). `python build_v23.py` exit **0**; rebuilt `releases/AimKing-free-v23-apex-signed.apk` is 27,445,991 bytes, SHA-256 `0b250e216df7948337df1a8b87780a2c63b5097835d5205112315c9deee1f895`; `classes3.dex` contains the new helper and `lib/arm64-v8a/libcrashlytics.so @ 0x2a10d4` is still `0x1e6a1001`. `gh release upload v23-apex ... --clobber` exit **0**; release API confirmed asset `uploaded` with matching size and digest.
@@ -162,19 +168,19 @@ Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-pr
 **Project:** `aim`
 **Date:** 2026-12-23
 
-**Goal:** Analyze the AimKing 3.6.8 app, understand its native libraries and saved settings, and maintain a reproducible local/offline `v23-apex` build with adaptive AutoQueue/AutoPlay telemetry and clean documentation.
+**Goal:** Analyze the AimKing 3.6.8 app, understand its native libraries and saved settings, and maintain a reproducible local/offline `v24-fortress` build with adaptive AutoQueue/AutoPlay telemetry and clean documentation.
 
 ---
 
 ## 1. Current state (verified)
 
 ### 1.1 Device & Active Production Build
-- **Physical phone:** `Y5JRRKIRSSEYRKMV` / wireless ADB `192.168.18.186:40405` (OPPO CPH2637, Android 16, non-root).
+- **Physical phone:** `Y5JRRKIRSSEYRKMV` / wireless ADB `192.168.18.186:33457` (OPPO CPH2637, Android 16, non-root).
 - **Emulator:** stopped (historical test env).
-- **Active build:** `releases/AimKing-free-v23-apex-signed.apk` (`27.43 MB`, signed with `tools/aimking.keystore`, verified with `zipalign -c -p 4` + `apksigner verify --verbose`, synced to GitHub Release `v23-apex`). See `NOTES.md` for latest commit & device SHA-256.
+- **Active build:** `releases/AimKing-free-v24-fortress-signed.apk` (`27.45 MB`, SHA-256 `c8cb4d8f349b878b5a27ea34891830434c4cf9c5a766b762efcae4ad6642e84f`, signed with `tools/aimking.keystore`, verified with `zipalign -c -p 4` + `apksigner verify --verbose`, published as GitHub Release `v24-fortress`). Canonical v23 phone backup: `releases/AimKing-free-v23-apex-signed.apk` (SHA-256 `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, restored as `v23-apex` asset). See `NOTES.md` for latest commit & device SHA-256.
 - **Package:** `com.xxxx.seconding` v3.6.8 (`versionCode=368`, AimKing01).
 - **Production vs Experimental boundary:**
-  - **Production (active in `v23-apex` APK):** `Humanizer` (`classes.dex`), `AqTuner`, `SmartAutoQueueBrain`, `StealthConfig`, `GameMemoryProbe`, `AutoPlayHumanizer`, `InGameStealthUi` (`classes3.dex`), plus PC read-only monitor `tools/live_monitor.py`.
+  - **Production (active in `v24-fortress` APK):** `Humanizer` (`classes.dex`), `AqTuner`, `SmartAutoQueueBrain`, `StealthConfig`, `GameMemoryProbe`, `AutoPlayHumanizer`, `InGameStealthUi` (`classes3.dex`), plus PC read-only monitor `tools/live_monitor.py`.
   - **Experimental / Research only (NOT active in production aiming loop):** `SmarterAimEngine.java` (lightweight direct-shot Java subset; lacks bank shots / `find_best_fit` / `CustomPhysicsLoader` from PC `smarter_aim/`), `ShotOverlayController.java` + `ShotOverlayRenderer.java` (opt-in GLES 3.00 scaffold, not wired into live frame loop), `research/aimking-clone` (separate screen-color prototype), and `scripts/legacy/` (archived historical scripts using pre-reorganization paths).
 - **Heuristic & Testing Caveat:** `UEBA Heat`, `ShadowPool`, `WR Gov`, and `Two-Speed Break` are local risk-management and pacing heuristics (not a replica of Miniclip's server). The offline JVM regression suite (`tests/run_all_audits.py`) and Monte Carlo simulation validate deterministic logic consistency and prevent regressions; they do **not** prove real-world profit, anti-cheat undetectability, or ban immunity.
 
@@ -192,7 +198,8 @@ Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-pr
 | `AimKing-free-v20-smart-signed.apk` | `GameMemoryProbe` + `SmartAutoQueueBrain` (23 8-Ball / 9 9-Ball tables, Bayesian Break-Cycle Strike/Shield/Probe steering, UCB1/CRRA EV bandit, dynamic Fractional-Kelly sizing, immediate lobby-return loss detection). |
 | `AimKing-free-v21-ultimate-signed.apk` | Ultimate Stealth Brain (`27.42 MB`): `Humanizer.bindRealDevice()` (`Use Real ID`), UEBA Self-Auditor (`Stealth Heat 0..100`), rolling 20G Win-Rate Governor (`WR Gov`), Shadow-Pool Canary (`PoolGrd`), 24×23 sparse `(Hour × Tier)` heatmap, and Session Warmup (`Warmup`). |
 | `AimKing-free-v22-human-signed.apk` | Human Mastermind (`27.43 MB`): clock-aware `AutoPlayHumanizer`, live `GameMemoryProbe` opponent profiler, per-slot `Acc 1/2/3` isolation, `tableSelection=1` exact-mask fix, live 1s Stealth cooldown ticker, and opt-in `3D Overlay` toggle. |
-| `AimKing-free-v23-apex-signed.apk` | **Latest Apex Mastermind (`27.43 MB`, built & verified offline + installed on phone).** Adds dynamic Native AutoPlay Tactical Autopilot controlling verified `LOO/lI1I1I1` fields (`liI1lll11` Enable AP, `OOOOOo00` Random Spin %, `i1LI1LI` Fast Mode) with `CLUTCH` (`<=9.5s` Spin=0+Fast), `COUNTER-BOT` (`<1.65s/sh`), and `MIRROR HUMAN` pacing; Break-Preserving `WR Gov` + Smooth Dynamic Kelly (Monte Carlo `21.06M` avg, `20/20` profitable, `0/20` ruined); live bot heatmap recording even on wins; and automatic hiding of superseded native UI (`Highest/Random Table`, `Maximum Table`, `Tables Below Highest`, vendor `Links/Resellers/Telegram`). |
+| `AimKing-free-v24-fortress-signed.apk` | **Latest real v24 Fortress build (`27.45 MB`, SHA-256 `c8cb4d8f…`; built & verified offline, published to GitHub Release `v24-fortress`).** Adds Settings.Secure generation-tracker eviction, per-slot coherent P00 identity, Anybrain shield, multi-process telemetry guard, and v24 UI header on top of Apex Mastermind. |
+| `AimKing-free-v23-apex-signed.apk` | **Canonical v23 phone backup (`27.45 MB`, SHA-256 `1ac58f31…`, pulled from installed OPPO CPH2637 Android 16; restored as `v23-apex` asset).** Adds dynamic Native AutoPlay Tactical Autopilot controlling verified `LOO/lI1I1I1` fields (`liI1lll11` Enable AP, `OOOOOo00` Random Spin %, `i1LI1LI` Fast Mode) with `CLUTCH` (`<=9.5s` Spin=0+Fast), `COUNTER-BOT` (`<1.65s/sh`), and `MIRROR HUMAN` pacing; Break-Preserving `WR Gov` + Smooth Dynamic Kelly (Monte Carlo `21.06M` avg, `20/20` profitable, `0/20` ruined); live bot heatmap recording even on wins; and automatic hiding of superseded native UI (`Highest/Random Table`, `Maximum Table`, `Tables Below Highest`, vendor `Links/Resellers/Telegram`). |
 
 ### 1.3 Key findings (2026-12-20)
 
@@ -308,13 +315,14 @@ Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-pr
 
 | Path | Purpose |
 |------|---------|
-| `build_v23.py` | Active reproducible `v23-apex` APK build pipeline (supports `--rebuild-dex1`) |
-| `releases/AimKing-free-v23-apex-signed.apk` | Current signed `v23-apex` APK (`27.43 MB`, gitignored binary; uploaded to GitHub Release) |
+| `build_v24.py` | Active reproducible `v24-fortress` APK build pipeline (supports `--rebuild-dex1`) |
+| `releases/AimKing-free-v24-fortress-signed.apk` | Current signed `v24-fortress` APK (`27.45 MB`, gitignored binary; uploaded to GitHub Release `v24-fortress`) |
+| `releases/AimKing-free-v23-apex-signed.apk` | Canonical phone-captured `v23-apex` APK backup (`27.45 MB`, SHA-256 `1ac58f31…`; restored to GitHub Release `v23-apex`; archive copy at `releases/archive/AimKing-free-v23-apex-phone-backup-signed.apk`) |
 | `v5work/dumper/com/akfree/` | Active `classes3.dex` Java sources (`AqTuner`, `SmartAutoQueueBrain`, `StealthConfig`, `GameMemoryProbe`, `AutoPlayHumanizer`, `InGameStealthUi`, + experimental `SmarterAimEngine`/`ShotOverlay*`) |
 | `tools/Humanizer.java` | Persistent 3-slot Account Vault (`classes.dex`) |
 | `tools/live_monitor.py` | Read-only live PC ADB telemetry dashboard (`--once` / `--interval 5`) |
 | `tools/aimking.keystore` | Signing keystore (pass: `android`, alias: `aimking`, gitignored) |
-| `tests/run_all_audits.py` | Offline regression, hot-path benchmark & synthetic Monte Carlo suite (`v20`–`v23`) |
+| `tests/run_all_audits.py` | Offline regression, hot-path benchmark & synthetic Monte Carlo suite (`v20`–`v24`; 686 checks) |
 | `smarter_aim/` | PC Python physics calibration, shot planner (`bank` + `find_best_fit`), and offline research scheduler |
 | `research/dumps/` | Decoded `libgame` symbols, 107 decoded `libcrashlytics` strings, `gesture_analysis.md`, `eball_analysis.md`, `balloffsets_layout.md` |
 | `research/rea-analysis/REPORT.md` | Verified static reverse engineering report for `AimKing-3.6.8-r372.apk` |
@@ -330,12 +338,12 @@ Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-pr
 # Run full offline regression, benchmark & synthetic Monte Carlo suite
 python tests/run_all_audits.py
 
-# Build & sign v23-apex APK (add --rebuild-dex1 whenever tools/Humanizer.java changes)
-python build_v23.py
-python build_v23.py --rebuild-dex1
+# Build & sign v24-fortress APK (add --rebuild-dex1 whenever tools/Humanizer.java changes)
+python build_v24.py
+python build_v24.py --rebuild-dex1
 
 # Install on connected phone (USB or wireless ADB) and watch live read-only telemetry
-adb install -r releases/AimKing-free-v23-apex-signed.apk
+adb install -r releases/AimKing-free-v24-fortress-signed.apk
 python tools/live_monitor.py --interval 5
 ```
 
@@ -343,7 +351,7 @@ python tools/live_monitor.py --interval 5
 
 ## 6. Next steps (priority order)
 
-1. **Real-match telemetry validation of `v23-apex`:** run live sessions with `Risk Cap: Flat 50% / 65% / 75%` and monitor via `python tools/live_monitor.py --interval 5` to confirm `WR Gov` anti-loop, `20K` progression, and `Errs=0` error telemetry in live gameplay.
+1. **Real-match telemetry validation of `v24-fortress`:** run live sessions with `Risk Cap: Flat 50% / 65% / 75%` and monitor via `python tools/live_monitor.py --interval 5` to confirm `WR Gov` anti-loop, `20K` progression, and `Errs=0` error telemetry in live gameplay.
 2. **External admin panels (out of scope):** PHP panels (`403 ip_blocked`) and PocketBase superuser auth belong to external third-party servers and are out of scope for offline/local device work.
 
 ---
@@ -352,4 +360,4 @@ python tools/live_monitor.py --interval 5
 
 - **Phone:** OPPO CPH2637 (`Y5JRRKIRSSEYRKMV` / wireless ADB, Android 16 non-root).
 - **Frida gadget:** `Java.perform` crashes on Android 16 + MultiDroid/nmmedit; use native-only hooks or in-process `GameMemoryProbe`.
-- **Hard invariants:** Always read `NOTES.md` §2 (all 16 Hard Invariants) before editing `AqTuner`, `SmartAutoQueueBrain`, `AutoPlayHumanizer`, or `build_v23.py`.
+- **Hard invariants:** Always read `NOTES.md` §2 (all 16 Hard Invariants) before editing `AqTuner`, `SmartAutoQueueBrain`, `AutoPlayHumanizer`, or `build_v24.py`.
