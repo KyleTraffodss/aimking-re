@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent
 JDK_BIN = Path("C:/Users/acera/tools/jdk/jdk-21.0.13+9/bin")
 JAVAC = JDK_BIN / "javac.exe"
 JAVA = JDK_BIN / "java.exe"
+JAR = JDK_BIN / "jar.exe"
 ANDROID_JAR = Path("C:/Users/acera/tools/android-sdk/platforms/android-35/android.jar")
 BT = Path("C:/Users/acera/tools/android-sdk/build-tools/35.0.0")
 D8 = BT / "d8.bat"
@@ -126,10 +127,11 @@ def build_classes3_dex(work: Path) -> bytes:
     out_cls.mkdir(parents=True, exist_ok=True)
     javas = sorted((DUMPER_DIR / "com" / "akfree").glob("*.java"))
     run([JAVAC, "-source", "8", "-target", "8", "-bootclasspath", ANDROID_JAR, "-d", out_cls, *javas])
-    classes = sorted((out_cls / "com" / "akfree").glob("*.class"))
+    classes_jar = work / "classes3.jar"
+    run([JAR, "--create", "--file", classes_jar, "-C", out_cls, "."])
     dex_dir = work / "dex3"
     dex_dir.mkdir(parents=True, exist_ok=True)
-    run([D8, "--min-api", "26", "--lib", ANDROID_JAR, "--output", dex_dir, *classes])
+    run([D8, "--min-api", "26", "--lib", ANDROID_JAR, "--output", dex_dir, classes_jar])
     return (dex_dir / "classes.dex").read_bytes()
 
 

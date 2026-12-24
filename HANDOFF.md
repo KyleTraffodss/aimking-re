@@ -1,7 +1,21 @@
 # HANDOFF — AimKing 8BP App Analysis
 
-**Date:** 2026-12-23
+## Latest River Pilot checkpoint — 2026-12-24
+
+Read `MEMORY.md` and `NOTES.md` for complete evidence.
+
+- Active repository is now an independent mirror in `aim-aim`; all refs match the old checkout. `main=012a41dd…de674b`, `acera/aim=02f67cf…21af1`, remote only `https://github.com/KyleTraffodss/aimking-re.git`. `git reset --mixed HEAD` preserved working files and `switch_workspace` confirmed the new repo.
+- Source migration: **19,269 files / 869,719,067 bytes**, **19,104 source-only names**, **109 different versions**. Do not delete `Projects\aim` until complete content/hash checks and confirmation of old-path dependencies from recovery workers `a068f860` and `7ac1e3d6`. Current work is never overwritten; different originals are archived. Source-files.json must come from the actual completed migration command, not predicted totals.
+- UNKNOWN/veto implementation passed **666/666** offline checks (36 + 118 + 438 + 25 + 49). Hotpath: **55.91 ms**; synthetic Monte Carlo: **19/20 profitable, 0 ruined**. No break-conditioned training from UNKNOWN; known adjacency and `g8.brkChain` are preserved; four valid adjacent observations are required for steering. Quarantined tables cannot escape through fallback because `TIER_VETO=-1` is handled before index shifting, with bounded TABLE VETO and preserved native mask.
+- APK produced: `releases/AimKing-free-v23-apex-signed.apk`, SHA-256 `917e745c7d5818db73e4209b294f72cb86be06e84c3257017bf1d20bc7eebb38`; zipalign/v1/v2/v3 passed, raw DEX `038` vs legacy 035 with valid Adler/SHA-1. Policy content and native 0.25 second instruction preserved. **Not verified in-game.**
+- `python build_v23.py` with D8 jar inputs was separately launched as the normal builder. Read its exact exit/APK hash before release, not the intermediate value alone. Base v22 already contains classes3.dex; final packaging writes that entry exactly once.
+- User unplugged ADB, so no installation or new device action. The old native packed reference is `VMZ3LZM2` at `0x14ede0`, not `VMZ2`; successful decoding/Miniclip-equivalent anti-ban is not proven. Prior false-outcome, null Goliath, risk fallback, and unverified-identity defects remain explicitly outside what this feature batch proves.
+- `_work/` is temporary project-local staging and not an upload candidate. `_migration/` preserves the bundle and previous Git link. Do not upload credentials, raw device data, or ignored keystores. Update NOTES/MEMORY, commit/push origin/main, then clobber-update GitHub Release `v23-apex` only after verifying the actual APK.
+
+
 **Project:** `aim`
+**Date:** 2026-12-23
+
 **Goal:** Analyze the AimKing 3.6.8 app, understand its native libraries and saved settings, and maintain a reproducible local/offline `v23-apex` build with adaptive AutoQueue/AutoPlay telemetry and clean documentation.
 
 ---

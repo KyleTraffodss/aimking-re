@@ -137,6 +137,17 @@ public class V20SmartAudit {
         check(SmartAutoQueueBrain.entryFee(0, probeTier) <= 350_000L, "initial unknown break uses cautious PROBE <=4.5% bankroll");
 
         // 3. Immediate lobby-return LOSS detection + Break-Cycle Strike/Shield steering!
+        // First seed four known adjacent pairs; sparse observations must never trigger deterministic steering.
+        File learnDir = new File(tmpDir, "v20_learned_break");
+        learnDir.mkdirs();
+        StealthConfig.setBaseDirForTest(learnDir.getAbsolutePath());
+        SmartAutoQueueBrain.resetBrain();
+        int[] learnSeq = {GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS,
+                GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS};
+        for (int side : learnSeq) {
+            SmartAutoQueueBrain.recordMatch(0, 15, true, side, false, false, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) == 3, "break-learning fixture has three observed adjacent pairs");
         FakeProbe fp = new FakeProbe();
         GameMemoryProbe.setTestBackendForTest(fp);
         // Enter match 1 on 500K (fee 250K): OPPONENT gets break and denies us in 28s!

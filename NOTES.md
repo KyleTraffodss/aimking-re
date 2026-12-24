@@ -1,5 +1,37 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 — UNKNOWN evidence, real table veto, standalone Git migration
+
+### Production changes
+
+- `SmartAutoQueueBrain.java`: UNKNOWN no longer feeds conditional break-conditioned win posteriors. A missing observation invalidates adjacency and the persisted consecutive-observation `g8.brkChain`; four verified adjacent transitions are required before STRIKE/SHIELD predictions (local conservative policy threshold, **not a Miniclip constant**). HUD availability now shows UNKNOWN rather than an invented 80% prior or `Pool: CLEAN` with fewer than four samples. Cheap burn exclusions match the actual 8-Ball/9-Ball masks, and SHIELD/EV decisions have no quarantine/hot-tier fallback. Explicit zero masks and no valid candidate return `TIER_VETO=-1`, never a fabricated ROI/table.
+- `AqTuner.java`: handles the veto sentinel before any table-index shift. Idle AutoQueue receives a bounded 30-second pause (`TABLE VETO`, native `enabled:false`) while the original valid mask is preserved. The emitted configuration version changes so native cannot retain a stale table. Current in-match native config is not overwritten by the veto. Match-count quarantine is not claimed to expire while AutoQueue is paused; recovery requires a valid observation, a different allowed mask, or an explicit reset. Existing smart-OFF/manual configuration and native event tables remain unchanged. This is not a new unverified native `smart` request flag.
+- `MEMORY.md`: durable evidence rules, verified facts, and open work. `AGENTS.md`/`GEMINI.md`: startup also reads MEMORY.md and keeps unfinished work in HANDOFF.md.
+
+### Measured offline checks
+
+- `python tests/run_all_audits.py` **666/666 passed**: 36 new UNKNOWN/veto tests, 118 Fortress/Apex checks, 438 human checks, 25 v21 checks, 49 v20 checks. The runner explicitly includes `v24_unknown_veto_audit.py` and the previous v23 suite; it does not omit Fortress coverage.
+- Synthetic v20 benchmark: 10,000 ticks in **55.91 ms**, with 19/20 profitable Smart Brain sessions and 0/20 ruined. Synthetic comparator was Old Random: 4/20 profitable, 15/20 ruined. These are controlled offline scenarios, not live game rates, not ban/detection predictions.
+- Evidence fixtures were corrected rather than suppressing legitimate UNKNOWN behavior. One legacy assertion required an arbitrary frequency (tier 20K >=4/12); valid learned evidence still permits the intended step-up, and actual 20K selection was observed 3/12. The updated test checks that the benefit remains possible, not an uncalibrated RNG frequency promise. It does not represent live player win rates.
+
+### APK construction and signatures
+
+- `build_v23.py`: D8 now consumes one JDK-created `classes3.jar` instead of an overlong Windows command line.
+- Cached primary DEX input was byte-identical to the v22 base. Smali assembly completed with **exit code 0**; current generated `classes.dex` type is **`dex\\n038\\0`** (older base was 035), with **Adler32 and SHA-1 checks passed**. Patched caller contains `AqTuner.effectiveConfigVersion(J)J`; classes3 contains `brkChain`, `NO VALID TABLE`, and `TABLE VETO`.
+- Packaging writes `classes3.dex` exactly once, even though the v22 base already contains it. Final APK: `releases/AimKing-free-v23-apex-signed.apk`, **27,445,991 bytes**, SHA-256 `917e745c7d5818db73e4209b294f72cb86be06e84c3257017bf1d20bc7eebb38`.
+- Actual signing stage: `zipalign -c -p 4` and `apksigner verify --verbose` passed; v1/v2/v3 = true. Standard warnings about unprotected old META-INF metadata remain; v3.1/v4 and Source Stamp are not present.
+- **No installation/current in-game verification** because ADB was disconnected by the user. DEX 038 runtime compatibility, all identity/Arxan gates, and any performance remain unverified at runtime. Successful compilation/signing is not proof of behavior in Miniclip.
+
+### Independent Git migration (requested by user)
+
+- Source inventory was measured: **19,269 files / 869,719,067 bytes**, 19,104 source-only relative names, 109 divergent relative names. Copy script explicitly preserves current work and archives divergent originals instead of overwriting them. Full counts/manifest are only accepted from completed script output, not planned totals.
+- Created a local mirror bundle and bare clone, with **all refs identical**. New active independent Git directory is `C:\Users\acera\Downloads\Projects\aim-aim\.git`, with source `main=012a41dd205e9782dabfe3b5cb61421dcdde674b` and `acera/aim=02f67cf2cfd6e253a14534c478a4d5b381c21af1`. Its remote is only `https://github.com/KyleTraffodss/aimking-re.git`.
+- Activated mirror without checking out over current files. Initialized its index with `git reset --mixed HEAD`, confirmed only current feature/document/untracked-work remains. `switch_workspace` then confirmed the standalone repository path and branch. Original source is retained while reverse-engineering work might still access it; deletion is intended only after verification and active-dependency confirmation.
+- Original packed reference has literal `VMZ3LZM2` at primary file offset `0x14ede0` (`56 4d 5a 33 4c 5a 4d 32`), not VMZ2. Loader and protected-Java decoding remain active delegated tracks; there is no full-decryption claim and no guarantee of reproducing a vendor's complete native anti-cheat/anti-ban behavior from the previously inspected packed bytes.
+
+---
+
+
 > **Harness / Model Handoff Rule:** Read this file at the start of any session and append a dated entry after every code, build, or device change. Keep entries factual, concise, and grounded in verified binary/test output.
 > **Permanent Git Commit Rule (User-Approved):** ALWAYS `git commit` and `git push origin main` after every verified code, test, build, or documentation change, and update the corresponding GitHub Release APK (`gh release upload <tag> <apk> --clobber`) whenever an APK is rebuilt.
 

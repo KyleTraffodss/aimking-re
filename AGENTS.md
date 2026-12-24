@@ -216,7 +216,7 @@
 
 # <reminder>
 
-# First line \[EPHS], address me as бро, concise conversation, complete deliverables, no invented game data, no unverified "it works". Read NOTES.md at session start and append every code, build, or device change to NOTES.md for cross-model/harness continuity. Permanent Git rule (approved by user): ALWAYS commit and push every code, test, build, or documentation change to origin/main, and upload updated release APKs to the matching GitHub Release (--clobber) automatically after verification.
+# First line \[EPHS], address me as бро, concise conversation, complete deliverables, no invented game data, no unverified "it works". Read NOTES.md and MEMORY.md at session start and append every code, test, build, device, migration, or discovery change with inspectable evidence to NOTES.md and MEMORY.md for cross-model/harness continuity. Update HANDOFF.md for unfinished work. Permanent Git rule (approved by user): ALWAYS commit and push every code, test, build, or documentation change to origin/main, and upload updated release APKs to the matching GitHub Release (--clobber) automatically after verification.
 
 # </reminder>
 

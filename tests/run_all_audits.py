@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Run all AimKing v20-v23 offline regression, benchmark, and Monte Carlo audits (590 checks)."""
+"""Run every AimKing offline regression, benchmark, and Monte Carlo audit."""
 from pathlib import Path
 import subprocess
 import sys
 
 TESTS_DIR = Path(__file__).resolve().parent
 SUITES = [
+    "v24_unknown_veto_audit.py",
     "v23_apex_audit.py",
     "v22_human_audit.py",
     "v21_ultimate_audit.py",
@@ -21,7 +22,7 @@ def main() -> int:
         if res.returncode != 0:
             print(f"[FAIL] {name} exited with code {res.returncode}", file=sys.stderr)
             return res.returncode
-    print("[OK] All 4 audit suites passed (v23 + v22 + v21 + v20).")
+    print("[OK] All 5 audit suites passed (v24_unknown_veto + v23 + v22 + v21 + v20).")
     return 0
 
 

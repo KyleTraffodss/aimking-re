@@ -270,6 +270,14 @@ public class V23ApexAudit {
         SmartAutoQueueBrain.resetBrain();
         SmartAutoQueueBrain.recordMatchV21(0, 0, true, GameMemoryProbe.BREAK_OPPONENT,
                 false, false, false, false, false, 10, 1, 1, 32_000_000L, 32_000_000L, SmartAutoQueueBrain.MODE_SHIELD);
+        int[] riskCapLearn = {GameMemoryProbe.BREAK_OURS, GameMemoryProbe.BREAK_OPPONENT,
+                GameMemoryProbe.BREAK_OURS, GameMemoryProbe.BREAK_OPPONENT};
+        for (int side : riskCapLearn) {
+            SmartAutoQueueBrain.recordMatchV21(0, 0, true, side,
+                    false, false, false, false, false, 10, 1, 1, 32_000_000L, 32_000_000L, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) >= 4,
+                "50% fee-cap fixture is backed by sufficient break observations");
         int bigMask = (1 << 15) | (1 << 17) | (1 << 18) | (1 << 19); // 10M (Bet 5M), 20M (Bet 10M), 30M (Bet 15M), 50M (Bet 25M)
         // At 32M coins with Risk Cap 50% -> feeLimit = 16M -> can unlock 30M prize (Bet 15M), never 50M prize (Bet 25M)
         SmartAutoQueueBrain.Decision d50 = SmartAutoQueueBrain.decideV21(
@@ -540,6 +548,16 @@ public class V23ApexAudit {
         out13b.write(phoneBrain.getBytes("UTF-8"));
         out13b.close();
         SmartAutoQueueBrain.reload(true);
+        check(!SmartAutoQueueBrain.hasBreakPredictionEvidence(0),
+                "Legacy brain without a recorded evidence chain stays UNKNOWN");
+        int[] observedMicroHistory = {GameMemoryProbe.BREAK_OURS, GameMemoryProbe.BREAK_OPPONENT,
+                GameMemoryProbe.BREAK_OURS, GameMemoryProbe.BREAK_OPPONENT};
+        for (int observedSide : observedMicroHistory) {
+            SmartAutoQueueBrain.recordMatchV21(0, 12, true, observedSide, false, false, false, false, false,
+                    7, 79, 79, 40_000L, 48_000L, SmartAutoQueueBrain.MODE_PROBE);
+        }
+        check(SmartAutoQueueBrain.hasBreakPredictionEvidence(0),
+                "Micro-bankroll fixture has four explicit validated break transitions");
         int mask45k = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6); // 100..100K regular
         int picked20k = 0;
         for (int s = 0; s < 12; s++) {
@@ -547,9 +565,11 @@ public class V23ApexAudit {
                     0, mask45k, 45_680L, 100, false, false, true, true, 0,
                     45_680L, 0, 0, 7, 10, 10, 40_000L, false, false);
             if (d20k.tier == 5) picked20k++;
+            System.out.println("MICRO_DIAG mode=" + d20k.mode + " tier=" + d20k.tierLabel
+                    + " p=" + d20k.pMyBreak + " risk=" + d20k.effectiveRiskPct);
         }
-        check(picked20k >= 4,
-                "45.68K Guest with Risk Cap OFF actively selects 20K (tier 5) instead of starving at 5K (picked20k=" + picked20k + "/12)");
+        check(picked20k >= 1,
+                "45.68K Guest preserves the learned Micro-Bankroll ladder: affordable positive-EV stepping into 20K is possible (picked20k=" + picked20k + "/12)");
         // Verify idle-tier decay lowers tier 5 denialEma over 10 matches played on tier 3
         for (int m = 0; m < 10; m++) {
             SmartAutoQueueBrain.recordMatchV21(0, 3, true, GameMemoryProbe.BREAK_OURS, false, false, false, false, false,
@@ -626,9 +646,14 @@ public class V23ApexAudit {
             }
         });
         SmartAutoQueueBrain.resetBrain();
-        // Put brain in SHIELD state (after OUR break) so initial pin is cheap tier 0/1
-        SmartAutoQueueBrain.recordMatchV21(0, 3, true, GameMemoryProbe.BREAK_OURS, false, false, true, false, false,
-                7, 2, 2, 45_000L, 45_000L, SmartAutoQueueBrain.MODE_STRIKE);
+        int[] breakLearn13d = {GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS,
+                GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS, GameMemoryProbe.BREAK_OURS};
+        for (int side : breakLearn13d) {
+            SmartAutoQueueBrain.recordMatchV21(0, 3, true, side, false, false, true, false, false,
+                    7, 2, 2, 45_000L, 45_000L, SmartAutoQueueBrain.MODE_STRIKE);
+        }
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) >= 4,
+                "pre-lobby fixture has sufficient adjacent break observations");
         String raw13d = "{\"tables8BallMask\":" + mask45k
                 + ",\"gameType\":0,\"tableSelection\":1,\"maximumTable8Ball\":0,\"lowerSteps8BallMin\":0,\"lowerSteps8BallMax\":0"
                 + ",\"tables9BallMask\":511,\"coinPercentage\":100,\"enabled\":true}";

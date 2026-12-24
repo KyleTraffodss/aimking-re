@@ -33,6 +33,7 @@ public final class AqTuner {
     private static final double QUARANTINE_THRESH = 0.35;
     private static final long LOBBY_LOSS_GRACE_MS = 1200L;
 
+    private static final long TABLE_VETO_COOLDOWN_MS = 30_000L;
     private static final Pattern PAT_8BALL_MASK = Pattern.compile("(\"tables8BallMask\"\\s*:\\s*)(\\d+)");
     private static final Pattern PAT_9BALL_MASK = Pattern.compile("(\"tables9BallMask\"\\s*:\\s*)(\\d+)");
     private static final Pattern PAT_MAX_8BALL = Pattern.compile("(\"maximumTable8Ball\"\\s*:\\s*)(\\d+)");
@@ -363,8 +364,8 @@ public final class AqTuner {
 
         // Update legacy 0..5 tier arrays only when tier is in 0..5 (skip deliberate cheap SHIELD burn toxicity!)
         boolean isCheapShieldBurn = (decisionMode == SmartAutoQueueBrain.MODE_SHIELD)
-                && ((gameType == SmartAutoQueueBrain.GAME_8BALL && tier <= 1)
-                    || (gameType == SmartAutoQueueBrain.GAME_9BALL && tier == 0));
+                && ((gameType == SmartAutoQueueBrain.GAME_8BALL && tier <= 3)
+                    || (gameType == SmartAutoQueueBrain.GAME_9BALL && tier <= 1));
         if (gameType == SmartAutoQueueBrain.GAME_8BALL && tier >= 0 && tier < NUM_TIERS) {
             emaWin[tier] = (1.0 - EMA_ALPHA) * emaWin[tier] + EMA_ALPHA * (won ? 1.0 : 0.0);
             if (!isCheapShieldBurn) {
@@ -519,6 +520,26 @@ public final class AqTuner {
         prevTier = lastTier;
         lastTier = chosen;
         return chosen;
+    }
+
+    private static String pauseForTableVeto(String cfg, long nowMs) {
+        long until = nowMs + TABLE_VETO_COOLDOWN_MS;
+        if (StealthConfig.cooldownUntilMs < until
+                || !"TABLE VETO".equals(StealthConfig.pauseReason)) {
+            StealthConfig.cooldownUntilMs = until;
+            StealthConfig.pauseReason = "TABLE VETO";
+            StealthConfig.save();
+        }
+        pinnedTier = -1;
+        memoTier = -2;
+        String pausedOut = replaceJsonBool(cfg, PAT_ENABLED, false);
+        if (memoPaused && cfg.equals(memoRawCfg) && memoOutCfg != null) {
+            return trackEmitted(memoOutCfg);
+        }
+        memoRawCfg = cfg;
+        memoOutCfg = pausedOut;
+        memoPaused = true;
+        return trackEmitted(pausedOut);
     }
 
     private static synchronized boolean isPausedForStealth(long nowMs) {
@@ -707,6 +728,11 @@ public final class AqTuner {
                             wrGov,
                             warmup);
                     tier = d.tier;
+                    if (tier == SmartAutoQueueBrain.TIER_VETO) {
+                        if (!inMatch) return pauseForTableVeto(cfg, nowMs);
+                        // Keep the manually/currently running game's native config untouched.
+                        return trackEmitted(cfg);
+                    }
                     pinnedTier = tier;
                     pinnedMode = d.mode;
                     pinnedGameType = gameType;
