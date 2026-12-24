@@ -19,7 +19,10 @@
 
 - `python build_v23.py` returned **exit 0** and produced `releases/AimKing-free-v23-apex-signed.apk` (27,445,991 bytes) with SHA-256 `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd`.
 - Independent `zipalign -c -P 16 -v 4` and `apksigner verify --verbose` returned **exit 0**, including v1/v2/v3 validation. ZIP CRC and all three DEX checksums were independently recomputed successfully. The generated helper DEX contains the outcome counter field/comparator and the Goliath late-initializer guards.
-- The packed `lib/arm64-v8a/libcrashlytics.so` retains little-endian `0x1e6a1001` at file offset `0x2a10d4`. Commit/push and GitHub release publication are recorded after their actual results.
+- The packed `lib/arm64-v8a/libcrashlytics.so` retains little-endian `0x1e6a1001` at file offset `0x2a10d4`.
+- Code and its incidentally required isolated-parent fix: `708302a...`; final Goliath release-record commit: `f25ab26...`. The evidence-gated outcome batch is commit `a814870f5c630768d36c42784d42706c4b0ba040`, pushed and verified at `origin/main`.
+- `gh release upload v23-apex ... --clobber` returned **0**. GitHub Release `v23-apex` reports `uploaded`, size 27,445,991 bytes, and SHA-256 `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd`, exactly matching the local artifact. GitHub reported the repository visibility as PUBLIC at this check.
+- No ADB/game/device measurement was made. JVM outcomes, ZIP/DEX checksums, signature and local/RPC hashes are tested but live behavior/server authenticity is not.
 
 
 ## 2026-12-24 — Fail-closed late-Goliath identity restoration
