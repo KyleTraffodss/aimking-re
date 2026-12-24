@@ -1,5 +1,12 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## 2026-12-24 — first two decoded VM operations
+- Latest accepted static/model result: `research/string-vm/verify.py` completes **exit 0**. Independently verified **184 original native instruction executions**: cold 109, warm 75. First decoded operations: const-string register 0 with metadata-derived **empty string**, object flag 1; then const/4 register 1 = integer zero, flag 0.
+- Next verifiable boundary is native handler `0x12c764`, deliberately **not executed** at stop selector `0x409a`, internal `x27=0xad49a`. Do not invent this operation or imply a complete body/method. Continue from the model's real registers, flags and cached references if modeling another unit.
+- **Critical qualifier**: JNI/cache/mutex and jobject state are synthetic model inputs and returns; native ARM64 from the pinned original ELF did execute. There was **no Android/runtime/game observation**. Full original Dalvik method recovery remains **0/1412**. Native registration of `JniHook` remains UNKNOWN.
+- Old type lookup `B` is separate from the `NewStringUTF` literal path. Do not substitute `B` for the first const-string's metadata-derived empty string. Read `research/string-vm/REPORT.md` for cold/warm paths and `SOURCE-REFERENCE.json` for public source commit/hash/license evidence.
+- Previous Git checkpoint `3beca07dfaf630f683d6608f6d5e575c73187869` verified `JniHook` static calls. Current string-VM research does not require release artifact rebuild because no production bytes changed. Release APK remains previously verified `2b772dbb…`.
+
 ## 2026-12-24 — bounded JniHook checkpoint
 - Original root-DEX census verifies four `JniHook` ordinary native declarations and two direct calls from `ReflectCore.set(Class)` to both `setAccessible` overloads. `research/jni-hook/verify.py` exits **0** and checks encoded code offsets, method IDs and raw invoke-static bytes. Earlier attempted zero-caller result was invalid use of the method-ID table and is not retained.
 - No native registration, function pointer or original Dalvik/native body was recovered. Registration remains UNKNOWN; no in-game verification was attempted. Companion VM-source research child failed at the model layer with HTTP 403 and produced no project artifacts; parent accepted the failure, not an unverified research conclusion.

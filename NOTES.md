@@ -1,6 +1,13 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
-## 2026-12-24 — JniHook declarations and two raw-byte-verified Java invocations
+## 2026-12-24 — two verified VM operations and a double-checked string cache
+
+- **1. Files**: added `research/string-vm/emulate.py`, `verify.py`, `emulated.json`, `validation.json`, `REPORT.md`, `SOURCE-REFERENCE.json`, `SHA256SUMS.txt`. Research only; no production Java, game payload or released APK changed.
+- **2. Commands/build**: `python -m py_compile research/string-vm/emulate.py research/string-vm/verify.py` and `python -X utf8 research/string-vm/verify.py`, both exit **0**. These are Python validators with native Unicorn execution, not a new production APK/native build.
+- **3. Isolated evidence**: two cache models execute original ARM64 code through two VM operations: `0x003b 0x0000` = `const-string v0,index 0`, with raw empty-string metadata, and `0x0107` = `const/4 v1,#0`. Validator compares **109 cold + 75 warm = 184** instruction executions byte-by-byte against original `PT_LOAD`, checks callback orders, register/flag states and the unexecuted third handler at `0x12c764`. Object flag 1, primitive zero and flag 0 are validated. Empty-cache path uses `NewStringUTF` then `NewGlobalRef`; cached path uses `NewLocalRef`. Mutex and JNIEnv results are modeled explicitly.
+- **4. Boundary**: no Android, JVM heap, ART or real game was observed; **not verified in-game**. Full original Java/Dalvik method recovery stays **0/1412**. Earlier `B` is a separate type lookup, not this string literal. Third-handler behavior, JNI-exception/concurrency paths, networking/Miniclip and anti-ban remain UNKNOWN.
+- **Public reference**: cloned public `maoabc/nmmp`, exit **0**, HEAD `7a5802081a97900955dca78689443436e1d694a1`. Source hashes and actual GNU GPLv3/Apache 2.0 file headers recorded in `SOURCE-REFERENCE.json`. Source gives a comparison for `dvmConstantString`, const-string and const/4, but does not prove exact King MC versions or opcode permutations.
+
 
 - **Files**: new `research/jni-hook/` contains `evaluate.py`, `verify.py`, `evidence.json`, `validation.json` and `REPORT.md`. Existing `DexBytes` is reused from the previously validated ordinary-JNI validator. No production Java or released APK was changed.
 - **Scope**: original APK root-DEX census for `JniHook.nativeOffset()V`, `nativeOffset2()V`, and both `setAccessible(Class, Field/Method)` overloads. Original archive has two root DEX (`classes.dex`, `classes2.dex`) and two ARM64 libraries, enumerated from its ZIP index.

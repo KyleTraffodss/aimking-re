@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "compile_exit": 0,
+  "generator_exit": 0,
+  "validator_exit": 0,
+  "source_library_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+  "validated_modes": [
+    {
+      "mode": "cold",
+      "original_native_instruction_count": 109,
+      "completed_vm_operations": [
+        "0x003b / 0x0000: const-string v0, raw metadata literal '' (model jobject), object flag=1",
+        "0x0107: const/4 v1, #0, primitive flag=0"
+      ],
+      "first_string_handler_and_second_const4_completed": true,
+      "third_handler_executed": false,
+      "cache_and_jni": "Only NewStringUTF/NewGlobalRef/NewLocalRef/mutex returns are modeled; no Android object instances observed",
+      "metadata": "gStringConstantIds[0]=0, gStringIds[0]=0, baseStrPtr=''. Separate type lookup 0 remains B."
+    },
+    {
+      "mode": "warm",
+      "original_native_instruction_count": 75,
+      "completed_vm_operations": [
+        "0x003b / 0x0000: const-string v0, raw metadata literal '' (model jobject), object flag=1",
+        "0x0107: const/4 v1, #0, primitive flag=0"
+      ],
+      "first_string_handler_and_second_const4_completed": true,
+      "third_handler_executed": false,
+      "cache_and_jni": "Only NewStringUTF/NewGlobalRef/NewLocalRef/mutex returns are modeled; no Android object instances observed",
+      "metadata": "gStringConstantIds[0]=0, gStringIds[0]=0, baseStrPtr=''. Separate type lookup 0 remains B."
+    }
+  ],
+  "byte_checked_original_instruction_total": 184,
+  "original_dalvik_bodies_recovered": "0/1412",
+  "android_or_game_observed": false
+}

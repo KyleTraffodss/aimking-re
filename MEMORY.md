@@ -1,5 +1,10 @@
 # AimKing Working Memory & Evidence Rules
 
+## 2026-12-24 — two decoded VM operations, original native paths
+- `research/string-vm/verify.py` exits **0** and independently validates **184 original native instruction executions** (cold 109, warm 75). In explicitly conditioned local models, first operation `0x003b 0x0000` is `const-string v0,index 0` loading an actual empty-string literal; `0x0107` is `const/4 v1,#0`. Reference flag 1 then primitive zero/flag 0 are checked. Third handler `0x12c764` is not executed.
+- Native resolver `0x12808c` uses a double-checked string/object cache. `NewStringUTF` on cold receives empty metadata at `0x6c6f4`, then caches the model global ref; warm uses `NewLocalRef`. The separate old type lookup `B` is **not** the first operation's string literal. JNIEnv/cache/jobject and mutex returns are synthetic models, not observed Android.
+- Public NMM comparison is pinned at source commit `7a5802081a97900955dca78689443436e1d694a1`, with actual source hashes/license headers in `SOURCE-REFERENCE.json`. Functional similarity is not proof of exact source build or opcode permutation. Full original method-body restoration remains **0/1412**. No app build or game launch.
+
 ## 2026-12-24 — bounded JniHook census
 - `research/jni-hook/verify.py` was actually run with exit **0**. Four ordinary JniHook declarations (`nativeOffset`, `nativeOffset2`, two `setAccessible` overloads) all have root `code_off=0`; `ReflectCore.set(Class)` has two verified direct invoke-static calls to both overloads. Target operands and encoded code items were independently checked in original root DEX.
 - An exploratory zero-caller result was **wrong** because `DEX.get_methods()` on the installed Androguard provides `MethodIdItem`; final scans use encoded methods from `ClassDefItem.get_methods()`. Static root census does not exclude reflection/generated or runtime usage.

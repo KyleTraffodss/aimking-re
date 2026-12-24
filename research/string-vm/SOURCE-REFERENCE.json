@@ -1,0 +1,40 @@
+{
+  "public_repository": "https://github.com/maoabc/nmmp",
+  "commit": "7a5802081a97900955dca78689443436e1d694a1",
+  "clone_exit": 0,
+  "files": {
+    "nmm-protect/LICENSE": {
+      "bytes": 35823,
+      "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+    },
+    "nmmvm/LICENSE": {
+      "bytes": 11558,
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    "nmm-protect/apkprotect/src/main/java/com/nmmedit/apkprotect/dex2c/converter/instructionrewriter/RandomInstructionRewriter.java": {
+      "bytes": 1872,
+      "sha256": "0e39b39754e7ea0dd904d1d9bdee99624178e50ab78d0d11fdbb3e8741706636"
+    },
+    "nmm-protect/apkprotect/src/main/java/com/nmmedit/apkprotect/dex2c/converter/ResolverCodeGenerator.java": {
+      "bytes": 21642,
+      "sha256": "8238c1e259b1a6f12c24175a70576f34249a24e1029b7d76131b7d93f38ea288"
+    },
+    "nmmvm/nmmvm/src/main/cpp/vm/GlobalCache.cpp": {
+      "bytes": 5392,
+      "sha256": "4d146a7ff63c4a2f261f5bb06ea85e5d661a902a50d648b960e4fe16986e70e5"
+    },
+    "nmmvm/nmmvm/src/main/cpp/vm/InterpC-portable.cpp": {
+      "bytes": 154112,
+      "sha256": "27a371670c2ade01435575e5119759659653799c1220ba5ea3e4cde3d51e9f14"
+    },
+    "nmmvm/nmmvm/src/main/cpp/vm/include/vm.h": {
+      "bytes": 1559,
+      "sha256": "df796d6aa2bd3d1145d33d5d58ca8b0830ed211cf016990837f86727b1f4fa7a"
+    }
+  },
+  "license_headers": {
+    "nmm-protect/LICENSE": "GNU GENERAL PUBLIC LICENSE",
+    "nmmvm/LICENSE": "Apache License"
+  },
+  "not_proven": "Upstream text is reference material, not proof of target-build identity or opcode mappings."
+}
