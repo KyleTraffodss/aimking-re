@@ -22,6 +22,11 @@
 - Actual signing stage: `zipalign -c -p 4` and `apksigner verify --verbose` passed; v1/v2/v3 = true. Standard warnings about unprotected old META-INF metadata remain; v3.1/v4 and Source Stamp are not present.
 - **No installation/current in-game verification** because ADB was disconnected by the user. DEX 038 runtime compatibility, all identity/Arxan gates, and any performance remain unverified at runtime. Successful compilation/signing is not proof of behavior in Miniclip.
 
+### Migration integrity and release verification
+
+- Actual `python -u research/migration/verify_migration.py --source C:\Users\acera\Downloads\Projects\aim` returned **exit 0**. It checked **19,269 current source paths and SHA-256 values**, 19,102 copy destinations, and **111 archive records with valid CRC**. Only `AimKing-free-v23-apex-signed.apk.idsig` changed after migration, classified as a regenerated output; no other destination differences were accepted. Manifest SHA-256 is `69159ff6b53278fef7b165996f25aff20c5c9001495bdffea6fde3ad1e8be6f1`; archive SHA-256 is `a868602523826891bda260d9ce0efcebf97263e1b65db41fcc05c6414f935609`. `cleanupPerformed=false` until the remaining worker clears its dependencies.
+- `gh release upload v23-apex releases/AimKing-free-v23-apex-signed.apk --repo KyleTraffodss/aimking-re --clobber` returned **0** on retry after a transient DNS failure. GitHub reports the same APK digest `917e745c7d5818db73e4209b294f72cb86be06e84c3257017bf1d20bc7eebb38`. This is verified asset hosting, not an in-game claim.
+
 ### Independent Git migration (requested by user)
 
 - Source inventory was measured: **19,269 files / 869,719,067 bytes**, with final verified transfer of **19,102 source-only files** and **56 files identical at migration**. **111 divergent originals** are archived separately instead of overwriting current work. The earlier overlap snapshot was lower; final manifest values differ and take precedence. Complete mapping is in `research/migration/source-files.json`, with CRC-valid `primary-conflicting-files.zip`.
