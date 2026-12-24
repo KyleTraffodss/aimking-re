@@ -1,5 +1,12 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## v24 Fortress Settings.Secure generation-tracker eviction (API 31-36)
+
+- `v5work/dumper/com/akfree/P00FortressShield.java`: added `evictAndroidIdGenerationTrackers(Object cache)` and `destroyGenerationTracker(Object tracker)`, called from both `clearSettingsSecureAndroidIdCache` (REAL restoration / cache eviction) and `injectAndVerifySettingsSecureAndroidId` (spoof cache update). It removes `"android_id"` from API 34+ `NameValueCache.mGenerationTrackers`, calls `destroy()` on the removed tracker, and destroys/nulls the API 31-33 singular `mGenerationTracker`; unrelated `mValues` entries and trackers are preserved. Field layouts were checked against downloaded AOSP `android13-release` (singular) and `android16-release` (plural) `Settings.java` source.
+- `tests/v23_apex_audit.py`: added JVM mocks for both layouts and assertions that only `android_id`'s tracker is destroyed, the unrelated tracker/value survives, the legacy singular tracker is destroyed and nulled, repeated cleanup is idempotent, and the shared eviction helper is called on both spoof and REAL paths. V23 suite **132/132**; `python tests/run_all_audits.py` **exit 0** with all 6 suites and **686 explicit checks**.
+- `python build_v23.py` **exit 0** rebuilt and verified `releases/AimKing-free-v23-apex-signed.apk` (27,445,991 bytes, SHA-256 `0b250e216df7948337df1a8b87780a2c63b5097835d5205112315c9deee1f895`); `classes3.dex` contains the new helper and `lib/arm64-v8a/libcrashlytics.so @ 0x2a10d4` remains `0x1e6a1001`. `gh release upload v23-apex ... --clobber` **exit 0**; the GitHub Release API reports the asset as `uploaded` with matching size and digest `sha256:0b250e216df7948337df1a8b87780a2c63b5097835d5205112315c9deee1f895`.
+- Boundary: JVM mock checks only; no Android/device/in-game verification. Two remaining audit candidates were not changed in this batch: `sameSlot` compares slot+seed only, and the `onProcessInit` identity-OFF branch does not clear applied slot/seed state (unlike `onTick`). Full original Java/Dalvik bodies remain **0/1412**.
+
 ## Pending native VM handlers executed after conditional branch destinations
 
 - Added opt-in `--follow-next-handler` to `research/vm-frame/probe_nested.py`; it requires the prior `--follow-branch-offset` mode and only lets the already-resolved `br x8` execute the pending native handler, stopping before that handler's pre-indexed next stream fetch. Existing branch-destination stop behavior is unchanged without the new flag.

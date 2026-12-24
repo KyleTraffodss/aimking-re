@@ -1312,17 +1312,56 @@ public final class P00FortressShield {
                     }
                 }
             }
+            if (evictAndroidIdGenerationTrackers(cache)) {
+                removed = true;
+            }
+        } catch (Throwable ignored) {}
+        return removed;
+    }
+
+    /**
+     * Evicts `"android_id"` from the API 34+ `mGenerationTrackers` map and destroys the
+     * removed tracker; also clears the API 31-33 singular `mGenerationTracker` object.
+     */
+    private static boolean evictAndroidIdGenerationTrackers(Object cache) {
+        if (cache == null) return false;
+        boolean removed = false;
+        try {
             Field fGenMap = findDeclaredField(cache.getClass(), "mGenerationTrackers");
             if (fGenMap != null) {
                 Object genObj = fGenMap.get(cache);
                 if (genObj instanceof Map) {
                     synchronized (cache) {
-                        ((Map<?, ?>) genObj).remove("android_id");
+                        Object old = ((Map<?, ?>) genObj).remove("android_id");
+                        if (old != null) {
+                            destroyGenerationTracker(old);
+                            removed = true;
+                        }
+                    }
+                }
+            }
+            Field fGen = findDeclaredField(cache.getClass(), "mGenerationTracker");
+            if (fGen != null) {
+                synchronized (cache) {
+                    Object old = fGen.get(cache);
+                    if (old != null) {
+                        destroyGenerationTracker(old);
+                        fGen.set(cache, null);
+                        removed = true;
                     }
                 }
             }
         } catch (Throwable ignored) {}
         return removed;
+    }
+
+    private static void destroyGenerationTracker(Object tracker) {
+        if (tracker == null) return;
+        try {
+            Method m = tracker.getClass().getMethod("destroy");
+            m.setAccessible(true);
+            m.invoke(tracker);
+        } catch (Throwable ignored) {}
     }
 
     /** JVM regression hook: verifies the same cache-clearing logic without Android framework stubs. */
@@ -1428,15 +1467,7 @@ public final class P00FortressShield {
                     }
                 }
             }
-            Field fGenMap = findDeclaredField(cache.getClass(), "mGenerationTrackers");
-            if (fGenMap != null) {
-                Object genObj = fGenMap.get(cache);
-                if (genObj instanceof Map) {
-                    synchronized (cache) {
-                        ((Map<?, ?>) genObj).remove("android_id");
-                    }
-                }
-            }
+            evictAndroidIdGenerationTrackers(cache);
 
             // Layer 3: Honest read-back check once ContentResolver is attached
             if (cr == null) {

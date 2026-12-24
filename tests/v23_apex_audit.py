@@ -1060,14 +1060,29 @@ public class V23ApexAudit {
         MockSettingsSecureCache secureCache = new MockSettingsSecureCache();
         secureCache.mValues.put("android_id", "fake-slot-android-id");
         secureCache.mValues.put("default_input_method", "physical-input-method");
-        secureCache.mGenerationTrackers.put("android_id", "generation-sentinel");
+        MockGenerationTracker pluralTracker = new MockGenerationTracker();
+        MockGenerationTracker unrelatedTracker = new MockGenerationTracker();
+        secureCache.mGenerationTrackers.put("android_id", pluralTracker);
+        secureCache.mGenerationTrackers.put("default_input_method", unrelatedTracker);
         check(P00FortressShield.clearSettingsSecureAndroidIdCacheForTest(secureCache),
                 "REAL cache restoration removes spoofed android_id from Settings$NameValueCache.mValues");
         check(!secureCache.mValues.containsKey("android_id") && !secureCache.mGenerationTrackers.containsKey("android_id")
+                && pluralTracker.destroyed && !unrelatedTracker.destroyed
+                && secureCache.mGenerationTrackers.get("default_input_method") == unrelatedTracker
                 && "physical-input-method".equals(secureCache.mValues.get("default_input_method")),
-                "REAL cache restoration evicts generation tracking while preserving unrelated secure settings");
+                "REAL cache restoration destroys only android_id's API 34+ generation tracker");
         check(!P00FortressShield.clearSettingsSecureAndroidIdCacheForTest(secureCache),
                 "REAL cache restoration is idempotent after the fake value is already gone");
+
+        MockLegacySettingsSecureCache legacyCache = new MockLegacySettingsSecureCache();
+        legacyCache.mValues.put("android_id", "fake-legacy-android-id");
+        MockGenerationTracker legacyTracker = legacyCache.mGenerationTracker;
+        check(P00FortressShield.clearSettingsSecureAndroidIdCacheForTest(legacyCache)
+                && legacyTracker.destroyed && legacyCache.mGenerationTracker == null
+                && !legacyCache.mValues.containsKey("android_id"),
+                "REAL cache restoration destroys and nulls the API 31-33 singular mGenerationTracker");
+        check(!P00FortressShield.clearSettingsSecureAndroidIdCacheForTest(legacyCache),
+                "Legacy singular generation tracker cleanup is idempotent");
 
         MockCharonSystemUtils.initialized = false;
         MockCharonSystemUtils.uniqueID = "physical-charon-gaid";
@@ -1131,9 +1146,19 @@ public class V23ApexAudit {
         if (fail > 0) System.exit(1);
     }
 
+    static class MockGenerationTracker {
+        boolean destroyed = false;
+        public void destroy() { destroyed = true; }
+    }
+
     static class MockSettingsSecureCache {
         public final java.util.Map<Object, Object> mValues = new java.util.HashMap<Object, Object>();
         public final java.util.Map<Object, Object> mGenerationTrackers = new java.util.HashMap<Object, Object>();
+    }
+
+    static class MockLegacySettingsSecureCache {
+        public final java.util.Map<Object, Object> mValues = new java.util.HashMap<Object, Object>();
+        public MockGenerationTracker mGenerationTracker = new MockGenerationTracker();
     }
 
     static class MockArxanOverlay {
@@ -1266,6 +1291,9 @@ with tempfile.TemporaryDirectory(prefix="v23_audit_") as td:
     shield_src = (DUMPER / "P00FortressShield.java").read_text(encoding="utf-8")
     if shield_src.count("clearInjectedSettingsSecureAndroidId();") < 1:
         print("[FAIL] restoreRealBuildIfSaved() must clear the spoofed Settings.Secure cache")
+        sys.exit(1)
+    if shield_src.count("evictAndroidIdGenerationTrackers(") < 3:
+        print("[FAIL] both Settings.Secure injection and REAL restore must evict generation trackers")
         sys.exit(1)
     for required_restore in (
         "snapshotCharonRealIdentity();",
