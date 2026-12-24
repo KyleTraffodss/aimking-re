@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "strict_original_instruction_records": 50,
+  "model_localref_original_instruction_records": 59,
+  "all_records_byte_and_assembly_checked": true,
+  "first_native_reference_operation": {
+    "code_units": [
+      "0x0c87",
+      "0x0014"
+    ],
+    "source_index": 20,
+    "destination_index": 12,
+    "original_handler": "0x128534",
+    "destination": "opaque NewLocalRef alias of source under opt-in model",
+    "reference_flag_after_store": 1,
+    "consumed_two_code_units": true
+  },
+  "next_payload": "0xc0a0",
+  "next_payload_executed": false,
+  "factory_called": false,
+  "real_JNI_or_Android_executed": false,
+  "uninitialized_state": "zero only as explicit hypothetical input, not observed Android memory",
+  "old_models_74_198_226": "revalidated through verify_nested_lookup.py",
+  "full_bodies_recovered": "0/1412"
+}

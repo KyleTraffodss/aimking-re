@@ -44,7 +44,9 @@ def u64(data: bytes) -> int:
     return struct.unpack("<Q", data)[0]
 
 
-def main(local_ref_model=False, class_lookup_model=False) -> None:
+def main(local_ref_model=False, class_lookup_model=False, target_frame=False) -> None:
+    if target_frame and class_lookup_model:
+        raise ValueError('target-frame probe is bounded before any FindClass; no class-sentinel offered')
     assert sha256(APK.read_bytes()).hexdigest() == APK_SHA
     with zipfile.ZipFile(APK) as apk:
         raw = apk.read("lib/arm64-v8a/libcrashlytics-tranpoline.so")
@@ -77,11 +79,18 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
     stack = 0x350000
     caller = 0x305000
     regs = 0x306000
-    flags = regs + 0x50
+    # Starting point is the *modeled caller layout* at the interpreter entry.
+    # It does not execute the PLT frame factory or imply allocator behavior.
+    arg_count = 6 if target_frame else 4
+    arg_start = 20 if target_frame else 6
+    register_count = 26 if target_frame else 10
+    stream = 0xAD0E6 if target_frame else STREAM
+    unit_count = 0x1D7 if target_frame else len(UNITS)
+    flags = regs + register_count * 8
     env = 0x307000
     vtable = 0x308000
     tls = 0x309000
-    opaque_args = [0x306100,0x306200, 0x306300, 0x306400]
+    opaque_args = [0x306100+i*0x100 for i in range(arg_count)]
     uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
     uc.mem_map(0, 0x200000, UC_PROT_ALL)
     uc.mem_map(0x300000, 0x100000, UC_PROT_ALL)
@@ -102,15 +111,15 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
     uc.reg_write(UC_ARM64_REG_LR, RETURN)
     uc.mem_write(stack + 0x10, struct.pack("<Q", tls))
     uc.mem_write(tls + 0x28, struct.pack("<Q", 0xA7C19E5C552D30FF))
-    uc.mem_write(caller, struct.pack("<Q", STREAM))
-    uc.mem_write(caller + 8, struct.pack("<I", len(UNITS)))
+    uc.mem_write(caller, struct.pack("<Q", stream))
+    uc.mem_write(caller + 8, struct.pack("<I", unit_count))
     uc.mem_write(caller + 0x10, struct.pack("<Q", regs))
     uc.mem_write(caller + 0x18, struct.pack("<Q", flags))
     uc.mem_write(caller + 0x20, struct.pack("<Q", 0))
-    # Wrapper writes: r6=x1, r7=x2, r8=x3, r9=x4; object reference flags are 1.
-    for index, value in enumerate(opaque_args, 6):
+    # X1..X4 (small) or X1..X6 (large) at the measured frame indices.
+    for index, value in enumerate(opaque_args, arg_start):
         uc.mem_write(regs + index * 8, struct.pack("<Q", value))
-    uc.mem_write(flags + 6, bytes([1, 1, 1, 1]))
+    uc.mem_write(flags + arg_start, bytes([1] * arg_count))
     uc.mem_write(env, struct.pack("<Q", vtable))
     synthetic_local = 0x370000
     synthetic_class_stub = 0x371000
@@ -132,8 +141,12 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
     events = []
     terminal = []
     resume_operand = None
-    manifest = {"original_stream_rva": hex(STREAM),
-                "argument_storage_model": {str(i): hex(v) for i,v in enumerate(opaque_args,6)},
+    manifest = {"original_stream_rva": hex(stream),
+                "selected_modeled_frame": "26-register target wrapper" if target_frame else "ten-register nested wrapper",
+                "argument_register_start": arg_start,
+                "opaque_argument_count": arg_count,
+                "native_frame_factory_executed": False,
+                "argument_storage_model": {str(index): hex(v) for index,v in enumerate(opaque_args,arg_start)},
                 "uninitialized_registers": "zero; hypothetical locals, NOT recovered runtime values",
                 "incoming_arg_lifetime_or_classes": "UNKNOWN",
                 "jni_vtable": "zero by default; only the requested opaque alias or class sentinel after CLI opt-in",
@@ -181,8 +194,25 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
                 return
             if address == RETURN:
                 terminal.append({"boundary": "vmInterpret_returned",
-                                 "caller_code_units_consumed": (uc.reg_read(UC_ARM64_REG_X27) - STREAM)//2,
+                                 "caller_code_units_consumed": (uc.reg_read(UC_ARM64_REG_X27) - stream)//2,
                                  "code_rva": hex(address)})
+                uc.emu_stop()
+                return
+            if target_frame and local_ref_model and address == 0x129330:
+                assert struct.unpack('<HH', bytes(uc.mem_read(stream, 4))) == (0x0C87, 0x0014)
+                source = struct.unpack('<Q', bytes(uc.mem_read(regs + 20*8, 8)))[0]
+                destination = struct.unpack('<Q', bytes(uc.mem_read(regs + 12*8, 8)))[0]
+                assert source == destination == opaque_args[0]
+                assert bytes(uc.mem_read(flags+12,1)) == b'\x01'
+                terminal.append({'boundary':'before_next_stream_payload_fetch',
+                                 'first_payload':'0x0c87','source_register':20,
+                                 'second_code_unit':20,'destination_register':12,
+                                 'destination_from_model_new_local_ref':hex(destination),
+                                 'destination_reference_flag':1,
+                                 'next_stream_rva':hex(stream+4),
+                                 'next_payload':hex(struct.unpack('<H',bytes(uc.mem_read(stream+4,2)))[0]),
+                                 'next_payload_executed':False,
+                                 'actual_android_jni_executed':False})
                 uc.emu_stop()
                 return
             mapped = file_at(address, 4)
@@ -247,7 +277,7 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
                         assert target_value == synthetic_local
                     callback = {"name": "NewLocalRef", "jni_table_offset": "0xc8",
                                 "env_stand_in": hex(env),
-                                "incoming_register6_value": hex(struct.unpack("<Q", bytes(uc.mem_read(regs + 48, 8)))[0]),
+                                "incoming_jni_argument_at_call": hex(uc.reg_read(UC_ARM64_REG_X1)),
                                 "jni_object_identity_or_lifetime": "UNKNOWN",
                                 "called": False}
                 else:
@@ -283,8 +313,8 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
              "code_pointer": hex(uc.reg_read(UC_ARM64_REG_X27)),
              "regs": hex(uc.reg_read(UC_ARM64_REG_X28)),
              "flags": hex(uc.reg_read(UC_ARM64_REG_X20)),
-             "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(10)],
-             "reference_flags": list(bytes(uc.mem_read(flags, 10)))}
+             "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(register_count)],
+             "reference_flags": list(bytes(uc.mem_read(flags, register_count)))}
     assert not [event for event in events if event["kind"] not in ("model_only_NewLocalRef", "model_only_FindClass")], (events, state, trace[-5:])
     assert terminal, (state, trace[-8:])
     assert not error, (error, terminal, trace[-5:])
@@ -297,7 +327,9 @@ def main(local_ref_model=False, class_lookup_model=False) -> None:
               "android_object_lifecycles_verified": False,
               "complete_method_or_native_java_body_recovered": False,
               "original_Dalvik_bodies_recovered": "0/1412"}
-    if class_lookup_model:
+    if target_frame:
+        output = "target-local-prefix.json" if local_ref_model else "target-native-prefix.json"
+    elif class_lookup_model:
         output = "nested-lookup.json"
     else:
         output = "nested-localrefs.json" if local_ref_model else "nested-prefix.json"
@@ -314,5 +346,7 @@ if __name__ == "__main__":
                         help="Opt-in alias returns for NewLocalRef on known opaque arguments only")
     parser.add_argument("--model-class-lookup", action="store_true",
                         help="Explicit non-Android FindClass sentinel; continue to stop before method lookup")
+    parser.add_argument("--target-frame", action="store_true",
+                        help="Use explicitly modeled 26-register frame for the verified stream at 0xad0e6")
     arguments = parser.parse_args()
-    main(arguments.model_local_refs, arguments.model_class_lookup)
+    main(arguments.model_local_refs, arguments.model_class_lookup, arguments.target_frame)

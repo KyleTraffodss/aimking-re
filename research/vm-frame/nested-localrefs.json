@@ -998,6 +998,10 @@
   ],
   "bound_original_definition_plus_model_only_inputs": {
     "original_stream_rva": "0xacb68",
+    "selected_modeled_frame": "ten-register nested wrapper",
+    "argument_register_start": 6,
+    "opaque_argument_count": 4,
+    "native_frame_factory_executed": false,
     "argument_storage_model": {
       "6": "0x306100",
       "7": "0x306200",

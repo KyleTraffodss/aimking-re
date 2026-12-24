@@ -1,5 +1,14 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## First reference operation of the 471-unit target stream
+
+- **Target frame**: `probe_nested.py` now has an explicit `target_frame` configuration from the verified wrapper, with 26 zero-modeled slots, six opaque incoming values at r20..r25 and matching ref flags. It enters the original `vmInterpret` and explicitly **does not call the frame factory/helper** or infer allocator behavior. Indices represent the measured native copy layout, not observed Android objects.
+- **Strict case**: `python -X utf8 research/vm-frame/probe_nested.py --target-frame` retains **50** original instruction records, stops before `NewLocalRef`, leaves destination r12 zero, and proves no callback success or real JNI object.
+- **Conditional case**: `--target-frame --model-local-refs` retains **59** original instruction records and one opaque `NewLocalRef` return from r20. Native `0x0c87` and second code unit `0x0014` select destination **r12** and source **r20**. Real handler `0x128534` stores the returned alias, sets `flags[12]=1`, and the continuation `ldrh [x27,#4]!` proves two 16-bit units are consumed. Execution stops before dispatch of the next payload **0xc0a0** at0xad0ea.
+- **Independent verification**: `python -X utf8 research/vm-frame/verify_target_prefix.py` exit **0**. All new byte and assembly records, relocated handler mapping, literal operands, 26 register/flag slots, and terminal PC are compared with the pinned ELF. It also reruns both nested baselines and lookup sequence (74/198/226 records); all remain valid.
+- **Model boundary**: local-register zeros are explicit hypothetical initial values, not observed native allocations. The known wrapper flags/argument writes are distinguished from opaque object identity. No real class, JNI function result, full Java/Dalvik body, allocator property, SDK/network behavior or runtime anti-ban conclusion is recovered.
+- **Release/build status**: no original APK, production Java, native library, or signed APK was modified. Work is offline Python/original-ELF proof with Python compilation passing; there is no device/game run. Full original body reconstruction remains **0/1412**.
+
 ## Nested method metadata and the targeted 471-unit native stream
 
 - **Conditional resolver input**: `--model-class-lookup` enables only the four previously measured opaque local-reference aliases and one explicitly non-Android `FindClass` sentinel for metadata owner `com/core/loadering/guest/IliL1`. This resolves class-loader behavior neither in Android nor at runtime. A harness gate erroneously stopped this mode before FindClass; the gate is fixed and both older configurations pass again.

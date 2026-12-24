@@ -1,5 +1,10 @@
 # AimKing Working Memory & Evidence Rules
 
+## First operation on target's 471-unit native stream
+- **Native first operation**: payload units `0x0c87,0x0014` go to real handler **0x128534**, source r20 and destination r12. Native handler calls its reference-producing helper; stores returned value and sets flag12=1. Shared continuation `ldrh [x27,#4]!` proves two units consumed. Next **0xc0a0 at0xad0ea** is untouched and undecoded.
+- **26-frame probe** doesn't execute frame factory/helper; other local slots are intended zero model input, actual contents unknown. x1..x6 are opaque sources at r20..r25 withref1, not real objects. Strict **50** record prefix stops before NewLocalRef. Opt-in one opaquealias model **59** records reaches real r12=source alias and flag12=1; next fetch stopped before execution.
+- `python -X utf8 research/vm-frame/verify_target_prefix.py` actual **exit0**, including older 74/198/226 validation ancestry. Byte/dissassembly and original handler proof independently checked. `TARGET-FIRST-OPERATION.md` and `target-prefix-validation.json` preserve facts. Stillzero full original Java/Dalvik bodies **0/1412**, noSDK/network inference or Android device verification, no release-byte modification.
+
 ## Nested lookup instance target and large native target stream
 - Class-sentinel mode is separate and conditional: four opaque local-ref aliases plus FindClass (owner exactly com/core/loadering/guest/IliL1); no real classloader/init/object semantics. Current original-code trace is **226** records to pending GetMethodID(+0x108), not executed. Baselines74/198 revalidated.
 - Actual method&sig: **ooo0oOoo0OO** `(String,String,List,String,JSONObject)void`, owner com/core/loadering/guest/IliL1. Raw root DEX id31207 flags0x102 codeoff0. Relocation at0x1510d8+8 -> **0x115b28**. Matching declaration is no java-invocation proof.
