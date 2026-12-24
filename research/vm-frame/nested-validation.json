@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "independent_original_instruction_byte_checks": 74,
+  "decoded_nested_operations": [
+    {
+      "code_unit": "0x407",
+      "operation": "const/4 v4, #0",
+      "destination_index": 4,
+      "literal_not_synthetic": true
+    },
+    {
+      "code_unit": "0x507",
+      "operation": "const/4 v5, #0",
+      "destination_index": 5,
+      "literal_not_synthetic": true
+    }
+  ],
+  "next_operand": "0x609d",
+  "jni_boundary": "NewLocalRef (+0xc8), stopped before zero target",
+  "original_vmi_and_getjniwrapper_definitions_rechecked": true,
+  "runtime_android_jni_verified": false,
+  "real_object_classes_or_lifetimes_verified": false,
+  "full_method_recovered": false,
+  "original_Dalvik_method_bodies": "0/1412"
+}

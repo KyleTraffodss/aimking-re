@@ -1,5 +1,10 @@
 # AimKing Working Memory & Evidence Rules
 
+## Nested stream progress: real vmInterpreter + conditional local-ref projection
+- Native dynamic-symbol definitions prove `vmInterpret` RVA **`0x1282e8`**, size0x5c74 and `getJNIWrapper` RVA0x12f754; execution starts at actual original entry. Don't call these unresolved PLT stubs; don't imply external dynamic linker behavior is established.
+- Validators `research/vm-frame/verify_nested.py` and parent `verify_nested_model.py` exit 0. Default **74** real original instruction records verifies `const/4 v4,#0` and `v5,#0`, then stops before NewLocalRef(+0xc8) on r6. Separate local-ref projection returns same four opaque inputs and reaches **198** real original instruction records, with pending `FindClass(com/core/loadering/guest/IliL1)` unexecuted.
+- Records are native executions with common prefix, not number of source lines/recovered Java bodies. Four r0..r3 opaque aliases and flags=1 are measured model outcomes, not Android object proof. r6..r9 carry declared incoming native args with class/lifecycle UNKNOWN. Full NMM Dalvik remains **0/1412**, no production Java or APK was altered. `NESTED-STREAM-REPORT.md` gives gated input semantics and exact commands.
+
 ## Corrected frame indices and nested native stream
 - Original wrapper byte-check proves `II()` does `stp xzr,x1,[fp-0x18]`, so **`regs[1]=0` and `regs[2]=x1`**. Older r1=x1, zero r2 initialization was a model bug, not a real null receiver. Both string-vm and older guest-unit emulator were corrected. `research/vm-frame/analyze_frame.py` and `guest-unit/validate.py` exit **0**.
 - Actual normal branch now uses opaque incoming X1 at receiver index2, reaching GetMethodID without injected receiver. `--zero-receiver` is the explicit negative override; original NPE behavior is not claimed as the default real call. `verify_third.py` exit **0** also reruns `analyze_frame.py`. Baseline records still184, extra branch records still546; none prove Android/Java object validity.

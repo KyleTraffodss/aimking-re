@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Bounded execution of the original nested stream's *actual* vmInterpret.
+
+The only inputs not fixed by the original simple JNI wrapper are opaque arguments,
+uninitialized Java locals, and a synthetic JNIEnv table. Default mode makes no
+callback succeed. The explicit local-reference option returns opaque aliases
+for measured callbacks only, and is never an Android call observation. `getJNIWrapper` is patched to
+its defined ELF entry (not fabricated); file-backed .rela.dyn targets are preserved.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import struct
+import zipfile
+
+from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
+from elftools.elf.elffile import ELFFile
+from unicorn import Uc, UcError, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE, UC_PROT_ALL
+from unicorn.arm64_const import (
+    UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_X0,
+    UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X8, UC_ARM64_REG_X9,
+    UC_ARM64_REG_X16, UC_ARM64_REG_X17, UC_ARM64_REG_X20, UC_ARM64_REG_X23,
+    UC_ARM64_REG_X24, UC_ARM64_REG_X25, UC_ARM64_REG_X26, UC_ARM64_REG_X27,
+    UC_ARM64_REG_X28, UC_ARM64_REG_X29,
+)
+
+HERE = Path(__file__).resolve().parent
+APK = Path("C:/Users/acera/Downloads/king-mc-3.6.8.apk")
+APK_SHA = "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd"
+VM_SHA = "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0"
+STREAM = 0xACB68
+UNITS = (0x407, 0x507,0x609D, 0x719D, 0x829D, 0x939D, 0x619, 0x39D, 0, 0x52)
+EXPECTED = (0x1155B4, 0x1155B8, 0x1155F0, 0x1155F4, 0x1155FC,
+            0x1155DC, 0x115600, 0x1155D4, 0x115604, 0x115608, 0x11560C,
+            0x115610, 0x115614, 0x115618)
+RETURN = 0x390000
+
+
+def u64(data: bytes) -> int:
+    return struct.unpack("<Q", data)[0]
+
+
+def main(local_ref_model=False) -> None:
+    assert sha256(APK.read_bytes()).hexdigest() == APK_SHA
+    with zipfile.ZipFile(APK) as apk:
+        raw = apk.read("lib/arm64-v8a/libcrashlytics-tranpoline.so")
+    assert len(raw) == 1403544 and sha256(raw).hexdigest() == VM_SHA
+    elf = ELFFile(BytesIO(raw))
+    loads = []
+    for segment in elf.iter_segments():
+        if segment.header.p_type == "PT_LOAD":
+            loads.append({"rva": segment.header.p_vaddr, "offset": segment.header.p_offset,
+                          "size": segment.header.p_filesz})
+    def file_at(rva, size):
+        for part in loads:
+            if part["rva"] <= rva and rva + size <= part["rva"] + part["size"]:
+                return part["offset"] + rva - part["rva"]
+        raise AssertionError((hex(rva), size, "not file-backed"))
+
+    assert list(struct.unpack("<10H", raw[file_at(STREAM, 20):file_at(STREAM, 20)+20])) == list(UNITS)
+    # The interpreter and the first handler are defined code, not guessed PLT or unresolved addresses.
+    symbols = list(elf.get_section_by_name(".dynsym").iter_symbols())
+    interpreter = [s for s in symbols if s.name == "vmInterpret"]
+    wrapper = [s for s in symbols if s.name == "getJNIWrapper"]
+    assert len(interpreter) == len(wrapper) == 1
+    assert interpreter[0].entry.st_value == 0x1282E8 and interpreter[0].entry.st_size == 0x5C74
+    assert wrapper[0].entry.st_value == 0x12F754
+    file_at(interpreter[0].entry.st_value, 4)
+    file_at(0x12B578, 4)
+    file_at(0x12B510, 4)
+    file_at(0x12B588, 4)
+
+    stack = 0x350000
+    caller = 0x305000
+    regs = 0x306000
+    flags = regs + 0x50
+    env = 0x307000
+    vtable = 0x308000
+    tls = 0x309000
+    opaque_args = [0x306100,0x306200, 0x306300, 0x306400]
+    uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+    uc.mem_map(0, 0x200000, UC_PROT_ALL)
+    uc.mem_map(0x300000, 0x100000, UC_PROT_ALL)
+    for segment in loads:
+        uc.mem_write(segment["rva"], raw[segment["offset"]:segment["offset"]+segment["size"]])
+    for entry in elf.get_section_by_name(".rela.dyn").iter_relocations():
+        if entry.entry.r_info_type == 1027:
+            uc.mem_write(entry.entry.r_offset, struct.pack("<Q", entry.entry.r_addend))
+    linked = []
+    for entry in elf.get_section_by_name(".rela.plt").iter_relocations():
+        symbol = symbols[entry.entry.r_info_sym]
+        if symbol.name in ("vmInterpret", "getJNIWrapper") and symbol.entry.st_shndx != "SHN_UNDEF":
+            uc.mem_write(entry.entry.r_offset, struct.pack("<Q", symbol.entry.st_value))
+            linked.append({"slot": hex(entry.entry.r_offset), "symbol": symbol.name,
+                           "entry_rva": hex(symbol.entry.st_value), "defined_in_original": True})
+    assert {x["symbol"] for x in linked} == {"vmInterpret", "getJNIWrapper"}
+    uc.reg_write(UC_ARM64_REG_SP, stack)
+    uc.reg_write(UC_ARM64_REG_LR, RETURN)
+    uc.mem_write(stack + 0x10, struct.pack("<Q", tls))
+    uc.mem_write(tls + 0x28, struct.pack("<Q", 0xA7C19E5C552D30FF))
+    uc.mem_write(caller, struct.pack("<Q", STREAM))
+    uc.mem_write(caller + 8, struct.pack("<I", len(UNITS)))
+    uc.mem_write(caller + 0x10, struct.pack("<Q", regs))
+    uc.mem_write(caller + 0x18, struct.pack("<Q", flags))
+    uc.mem_write(caller + 0x20, struct.pack("<Q", 0))
+    # Wrapper writes: r6=x1, r7=x2, r8=x3, r9=x4; object reference flags are 1.
+    for index, value in enumerate(opaque_args, 6):
+        uc.mem_write(regs + index * 8, struct.pack("<Q", value))
+    uc.mem_write(flags + 6, bytes([1, 1, 1, 1]))
+    uc.mem_write(env, struct.pack("<Q", vtable))
+    synthetic_local = 0x370000
+    if local_ref_model:
+        # Strictly opt-in: an opaque local-reference alias, never a real jobject
+        # observation. All other entries remain zero and fail closed.
+        uc.mem_write(vtable + 0xC8, struct.pack("<Q", synthetic_local))
+    uc.reg_write(UC_ARM64_REG_X0, env)
+    uc.reg_write(UC_ARM64_REG_X1, caller)
+    uc.reg_write(UC_ARM64_REG_X2, 0x152EC8)
+
+    decoder = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
+    trace = []
+    events = []
+    terminal = []
+    resume_operand = None
+    manifest = {"original_stream_rva": hex(STREAM),
+                "argument_storage_model": {str(i): hex(v) for i,v in enumerate(opaque_args,6)},
+                "uninitialized_registers": "zero; hypothetical locals, NOT recovered runtime values",
+                "incoming_arg_lifetime_or_classes": "UNKNOWN",
+                "jni_vtable": "all zero; fail closed at an attempted callback",
+                "original_symbol_bindings": linked}
+
+    def cu16(address):
+        return struct.unpack("<H", bytes(uc.mem_read(address, 2)))[0]
+
+    def Hook(_, address, size, _data):
+        nonlocal resume_operand
+        try:
+            if address == synthetic_local:
+                incoming = uc.reg_read(UC_ARM64_REG_X1)
+                assert local_ref_model and incoming in opaque_args
+                events.append({"kind": "model_only_NewLocalRef",
+                               "incoming_opaque_jni_value": hex(incoming),
+                               "returned_opaque_alias": hex(incoming),
+                               "next_operand": hex(cu16(uc.reg_read(UC_ARM64_REG_X27))),
+                               "actual_android_jni_executed": False,
+                               "input_object_class_or_lifecycle": "UNKNOWN"})
+                uc.reg_write(UC_ARM64_REG_X0, incoming)
+                uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+                return
+            if address == RETURN:
+                terminal.append({"boundary": "vmInterpret_returned",
+                                 "caller_code_units_consumed": (uc.reg_read(UC_ARM64_REG_X27) - STREAM)//2,
+                                 "code_rva": hex(address)})
+                uc.emu_stop()
+                return
+            mapped = file_at(address, 4)
+            actual = bytes(uc.mem_read(address, 4))
+            assert actual == raw[mapped:mapped+4], hex(address)
+            ins = next(decoder.disasm(actual, address))
+            trace.append({"rva": hex(address), "bytes_hex": actual.hex(),
+                          "assembly": f"{ins.mnemonic} {ins.op_str}".strip()})
+            if len(trace) > 1800:
+                raise AssertionError("hard execution limit reached")
+            if ins.mnemonic in ("blr", "br"):
+                operand = ins.op_str
+                if operand in ("x8", "x9", "x16", "x17", "x0", "x1", "x2"):
+                    registers = {"x0": UC_ARM64_REG_X0, "x1": UC_ARM64_REG_X1,
+                                 "x2": UC_ARM64_REG_X2, "x8": UC_ARM64_REG_X8,
+                                 "x9": UC_ARM64_REG_X9, "x16": UC_ARM64_REG_X16,
+                                 "x17": UC_ARM64_REG_X17}
+                    target_value = uc.reg_read(registers[operand])
+                else:
+                    target_value = -1
+                if address == 0x127F70:
+                    name_pointer = uc.reg_read(UC_ARM64_REG_X1)
+                    metadata = b""
+                    for offset in range(256):
+                        byte = bytes(uc.mem_read(name_pointer + offset, 1))
+                        if byte == b"\0":
+                            break
+                        assert 32 <= byte[0] < 127
+                        metadata += byte
+                    encoded = metadata.decode("ascii")
+                    assert encoded and not any(c.isspace() for c in encoded)
+                    terminal.append({"boundary": "before_unexecuted_FindClass",
+                                     "called": False, "source_rva": hex(address),
+                                     "class_lookup_name_from_native_argument": encoded,
+                                     "name_pointer": hex(name_pointer),
+                                     "JNI_table_offset": "0x30"})
+                    uc.emu_stop()
+                    return
+                if address == 0x12FBB8:
+                    assert trace[-3:][0]["assembly"] == "ldr x8, [x0]"
+                    assert trace[-2:][0]["assembly"] == "ldr x2, [x8, #0xc8]"
+                    assert operand == "x2"
+                    if local_ref_model:
+                        assert target_value == synthetic_local
+                    callback = {"name": "NewLocalRef", "jni_table_offset": "0xc8",
+                                "env_stand_in": hex(env),
+                                "incoming_register6_value": hex(struct.unpack("<Q", bytes(uc.mem_read(regs + 48, 8)))[0]),
+                                "jni_object_identity_or_lifetime": "UNKNOWN",
+                                "called": False}
+                else:
+                    callback = {"name": "UNKNOWN", "called": False}
+                if target_value <= 0:
+                    terminal.append({"callback_before_execution": callback,"boundary": "unmapped_indirect_target_before_execution",
+                                     "source_rva": hex(address), "operand": operand,
+                                     "target": hex(max(0, target_value)),
+                                     "raw_operand_stream_at_pc": cu16(uc.reg_read(UC_ARM64_REG_X27)),
+                                     "jnicallback_or_other_runtime_semantics": "UNKNOWN",
+                                     "jni_class_or_method_return_invented": False})
+                    uc.emu_stop()
+                    return
+            if ins.mnemonic == "b" and ins.op_str.startswith("#"):
+                dest = int(ins.op_str[1:], 0)
+                if not (interpreter[0].entry.st_value <= dest < interpreter[0].entry.st_value + interpreter[0].entry.st_size):
+                    events.append({"kind": "interpreter_internal_branch_outside_symbol_bounds", "address": hex(address), "target": hex(dest)})
+        except UcError as exc:
+            events.append({"kind": "unicorn_failure", "address": hex(address), "message": str(exc)})
+            uc.emu_stop()
+        except AssertionError as exc:
+            events.append({"kind": "assertion_failure", "address": hex(address), "message": repr(exc)})
+            uc.emu_stop()
+
+    uc.hook_add(UC_HOOK_CODE, Hook)
+    try:
+        uc.emu_start(interpreter[0].entry.st_value, 0, count=1801)
+        error = None
+    except UcError as exc:
+        error = str(exc)
+    state = {"pc": hex(uc.reg_read(UC_ARM64_REG_PC)),
+             "payload": uc.reg_read(UC_ARM64_REG_X23),
+             "code_pointer": hex(uc.reg_read(UC_ARM64_REG_X27)),
+             "regs": hex(uc.reg_read(UC_ARM64_REG_X28)),
+             "flags": hex(uc.reg_read(UC_ARM64_REG_X20)),
+             "register_values": [hex(u64(bytes(uc.mem_read(regs + i*8,8)))) for i in range(10)],
+             "reference_flags": list(bytes(uc.mem_read(flags, 10)))}
+    assert not [event for event in events if event["kind"] != "model_only_NewLocalRef"], (events, state, trace[-5:])
+    assert terminal, (state, trace[-8:])
+    assert not error, (error, terminal, trace[-5:])
+    result = {"status": "PREFIX_ONLY", "vmInterpret_entry": "0x1282e8",
+              "original_apk_sha256": APK_SHA, "original_vm_library_sha256": VM_SHA,
+              "original_instruction_records": len(trace), "original_target_trace": trace,
+              "bound_original_definition_plus_model_only_inputs": manifest,
+              "model_only_events": events,
+              "terminal_before_unexecuted_callback_or_return": terminal, "final_state": state,
+              "android_object_lifecycles_verified": False,
+              "complete_method_or_native_java_body_recovered": False,
+              "original_Dalvik_bodies_recovered": "0/1412"}
+    output = "nested-localrefs.json" if local_ref_model else "nested-prefix.json"
+    (HERE / output).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print("NESTED_REAL_VMINTERPRET_PREFIX", len(trace), "instructions")
+    print("TERMINAL", terminal)
+    print("FINAL", state)
+    print("NO_ANDROID_CALL_IMPLIED; callbacks and complete Java/native method recovery remain unproven")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model-local-refs", action="store_true",
+                        help="Opt-in alias returns for NewLocalRef on known opaque arguments only")
+    main(parser.parse_args().model_local_refs)

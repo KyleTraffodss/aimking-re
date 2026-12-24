@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "original_default_prefix_instruction_records": 74,
+  "independent_additional_prefix_instruction_records": 198,
+  "model_only_new_local_ref_events": 4,
+  "four_model_opaque_aliases": [
+    [
+      "0x306100",
+      "0x609d"
+    ],
+    [
+      "0x306200",
+      "0x719d"
+    ],
+    [
+      "0x306300",
+      "0x829d"
+    ],
+    [
+      "0x306400",
+      "0x939d"
+    ]
+  ],
+  "pending_FindClass_owner": "com/core/loadering/guest/IliL1",
+  "FindClass_executed": false,
+  "Android_JNIEnv_calls_executed": false,
+  "real_device_JNI_object_or_class_lifecycle_observed": false,
+  "full_Java_Dalvik_bodies_recovered": "0/1412",
+  "all_trace_bytes_checked_against_original_elf": 198
+}
