@@ -1,5 +1,24 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 — bounded ordinary-JNI provenance and unbacked native branch
+
+### Files and investigation
+
+- Added `research/ordinary-jni/analyze.py`, `validate.py`, `probe-evidence.json`, `validation.json`, and `REPORT.md`. The phase does not modify any production source or APK.
+- Verified the exact original APK SHA-256 `e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd`, primary member SHA-256 `120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82`, and retained partial reconstruction SHA-256 `3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8`.
+- Raw DEX verification bound method ID 58641 to `java/lang/System.loadLibrary`: `ProNEngine` clinit method 24772 at code unit **8** (byte 16) has candidates `crashlytics`, `crashlytics32`; `NativeUtil` clinit method 58066 at code unit **2** (byte 4) has `crashlytics-tranpoline`. These are static method/body facts, not a runtime branch or registration claim.
+- A bounded decoded `.rodata` scan found five occurrences of two literal families (`nativeMark`, `jni_nativeMark`). A fail-closed linear register scan found no direct ADRP+ADD xref for them. This is not proof registrations or implementations are absent.
+- Partial primary `JNI_OnLoad` is symbol RVA `0x16be70`. Bytes `44001814` decode to `b 0x76bf80`. Target lies outside retained `.text`, inside executable PT_LOAD `0x604000..0x86cdb6`, but target delta `0x167f80` is beyond its 0x8000-byte file-backed range and lands in `SHT_NOBITS`. Target instruction bytes remain UNKNOWN/non-backed; none were zero-filled, disassembled, emulated or executed.
+- Development corrected method-ID operand handling, `code_off` ULEB128 decoding and byte/code-unit confusion before accepting any result. No raw call was marked valid on those earlier intermediate failures.
+
+### Validation and limits
+
+- `python -m py_compile research/ordinary-jni/analyze.py research/ordinary-jni/validate.py` returned **0**.
+- `python research/ordinary-jni/validate.py` returned **0**, actually re-running the generator (exit 0), direct DEX header/class-data/ULEB/code-item checks, both opcode/method-ID mappings, input hashes, literal byte positions, the ARM64 branch encoding and unbacked PT_LOAD state. `validation.json` records `native_registration_or_body_recovered=false` and `new_original_dalvik_bodies=0`.
+- No ordinary registration/method body was reconstructed, and original pre-transform NMM body census remains **0/1,412**. No Miniclip/anti-ban result follows from the substring names or primary-library ownership.
+- Not built as an APK because this is read-only research Python with unchanged application inputs. **Not verified in-game**; no ADB/Android/device execution occurred. Published APK remains the separately verified outcome artifact SHA-256 `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd`.
+
+
 ## 2026-12-24 — evidence-gated AutoQueue outcome settlement
 
 ### Production changes

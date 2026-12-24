@@ -2,7 +2,11 @@
 
 ## Latest River Pilot checkpoint — 2026-12-24
 
-Read `MEMORY.md`, `NOTES.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, `research/vm-resolver/report.md`, `research/nmm-bridge/REPORT.md`, and `research/guest-unit/REPORT.md` for current evidence. Older content below is historical, not the current state.
+Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-prefix/PARENT-VERIFICATION.md`, `research/vm-resolver/report.md`, `research/nmm-bridge/REPORT.md`, and `research/guest-unit/REPORT.md` for current evidence. Older content below is historical, not the current state.
+
+- **Ordinary-JNI boundary now byte-verified:** `research/ordinary-jni/validate.py` exit 0 re-ran the probe and independently checked two raw DEX calls, DEX metadata, and partial primary ELF limits. `ProNEngine.<clinit>` loads a literal candidate `crashlytics`/`crashlytics32`; `NativeUtil.<clinit>` uses `crashlytics-tranpoline` with exact misspelling. Offset units are 8 and 2 respectively (byte 16 and 4), not the earlier byte/code-unit mix-up.
+- `JNI_OnLoad` in the partial primary starts at `0x16be70` with `44001814` (`b 0x76bf80`). The target is outside recovered `.text` and beyond the file-backed 0x8000 bytes of executable PT_LOAD `0x604000..0x86cdb6`. It is `SHT_NOBITS`; no target instructions or registration semantics were recovered. Five literal occurrences of `nativeMark`/`jni_nativeMark` are data, **not five method bodies**. New registration/body result is zero; original NMM body result remains **0/1,412**. More details are in `research/ordinary-jni/REPORT.md`.
+- The latest outcome APK remains `2b772dbba265a10c98cf7b49c7a4fa0d1cad893ea7fbcef9e83f974e97ae2bcd`, published and digest-checked on GitHub. This new ordinary-JNI offline research does not modify or re-release the production app. No Android runtime, in-game effect or anti-ban claim is made.
 
 - **Newest bounded guest proof:** `research/guest-unit` executes 43 actual AArch64 instructions from guest `0x003b`, and stops before the imported `pthread_mutex_lock` at PC `0x14c230`. Emulator and independent byte validator both exit **0**. Unit 0 is not completed; `0x0107` not reached, no `B` store is claimed, and live cache/JNI behavior remains **UNKNOWN**. Original Java/Dalvik bodies remain **0/1,412**; no anti-ban or game verification is implied.
 - Additional parent bridge drafts under `research/nmm-bridge/parent/` are isolated and are not accepted deliverables. The accepted final collector/validator and evidence are directly under `research/nmm-bridge/`.

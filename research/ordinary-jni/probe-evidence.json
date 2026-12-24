@@ -1,0 +1,425 @@
+{
+  "status": "bounded_probe_completed",
+  "complete_original_java_or_native_recovery": false,
+  "apk": {
+    "scope": "System.loadLibrary call sites in the ordinary-JNI owner classes only",
+    "runtime_branch_selected": null,
+    "runtime_module_loaded": null,
+    "warnings": [
+      "String literals in the containing method are candidates, not a path-sensitive argument resolution.",
+      "A Java declaration/call is not a recovered native body or proof of runtime execution."
+    ],
+    "input": {
+      "path": "C:\\Users\\acera\\Downloads\\king-mc-3.6.8.apk",
+      "sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+      "member": "lib/arm64-v8a/libcrashlytics.so",
+      "member_sha256": "120fac9911afb143fbe3f3e6be76892a48d8e502c3b27891a356e28ad054ac82",
+      "member_size": 5786904
+    },
+    "arm64_members": [
+      "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+      "lib/arm64-v8a/libcrashlytics.so"
+    ],
+    "dex": [
+      {
+        "member": "classes.dex",
+        "sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636",
+        "size": 7844452
+      },
+      {
+        "member": "classes2.dex",
+        "sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a",
+        "size": 4850716
+      }
+    ],
+    "load_calls": [
+      {
+        "class": "Lcom/aimline/pro/client/ProNEngine;",
+        "method": "<clinit>",
+        "descriptor": "()V",
+        "dex_code_unit_offset": 8,
+        "dex_code_byte_offset": 16,
+        "opcode": "invoke-static",
+        "operands": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "256",
+            "58641",
+            "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V"
+          ]
+        ],
+        "method_string_literal_candidates": [
+          "crashlytics",
+          "crashlytics32"
+        ],
+        "instruction_bytes": "711011e50000",
+        "api_signature": "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V",
+        "dex": "classes.dex",
+        "method_id": 24772,
+        "system_method_id": 58641
+      },
+      {
+        "class": "Lcom/nmmedit/protect/NativeUtil;",
+        "method": "<clinit>",
+        "descriptor": "()V",
+        "dex_code_unit_offset": 2,
+        "dex_code_byte_offset": 4,
+        "opcode": "invoke-static",
+        "operands": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "256",
+            "58641",
+            "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V"
+          ]
+        ],
+        "method_string_literal_candidates": [
+          "crashlytics-tranpoline"
+        ],
+        "instruction_bytes": "711011e50000",
+        "api_signature": "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V",
+        "dex": "classes.dex",
+        "method_id": 58066,
+        "system_method_id": 58641
+      }
+    ],
+    "transient_module": {
+      "member": "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+      "sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+      "size": 1403544,
+      "runtime_ordinary_jni_registration": null
+    }
+  },
+  "method_load_sites": [
+    {
+      "class": "Lcom/aimline/pro/client/ProNEngine;",
+      "method": "<clinit>",
+      "descriptor": "()V",
+      "dex_code_unit_offset": 8,
+      "dex_code_byte_offset": 16,
+      "opcode": "invoke-static",
+      "operands": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "256",
+          "58641",
+          "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V"
+        ]
+      ],
+      "method_string_literal_candidates": [
+        "crashlytics",
+        "crashlytics32"
+      ],
+      "instruction_bytes": "711011e50000",
+      "api_signature": "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V",
+      "dex": "classes.dex",
+      "method_id": 24772,
+      "system_method_id": 58641
+    },
+    {
+      "class": "Lcom/nmmedit/protect/NativeUtil;",
+      "method": "<clinit>",
+      "descriptor": "()V",
+      "dex_code_unit_offset": 2,
+      "dex_code_byte_offset": 4,
+      "opcode": "invoke-static",
+      "operands": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "256",
+          "58641",
+          "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V"
+        ]
+      ],
+      "method_string_literal_candidates": [
+        "crashlytics-tranpoline"
+      ],
+      "instruction_bytes": "711011e50000",
+      "api_signature": "Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V",
+      "dex": "classes.dex",
+      "method_id": 58066,
+      "system_method_id": 58641
+    }
+  ],
+  "partial_reconstruction": {
+    "path": "research\\native-loader\\libcrashlytics.decoded.sections.elf",
+    "sha256": "3eb3a4e154774683e67613e8196c7661ceea8331ed499dbeedb226da36dcdfc8",
+    "literals": {
+      "sections": [
+        {
+          "name": ".note.android.ident",
+          "type": "SHT_NOTE",
+          "rva": 8896512,
+          "file_offset": 8896512,
+          "size": 152
+        },
+        {
+          "name": ".note.gnu.build-id",
+          "type": "SHT_NOTE",
+          "rva": 8896664,
+          "file_offset": 8896664,
+          "size": 36
+        },
+        {
+          "name": ".dynsym",
+          "type": "SHT_DYNSYM",
+          "rva": 8896704,
+          "file_offset": 8896704,
+          "size": 6552
+        },
+        {
+          "name": ".gnu.version",
+          "type": "SHT_GNU_versym",
+          "rva": 7312,
+          "file_offset": 7312,
+          "size": 546
+        },
+        {
+          "name": ".gnu.version_r",
+          "type": "SHT_GNU_verneed",
+          "rva": 7860,
+          "file_offset": 7860,
+          "size": 96
+        },
+        {
+          "name": ".gnu.hash",
+          "type": "SHT_GNU_HASH",
+          "rva": 7960,
+          "file_offset": 7960,
+          "size": 32
+        },
+        {
+          "name": ".hash",
+          "type": "SHT_HASH",
+          "rva": 7992,
+          "file_offset": 7992,
+          "size": 2192
+        },
+        {
+          "name": ".dynstr",
+          "type": "SHT_STRTAB",
+          "rva": 10184,
+          "file_offset": 10184,
+          "size": 2782
+        },
+        {
+          "name": ".rela.dyn",
+          "type": "SHT_RELA",
+          "rva": 12968,
+          "file_offset": 12968,
+          "size": 533760
+        },
+        {
+          "name": ".rela.plt",
+          "type": "SHT_RELA",
+          "rva": 546728,
+          "file_offset": 546728,
+          "size": 6480
+        },
+        {
+          "name": ".gcc_except_table",
+          "type": "SHT_PROGBITS",
+          "rva": 553208,
+          "file_offset": 553208,
+          "size": 43516
+        },
+        {
+          "name": ".rodata",
+          "type": "SHT_PROGBITS",
+          "rva": 596736,
+          "file_offset": 596736,
+          "size": 721356
+        },
+        {
+          "name": ".eh_frame_hdr",
+          "type": "SHT_PROGBITS",
+          "rva": 6310256,
+          "file_offset": 6310256,
+          "size": 24716
+        },
+        {
+          "name": ".eh_frame",
+          "type": "SHT_PROGBITS",
+          "rva": 1342808,
+          "file_offset": 1342808,
+          "size": 112436
+        },
+        {
+          "name": ".text",
+          "type": "SHT_PROGBITS",
+          "rva": 1458176,
+          "file_offset": 1458176,
+          "size": 4308860
+        },
+        {
+          "name": ".mytext",
+          "type": "SHT_PROGBITS",
+          "rva": 5767036,
+          "file_offset": 5767036,
+          "size": 1516
+        },
+        {
+          "name": ".plt",
+          "type": "SHT_PROGBITS",
+          "rva": 5768560,
+          "file_offset": 5768560,
+          "size": 4352
+        },
+        {
+          "name": ".data.rel.ro",
+          "type": "SHT_PROGBITS",
+          "rva": 5789296,
+          "file_offset": 5789296,
+          "size": 377328
+        },
+        {
+          "name": ".fini_array",
+          "type": "SHT_FINI_ARRAY",
+          "rva": 6166624,
+          "file_offset": 6166624,
+          "size": 16
+        },
+        {
+          "name": ".init_array",
+          "type": "SHT_INIT_ARRAY",
+          "rva": 6166640,
+          "file_offset": 6166640,
+          "size": 152
+        },
+        {
+          "name": ".dynamic",
+          "type": "SHT_DYNAMIC",
+          "rva": 13402112,
+          "file_offset": 13402112,
+          "size": 496
+        },
+        {
+          "name": ".got",
+          "type": "SHT_PROGBITS",
+          "rva": 6167288,
+          "file_offset": 6167288,
+          "size": 4200
+        },
+        {
+          "name": ".got.plt",
+          "type": "SHT_PROGBITS",
+          "rva": 6171488,
+          "file_offset": 6171488,
+          "size": 2184
+        },
+        {
+          "name": ".data",
+          "type": "SHT_PROGBITS",
+          "rva": 6190056,
+          "file_offset": 6190056,
+          "size": 25136
+        },
+        {
+          "name": ".bss",
+          "type": "SHT_NOBITS",
+          "rva": 6217728,
+          "file_offset": 0,
+          "size": 80360
+        },
+        {
+          "name": ".comment",
+          "type": "SHT_PROGBITS",
+          "rva": 0,
+          "file_offset": 13402608,
+          "size": 651
+        },
+        {
+          "name": ".shstrtab",
+          "type": "SHT_STRTAB",
+          "rva": 0,
+          "file_offset": 13403259,
+          "size": 283
+        }
+      ],
+      "literal_hits": [
+        {
+          "literal": "jni_nativeMark",
+          "rva": 833049,
+          "file_offset": 833049
+        },
+        {
+          "literal": "jni_nativeMark",
+          "rva": 833247,
+          "file_offset": 833247
+        },
+        {
+          "literal": "nativeMark",
+          "rva": 790169,
+          "file_offset": 790169
+        },
+        {
+          "literal": "nativeMark",
+          "rva": 833053,
+          "file_offset": 833053
+        },
+        {
+          "literal": "nativeMark",
+          "rva": 833251,
+          "file_offset": 833251
+        }
+      ]
+    },
+    "direct_ad_rp_add_xrefs": [],
+    "jni_onload": {
+      "symbol": "JNI_OnLoad",
+      "symbol_rva": 1490544,
+      "symbol_size": 17880,
+      "symbol_file_offset": 1490544,
+      "first_instruction": {
+        "rva": 1490544,
+        "raw_bytes": "44001814",
+        "assembly": "b #0x76bf80"
+      },
+      "branch_target_rva": 7782272,
+      "branch_target_in_recovered_text": false,
+      "branch_target_bytes": null,
+      "branch_target_instructions": [],
+      "branch_target_mapping": {
+        "load_rva": 6307840,
+        "load_file_offset": 6307840,
+        "load_file_size": 32768,
+        "load_memory_size": 2526646,
+        "load_flags": 5,
+        "offset_within_load": 1474432,
+        "file_backed_in_input": false,
+        "section_types": [
+          "SHT_NOBITS"
+        ]
+      },
+      "note": "Only a branch in retained partial text is decoded. An unbacked executable PT_LOAD target remains an UNKNOWN runtime target, never disassembled, zero-filled or called."
+    }
+  },
+  "accepted_owner_binding": {
+    "owner": "Lcom/aimline/pro/client/ProNEngine;",
+    "library_member": "lib/arm64-v8a/libcrashlytics.so",
+    "basis": "Verified JVM System.loadLibrary call; still requires separate native registration/call binding for each method."
+  },
+  "unknowns": [
+    "Which source branch chooses crashlytics versus crashlytics32 at runtime.",
+    "Actual RegisterNatives registration, addresses and semantics of the ordinary nativeMark methods.",
+    "Whether the nativeMark-looking literals participate in those registrations or are unrelated template strings.",
+    "Live Android runtime and any Miniclip/server behavior."
+  ],
+  "tool_versions": {
+    "androguard": "4.1.4",
+    "capstone": "5.0.9",
+    "pyelftools": "0.33"
+  }
+}

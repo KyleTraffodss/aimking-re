@@ -9,6 +9,14 @@
 - After relevant verification, commit and push to `origin/main`. Update corresponding release APKs with `--clobber` only after actual build verification. Always keep `NOTES.md` in the same changeset as the change it documents.
 - Preserve all existing project hard invariants. No claim of zero ban risk, working anti-cheat bypass, full decryption, or in-game success without the actual matching evidence.
 
+## Bounded ordinary-JNI phase — byte validation passed
+
+- `research/ordinary-jni` has a deterministic analyzer and independent raw-DEX/ELF validator. `python research/ordinary-jni/validate.py` returned **0** and re-ran the analyzer also with exit 0. It validated two original `System.loadLibrary` calls and byte offsets/units, not Android runtime.
+- Original `ProNEngine` clinit method 24772 calls global method 58641 (`System.loadLibrary`) at unit 8/byte 16 with candidates `crashlytics`,`crashlytics32`; `NativeUtil` clinit method 58066 calls it at unit 2/byte 4 with `crashlytics-tranpoline`. No runtime branch selected. Actual fields distinguish byte offsets from 16-bit code units; `code_off` is ULEB128 in the direct parser.
+- Five literal occurrences were found in recovered `.rodata` (three `nativeMark`, two `jni_nativeMark`), but no direct ADRP+ADD xrefs under the bounded register-aware scan. These are **literals, not method bindings**. No new ordinary registration/native body or original Dalvik body recovered (NMM remains 0/1,412). No Miniclip-specific meaning established.
+- Partial primary `JNI_OnLoad` symbol `0x16be70` has actual retained instruction bytes `44001814` (`b 0x76bf80`). Corrected numeric comparison: target is **outside** `.text` (`0x164000..0x57ff7c`). It falls in executable PT_LOAD `0x604000..0x86cdb6`, at delta `0x167f80`, past the 0x8000 file-backed bytes in `SHT_NOBITS`. No target bytes are claimed, emulated, disassembled or zero-filled; its JSON fields are explicitly null. This incorrect earlier visual address comparison was caught by validation rather than masked.
+- Caller protocol/JNI registration and runtime semantics remain UNKNOWN. A quiesced matching-runtime capture would be needed at the unbacked region for a further real binding. No application/APK changed, no ADB used, and the complete released outcome branch remains `a814870f` with digest `2b772dbb...`.
+
 ## Outcome/evidence hardening — verified offline batch
 
 - `AqTuner.java`: lobby and cashback LOSS now require an observed active-game match and `GameMemoryProbe.didOpponentWinCounterIncrement()`, not vanish/probe-unavailable/refund-shape guesses. The following-negative-debit fallback also requires that increment. The compensating WIN branch after a settled lobby loss is removed. Ordinary large positive WIN still uses the existing completed-match, active fee and >=1.45 fee classification; this is not server-truth evidence.

@@ -1,0 +1,13 @@
+{
+  "validation": "passed",
+  "load_call_sites": 2,
+  "literal_hits": 5,
+  "direct_ad_rp_add_xrefs": 0,
+  "native_registration_or_body_recovered": false,
+  "runtime_or_android_verified": false,
+  "new_original_dalvik_bodies": 0,
+  "analyzers": {
+    "generator_exit": 0,
+    "validator_exit": 0
+  }
+}
