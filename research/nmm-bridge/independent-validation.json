@@ -1,0 +1,38 @@
+{
+  "exit_code": 0,
+  "checks_passed": [
+    "original_apk_sha256",
+    "original_elf_sha256",
+    "no_co_in_verified_map",
+    "two_independent_sparse_method_bindings_plus_0x8",
+    "native_wrapper_arguments_and_imported_vmInterpret",
+    "official_dex_header_sha1_and_adler32",
+    "seven_unit_stream_hash_and_values",
+    "mid_wrapper_bytes",
+    "resolver_0_operand_zero_B",
+    "current_raw_stream_hash_and_prefix"
+  ],
+  "bindings": [
+    {
+      "identity": "Lcom/core/loadering/guest/IliL1;->II",
+      "record_rva": "0x1510e8",
+      "wrapper_slot": "0x1510f0",
+      "addend": "0x115c08",
+      "for_prior_expectation_plus_0x10": false
+    },
+    {
+      "identity": "Lcom/aimline/pro/client/core/mc/OOOOOo00;->I11Ll1Ll1IlI",
+      "record_rva": "0x1502d8",
+      "wrapper_slot": "0x1502e0",
+      "addend": "0x10d47c",
+      "for_prior_expectation_plus_0x10": false
+    }
+  ],
+  "not_checked": [
+    "DEX direct caller re-enumeration (collector owns this pass)",
+    "co/ice or co/mmw registration, still UNKNOWN",
+    "runtime Java source or current component values",
+    "candidate VM execution beyond raw stream/resolver-0 lookup",
+    "network request/authentication"
+  ]
+}

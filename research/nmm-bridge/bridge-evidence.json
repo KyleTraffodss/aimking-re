@@ -1,0 +1,933 @@
+{
+  "schema": "aim-nmm-bridge-final-v1",
+  "scope": {
+    "read_only": true,
+    "adb_used": false,
+    "dex_written": false,
+    "full_apk_decompilation": false,
+    "root_dex_containers": [
+      "classes.dex",
+      "classes2.dex"
+    ],
+    "note": "No helper-jar DEX absence claim. Only root-official DEX was used for literal co searches; encrypted/runtime nested class existence remains unknown."
+  },
+  "inputs": {
+    "apk": {
+      "path": "C:\\Users\\acera\\Downloads\\king-mc-3.6.8.apk",
+      "bytes": 27051632,
+      "sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd"
+    },
+    "elf": {
+      "member": "lib/arm64-v8a/libcrashlytics-tranpoline.so",
+      "bytes": 1403544,
+      "uncompressed_sha256": "155d99f3d214b89c46eac32879d51fe25f2c70b3a385a80e90cc1e71f6eedfd0",
+      "apk_sha256_for_member_provenance": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+      "mapping": "PT_LOAD vaddr + offset, not guessed constant subtraction"
+    },
+    "dex_members": {
+      "classes.dex": {
+        "sha256": "0117bf5fa49303c2f7ef763ca9a864d0c92934901112fc5627f69dcb29d27636",
+        "embedded_integrity_observations": {
+          "embedded_sha1_matches_recomputed": true,
+          "recomputed_sha1": "6db5ad0d160c4627bf8f59ab8385258e5695bd7f",
+          "embedded_sha1_hex": "6db5ad0d160c4627bf8f59ab8385258e5695bd7f",
+          "embedded_adler32_matches_recomputed": true,
+          "recomputed_adler32": "0x6648214"
+        },
+        "literal_descriptor_matches": {
+          "Lco/ice/": [],
+          "Lco/mmw/": [],
+          "Lco/rt/o;": [],
+          "b68dv0epojwdtwt69md": []
+        },
+        "raw_byte_query_offsets": {
+          "Lco/ice/": [],
+          "Lco/mmw/": [],
+          "Lco/rt/o;": [],
+          "b68dv0epojwdtwt69md": []
+        }
+      },
+      "classes2.dex": {
+        "sha256": "d9f4de509fc6b47ce4595020df66d86110e2ea814f55585a91403f306d87172a",
+        "embedded_integrity_observations": {
+          "embedded_sha1_matches_recomputed": true,
+          "recomputed_sha1": "abcfcafa728261cd8b6355c9104485bc43d52924",
+          "embedded_sha1_hex": "abcfcafa728261cd8b6355c9104485bc43d52924",
+          "embedded_adler32_matches_recomputed": true,
+          "recomputed_adler32": "0x75d29598"
+        },
+        "literal_descriptor_matches": {
+          "Lco/ice/": [],
+          "Lco/mmw/": [],
+          "Lco/rt/o;": [],
+          "b68dv0epojwdtwt69md": []
+        },
+        "raw_byte_query_offsets": {
+          "Lco/ice/": [],
+          "Lco/mmw/": [],
+          "Lco/rt/o;": [],
+          "b68dv0epojwdtwt69md": []
+        }
+      }
+    },
+    "verified_map": {
+      "path": "research/nmm-recovery/nmm_method_map_verified.csv",
+      "bytes": 385846,
+      "sha256": "8841ee0f2983eb0d2a91e592beb2f1ef97fc91d2bb94f02ddb4c1866f90e640c",
+      "record_count": 1412,
+      "validation_errors": [],
+      "registered_cases_count": 298
+    }
+  },
+  "nmm_object_search": {
+    "requested_co_rt_o_b68_identity": "UNPROVEN HISTORICAL NAME ONLY, no literal match among root DEX descriptors/raw bytes or verified NMM map",
+    "map_co_prefixed_methods": 0,
+    "co_ice": "UNKNOWN registration; no root literal",
+    "co_mmw": "UNKNOWN registration; no root literal",
+    "rva_0x115c3c": {
+      "status": "mid-wrapper, not NMM entry or stream",
+      "instruction": {
+        "rva": "0x115c3c",
+        "file_offset": "0x115c3c",
+        "bytes_hex": "bf873ea9",
+        "text": "stp xzr, x1, [x29, #-0x18]"
+      }
+    }
+  },
+  "verified_method_record": {
+    "candidate": {
+      "rva": "0x1510e8",
+      "file_offset": "0x1500e8",
+      "raw_24_bytes": "2d000000b108000000000000000000000805000016070000",
+      "relocations": [
+        {
+          "displacement": "0x8",
+          "rva": "0x1510f0",
+          "addend": "0x115c08"
+        }
+      ],
+      "wrapper_binding": {
+        "displacement": "0x8",
+        "rva": "0x1510f0",
+        "addend": "0x115c08"
+      },
+      "requested_plus_0x10_expectation": "NOT OBSERVED for either exact CSV method_record row; +0x8 is measured",
+      "source_row": {
+        "dex": "classes.dex",
+        "class": "Lcom/core/loadering/guest/IliL1;",
+        "name": "II",
+        "signature": "()V",
+        "access_flags": "257",
+        "dex_code_off": "0",
+        "method_id_index": "31178",
+        "registration_domain": "0",
+        "registration_method": "classesInit0",
+        "registration_argument": "47",
+        "class_table_rva": "442732",
+        "class_table_file_offset": "442732",
+        "class_string_id": "276",
+        "native_class_descriptor": "com/core/loadering/guest/IliL1",
+        "native_method_slot": "290",
+        "method_record_rva": "1380584",
+        "method_record_file_offset": "1376488",
+        "native_wrapper_rva": "1137672",
+        "body_status": "JNI native replacement wrapper mapped; original Java/Dalvik body not reconstructed"
+      }
+    },
+    "current": {
+      "rva": "0x1502d8",
+      "file_offset": "0x14f2d8",
+      "raw_24_bytes": "270000006f0a000000000000000000008c050000a6080000",
+      "relocations": [
+        {
+          "displacement": "0x8",
+          "rva": "0x1502e0",
+          "addend": "0x10d47c"
+        }
+      ],
+      "wrapper_binding": {
+        "displacement": "0x8",
+        "rva": "0x1502e0",
+        "addend": "0x10d47c"
+      },
+      "requested_plus_0x10_expectation": "NOT OBSERVED for either exact CSV method_record row; +0x8 is measured",
+      "source_row": {
+        "dex": "classes.dex",
+        "class": "Lcom/aimline/pro/client/core/mc/OOOOOo00;",
+        "name": "I11Ll1Ll1IlI",
+        "signature": "(ILjava/lang/String;)Ljava/lang/String;",
+        "access_flags": "257",
+        "dex_code_off": "0",
+        "method_id_index": "25077",
+        "registration_domain": "0",
+        "registration_method": "classesInit0",
+        "registration_argument": "0",
+        "class_table_rva": "442168",
+        "class_table_file_offset": "442168",
+        "class_string_id": "208",
+        "native_class_descriptor": "com/aimline/pro/client/core/mc/OOOOOo00",
+        "native_method_slot": "65",
+        "method_record_rva": "1376984",
+        "method_record_file_offset": "1372888",
+        "native_wrapper_rva": "1102972",
+        "body_status": "JNI native replacement wrapper mapped; original Java/Dalvik body not reconstructed"
+      }
+    },
+    "limit": "Individual sparse method-record bindings, not class-table or registration-table layout as a whole"
+  },
+  "candidate": {
+    "identity": "Lcom/core/loadering/guest/IliL1;->II()V",
+    "current_prefix_identity": "Lcom/aimline/pro/client/core/mc/OOOOOo00;->I11Ll1Ll1IlI(ILjava/lang/String;)Ljava/lang/String;",
+    "dex_method": {
+      "container": "classes.dex",
+      "access_flags": 257,
+      "code_off": 0
+    },
+    "exact_direct_dex_callers": [],
+    "wrapper": {
+      "rva": "0x115c08",
+      "entry_call_rva": "0x115c68",
+      "import": "vmInterpret",
+      "plt_rva": "0x14c1e0",
+      "got_rva": "0x156f78",
+      "got_relocation_type": 1026,
+      "bounded_disassembly": [
+        {
+          "rva": "0x115c08",
+          "file_offset": "0x115c08",
+          "bytes_hex": "ffc301d1",
+          "text": "sub sp, sp, #0x70"
+        },
+        {
+          "rva": "0x115c0c",
+          "file_offset": "0x115c0c",
+          "bytes_hex": "fd7b05a9",
+          "text": "stp x29, x30, [sp, #0x50]"
+        },
+        {
+          "rva": "0x115c10",
+          "file_offset": "0x115c10",
+          "bytes_hex": "f33300f9",
+          "text": "str x19, [sp, #0x60]"
+        },
+        {
+          "rva": "0x115c14",
+          "file_offset": "0x115c14",
+          "bytes_hex": "fd430191",
+          "text": "add x29, sp, #0x50"
+        },
+        {
+          "rva": "0x115c18",
+          "file_offset": "0x115c18",
+          "bytes_hex": "53d03bd5",
+          "text": "mrs x19, tpidr_el0"
+        },
+        {
+          "rva": "0x115c1c",
+          "file_offset": "0x115c1c",
+          "bytes_hex": "681640f9",
+          "text": "ldr x8, [x19, #0x28]"
+        },
+        {
+          "rva": "0x115c20",
+          "file_offset": "0x115c20",
+          "bytes_hex": "c9fcff90",
+          "text": "adrp x9, #0xad000"
+        },
+        {
+          "rva": "0x115c24",
+          "file_offset": "0x115c24",
+          "bytes_hex": "29511291",
+          "text": "add x9, x9, #0x494"
+        },
+        {
+          "rva": "0x115c28",
+          "file_offset": "0x115c28",
+          "bytes_hex": "e20100b0",
+          "text": "adrp x2, #0x152000"
+        },
+        {
+          "rva": "0x115c2c",
+          "file_offset": "0x115c2c",
+          "bytes_hex": "a8831ff8",
+          "text": "stur x8, [x29, #-8]"
+        },
+        {
+          "rva": "0x115c30",
+          "file_offset": "0x115c30",
+          "bytes_hex": "28008052",
+          "text": "mov w8, #1"
+        },
+        {
+          "rva": "0x115c34",
+          "file_offset": "0x115c34",
+          "bytes_hex": "a8e31d38",
+          "text": "sturb w8, [x29, #-0x22]"
+        },
+        {
+          "rva": "0x115c38",
+          "file_offset": "0x115c38",
+          "bytes_hex": "e8008052",
+          "text": "mov w8, #7"
+        },
+        {
+          "rva": "0x115c3c",
+          "file_offset": "0x115c3c",
+          "bytes_hex": "bf873ea9",
+          "text": "stp xzr, x1, [x29, #-0x18]"
+        },
+        {
+          "rva": "0x115c40",
+          "file_offset": "0x115c40",
+          "bytes_hex": "e90300f9",
+          "text": "str x9, [sp]"
+        },
+        {
+          "rva": "0x115c44",
+          "file_offset": "0x115c44",
+          "bytes_hex": "a98300d1",
+          "text": "sub x9, x29, #0x20"
+        },
+        {
+          "rva": "0x115c48",
+          "file_offset": "0x115c48",
+          "bytes_hex": "e80b00b9",
+          "text": "str w8, [sp, #8]"
+        },
+        {
+          "rva": "0x115c4c",
+          "file_offset": "0x115c4c",
+          "bytes_hex": "a89300d1",
+          "text": "sub x8, x29, #0x24"
+        },
+        {
+          "rva": "0x115c50",
+          "file_offset": "0x115c50",
+          "bytes_hex": "42203b91",
+          "text": "add x2, x2, #0xec8"
+        },
+        {
+          "rva": "0x115c54",
+          "file_offset": "0x115c54",
+          "bytes_hex": "e1030091",
+          "text": "mov x1, sp"
+        },
+        {
+          "rva": "0x115c58",
+          "file_offset": "0x115c58",
+          "bytes_hex": "bf031ef8",
+          "text": "stur xzr, [x29, #-0x20]"
+        },
+        {
+          "rva": "0x115c5c",
+          "file_offset": "0x115c5c",
+          "bytes_hex": "bfc31d78",
+          "text": "sturh wzr, [x29, #-0x24]"
+        },
+        {
+          "rva": "0x115c60",
+          "file_offset": "0x115c60",
+          "bytes_hex": "e92301a9",
+          "text": "stp x9, x8, [sp, #0x10]"
+        },
+        {
+          "rva": "0x115c64",
+          "file_offset": "0x115c64",
+          "bytes_hex": "ff1300f9",
+          "text": "str xzr, [sp, #0x20]"
+        },
+        {
+          "rva": "0x115c68",
+          "file_offset": "0x115c68",
+          "bytes_hex": "5ed90094",
+          "text": "bl #0x14c1e0"
+        },
+        {
+          "rva": "0x115c6c",
+          "file_offset": "0x115c6c",
+          "bytes_hex": "681640f9",
+          "text": "ldr x8, [x19, #0x28]"
+        }
+      ],
+      "call_shape": "vmInterpret(x0=JNI function argument, x1=address_of_stack_struct_at_sp, x2=0x152ec8)",
+      "constructed_argument_evidence": {
+        "stream_address_computation": "0xad000+0x494; stored at [sp]",
+        "stream_rva": "0xad494",
+        "unit_count": 7,
+        "struct_passed_in_x1": true,
+        "resolver_table_passed_in_x2": "0x152ec8"
+      }
+    },
+    "stream": {
+      "rva": "0xad494",
+      "file_offset": "0xad494",
+      "unit_count": 7,
+      "byte_length": 14,
+      "hex": "3b00000007019a40900302115200",
+      "sha256": "e9a0774c4693fe6957f84dc638d01539f607acda9f904e4376f85f1ce9cad76b",
+      "units": [
+        "0x3b",
+        "0x0",
+        "0x107",
+        "0x409a",
+        "0x390",
+        "0x1102",
+        "0x52"
+      ]
+    },
+    "resolver_0_operand_0": {
+      "resolver_rva": "0x127bd8",
+      "input_operand": "0x0",
+      "table1_base_rva": "0x84a04",
+      "table1_rva": "0x84a04",
+      "table1_file_offset": "0x84a04",
+      "retrieved_index": 14,
+      "table2_base_rva": "0x81088",
+      "table2_rva": "0x810c0",
+      "table2_file_offset": "0x810c0",
+      "offset": "0x6a",
+      "string_rva": "0x6c75e",
+      "string_file_offset": "0x6c75e",
+      "nul_terminated_ascii_hex": "42",
+      "sha256": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "decoded_ascii": "B"
+    },
+    "resolver_disassembly": [
+      {
+        "rva": "0x127bd8",
+        "file_offset": "0x127bd8",
+        "bytes_hex": "e8faffb0",
+        "text": "adrp x8, #0x84000"
+      },
+      {
+        "rva": "0x127bdc",
+        "file_offset": "0x127bdc",
+        "bytes_hex": "08112891",
+        "text": "add x8, x8, #0xa04"
+      },
+      {
+        "rva": "0x127be0",
+        "file_offset": "0x127be0",
+        "bytes_hex": "085961b8",
+        "text": "ldr w8, [x8, w1, uxtw #2]"
+      },
+      {
+        "rva": "0x127be4",
+        "file_offset": "0x127be4",
+        "bytes_hex": "c9faffd0",
+        "text": "adrp x9, #0x81000"
+      },
+      {
+        "rva": "0x127be8",
+        "file_offset": "0x127be8",
+        "bytes_hex": "29210291",
+        "text": "add x9, x9, #0x88"
+      },
+      {
+        "rva": "0x127bec",
+        "file_offset": "0x127bec",
+        "bytes_hex": "287968b8",
+        "text": "ldr w8, [x9, x8, lsl #2]"
+      },
+      {
+        "rva": "0x127bf0",
+        "file_offset": "0x127bf0",
+        "bytes_hex": "29faffb0",
+        "text": "adrp x9, #0x6c000"
+      },
+      {
+        "rva": "0x127bf4",
+        "file_offset": "0x127bf4",
+        "bytes_hex": "29d11b91",
+        "text": "add x9, x9, #0x6f4"
+      },
+      {
+        "rva": "0x127bf8",
+        "file_offset": "0x127bf8",
+        "bytes_hex": "2001088b",
+        "text": "add x0, x9, x8"
+      },
+      {
+        "rva": "0x127bfc",
+        "file_offset": "0x127bfc",
+        "bytes_hex": "c0035fd6",
+        "text": "ret"
+      }
+    ],
+    "unknowns": {
+      "first_handler": "UNKNOWN for the candidate's initial interpreter state; no inferred Java behavior",
+      "resolver_operand": "unit1=0x0000; resolver0(B) proven as raw static string only",
+      "next_boundary": "first candidate unit0 handler must be verified before consuming operand or advancing PC. Candidate semantics beyond this static resolver input are UNKNOWN; no general return inferred.",
+      "co_identity": "UNKNOWN",
+      "java_body": "UNKNOWN, not reconstructed",
+      "network_requests": "UNKNOWN for target; neither literal B, package checks nor guest service helpers prove network behavior",
+      "authenticated_component_version": "Separate package/version helper evidence recorded under external_dex_callers_and_values.component_version_separation; no runtime value or network authentication inferred."
+    }
+  },
+  "current_prefix_crosscheck": {
+    "row": {
+      "dex": "classes.dex",
+      "class": "Lcom/aimline/pro/client/core/mc/OOOOOo00;",
+      "name": "I11Ll1Ll1IlI",
+      "signature": "(ILjava/lang/String;)Ljava/lang/String;",
+      "access_flags": "257",
+      "dex_code_off": "0",
+      "method_id_index": "25077",
+      "registration_domain": "0",
+      "registration_method": "classesInit0",
+      "registration_argument": "0",
+      "class_table_rva": "442168",
+      "class_table_file_offset": "442168",
+      "class_string_id": "208",
+      "native_class_descriptor": "com/aimline/pro/client/core/mc/OOOOOo00",
+      "native_method_slot": "65",
+      "method_record_rva": "1376984",
+      "method_record_file_offset": "1372888",
+      "native_wrapper_rva": "1102972",
+      "body_status": "JNI native replacement wrapper mapped; original Java/Dalvik body not reconstructed"
+    },
+    "wrapper": {
+      "rva": "0x10d47c",
+      "entry_call_rva": "0x10d4e8",
+      "import": "vmInterpret",
+      "plt_rva": "0x14c1e0",
+      "got_rva": "0x156f78",
+      "got_relocation_type": 1026,
+      "bounded_disassembly": [
+        {
+          "rva": "0x10d47c",
+          "file_offset": "0x10d47c",
+          "bytes_hex": "ff0302d1",
+          "text": "sub sp, sp, #0x80"
+        },
+        {
+          "rva": "0x10d480",
+          "file_offset": "0x10d480",
+          "bytes_hex": "fd7b06a9",
+          "text": "stp x29, x30, [sp, #0x60]"
+        },
+        {
+          "rva": "0x10d484",
+          "file_offset": "0x10d484",
+          "bytes_hex": "f33b00f9",
+          "text": "str x19, [sp, #0x70]"
+        },
+        {
+          "rva": "0x10d488",
+          "file_offset": "0x10d488",
+          "bytes_hex": "fd830191",
+          "text": "add x29, sp, #0x60"
+        },
+        {
+          "rva": "0x10d48c",
+          "file_offset": "0x10d48c",
+          "bytes_hex": "53d03bd5",
+          "text": "mrs x19, tpidr_el0"
+        },
+        {
+          "rva": "0x10d490",
+          "file_offset": "0x10d490",
+          "bytes_hex": "681640f9",
+          "text": "ldr x8, [x19, #0x28]"
+        },
+        {
+          "rva": "0x10d494",
+          "file_offset": "0x10d494",
+          "bytes_hex": "497c4093",
+          "text": "sxtw x9, w2"
+        },
+        {
+          "rva": "0x10d498",
+          "file_offset": "0x10d498",
+          "bytes_hex": "2a008052",
+          "text": "mov w10, #1"
+        },
+        {
+          "rva": "0x10d49c",
+          "file_offset": "0x10d49c",
+          "bytes_hex": "220200b0",
+          "text": "adrp x2, #0x152000"
+        },
+        {
+          "rva": "0x10d4a0",
+          "file_offset": "0x10d4a0",
+          "bytes_hex": "a8831ff8",
+          "text": "stur x8, [x29, #-8]"
+        },
+        {
+          "rva": "0x10d4a4",
+          "file_offset": "0x10d4a4",
+          "bytes_hex": "28fcff90",
+          "text": "adrp x8, #0x91000"
+        },
+        {
+          "rva": "0x10d4a8",
+          "file_offset": "0x10d4a8",
+          "bytes_hex": "08693491",
+          "text": "add x8, x8, #0xd1a"
+        },
+        {
+          "rva": "0x10d4ac",
+          "file_offset": "0x10d4ac",
+          "bytes_hex": "e12704a9",
+          "text": "stp x1, x9, [sp, #0x40]"
+        },
+        {
+          "rva": "0x10d4b0",
+          "file_offset": "0x10d4b0",
+          "bytes_hex": "89038052",
+          "text": "mov w9, #0x1c"
+        },
+        {
+          "rva": "0x10d4b4",
+          "file_offset": "0x10d4b4",
+          "bytes_hex": "ebc30091",
+          "text": "add x11, sp, #0x30"
+        },
+        {
+          "rva": "0x10d4b8",
+          "file_offset": "0x10d4b8",
+          "bytes_hex": "ff2b00b9",
+          "text": "str wzr, [sp, #0x28]"
+        },
+        {
+          "rva": "0x10d4bc",
+          "file_offset": "0x10d4bc",
+          "bytes_hex": "eaab0039",
+          "text": "strb w10, [sp, #0x2a]"
+        },
+        {
+          "rva": "0x10d4c0",
+          "file_offset": "0x10d4c0",
+          "bytes_hex": "eab30039",
+          "text": "strb w10, [sp, #0x2c]"
+        },
+        {
+          "rva": "0x10d4c4",
+          "file_offset": "0x10d4c4",
+          "bytes_hex": "eaa30091",
+          "text": "add x10, sp, #0x28"
+        },
+        {
+          "rva": "0x10d4c8",
+          "file_offset": "0x10d4c8",
+          "bytes_hex": "42203b91",
+          "text": "add x2, x2, #0xec8"
+        },
+        {
+          "rva": "0x10d4cc",
+          "file_offset": "0x10d4cc",
+          "bytes_hex": "e1030091",
+          "text": "mov x1, sp"
+        },
+        {
+          "rva": "0x10d4d0",
+          "file_offset": "0x10d4d0",
+          "bytes_hex": "e32b00f9",
+          "text": "str x3, [sp, #0x50]"
+        },
+        {
+          "rva": "0x10d4d4",
+          "file_offset": "0x10d4d4",
+          "bytes_hex": "ff7f03a9",
+          "text": "stp xzr, xzr, [sp, #0x30]"
+        },
+        {
+          "rva": "0x10d4d8",
+          "file_offset": "0x10d4d8",
+          "bytes_hex": "e80300f9",
+          "text": "str x8, [sp]"
+        },
+        {
+          "rva": "0x10d4dc",
+          "file_offset": "0x10d4dc",
+          "bytes_hex": "e90b00b9",
+          "text": "str w9, [sp, #8]"
+        },
+        {
+          "rva": "0x10d4e0",
+          "file_offset": "0x10d4e0",
+          "bytes_hex": "eb2b01a9",
+          "text": "stp x11, x10, [sp, #0x10]"
+        },
+        {
+          "rva": "0x10d4e4",
+          "file_offset": "0x10d4e4",
+          "bytes_hex": "ff1300f9",
+          "text": "str xzr, [sp, #0x20]"
+        },
+        {
+          "rva": "0x10d4e8",
+          "file_offset": "0x10d4e8",
+          "bytes_hex": "3efb0094",
+          "text": "bl #0x14c1e0"
+        },
+        {
+          "rva": "0x10d4ec",
+          "file_offset": "0x10d4ec",
+          "bytes_hex": "681640f9",
+          "text": "ldr x8, [x19, #0x28]"
+        }
+      ]
+    },
+    "stream_sha256": "7a61a023876d6ee6ad2bf0ba9601c37b8bc911e9476f2121fe25ed03984c074c",
+    "stream_rva": "0x91d1a",
+    "unit_count": 28,
+    "units_hex": [
+      "0x2007",
+      "0x72",
+      "0x285",
+      "0x107",
+      "0x109c",
+      "0x6c5",
+      "0x3",
+      "0x3d2",
+      "0x3b5",
+      "0x100",
+      "0x1307",
+      "0x4b5",
+      "0x300",
+      "0x3b1",
+      "0x8e",
+      "0x309a",
+      "0x1c3",
+      "0x32",
+      "0x3d2",
+      "0x3450",
+      "0x226",
+      "0x46c",
+      "0x5",
+      "0x332",
+      "0x226",
+      "0x2bf",
+      "0x307",
+      "0x3b3"
+    ],
+    "resolver0_operand_0x285": {
+      "resolver_rva": "0x127bd8",
+      "input_operand": "0x285",
+      "table1_base_rva": "0x84a04",
+      "table1_rva": "0x85418",
+      "table1_file_offset": "0x85418",
+      "retrieved_index": 956,
+      "table2_base_rva": "0x81088",
+      "table2_rva": "0x81f78",
+      "table2_file_offset": "0x81f78",
+      "offset": "0x57f5",
+      "string_rva": "0x71ee9",
+      "string_file_offset": "0x71ee9",
+      "nul_terminated_ascii_hex": "5b4c6a6176612f6c616e672f4f626a6563743b",
+      "sha256": "bcc9203994abda57c19f8068946e1b40c1eeaa7f6e758ceeb70506c2cb9edcdc",
+      "decoded_ascii": "[Ljava/lang/Object;"
+    },
+    "note": "Same resolver, operands differ. Candidate lookup pointer 0x810c0 is not that table's base 0x81088; current pointer 0x81f78 is not its base either"
+  },
+  "external_dex_callers_and_values": {
+    "direct": [],
+    "runtime_values": "UNKNOWN, no emulator pretending value recovery",
+    "co_dependencies": "UNKNOWN; no second stream metadata operand was resolved",
+    "package_version_authentication": "Direct PackageInfo versionName reads kept separate from VM and network; no authentication inferred",
+    "component_version_separation": {
+      "observed": {
+        "container": "classes.dex",
+        "method": "Lcom/core/loadering/guest/IliL1;->LIlilLILiii1(Ljava/lang/String; Lorg/json/JSONObject; Z Ljava/util/List; Z Ljava/lang/String; Ljava/lang/String; J Z)V",
+        "matching_instructions": [
+          {
+            "ordinal": 8,
+            "instruction": "invoke-static",
+            "operands": "Lcom/aimline/pro/client/core/liI1lll11;->liI1lll11()Lcom/aimline/pro/client/core/liI1lll11;"
+          },
+          {
+            "ordinal": 87,
+            "instruction": "invoke-static",
+            "operands": "v10, v11, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 89,
+            "instruction": "invoke-virtual",
+            "operands": "v9, v12, v10, v12, Lcom/aimline/pro/client/core/liI1lll11;->ooo0oOoo0OO(I Ljava/lang/String; I)Landroid/content/pm/PackageInfo;"
+          },
+          {
+            "ordinal": 92,
+            "instruction": "iget-object",
+            "operands": "v10, v9, Landroid/content/pm/PackageInfo;->versionName Ljava/lang/String;"
+          },
+          {
+            "ordinal": 94,
+            "instruction": "invoke-virtual",
+            "operands": "v10, Ljava/lang/String;->isEmpty()Z"
+          },
+          {
+            "ordinal": 97,
+            "instruction": "invoke-direct/range",
+            "operands": "v27, Lcom/core/loadering/guest/IliL1;->o0O00Oo()V"
+          },
+          {
+            "ordinal": 165,
+            "instruction": "invoke-static",
+            "operands": "v10, v11, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 167,
+            "instruction": "invoke-static",
+            "operands": "v12, v10, LOo00/liIiLIlLil;->lI1I1I1(I Ljava/lang/String;)Ljava/io/File;"
+          },
+          {
+            "ordinal": 169,
+            "instruction": "invoke-virtual",
+            "operands": "v10, Ljava/io/File;->getPath()Ljava/lang/String;"
+          },
+          {
+            "ordinal": 172,
+            "instruction": "invoke-virtual/range",
+            "operands": "v29, Lorg/json/JSONObject;->toString()Ljava/lang/String;"
+          },
+          {
+            "ordinal": 174,
+            "instruction": "invoke-static",
+            "operands": "v10, v0, v2, Lcom/core/loadering/guest/ILiiLIILil;->O0000oO(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 178,
+            "instruction": "invoke-static/range",
+            "operands": "v31, Lcom/core/loadering/guest/IliL1;->liIllLL(Ljava/util/List;)Lorg/json/JSONArray;"
+          },
+          {
+            "ordinal": 180,
+            "instruction": "invoke-virtual",
+            "operands": "v0, Lorg/json/JSONArray;->toString()Ljava/lang/String;"
+          },
+          {
+            "ordinal": 182,
+            "instruction": "invoke-static",
+            "operands": "v10, v0, Lcom/core/loadering/guest/ILiiLIILil;->OOoOOoO(Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 186,
+            "instruction": "iget-object",
+            "operands": "v0, v9, Landroid/content/pm/PackageInfo;->versionName Ljava/lang/String;"
+          },
+          {
+            "ordinal": 188,
+            "instruction": "invoke-static",
+            "operands": "v10, v0, v2, v9, Lcom/core/loadering/guest/ILiiLIILil;->OoOOoOooo(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 191,
+            "instruction": "iget-object",
+            "operands": "v0, v9, Landroid/content/pm/PackageInfo;->versionName Ljava/lang/String;"
+          },
+          {
+            "ordinal": 192,
+            "instruction": "invoke-static",
+            "operands": "v10, v0, v2, Lcom/core/loadering/guest/ILiiLIILil;->l1iIi1L1(Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 195,
+            "instruction": "invoke-direct",
+            "operands": "v2, v0, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V"
+          },
+          {
+            "ordinal": 206,
+            "instruction": "invoke-static",
+            "operands": "v0, v9, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 208,
+            "instruction": "invoke-virtual",
+            "operands": "v2, v0, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z"
+          },
+          {
+            "ordinal": 227,
+            "instruction": "invoke-static",
+            "operands": "v0, v9, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 287,
+            "instruction": "invoke-static",
+            "operands": "v9, v8, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 289,
+            "instruction": "invoke-virtual",
+            "operands": "v2, v0, v8, Lorg/json/JSONObject;->optString(Ljava/lang/String; Ljava/lang/String;)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 430,
+            "instruction": "invoke-static",
+            "operands": "v2, v8, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 432,
+            "instruction": "invoke-direct",
+            "operands": "v0, v2, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V"
+          },
+          {
+            "ordinal": 439,
+            "instruction": "invoke-static",
+            "operands": "v0, v2, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 445,
+            "instruction": "invoke-static",
+            "operands": "v0, v2, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 450,
+            "instruction": "invoke-virtual",
+            "operands": "v0, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;"
+          },
+          {
+            "ordinal": 457,
+            "instruction": "invoke-static",
+            "operands": "v4, v5, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 458,
+            "instruction": "invoke-virtual",
+            "operands": "v0, Ljava/lang/String;->isEmpty()Z"
+          },
+          {
+            "ordinal": 463,
+            "instruction": "invoke-static",
+            "operands": "v3, v4, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 464,
+            "instruction": "invoke-static",
+            "operands": "Landroid/os/SystemClock;->elapsedRealtime()J"
+          },
+          {
+            "ordinal": 469,
+            "instruction": "invoke-static",
+            "operands": "v3, v4, LOOO00O0ooo/IIi1i;->liIiLIlLil([B [B)Ljava/lang/String;"
+          },
+          {
+            "ordinal": 470,
+            "instruction": "iget-object",
+            "operands": "v3, v1, Lcom/core/loadering/guest/IliL1;->lI1I1I1 Landroid/os/Handler;"
+          },
+          {
+            "ordinal": 473,
+            "instruction": "invoke-direct",
+            "operands": "v4, v1, v2, v0, v5, Lcom/core/loadering/guest/LI11l;-><init>(Lcom/core/loadering/guest/IliL1; Lorg/json/JSONObject; Ljava/lang/String; Z)V"
+          },
+          {
+            "ordinal": 474,
+            "instruction": "invoke-virtual",
+            "operands": "v3, v4, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z"
+          }
+        ],
+        "runtime_package_name": "UNKNOWN, no live observation",
+        "runtime_version_name": "UNKNOWN, no live observation"
+      },
+      "target_class_only_direct_target_II_edges": [],
+      "direct_callers_outside_target_class": "UNKNOWN",
+      "authentication": "No concrete authenticated user/component credentials, token or session value established in this target proof",
+      "network": "PackageInfo, JSONObject and helper calls alone do not prove a network request; none was observed"
+    },
+    "no_miniclip_network_claim": true
+  },
+  "selection": "Only verified bounded guest_loader candidate is IliL1->II()V at wrapper 0x115c08 / stream 0xad494. It is not identified as co/ice or network. No further stream is promoted.",
+  "smallest_boundary": "Prove unit0=0x003b at 0xad494 for candidate with initial VM state, then its operand0=0 effect/PC, before naming any later source descriptor (B alone cannot identify Java)."
+}

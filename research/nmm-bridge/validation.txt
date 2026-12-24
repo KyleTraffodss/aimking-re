@@ -1,0 +1,22 @@
+Final bounded static evidence checks; commands executed from C:\Users\acera\Downloads\Projects\aim-aim.
+No application build, ADB, device, emulator or real-game test was performed.
+
+$env:PYTHONDONTWRITEBYTECODE='1'
+python -X utf8 research/nmm-bridge/analyze_bridge.py
+ANALYZE_BRIDGE_EXIT=0
+bridge-evidence.json SHA-256: 27d1056ec23ede9912dbf6e8d73c4332cd22c9331a814f2dc61067c91767719e
+Bounds: original APK SHA-256 plus root two DEX members and literal searches; target-owner instructions; two exact method/map rows and their native wrappers; selected seven-unit stream; raw resolver inputs 0 and 0x285. Not a complete SDK inventory, root-DEX caller graph, or protected-Java reconstruction.
+
+python -X utf8 research/nmm-bridge/validate_bridge.py
+FINAL_VALIDATE_BRIDGE_EXIT=0
+Ten independent checks passed: original APK/ELF, map co root absence, two record RELA bindings (+0x8, never +0x10 for these rows), native wrapper stack arguments and imported vmInterpret, official DEX SHA-1/Adler-32, seven-unit bytes and SHA-256, mid-wrapper bytes, resolver operand zero -> B, and current raw prefix.
+No execution of the guessed / historical co/rt/o or co/ice or co/mmw identity is claimed.
+
+Python AST parsing of analyze_bridge.py and validate_bridge.py:
+PYTHON_SYNTAX_EXIT=0
+
+Additional bounded target-owner DEX timing diagnostic: TARGET_DEX_TIMING_EXIT=0 (DEX construction approximately 46.93 seconds, target owner instruction inspection approximately 0.08 seconds). It is not the complete collector exit claim.
+A broad caller scanning attempt and earlier collector errors were abandoned/fixed, not counted as successful validation.
+
+bridge-evidence.sha256.json and bridge-manifest.json preserve evidence/code hashes. Parent-created files under research/nmm-bridge/parent and parent-run logs are preserved and not included as deliverables of this manifest.
+No commits, pushes, NOTES.md, MEMORY.md, HANDOFF.md, or files outside research/nmm-bridge were written by this investigation.

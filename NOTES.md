@@ -1,5 +1,17 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## 2026-12-24 — Bounded DEX/native bridge verified; caller and network UNKNOWN
+
+- `research/nmm-bridge/` now preserves the final bounded collector, independent byte-level validator, report, evidence JSON and hashes. Parent inspected and reran the independent validator: `python -X utf8 research/nmm-bridge/validate_bridge.py` returned **0**. The collector's actual final run also returned **0**; `validation.txt` records both exits and its **46.93 s DEX-construction diagnostic** separately from the complete collector claim.
+- Verified target: `Lcom/core/loadering/guest/IliL1;->II()V`, method ID 31178, native wrapper **`0x115c08`**. Its wrapper translates `0xad000 + 0x494` to stream RVA **`0xad494`**, stores **7 units** at `[sp+8]`, and calls imported `vmInterpret` through `0x14c1e0` and GOT `0x156f78`. Seven actual units (14 bytes) are `003b,0000,0107,409a,0390,1102,0052`; stream SHA-256 is `e9a0774c4693fe6957f84dc638d01539f607acda9f904e4376f85f1ce9cad76b`.
+- The exact record `0x1510e8` / file `0x1500e8` binds its wrapper at **+0x8** (slot `0x1510f0`). The current-prefix target's record `0x1502d8` / file `0x14f2d8` likewise binds at +0x8 (slot `0x1502e0`, addend `0x10d47c`). Parent's earlier suggested +0x10 arithmetic is explicitly disproved for these rows, not silently generalized.
+- `0x115c3c` is a verified **mid-wrapper** `stp xzr, x1, [x29,#-0x18]`, raw bytes `bf873ea9`; it is not a wrapper entry. Initial candidate low byte `0x3b` maps to relocation handler `0x128844` only; actual unit-0 execution and JVM/cpu semantics remain UNKNOWN.
+- Resolver-table lookup for operand 0 decodes raw string **`B`**; for the main stream operand `0x285`, it decodes `[Ljava/lang/Object;`. These are lookup strings, not source-level assignments or full Java behavior. Guest interface code (not proven caller of this target) uses `PackageInfo.versionName`; it is component metadata, not network/anti-ban evidence.
+- The verified 1,412-row NMM map has no `Lco/`-prefixed class. Exact two root-DEX descriptor/raw queries have no queried co identities. Nested/runtime-generated classes remain UNKNOWN. **No Miniclip network interception or ban protection was recovered.** Concrete caller/parameter values are not established by that bounded scan; the target-owner direct-call array is empty, without claiming an exhaustive caller graph.
+- Original pre-transform body census remains **0/1,412**. No production behavior, release APK or ADB state changed. Additional parent verification artifacts are still isolated under `research/nmm-bridge/parent/` and are **not** part of this accepted collector/validator set until independently passing.
+
+
+
 ## 2026-12-24 — Verified VM resolver and bounded native/JNI metadata
 
 - **Research only:** `research/vm-resolver/` adds a byte-pinned static analyzer, bounded Unicorn emulator, separate stdlib ELF/RELA validator, aggregate runner, and JSON evidence. No Java/APK production file or ADB behavior changed.

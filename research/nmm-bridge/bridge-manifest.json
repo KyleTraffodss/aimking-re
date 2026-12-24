@@ -1,0 +1,30 @@
+{
+  "owned_files": {
+    "analyze_bridge.py": {
+      "bytes": 21970,
+      "sha256": "5d9c0af5afac3fe63ddf090e9a3bd4e62d043138516d754e40affc264b0ccb30"
+    },
+    "validate_bridge.py": {
+      "bytes": 7766,
+      "sha256": "95219aae05605da64f723b9cb096306a0debb6dd57593d43593d6b36924b04a7"
+    },
+    "REPORT.md": {
+      "bytes": 7134,
+      "sha256": "36daea05c595dc69cb03b6ff7e367293bd2da1d819bfea44ae7b826579d1866a"
+    },
+    "bridge-evidence.json": {
+      "bytes": 32102,
+      "sha256": "27d1056ec23ede9912dbf6e8d73c4332cd22c9331a814f2dc61067c91767719e"
+    },
+    "bridge-evidence.sha256.json": {
+      "bytes": 100,
+      "sha256": "667732fbf5d29ef6aa3bc1c286c683438b792407faa1c5f4daaadecdb869fc10"
+    },
+    "independent-validation.json": {
+      "bytes": 1228,
+      "sha256": "23cefd07c8d8a31480ea459307eca342260c787e7589e73561cb1c8e8c27d795"
+    }
+  },
+  "source_apk_sha256": "e0826416ffbce2d4286dec9d50c61f44369db2df477c7f976d76d304ae0fe0bd",
+  "parent_validation_artifacts": "preserved, not overwritten or claimed by this manifest"
+}
