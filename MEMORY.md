@@ -1,5 +1,10 @@
 # AimKing Working Memory & Evidence Rules
 
+## v24-fortress rebuilt and installed on CPH2637 (2026-12-25)
+- Full audit `python tests/run_all_audits.py` exit0 **692/692**; `python build_v24.py` exit0 rebuilt `releases/AimKing-free-v24-fortress-signed.apk` 27,445,991 bytes SHA-256 `91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`; independent zipalign exit0, apksigner v1/v2/v3 valid.
+- Installed on connected wireless CPH2637 via `adb -s 192.168.18.186:39341 install -r ...` exit0 `Success`. `dumpsys package com.xxxx.seconding` reports versionCode368/versionName3.6.8, lastUpdateTime `2026-12-25 14:30:27`. Pulled installed `/data/app/~~4GO5HyPStIqJAWqad-7ugA==/com.xxxx.seconding-RbVCjNYHBlKyUllt5O4R0Q==/base.apk` (27,445,991 bytes), SHA-256 identical to local artifact `91d778d1...`.
+- Re-uploaded with `gh release upload v24-fortress ... --clobber` exit0; GitHub API confirms asset `uploaded`, size 27,445,991, digest `sha256:91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`. Canonical v23 backup remains `1ac58f31...`. Installed/package identity verified; live in-game behavior not yet observed.
+
 ## Permanent workflow rule + wireless ADB connection (2026-12-25)
 - User reaffirmed permanent rule: every code/test/build/release/documentation change MUST update `NOTES.md`, `MEMORY.md`, `HANDOFF.md`, commit to git, and push to `origin/main`; rebuilt release APKs must be uploaded to the matching GitHub Release with `--clobber` after verification. If local `main` is stale while current branch tracks `origin/main`, push `HEAD:main` explicitly. Rule is now embedded in both `AGENTS.md` and `GEMINI.md` reminder sections.
 - Wireless ADB observed with `C:\platform-tools\adb.exe devices -l` exit0: two transports for CPH2637 — `192.168.18.186:39341` (`transport_id:2`) and mDNS `adb-Y5JRRKIRSSEYRKMV-mOL5Qx._adb-tls-connect._tcp` (`transport_id:1`); always target an explicit `-s` serial while both are listed. Explicit-serial checks returned model `CPH2637`, Android `16`, `com.xxxx.seconding` versionName `3.6.8` / versionCode `368` (still installed v23; no v24 install).

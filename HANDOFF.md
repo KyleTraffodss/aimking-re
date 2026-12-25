@@ -1,5 +1,11 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## Latest completed batch: v24-fortress rebuilt and installed on CPH2637 (2026-12-25)
+- **Verified before install:** `python tests/run_all_audits.py` exit0 **692/692**; `python build_v24.py` exit0; APK 27,445,991 bytes SHA-256 `91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`; zipalign exit0; apksigner v1/v2/v3 valid.
+- **Installed:** `C:\platform-tools\adb.exe -s 192.168.18.186:39341 install -r releases\AimKing-free-v24-fortress-signed.apk` exit0 `Success`. `dumpsys package` confirms `com.xxxx.seconding` versionCode368/versionName3.6.8, lastUpdateTime `2026-12-25 14:30:27`; pulled installed base APK is 27,445,991 bytes with identical SHA-256 `91d778d1...`.
+- **Published:** `gh release upload v24-fortress ... --clobber` exit0; GitHub API confirms asset `uploaded`, size 27,445,991, digest `sha256:91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`. Canonical v23 backup untouched (`1ac58f31...`).
+- **Boundary:** device install and installed APK identity verified; no live in-game match behavior observed yet. Next step: open app and verify `(v24)` header and Flat 65% tier selection on live match/telemetry. Untracked `_work/`, `research/nmm-bridge/parent/*`, `research/string-vm/third-probe.json` remain untouched.
+
 ## Latest completed batch: permanent workflow rule + wireless ADB connected (2026-12-25)
 - **Permanent rule embedded in `AGENTS.md` and `GEMINI.md`:** every code, test, build, release, or documentation change must update `NOTES.md`, `MEMORY.md`, and `HANDOFF.md` with inspectable evidence, commit to git, and push to `origin/main`; rebuilt release APKs must be uploaded to the matching GitHub Release with `--clobber` after verification. If local `main` is stale while the current branch tracks `origin/main`, push `HEAD:main` explicitly.
 - **Wireless ADB currently connected:** `C:\platform-tools\adb.exe devices -l` exit `0` listed two transports for OPPO CPH2637 — `192.168.18.186:39341` (`transport_id:2`) and mDNS `adb-Y5JRRKIRSSEYRKMV-mOL5Qx._adb-tls-connect._tcp` (`transport_id:1`). Use explicit `-s 192.168.18.186:39341` while both entries exist. Explicit-serial query: model `CPH2637`, Android `16`, installed `com.xxxx.seconding` `3.6.8` / `368` (phone still runs installed v23; no v24 install performed).

@@ -1,5 +1,13 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## v24-fortress rebuilt and installed on CPH2637 (2026-12-25)
+
+- **Rebuild:** `python tests/run_all_audits.py` exit `0` (**692/692** across all 6 suites). `python build_v24.py` exit `0`; `releases/AimKing-free-v24-fortress-signed.apk` is 27,445,991 bytes, SHA-256 `91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`; independent `zipalign -c -p 4` exit `0`, `apksigner verify` v1/v2/v3 valid.
+- **Install:** `C:\platform-tools\adb.exe -s 192.168.18.186:39341 install -r releases\AimKing-free-v24-fortress-signed.apk` exit `0` (`Success`). `dumpsys package com.xxxx.seconding` reports `versionCode=368`, `versionName=3.6.8`, `lastUpdateTime=2026-12-25 14:30:27`. Pulled installed base APK from `/data/app/~~4GO5HyPStIqJAWqad-7ugA==/com.xxxx.seconding-RbVCjNYHBlKyUllt5O4R0Q==/base.apk` (27,445,991 bytes) and verified SHA-256 `91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`, byte-identical to the rebuilt artifact.
+- **Release:** `gh release upload v24-fortress releases\AimKing-free-v24-fortress-signed.apk --clobber` exit `0`; GitHub Release API reports `uploaded`, size 27,445,991, digest `sha256:91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`, updated `2026-12-25T07:31:16Z`.
+- **Preserved:** canonical phone v23 backup `releases/AimKing-free-v23-apex-signed.apk` remains SHA-256 `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`.
+- **Boundary:** installation and installed-package identity verified on device; no live in-game match behavior was observed in this step.
+
 ## Permanent workflow rule reaffirmed + wireless ADB connected (2026-12-25)
 
 - **Permanent rule (user-approved, reaffirmed 2026-12-25):** EVERY code, test, build, release, or documentation change MUST update `NOTES.md`, `MEMORY.md`, and `HANDOFF.md` with inspectable evidence, commit to git, and push to `origin/main` automatically; rebuilt release APKs must also be uploaded to the matching GitHub Release with `--clobber` after verification. If local `main` is stale while the current branch tracks `origin/main`, push `HEAD:main` explicitly. Never leave verified changes uncommitted, unpushed, or undocumented.
