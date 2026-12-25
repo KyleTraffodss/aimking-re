@@ -317,9 +317,11 @@ public final class SmartAutoQueueBrain {
         ensureLoaded();
         STATE_8BALL.lastBreak = GameMemoryProbe.BREAK_UNKNOWN;
         STATE_8BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
+        STATE_8BALL.breakChain = 0;
         STATE_8BALL.consecutiveBurns = 0;
         STATE_9BALL.lastBreak = GameMemoryProbe.BREAK_UNKNOWN;
         STATE_9BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
+        STATE_9BALL.breakChain = 0;
         STATE_9BALL.consecutiveBurns = 0;
         save();
     }

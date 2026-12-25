@@ -27,6 +27,11 @@ public class V24UnknownVetoAudit {
                 false, false, false, hour, 0, 0, 1_000_000L, 10_000_000L,
                 SmartAutoQueueBrain.MODE_PROBE);
     }
+    static void recordForGame(int gameType, int tier, int gotBreak) {
+        SmartAutoQueueBrain.recordMatchV21(gameType, tier, true, gotBreak, false, false,
+                false, false, false, 8, 0, 0, 1_000_000L, 10_000_000L,
+                SmartAutoQueueBrain.MODE_PROBE);
+    }
     static String property(String text, String key) {
         for (String line : text.split("\\r?\\n")) {
             if (line.startsWith(key + "=")) return line.substring(key.length() + 1);
@@ -100,6 +105,59 @@ public class V24UnknownVetoAudit {
         check(SmartAutoQueueBrain.getBreakAltPct(0) >= 0, "sufficient observed transitions unlock display");
         check(SmartAutoQueueBrain.predictNextMyBreakProb(0) >= 0.62, "learned opponent-break transition yields own-break probability");
         check(SmartAutoQueueBrain.getHudSummary(0).contains("Brk:"), "known HUD retains break context");
+
+        // Reset Break Cycle clears the short-term evidence chain in both modes and persists brkChain=0.
+        fresh(root, "reset_break_cycle");
+        int[] resetSequence = {GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS,
+                GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS,
+                GameMemoryProbe.BREAK_OPPONENT, GameMemoryProbe.BREAK_OURS};
+        for (int b : resetSequence) {
+            recordForGame(0, 13, b);
+            recordForGame(1, 4, b);
+        }
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) >= 4
+                        && SmartAutoQueueBrain.hasBreakPredictionEvidence(0),
+                "reset fixture has sufficient 8-Ball break evidence before reset");
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(1) >= 4
+                        && SmartAutoQueueBrain.hasBreakPredictionEvidence(1),
+                "reset fixture has sufficient 9-Ball break evidence before reset");
+        int transitions8BeforeReset = SmartAutoQueueBrain.getBreakTransitionCount(0);
+        int transitions9BeforeReset = SmartAutoQueueBrain.getBreakTransitionCount(1);
+        SmartAutoQueueBrain.resetBreakCycle();
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) == 0, "resetBreakCycle clears 8-Ball breakChain");
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(1) == 0, "resetBreakCycle clears 9-Ball breakChain");
+        check(!SmartAutoQueueBrain.hasBreakPredictionEvidence(0)
+                        && !SmartAutoQueueBrain.hasBreakPredictionEvidence(1),
+                "resetBreakCycle invalidates break prediction evidence in both modes");
+        check(SmartAutoQueueBrain.predictNextMyBreakProb(0) == 0.5
+                        && SmartAutoQueueBrain.getBreakAltPct(0) == -1,
+                "resetBreakCycle returns break guidance to UNKNOWN");
+        check(SmartAutoQueueBrain.getBreakTransitionCount(0) == transitions8BeforeReset
+                        && SmartAutoQueueBrain.getBreakTransitionCount(1) == transitions9BeforeReset,
+                "resetBreakCycle preserves cumulative transition statistics");
+        File resetBrainFile = new File(StealthConfig.getBaseDir(), "aq_brain_s1.properties");
+        String resetFile = new String(Files.readAllBytes(resetBrainFile.toPath()), "UTF-8");
+        check("0".equals(property(resetFile, "g8.brkChain"))
+                        && "0".equals(property(resetFile, "g9.brkChain")),
+                "resetBreakCycle persists brkChain=0 for both modes");
+        recordForGame(0, 13, GameMemoryProbe.BREAK_OURS);
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) == 0
+                        && !SmartAutoQueueBrain.hasBreakPredictionEvidence(0),
+                "one post-reset anchor cannot revive stale 8-Ball chain");
+        recordForGame(1, 4, GameMemoryProbe.BREAK_OPPONENT);
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(1) == 0
+                        && !SmartAutoQueueBrain.hasBreakPredictionEvidence(1),
+                "one post-reset anchor cannot revive stale 9-Ball chain");
+        for (int i = 0; i < 3; i++) {
+            recordForGame(0, 13, (i % 2 == 0) ? GameMemoryProbe.BREAK_OPPONENT : GameMemoryProbe.BREAK_OURS);
+        }
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) == 3
+                        && !SmartAutoQueueBrain.hasBreakPredictionEvidence(0),
+                "post-reset chain needs four fresh adjacent transitions");
+        recordForGame(0, 13, GameMemoryProbe.BREAK_OURS);
+        check(SmartAutoQueueBrain.getBreakEvidenceCount(0) == 4
+                        && SmartAutoQueueBrain.hasBreakPredictionEvidence(0),
+                "fourth fresh post-reset transition reopens evidence gate");
 
         // One observed-hot table must not return through a fallback or become a 1 << -1 mask.
         fresh(root, "ev_veto");
