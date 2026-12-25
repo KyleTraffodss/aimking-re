@@ -1,5 +1,10 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## Latest completed batch: permanent workflow rule + wireless ADB connected (2026-12-25)
+- **Permanent rule embedded in `AGENTS.md` and `GEMINI.md`:** every code, test, build, release, or documentation change must update `NOTES.md`, `MEMORY.md`, and `HANDOFF.md` with inspectable evidence, commit to git, and push to `origin/main`; rebuilt release APKs must be uploaded to the matching GitHub Release with `--clobber` after verification. If local `main` is stale while the current branch tracks `origin/main`, push `HEAD:main` explicitly.
+- **Wireless ADB currently connected:** `C:\platform-tools\adb.exe devices -l` exit `0` listed two transports for OPPO CPH2637 — `192.168.18.186:39341` (`transport_id:2`) and mDNS `adb-Y5JRRKIRSSEYRKMV-mOL5Qx._adb-tls-connect._tcp` (`transport_id:1`). Use explicit `-s 192.168.18.186:39341` while both entries exist. Explicit-serial query: model `CPH2637`, Android `16`, installed `com.xxxx.seconding` `3.6.8` / `368` (phone still runs installed v23; no v24 install performed).
+- **Boundary:** docs/rules only; no code/test/build change. Existing untracked `_work/`, `research/nmm-bridge/parent/*`, `research/string-vm/third-probe.json` remain untouched.
+
 ## Latest completed batch: v24 Flat Risk Cap 65% fix + 500K tier restoration (2026-12-25)
 - **Cause found:** installed phone v23 `classes3.dex` smali had `REGULAR_MASK_8BALL = 0x000EF56F`, missing standard tier9 (500K prize / 250K fee); current source restores `0x000EF76F` (16 standard tiers). Flat caps (`baseRiskPct < 0`) now select the highest-utility affordable tier deterministically (`deterministicTop=flatRiskCap`); non-flat modes keep Top-3 weighted rotation. Replaying the exact installed-v23 fixture (776,245 coins, `smartRiskPct=-65`) reproduced v23 emitting mask 256 / tier8 200K; fixed v24 chooses tier10 1M/500K, Flat 50% chooses tier9 500K/250K, Flat 75% chooses tier10, and `AqTuner` emits exact single-bit mask1024 with native invariants.
 - **Files changed:** `v5work/dumper/com/akfree/SmartAutoQueueBrain.java`, `tests/v23_apex_audit.py`, `README.md`, `NOTES.md`, `MEMORY.md`, `HANDOFF.md`.

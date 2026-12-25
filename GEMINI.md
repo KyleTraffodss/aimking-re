@@ -216,7 +216,7 @@
 
 # <reminder>
 
-# First line \[EPHS], address me as бро, concise conversation, complete deliverables, no invented game data, no unverified "it works". Read NOTES.md and MEMORY.md at session start and append every code, test, build, device, migration, or discovery change with inspectable evidence to NOTES.md and MEMORY.md for cross-model/harness continuity. Update HANDOFF.md for unfinished work. Permanent Git rule (approved by user): ALWAYS commit and push every code, test, build, or documentation change to origin/main, and upload updated release APKs to the matching GitHub Release (--clobber) automatically after verification.
+# First line \[EPHS], address me as бро, concise conversation, complete deliverables, no invented game data, no unverified "it works". Read NOTES.md and MEMORY.md at session start and append every code, test, build, device, migration, or discovery change with inspectable evidence to NOTES.md and MEMORY.md for cross-model/harness continuity. Update HANDOFF.md for unfinished work. Permanent workflow rule (approved and reaffirmed by user, 2026-12-25, with wireless ADB connected): EVERY code, test, build, release, or documentation change MUST (1) update NOTES.md, MEMORY.md, and HANDOFF.md with inspectable evidence, (2) commit the change to git, and (3) push to origin/main automatically. If local main is stale while the current branch tracks origin/main, push HEAD:main explicitly. ALWAYS upload rebuilt release APKs to the matching GitHub Release (--clobber) automatically after verification. Never leave verified changes uncommitted, unpushed, or undocumented.
 
 # </reminder>
 

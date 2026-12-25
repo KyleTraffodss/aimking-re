@@ -1,5 +1,12 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Permanent workflow rule reaffirmed + wireless ADB connected (2026-12-25)
+
+- **Permanent rule (user-approved, reaffirmed 2026-12-25):** EVERY code, test, build, release, or documentation change MUST update `NOTES.md`, `MEMORY.md`, and `HANDOFF.md` with inspectable evidence, commit to git, and push to `origin/main` automatically; rebuilt release APKs must also be uploaded to the matching GitHub Release with `--clobber` after verification. If local `main` is stale while the current branch tracks `origin/main`, push `HEAD:main` explicitly. Never leave verified changes uncommitted, unpushed, or undocumented.
+- **Rule recorded in:** `AGENTS.md` and `GEMINI.md` reminder section (permanent workflow rule text updated).
+- **Wireless ADB observed:** `C:\platform-tools\adb.exe devices -l` exit `0` listed two transports for OPPO CPH2637: `192.168.18.186:39341` (`transport_id:2`) and mDNS `adb-Y5JRRKIRSSEYRKMV-mOL5Qx._adb-tls-connect._tcp` (`transport_id:1`). Because multiple devices are listed, use `adb -s 192.168.18.186:39341 ...`. Verified via explicit serial: model `CPH2637`, Android `16`, installed `com.xxxx.seconding` `versionName=3.6.8` / `versionCode=368` (phone still runs installed v23; no v24 install was performed).
+- **Verification:** no code/test/build changed; documentation/rule update committed and pushed to `origin/main`.
+
 ## v24 Fortress Flat Risk Cap 65% fix + 500K tier restoration (2026-12-25)
 
 - **Root cause:** installed phone v23 `classes3.dex` smali (`SmartAutoQueueBrain.smali`) had `REGULAR_MASK_8BALL = 0x000EF56F`, missing standard tier9 (500K prize / 250K fee). Current source now uses `0x000EF76F` (16 standard tiers, same exclusions for the 7 special/Pro/Event tiers). Replaying the exact installed-v23 phone fixture (`aq_brain_s1.properties`, 776,245 coins, `smartRiskPct=-65`) reproduced the symptom: emitted single-bit mask 256 / tier8 200K prize. The uncommitted flat-cap fix restores bit9 and makes flat caps (`baseRiskPct < 0`) pass `deterministicTop=true` into `pickEvTier()`, selecting the highest-utility affordable tier without Top-3 RNG down-sizing; non-flat modes retain weighted Top-3 rotation.

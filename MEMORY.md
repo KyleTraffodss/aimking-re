@@ -1,5 +1,10 @@
 # AimKing Working Memory & Evidence Rules
 
+## Permanent workflow rule + wireless ADB connection (2026-12-25)
+- User reaffirmed permanent rule: every code/test/build/release/documentation change MUST update `NOTES.md`, `MEMORY.md`, `HANDOFF.md`, commit to git, and push to `origin/main`; rebuilt release APKs must be uploaded to the matching GitHub Release with `--clobber` after verification. If local `main` is stale while current branch tracks `origin/main`, push `HEAD:main` explicitly. Rule is now embedded in both `AGENTS.md` and `GEMINI.md` reminder sections.
+- Wireless ADB observed with `C:\platform-tools\adb.exe devices -l` exit0: two transports for CPH2637 — `192.168.18.186:39341` (`transport_id:2`) and mDNS `adb-Y5JRRKIRSSEYRKMV-mOL5Qx._adb-tls-connect._tcp` (`transport_id:1`); always target an explicit `-s` serial while both are listed. Explicit-serial checks returned model `CPH2637`, Android `16`, `com.xxxx.seconding` versionName `3.6.8` / versionCode `368` (still installed v23; no v24 install).
+- This batch changed only `AGENTS.md`, `GEMINI.md`, and docs; no build/tests were needed.
+
 ## v24 Fortress Flat Risk Cap 65% / 500K tier fix (2026-12-25)
 - Installed phone v23 `classes3.dex` smali had `REGULAR_MASK_8BALL=0xef56f` (missing standard tier9 500K prize/250K fee); current `SmartAutoQueueBrain.java` uses `0xef76f` (16 standard tiers) and passes `deterministicTop=flatRiskCap` into `pickEvTier` so Flat 50/65/75 caps deterministically choose the highest-utility affordable tier instead of Top-3 RNG down-sizing; non-flat modes keep weighted Top-3 rotation.
 - Replay of installed-v23 phone fixture (`_work/phone-logs-2026-12-25/aq_brain_s1.properties`, 776,245 coins, `smartRiskPct=-65`) reproduced v23 emitting mask 256 / tier8 200K. Current v24 fixed decision at fixture bankroll: Flat 65% -> tier10 1M/500K; Flat 50% -> tier9 500K/250K; Flat 75% -> tier10; exact `AqTuner.tuneAt` output mask1024 with `enabled:true`, `tableSelection:1`, `maximumTable8Ball:0`.
