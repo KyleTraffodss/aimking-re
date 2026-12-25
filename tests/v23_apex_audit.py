@@ -809,6 +809,87 @@ public class V23ApexAudit {
                 135_000L, 0, 0, 10, 1, 1, 135_000L, false, false);
         check(dF75User40.effectiveRiskPct == 40.0, "Flat 75% obeys lower native Coin Limit 40% (got " + dF75User40.effectiveRiskPct + ")");
 
+        // 14a. Standard 8-Ball mask includes tier9 (500K prize / 250K fee); flat caps deterministically
+        // pick the highest-utility affordable tier at the exact phone fixture bankroll (776,245 coins).
+        check(SmartAutoQueueBrain.REGULAR_MASK_8BALL == 0x000EF76F
+                && Integer.bitCount(SmartAutoQueueBrain.REGULAR_MASK_8BALL) == 16
+                && (SmartAutoQueueBrain.REGULAR_MASK_8BALL & (1 << 9)) != 0,
+                "REGULAR_MASK_8BALL restores 16 standard tiers including tier9 500K/250K (mask=0x"
+                        + Integer.toHexString(SmartAutoQueueBrain.REGULAR_MASK_8BALL) + ")");
+        int[] flatSeeds = new int[] { 1, 2, 3, 23 };
+        boolean flat65TopOk = true, flat50TopOk = true, flat75TopOk = true;
+        int flat65Seen = -1, flat50Seen = -1, flat75Seen = -1;
+        for (int fs : flatSeeds) {
+            SmartAutoQueueBrain.resetForTest();
+            SmartAutoQueueBrain.setSeedForTest(fs);
+            SmartAutoQueueBrain.Decision f65 = SmartAutoQueueBrain.decideV21(
+                    0, SmartAutoQueueBrain.REGULAR_MASK_8BALL, 776_245L, 100, false, false, true, true, -65,
+                    876_295L, 0, 0, 7, 5, 54, 170_245L, true, false);
+            flat65Seen = f65.tier;
+            if (f65.tier != 10) flat65TopOk = false;
+            SmartAutoQueueBrain.resetForTest();
+            SmartAutoQueueBrain.setSeedForTest(fs);
+            SmartAutoQueueBrain.Decision f50 = SmartAutoQueueBrain.decideV21(
+                    0, SmartAutoQueueBrain.REGULAR_MASK_8BALL, 776_245L, 100, false, false, true, true, -50,
+                    876_295L, 0, 0, 7, 5, 54, 170_245L, true, false);
+            flat50Seen = f50.tier;
+            if (f50.tier != 9) flat50TopOk = false;
+            SmartAutoQueueBrain.resetForTest();
+            SmartAutoQueueBrain.setSeedForTest(fs);
+            SmartAutoQueueBrain.Decision f75 = SmartAutoQueueBrain.decideV21(
+                    0, SmartAutoQueueBrain.REGULAR_MASK_8BALL, 776_245L, 100, false, false, true, true, -75,
+                    876_295L, 0, 0, 7, 5, 54, 170_245L, true, false);
+            flat75Seen = f75.tier;
+            if (f75.tier != 10) flat75TopOk = false;
+        }
+        check(flat65TopOk, "Flat 65% at fixture 776,245 coins deterministically picks tier10 1M/500K across seeds (last tier=" + flat65Seen + ")");
+        check(flat50TopOk, "Flat 50% at fixture 776,245 coins deterministically picks tier9 500K/250K across seeds (last tier=" + flat50Seen + ")");
+        check(flat75TopOk, "Flat 75% at fixture 776,245 coins deterministically picks tier10 1M/500K across seeds (last tier=" + flat75Seen + ")");
+        SmartAutoQueueBrain.resetForTest();
+        SmartAutoQueueBrain.Decision f65Fixture = SmartAutoQueueBrain.decideV21(
+                0, SmartAutoQueueBrain.REGULAR_MASK_8BALL, 776_245L, 100, false, false, true, true, -65,
+                876_295L, 0, 0, 7, 5, 54, 170_245L, true, false);
+        check(f65Fixture.tier == 10 && f65Fixture.effectiveRiskPct == 65.0
+                && "1M".equals(f65Fixture.tierLabel) && f65Fixture.mode == SmartAutoQueueBrain.MODE_PROBE,
+                "Flat 65% fixture decision is PROBE -> 1M with flat risk 65% (tier=" + f65Fixture.tierLabel
+                        + ", risk=" + f65Fixture.effectiveRiskPct + ", mode=" + f65Fixture.mode + ")");
+
+        File dir14f = new File(tmpDir, "s14f"); dir14f.mkdirs();
+        StealthConfig.setBaseDirForTest(dir14f.getAbsolutePath());
+        AqTuner.resetForTest();
+        SmartAutoQueueBrain.resetBrain();
+        StealthConfig.smartAutoQueueEnabled = true;
+        StealthConfig.smartBreakSteering = true;
+        StealthConfig.smartBurnCheap = true;
+        StealthConfig.smartRiskPct = -65;
+        StealthConfig.winRateGovernor = true;
+        StealthConfig.sessionWarmupEnabled = false;
+        StealthConfig.accountAgingEnabled = true;
+        StealthConfig.accountActiveDays = 2;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.sessionLimitEnabled = false;
+        StealthConfig.antiStreakMax = 0;
+        StealthConfig.tiltWalkAwayEnabled = false;
+        StealthConfig.stopLossPct = 0;
+        StealthConfig.dailyProfitCapCoins = 0;
+        StealthConfig.cooldownUntilMs = 0;
+        StealthConfig.pauseReason = "";
+        StealthConfig.sessionMatches = 5;
+        StealthConfig.dailyMatches = 54;
+        StealthConfig.dayStartCoins = 170_245L;
+        StealthConfig.sessionPeakCoins = 876_295L;
+        StealthConfig.lastCoins = 776_245L;
+        StealthConfig.dayKey = 0;
+        StealthConfig.save();
+        long flatNow = System.currentTimeMillis();
+        String flatRaw = "{\"tables8BallMask\":8388607,\"gameType\":0,\"tableSelection\":1,\"maximumTable8Ball\":0,"
+                + "\"lowerSteps8BallMin\":0,\"lowerSteps8BallMax\":0,\"tables9BallMask\":511,"
+                + "\"coinPercentage\":100,\"enabled\":true}";
+        String flatOut = AqTuner.tuneAt(flatRaw, flatNow);
+        check(flatOut.contains("\"tables8BallMask\":" + (1 << 10)) && flatOut.contains("\"enabled\":true")
+                && flatOut.contains("\"tableSelection\":1") && flatOut.contains("\"maximumTable8Ball\":0"),
+                "AqTuner Flat 65% emits exact single-bit tier10 mask 1024 with native invariants (" + flatOut + ")");
+
         // 14b. WR Gov Anti-Loop (reproduces 11:03 phone log: wr20=85%, heat=78, pMyBreak=0.333, after 1 SHIELD match MUST escape!)
         SmartAutoQueueBrain.resetForTest();
         for (int i = 0; i < 12; i++) {

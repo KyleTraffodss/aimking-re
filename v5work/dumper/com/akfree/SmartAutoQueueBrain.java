@@ -41,7 +41,7 @@ public final class SmartAutoQueueBrain {
     // Excludes the 7 special/Pro/Event tiers (bit 4 M95/15K, bit 7 M28/150K, bit 11 M96/1.5M,
     // bit 16 M97/15M, bit 20 M29/150M, bit 21 M716/200M, bit 22 M717/2B) that trigger
     // "Selected tables are not unlocked for this account" when selected on standard accounts.
-    public static final int REGULAR_MASK_8BALL = 0x000EF56F;
+    public static final int REGULAR_MASK_8BALL = 0x000EF76F;
     public static final int SAFE_MASK_8BALL = 63; // bits 0..5 (100..20K)
     public static final int CHEAP_BURN_MASK_8BALL = 15; // bits 0..3 (100, 200, 1K, 5K -> fees 50..2.5K)
     public static final int CHEAP_BURN_MASK_9BALL = 3;  // bits 0..1 (100, 500)
@@ -931,7 +931,8 @@ public final class SmartAutoQueueBrain {
         } else if (mode == MODE_SHIELD) {
             out = pickShieldTier(gameType, st, allowedMask, coins, userCoinPct, hourOfDay, burnCheapOn, pMyBreak, effectiveRiskPct);
         } else {
-            out = pickEvTier(gameType, st, allowedMask, coins, userCoinPct, hotHour, hourOfDay, mode, pMyBreak, effectiveRiskPct);
+            out = pickEvTier(gameType, st, allowedMask, coins, userCoinPct, hotHour, hourOfDay, mode,
+                    pMyBreak, effectiveRiskPct, flatRiskCap);
         }
 
         if (out.tier == TIER_VETO) {
@@ -1031,7 +1032,8 @@ public final class SmartAutoQueueBrain {
             int hourOfDay,
             int mode,
             double pMyBreak,
-            double effectiveRiskPct) {
+            double effectiveRiskPct,
+            boolean deterministicTop) {
         int n = st.numTiers;
         // Never use Long.MAX_VALUE when coins==0 (startup before first out[6] tick): stay on safe <=20K!
         long maxUserFee = (coins > 0L) ? Math.max(50L, (coins * (long) userCoinPct) / 100L) : 10_000L;
@@ -1115,8 +1117,10 @@ public final class SmartAutoQueueBrain {
         double chosenRoi = roi1;
         if (chosen < 0) {
             return noValidTable(gameType, pMyBreak, effectiveRiskPct);
-        } else if (u1 > 0.0 && best2 >= 0 && u2 >= u1 * 0.58) {
+        } else if (!deterministicTop && u1 > 0.0 && best2 >= 0 && u2 >= u1 * 0.58) {
             // Weighted Top-3 portfolio rotation: blends top 2-3 profitable tiers naturally (~55%/30%/15%)
+            // Flat caps (-50/-65/-75) stay deterministic on the best eligible EV tier and never lottery
+            // a fixed-cap stake down onto a smaller prize table (e.g. 200K when 500K/1M is affordable).
             double w1 = u1 * u1;
             double w2 = u2 * u2;
             double w3 = (best3 >= 0 && u3 >= u1 * 0.58) ? (u3 * u3 * 0.85) : 0.0;

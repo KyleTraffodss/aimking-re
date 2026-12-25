@@ -1,5 +1,11 @@
 # HANDOFF — AimKing 8BP App Analysis
 
+## Latest completed batch: v24 Flat Risk Cap 65% fix + 500K tier restoration (2026-12-25)
+- **Cause found:** installed phone v23 `classes3.dex` smali had `REGULAR_MASK_8BALL = 0x000EF56F`, missing standard tier9 (500K prize / 250K fee); current source restores `0x000EF76F` (16 standard tiers). Flat caps (`baseRiskPct < 0`) now select the highest-utility affordable tier deterministically (`deterministicTop=flatRiskCap`); non-flat modes keep Top-3 weighted rotation. Replaying the exact installed-v23 fixture (776,245 coins, `smartRiskPct=-65`) reproduced v23 emitting mask 256 / tier8 200K; fixed v24 chooses tier10 1M/500K, Flat 50% chooses tier9 500K/250K, Flat 75% chooses tier10, and `AqTuner` emits exact single-bit mask1024 with native invariants.
+- **Files changed:** `v5work/dumper/com/akfree/SmartAutoQueueBrain.java`, `tests/v23_apex_audit.py`, `README.md`, `NOTES.md`, `MEMORY.md`, `HANDOFF.md`.
+- **Verified:** `python tests/v23_apex_audit.py` exit0 **138/138**; `python tests/v24_unknown_veto_audit.py` exit0 **36/36**; `python tests/run_all_audits.py` exit0 **692/692** across all 6 suites. `python build_v24.py` exit0 rebuilt `releases/AimKing-free-v24-fortress-signed.apk` (27,445,991 bytes, SHA-256 `91d778d16c1ecf84c15dddc0ef7883e9beba4c2fe7423a6fb5fd42bc58a87c8a`); `classes3.dex` 178,480 bytes SHA-256 `d7ad6cc10469a0604012606f7d2082defc04dac6857c63b190d13d0073de8faa`, contains `REGULAR_MASK_8BALL:I = 0xef76f` and `pickEvTier(...Z)`; zipalign + apksigner v1/v2/v3 passed. `gh release upload v24-fortress ... --clobber` exit0; GitHub API confirms matching size/digest `sha256:91d778d1...`.
+- **Not verified:** no new APK was installed; phone still runs original v23 backup (`1ac58f31...`); no live Android/game verification of v24. Break-steering formulas are shared pre-existing logic with no proven v24 defect/sign inversion, so no speculative formula change was made. Original protected Java/Dalvik bodies remain **0/1412**. Untracked `_work/`, `research/nmm-bridge/parent/*`, `research/string-vm/third-probe.json` remain untouched.
+
 ## Latest completed batch: real v24-fortress release + canonical v23 phone backup (2026-12-25)
 - **v23 backup:** pulled installed `com.xxxx.seconding` base APK from OPPO CPH2637 (`192.168.18.186:33457`): 27,445,991 bytes, SHA-256 `1ac58f3119facba6eb3c8acd54fddf28e70380854f549d574b1f42ccfdbc6ec5`, version 3.6.8/368, CN=AimKing signer, zipalign OK, v1/v2/v3 verified. Saved byte-identical to `releases/AimKing-free-v23-apex-signed.apk` and `releases/archive/AimKing-free-v23-apex-phone-backup-signed.apk`; restored GitHub Release `v23-apex` asset (`uploaded`, matching size/digest) and updated its title/notes. Its `classes3.dex` lacks the later `evictAndroidIdGenerationTrackers`/`destroyGenerationTracker` methods.
 - **Real v24:** renamed `build_v23.py` -> `build_v24.py`, outputs `releases/AimKing-free-v24-fortress-signed.apk`, asserts UI header `APEX AI & HUMAN STEALTH  (v24)`; `InGameStealthUi.java` header and `tests/build_cache_audit.py` updated; README updated to v24 Fortress. `python tests/run_all_audits.py` exit **0**, **686/686** checks in 6 suites (5 cache + 36 v24 + 132 v23 + 438 v22 + 25 v21 + 50 v20). `python build_v24.py` exit **0**; new APK 27,445,991 bytes, SHA-256 `c8cb4d8f349b878b5a27ea34891830434c4cf9c5a766b762efcae4ad6642e84f`; `classes3.dex` 178,472 bytes SHA-256 `220c5a47…`; native guard `0x2a10d4` remains `0x1e6a1001`; APK v1/v2/v3 verified.
@@ -322,7 +328,7 @@ Read `MEMORY.md`, `NOTES.md`, `research/ordinary-jni/REPORT.md`, `research/vm-pr
 | `tools/Humanizer.java` | Persistent 3-slot Account Vault (`classes.dex`) |
 | `tools/live_monitor.py` | Read-only live PC ADB telemetry dashboard (`--once` / `--interval 5`) |
 | `tools/aimking.keystore` | Signing keystore (pass: `android`, alias: `aimking`, gitignored) |
-| `tests/run_all_audits.py` | Offline regression, hot-path benchmark & synthetic Monte Carlo suite (`v20`–`v24`; 686 checks) |
+| `tests/run_all_audits.py` | Offline regression, hot-path benchmark & synthetic Monte Carlo suite (`v20`-`v24`; 692 checks) |
 | `smarter_aim/` | PC Python physics calibration, shot planner (`bank` + `find_best_fit`), and offline research scheduler |
 | `research/dumps/` | Decoded `libgame` symbols, 107 decoded `libcrashlytics` strings, `gesture_analysis.md`, `eball_analysis.md`, `balloffsets_layout.md` |
 | `research/rea-analysis/REPORT.md` | Verified static reverse engineering report for `AimKing-3.6.8-r372.apk` |
@@ -351,7 +357,7 @@ python tools/live_monitor.py --interval 5
 
 ## 6. Next steps (priority order)
 
-1. **Real-match telemetry validation of `v24-fortress`:** run live sessions with `Risk Cap: Flat 50% / 65% / 75%` and monitor via `python tools/live_monitor.py --interval 5` to confirm `WR Gov` anti-loop, `20K` progression, and `Errs=0` error telemetry in live gameplay.
+1. **Real-match telemetry validation of `v24-fortress`:** when the user authorizes installing the rebuilt APK, run live sessions with `Risk Cap: Flat 50% / 65% / 75%` and monitor via `python tools/live_monitor.py --interval 5` to confirm the tier9/10 selection fix, `WR Gov` anti-loop, `20K` progression, and `Errs=0` error telemetry in live gameplay. No install or in-game verification has been performed yet.
 2. **External admin panels (out of scope):** PHP panels (`403 ip_blocked`) and PocketBase superuser auth belong to external third-party servers and are out of scope for offline/local device work.
 
 ---
