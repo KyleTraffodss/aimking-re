@@ -1,5 +1,11 @@
 # AimKing Working Memory & Evidence Rules
 
+## Official `king-mc-v3.6.9.apk` recorded (2026-12-30)
+- Artifact: `king-mc-v3.6.9.apk`, `30,151,665` bytes, SHA-256 `9d9bf2453f0b3655c027137b12923f5d5b38583b2365f2f63a5be5f605add92c`; package `com.xxxx.seconding`, versionName `3.6.9`, versionCode `369`, label `AimKing01`, minSdk 21, target/compile 34.
+- Static profile: `research/re/king_mc_369_ori_analysis.md`; `1,277` ZIP entries, signer `CN=pro` cert SHA-256 `f134a62935ab181ff1e850f06c0e9f3d54a32468dc17d132d6fdfb0bb165bd28` with v1/v2/v3 valid and `zipalign -c -p 4` exit 0; `classes.dex` 7,851,460 bytes SHA-256 `ab660c316fef51a13eea423990ebfd2a5b4cacf20111f8c867412fda2ff19222` (8,885 classes), `classes2.dex` 4,873,308 bytes SHA-256 `0b1645452cd9cb2dd2057b83cee22877a8e48797436d57f1cb20beb919429cff` (4,160 classes); `mcore.jar` and `android-devices.db` identical to official 3.6.8; manifest 327 activities / 109 providers / 105 receivers / 115 services.
+- User-provided official 3.6.9 announcement: faster Manual Play line response, major security upgrade, improved Real Gesture, Highest Table for 3 Matches, Win/Lose (Lose Only, Mixed Play, saved progress), fresh interface. Not independently verified in-app.
+- 3.6.9 is not integrated into `build_v24.py` (still uses `releases/AimKing-free-v22-human-signed.apk`); it was not modified, installed, or executed. Newer official `king-mc-3.7.0.apk` was announced immediately afterward and supersedes 3.6.9.
+
 ## v24 resetBreakCycle breakChain fix + rebuild/release (2026-12-25)
 - `SmartAutoQueueBrain.resetBreakCycle()` left `breakChain` stale in memory and persisted state for both 8-Ball/9-Ball; fixed with `STATE_8BALL.breakChain = 0;` and `STATE_9BALL.breakChain = 0;`. `breakTransitions` stays cumulative.
 - Regression in `tests/v24_unknown_veto_audit.py`: 6-transition fixture, pre-reset evidence, post-reset chain=0/no-evidence/predict=0.5/alt=-1/transitions preserved/persisted `g8.brkChain=0` & `g9.brkChain=0`, one anchor does not revive old chain, 4 new transitions reopen gate. v24 suite exit0 **48/48**; full `python tests/run_all_audits.py` exit0 **704/704** (5 cache + 48 v24 + 138 v23 + 438 v22 + 25 v21 + 50 v20); README says 704 checks.

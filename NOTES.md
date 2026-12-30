@@ -1,5 +1,12 @@
 # Engineering Notes & Change Log (`NOTES.md`)
 
+## Official `king-mc-v3.6.9.apk` recorded (2026-12-30)
+
+- **Artifact:** `king-mc-v3.6.9.apk`, `30,151,665` bytes, SHA-256 `9d9bf2453f0b3655c027137b12923f5d5b38583b2365f2f63a5be5f605add92c`; `com.xxxx.seconding` versionName `3.6.9`, versionCode `369`, label `AimKing01`, minSdk 21 / target 34 / compile 34; signed v1/v2/v3 by `CN=pro` cert SHA-256 `f134a629...` (same signer as official 3.6.8); `zipalign -c -p 4` exit `0`.
+- **Static profile documented in `research/re/king_mc_369_ori_analysis.md`:** `1,277` ZIP entries (`META-INF/AIMASSIS.SF`/`.RSA`), `classes.dex` `7,851,460` bytes SHA-256 `ab660c31...` (8,885 classes), `classes2.dex` `4,873,308` bytes SHA-256 `0b164545...` (4,160 classes), `assets/sdk/mcore.jar` and `assets/android-devices.db` byte-identical to official 3.6.8, manifest `327` activities / `109` providers / `105` receivers / `115` services.
+- **User-provided 3.6.9 announcement (not verified in-app):** faster Manual Play line response, major security upgrade, improved Real Gesture, Highest Table for 3 Matches, Win/Lose modes (Lose Only, Mixed Play, saved progress), refreshed interface.
+- **Integration status:** `build_v24.py` still uses `releases/AimKing-free-v22-human-signed.apk`; 3.6.9 was not modified, installed, or executed. A newer official `king-mc-3.7.0.apk` was announced right after 3.6.9 and supersedes it.
+
 ## v24 resetBreakCycle breakChain leak fix + rebuild/release (2026-12-25)
 
 - **Defect:** `SmartAutoQueueBrain.resetBreakCycle()` reset `lastBreak`, `provisionalBreak`, and `consecutiveBurns` for 8-Ball/9-Ball and called `save()`, but did not reset `breakChain`. After Reset Break / account-switch reset, the old chain length stayed in memory and in persisted `g8.brkChain` / `g9.brkChain`, leaving break prediction evidence and steering state alive across the reset.
