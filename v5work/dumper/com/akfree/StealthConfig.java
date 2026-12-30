@@ -534,6 +534,20 @@ public final class StealthConfig {
         return c >= 2 && m >= 3 && (c * 100 >= m * 30);
     }
 
+    /**
+     * Clears only a session-cap break cooldown; STOP-LOSS/TILT BREAK/STREAK COOL/
+     * SHADOW POOL/TABLE VETO/DAILY CAP/PROFIT CAP cooldowns stay intact.
+     */
+    public static synchronized void clearSessionOnlyCooldown() {
+        long now = System.currentTimeMillis();
+        boolean sessionReason = pauseReason == null || pauseReason.length() == 0
+                || "BREAK".equals(pauseReason);
+        if (sessionReason && !isDailyCapReached(now) && !isDailyProfitCapReached(now)) {
+            cooldownUntilMs = 0L;
+            pauseReason = "";
+        }
+    }
+
     public static synchronized void resetSessionAndCooldown() {
         reload(true);
         sessionMatches = 0;

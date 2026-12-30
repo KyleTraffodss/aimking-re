@@ -10,9 +10,12 @@ HUMANIZER = ROOT / "tools" / "Humanizer.java"
 HARNESS = r'''
 import com.akfree.AqTuner;
 import com.akfree.GameMemoryProbe;
+import com.akfree.Humanizer;
+import com.akfree.P00FortressShield;
 import com.akfree.SmartAutoQueueBrain;
 import com.akfree.StealthConfig;
 import java.io.File;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 
@@ -65,6 +68,22 @@ public class V24UnknownVetoAudit {
         SmartAutoQueueBrain.resetBrain();
         AqTuner.resetForTest();
         pauseDefaults();
+    }
+    static String fieldString(String name) throws Exception {
+        Field f = P00FortressShield.class.getDeclaredField(name);
+        f.setAccessible(true);
+        Object v = f.get(null);
+        return v == null ? "" : String.valueOf(v);
+    }
+    static boolean fieldBool(String name) throws Exception {
+        Field f = P00FortressShield.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.getBoolean(null);
+    }
+    static void setFieldBool(String name, boolean value) throws Exception {
+        Field f = P00FortressShield.class.getDeclaredField(name);
+        f.setAccessible(true);
+        f.setBoolean(null, value);
     }
     public static void main(String[] args) throws Exception {
         File root = new File(args[0]);
@@ -227,6 +246,211 @@ public class V24UnknownVetoAudit {
         AqTuner.resetForTest();
         String manual = cfg((1 << 12) | (1 << 15), nowMs);
         check(manual.equals(AqTuner.tuneAt(manual, nowMs + 40_100L)), "manual native mask is unchanged when Smart is OFF");
+
+        // A malformed numeric field in one vault entry must not discard valid slots or overwrite the vault.
+        File vaultDir = new File(root, "humanizer_malformed_vault");
+        vaultDir.mkdirs();
+        Humanizer.setBaseDirForTest(vaultDir.getAbsolutePath());
+        File vaultFile = new File(vaultDir, "humanizer_vault.properties");
+        String originalVault = "# valid vault with corrupt trailing numeric fields\n"
+                + "activeSlot=2\n"
+                + "slot1_seed=deadbeef\n"
+                + "slot1_profile=0\n"
+                + "slot2_seed=1234567890abcdef\n"
+                + "slot2_profile=1\n"
+                + "slot3_seed=fedcba9876543210\n"
+                + "slot3_profile=2\n"
+                + "slot1_profile=notanumber\n"
+                + "slot2_seed=nothex\n"
+                + "slot3_profile=oops\n"
+                + "activeSlot=notanumber\n";
+        Files.write(vaultFile.toPath(), originalVault.getBytes("UTF-8"));
+        int loadedSlot = Humanizer.getActiveSlot(null);
+        String loadedSummary = Humanizer.getCurrentSummary(null);
+        String afterVault = new String(Files.readAllBytes(vaultFile.toPath()), "UTF-8");
+        check(loadedSlot == 2, "Malformed vault fields preserve valid activeSlot (got " + loadedSlot + ")");
+        check(loadedSummary.startsWith("[A2] ") && loadedSummary.contains("SM-A325F (mt6768)"),
+                "Malformed vault fields preserve valid slot 2 profile (got " + loadedSummary + ")");
+        check(originalVault.equals(afterVault),
+                "Malformed vault load does not overwrite the vault with fresh identities");
+        String vaultDeviceId1 = Humanizer.deviceId(null);
+        String vaultDeviceId2 = Humanizer.deviceId(null);
+        check(vaultDeviceId1.length() == 64 && vaultDeviceId1.equals(vaultDeviceId2)
+                        && !vaultDeviceId1.equals("0000000000000000000000000000000000000000000000000000000000000000"),
+                "Malformed vault still yields a stable non-fallback device id");
+
+        // Malformed HUD/CSV fields in a brain state file must be skipped without partial load or stale cache.
+        fresh(root, "reload_partial");
+        for (int i = 0; i < 4; i++) {
+            SmartAutoQueueBrain.recordMatchV21(0, 13, false, GameMemoryProbe.BREAK_OPPONENT,
+                    true, true, false, true, false, 22, 1, 1, 10_000_000L, 10_000_000L,
+                    SmartAutoQueueBrain.MODE_STRIKE);
+        }
+        check(SmartAutoQueueBrain.isHourTierHot(0, 22, 13), "reload fixture marks (22,13) hot");
+        File partialBrain = new File(StealthConfig.getBaseDir(), "aq_brain_s1.properties");
+        long partialOldMtime = SmartAutoQueueBrain.getCachedMtime();
+        String partialContent = "g8.matches=7\n"
+                + "g8.denials=3\n"
+                + "hud.tier=13\n"
+                + "hud.gt=notanint\n"
+                + "hud.mode=2\n";
+        Files.write(partialBrain.toPath(), partialContent.getBytes("UTF-8"));
+        partialBrain.setLastModified(partialOldMtime + 5000L);
+        long reloadNow = System.currentTimeMillis() + 10_000L;
+        boolean partialReloaded = SmartAutoQueueBrain.reloadIfDiskChanged(reloadNow);
+        check(partialReloaded, "Malformed HUD line does not abort a changed brain reload");
+        check(SmartAutoQueueBrain.getCachedMtime() == partialBrain.lastModified(),
+                "Successful reload with malformed HUD line updates cachedMtime");
+        check(SmartAutoQueueBrain.getDenialsObserved(0) == 3,
+                "Valid brain keys before malformed line are applied");
+        String partialHud = SmartAutoQueueBrain.getHudSummary(0);
+        check(partialHud.contains("SHIELD"),
+                "Valid HUD keys after malformed line are applied (got " + partialHud + ")");
+        check(!SmartAutoQueueBrain.isHourTierHot(0, 22, 13),
+                "Successful reload still clears pre-reset heatmap cells");
+
+        // A failed I/O read must not clear the heatmap or mutate cached brain state.
+        fresh(root, "reload_io_failure");
+        for (int i = 0; i < 4; i++) {
+            SmartAutoQueueBrain.recordMatchV21(0, 13, false, GameMemoryProbe.BREAK_OPPONENT,
+                    true, true, false, true, false, 22, 1, 1, 10_000_000L, 10_000_000L,
+                    SmartAutoQueueBrain.MODE_STRIKE);
+        }
+        check(SmartAutoQueueBrain.isHourTierHot(0, 22, 13), "I/O failure fixture marks (22,13) hot");
+        File ioBrain = new File(StealthConfig.getBaseDir(), "aq_brain_s1.properties");
+        long ioOldMtime = SmartAutoQueueBrain.getCachedMtime();
+        int ioTransitionsBefore = SmartAutoQueueBrain.getBreakTransitionCount(0);
+        int ioDenialsBefore = SmartAutoQueueBrain.getDenialsObserved(0);
+        boolean ioDeleted = ioBrain.delete();
+        boolean ioDirMade = ioDeleted && ioBrain.mkdir();
+        if (ioDirMade) ioBrain.setLastModified(ioOldMtime + 5000L);
+        check(ioDirMade, "I/O failure fixture replaces brain file with a directory");
+        boolean ioReload = SmartAutoQueueBrain.reloadAt(true, System.currentTimeMillis() + 20_000L);
+        check(!ioReload, "Unreadable brain path reports reload failure");
+        check(SmartAutoQueueBrain.isHourTierHot(0, 22, 13),
+                "Failed brain reload preserves existing heatmap instead of clearing it");
+        check(SmartAutoQueueBrain.getCachedMtime() == ioOldMtime,
+                "Failed brain reload preserves cachedMtime");
+        check(SmartAutoQueueBrain.getBreakTransitionCount(0) == ioTransitionsBefore
+                        && SmartAutoQueueBrain.getDenialsObserved(0) == ioDenialsBefore,
+                "Failed brain reload preserves existing counters");
+
+        // Missing active brain file is treated as no-change without wiping in-memory state.
+        fresh(root, "reload_missing");
+        SmartAutoQueueBrain.recordMatchV21(0, 13, false, GameMemoryProbe.BREAK_OPPONENT,
+                true, true, false, true, false, 22, 1, 1, 10_000_000L, 10_000_000L,
+                SmartAutoQueueBrain.MODE_STRIKE);
+        File missingBrain = new File(StealthConfig.getBaseDir(), "aq_brain_s1.properties");
+        check(missingBrain.delete(), "Missing-file fixture deletes active brain file");
+        boolean missingReloaded = SmartAutoQueueBrain.reloadIfDiskChanged(System.currentTimeMillis() + 30_000L);
+        check(!missingReloaded, "Missing active brain file reports no reload");
+        check(SmartAutoQueueBrain.getDenialsObserved(0) == 1,
+                "Missing active brain file preserves existing in-memory state");
+
+        // A vault tuple change with the same slot+seed must re-apply Build/AID/GAID state.
+        File p00Dir = new File(root, "p00_identity_tuple");
+        p00Dir.mkdirs();
+        StealthConfig.setBaseDirForTest(p00Dir.getAbsolutePath());
+        P00FortressShield.resetForTest();
+        File p00Vault = new File(p00Dir, "humanizer_vault.properties");
+        String p00Seed = "1234abcd5678ef90";
+        String p00VaultA = "activeSlot=1\n"
+                + "slot1_seed=" + p00Seed + "\n"
+                + "slot1_profile=3\n"
+                + "slot1_model=SM-A546E\n"
+                + "slot1_board=s5e8835\n"
+                + "slot1_codename=a54x\n"
+                + "slot1_brand=samsung\n";
+        Files.write(p00Vault.toPath(), p00VaultA.getBytes("UTF-8"));
+        P00FortressShield.applyP00IdentityIfNeeded(1_798_100_000_000L);
+        String p00AidA = P00FortressShield.deriveSlotAndroidId(p00Seed, "SM-A546E");
+        String p00GaidA = P00FortressShield.deriveSlotGaid(p00Seed, "SM-A546E");
+        check(p00AidA.equals(fieldString("activeFakeAndroidId")),
+                "Initial P00 identity applies derived ANDROID_ID (" + fieldString("activeFakeAndroidId") + ")");
+        check(p00GaidA.equals(fieldString("activeFakeGaid")), "Initial P00 identity applies derived GAID");
+        setFieldBool("androidIdVerified", true);
+        String p00VaultB = "activeSlot=1\n"
+                + "slot1_seed=" + p00Seed + "\n"
+                + "slot1_profile=7\n"
+                + "slot1_model=CPH2477\n"
+                + "slot1_board=mt6833\n"
+                + "slot1_codename=OP565BL1\n"
+                + "slot1_brand=OPPO\n";
+        Files.write(p00Vault.toPath(), p00VaultB.getBytes("UTF-8"));
+        P00FortressShield.applyP00IdentityIfNeeded(1_798_100_001_000L);
+        String p00AidB = P00FortressShield.deriveSlotAndroidId(p00Seed, "CPH2477");
+        String p00GaidB = P00FortressShield.deriveSlotGaid(p00Seed, "CPH2477");
+        check(!fieldBool("androidIdVerified"),
+                "Same slot+seed but changed model/profile invalidates androidIdVerified");
+        check(p00AidB.equals(fieldString("activeFakeAndroidId")),
+                "Same slot+seed but changed model reinjects the new derived ANDROID_ID");
+        check(p00GaidB.equals(fieldString("activeFakeGaid")),
+                "Same slot+seed but changed model applies the new derived GAID");
+        check(fieldString("appliedIdentityKey").contains("CPH2477")
+                        && fieldString("appliedIdentityKey").contains("OP565BL1")
+                        && fieldString("appliedIdentityKey").contains("mt6833")
+                        && fieldString("appliedIdentityKey").contains("OPPO"),
+                "Applied identity key tracks the full model/board/codename/brand tuple");
+        setFieldBool("androidIdVerified", true);
+        String p00VaultC = "activeSlot=1\n"
+                + "slot1_seed=" + p00Seed + "\n"
+                + "slot1_profile=7\n"
+                + "slot1_model=CPH2477\n"
+                + "slot1_board=changedboard\n"
+                + "slot1_codename=changedcode\n"
+                + "slot1_brand=changedbrand\n";
+        Files.write(p00Vault.toPath(), p00VaultC.getBytes("UTF-8"));
+        P00FortressShield.applyP00IdentityIfNeeded(1_798_100_002_000L);
+        check(!fieldBool("androidIdVerified")
+                        && fieldString("appliedIdentityKey").contains("changedboard")
+                        && fieldString("appliedIdentityKey").contains("changedcode")
+                        && fieldString("appliedIdentityKey").contains("changedbrand"),
+                "Same model but changed board/codename/brand also triggers identity re-apply");
+        File notADirectory = new File(root, "p00_not_a_directory");
+        Files.write(notADirectory.toPath(), "x".getBytes("UTF-8"));
+        StealthConfig.setBaseDirForTest(notADirectory.getAbsolutePath());
+        P00FortressShield.applyP00IdentityIfNeeded(1_798_100_003_000L);
+        check("NO_VAULT".equals(P00FortressShield.getIdentityStatus())
+                        && !fieldBool("androidIdVerified")
+                        && "".equals(fieldString("appliedIdentityKey"))
+                        && "".equals(fieldString("activeFakeAndroidId"))
+                        && "".equals(fieldString("activeFakeGaid")),
+                "Unavailable vault clears applied identity key and verified flags");
+        P00FortressShield.resetForTest();
+
+        // Disabling session cap / break range must clear only a session BREAK cooldown.
+        fresh(root, "cooldown_reason");
+        long cooldownNow = System.currentTimeMillis();
+        long futureCooldown = cooldownNow + 30L * 60L * 1000L;
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.dailyProfitCapCoins = 0L;
+        for (String reason : new String[] { "STOP-LOSS", "TILT BREAK", "STREAK COOL", "SHADOW POOL", "TABLE VETO" }) {
+            StealthConfig.cooldownUntilMs = futureCooldown;
+            StealthConfig.pauseReason = reason;
+            StealthConfig.clearSessionOnlyCooldown();
+            check(StealthConfig.cooldownUntilMs == futureCooldown && reason.equals(StealthConfig.pauseReason),
+                    "Disabling session limit preserves " + reason + " cooldown");
+        }
+        StealthConfig.cooldownUntilMs = futureCooldown;
+        StealthConfig.pauseReason = "BREAK";
+        StealthConfig.clearSessionOnlyCooldown();
+        check(StealthConfig.cooldownUntilMs == 0L && "".equals(StealthConfig.pauseReason),
+                "Disabling session limit clears a BREAK cooldown");
+        StealthConfig.cooldownUntilMs = futureCooldown;
+        StealthConfig.pauseReason = "";
+        StealthConfig.clearSessionOnlyCooldown();
+        check(StealthConfig.cooldownUntilMs == 0L,
+                "Disabling session limit clears an untagged session cooldown");
+        StealthConfig.dayKey = StealthConfig.currentDayKey(cooldownNow);
+        StealthConfig.dailyMatchCap = 30;
+        StealthConfig.dailyMatches = 30;
+        StealthConfig.cooldownUntilMs = futureCooldown;
+        StealthConfig.pauseReason = "BREAK";
+        StealthConfig.clearSessionOnlyCooldown();
+        check(StealthConfig.cooldownUntilMs == futureCooldown && "BREAK".equals(StealthConfig.pauseReason),
+                "Reached daily cap still blocks clearing a BREAK cooldown");
+        StealthConfig.dailyMatchCap = 0;
+        StealthConfig.dailyMatches = 0;
 
         System.out.println("V24 UNKNOWN + HARD VETO AUDIT: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

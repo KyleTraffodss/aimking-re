@@ -847,7 +847,7 @@ public final class InGameStealthUi {
                     StealthConfig.sessionLimitEnabled = true;
                 } else {
                     StealthConfig.sessionLimitEnabled = false;
-                    clearSessionOnlyCooldown();
+                    StealthConfig.clearSessionOnlyCooldown();
                 }
                 StealthConfig.save();
                 refreshAll.run();
@@ -875,7 +875,7 @@ public final class InGameStealthUi {
                     StealthConfig.sessionLimitEnabled = true;
                 } else {
                     StealthConfig.sessionLimitEnabled = false;
-                    clearSessionOnlyCooldown();
+                    StealthConfig.clearSessionOnlyCooldown();
                 }
                 StealthConfig.save();
                 refreshAll.run();
@@ -1104,14 +1104,6 @@ public final class InGameStealthUi {
         });
 
         return page;
-    }
-
-    private static void clearSessionOnlyCooldown() {
-        long now = System.currentTimeMillis();
-        if (!StealthConfig.isDailyCapReached(now) && !StealthConfig.isDailyProfitCapReached(now)) {
-            StealthConfig.cooldownUntilMs = 0L;
-            StealthConfig.pauseReason = "";
-        }
     }
 
     private static String formatCoins(long c) {

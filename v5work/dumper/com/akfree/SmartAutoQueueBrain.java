@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.util.ArrayList;
 import java.util.Random;
 
 /**
@@ -1262,10 +1263,8 @@ public final class SmartAutoQueueBrain {
         }
         BufferedReader br = null;
         try {
-            // Clear sparse heatmaps before loading so cross-process Reset AI Brain (which omits empty g8.hm=)
-            // never leaves stale pre-reset cheater cells behind in P00 RAM!
-            clearHeatmap(STATE_8BALL);
-            clearHeatmap(STATE_9BALL);
+            // Read the whole snapshot before mutating RAM: a failed read must preserve prior state.
+            ArrayList<String[]> entries = new ArrayList<String[]>();
             br = new BufferedReader(new FileReader(f));
             String line;
             while ((line = br.readLine()) != null) {
@@ -1273,30 +1272,55 @@ public final class SmartAutoQueueBrain {
                 if (line.length() == 0 || line.startsWith("#")) continue;
                 int eq = line.indexOf('=');
                 if (eq <= 0) continue;
-                String k = line.substring(0, eq).trim();
-                String v = line.substring(eq + 1).trim();
+                entries.add(new String[] {
+                        line.substring(0, eq).trim(), line.substring(eq + 1).trim()
+                });
+            }
+
+            int nextHudGameType = hudGameType;
+            int nextHudMode = hudMode;
+            int nextHudTier = hudTier;
+            double nextHudPBreak = hudPBreak;
+            double nextHudRiskPct = hudRiskPct;
+            int nextHudHeat = hudHeat;
+            int nextHudShadowScore = hudShadowScore;
+            int nextHudWr20 = hudWr20;
+            for (int i = 0; i < entries.size(); i++) {
+                String k = entries.get(i)[0];
+                String v = entries.get(i)[1];
+                try {
+                    if ("hud.gt".equals(k)) nextHudGameType = Integer.parseInt(v);
+                    else if ("hud.mode".equals(k)) nextHudMode = Integer.parseInt(v);
+                    else if ("hud.tier".equals(k)) nextHudTier = Integer.parseInt(v);
+                    else if ("hud.pBrk".equals(k)) nextHudPBreak = clamp(Double.parseDouble(v), 0.0, 1.0);
+                    else if ("hud.risk".equals(k)) nextHudRiskPct = clamp(Double.parseDouble(v), 1.0, 100.0);
+                    else if ("hud.heat".equals(k)) nextHudHeat = Math.max(0, Math.min(100, Integer.parseInt(v)));
+                    else if ("hud.pool".equals(k)) nextHudShadowScore = Math.max(0, Math.min(100, Integer.parseInt(v)));
+                    else if ("hud.wr20".equals(k)) nextHudWr20 = Integer.parseInt(v);
+                } catch (NumberFormatException ignored) {}
+            }
+
+            // Clear sparse heatmaps before loading so cross-process Reset AI Brain (which omits empty g8.hm=)
+            // never leaves stale pre-reset cheater cells behind in P00 RAM!
+            clearHeatmap(STATE_8BALL);
+            clearHeatmap(STATE_9BALL);
+            for (int i = 0; i < entries.size(); i++) {
+                String k = entries.get(i)[0];
+                String v = entries.get(i)[1];
                 if (k.startsWith("g8.")) {
                     applyKey(STATE_8BALL, k.substring(3), v);
                 } else if (k.startsWith("g9.")) {
                     applyKey(STATE_9BALL, k.substring(3), v);
-                } else if ("hud.gt".equals(k)) {
-                    hudGameType = Integer.parseInt(v);
-                } else if ("hud.mode".equals(k)) {
-                    hudMode = Integer.parseInt(v);
-                } else if ("hud.tier".equals(k)) {
-                    hudTier = Integer.parseInt(v);
-                } else if ("hud.pBrk".equals(k)) {
-                    hudPBreak = clamp(Double.parseDouble(v), 0.0, 1.0);
-                } else if ("hud.risk".equals(k)) {
-                    hudRiskPct = clamp(Double.parseDouble(v), 1.0, 100.0);
-                } else if ("hud.heat".equals(k)) {
-                    hudHeat = Math.max(0, Math.min(100, Integer.parseInt(v)));
-                } else if ("hud.pool".equals(k)) {
-                    hudShadowScore = Math.max(0, Math.min(100, Integer.parseInt(v)));
-                } else if ("hud.wr20".equals(k)) {
-                    hudWr20 = Integer.parseInt(v);
                 }
             }
+            hudGameType = nextHudGameType;
+            hudMode = nextHudMode;
+            hudTier = nextHudTier;
+            hudPBreak = nextHudPBreak;
+            hudRiskPct = nextHudRiskPct;
+            hudHeat = nextHudHeat;
+            hudShadowScore = nextHudShadowScore;
+            hudWr20 = nextHudWr20;
             if (STATE_8BALL.totalMatches == 0) STATE_8BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
             if (STATE_9BALL.totalMatches == 0) STATE_9BALL.provisionalBreak = GameMemoryProbe.BREAK_UNKNOWN;
             cachedMtime = mt;
@@ -1453,20 +1477,24 @@ public final class SmartAutoQueueBrain {
     private static void parseDoubleCsv(String csv, double[] dst, double minVal) {
         String[] parts = csv.split(",");
         int n = Math.min(dst.length, parts.length);
+        double[] parsed = dst.clone();
         for (int i = 0; i < n; i++) {
             double v = Double.parseDouble(parts[i].trim());
             if (!Double.isNaN(v) && !Double.isInfinite(v)) {
-                dst[i] = Math.max(minVal, v);
+                parsed[i] = Math.max(minVal, v);
             }
         }
+        System.arraycopy(parsed, 0, dst, 0, dst.length);
     }
 
     private static void parseIntCsv(String csv, int[] dst) {
         String[] parts = csv.split(",");
         int n = Math.min(dst.length, parts.length);
+        int[] parsed = dst.clone();
         for (int i = 0; i < n; i++) {
-            dst[i] = Math.max(0, Integer.parseInt(parts[i].trim()));
+            parsed[i] = Math.max(0, Integer.parseInt(parts[i].trim()));
         }
+        System.arraycopy(parsed, 0, dst, 0, dst.length);
     }
 
     private static void clearHeatmap(ModeState st) {
@@ -1495,6 +1523,8 @@ public final class SmartAutoQueueBrain {
     private static void parseSparseHeatmap(String csv, ModeState st) {
         if (csv == null || csv.length() == 0) return;
         String[] items = csv.split(",");
+        int[][] parsed = new int[items.length][];
+        int count = 0;
         for (int i = 0; i < items.length; i++) {
             String[] p = items[i].trim().split(":");
             if (p.length != 4) continue;
@@ -1503,9 +1533,13 @@ public final class SmartAutoQueueBrain {
             int pl = Integer.parseInt(p[2]);
             int ch = Integer.parseInt(p[3]);
             if (h >= 0 && h < 24 && t >= 0 && t < st.numTiers) {
-                st.hrTierPlays[h][t] = (short) Math.max(0, Math.min(30000, pl));
-                st.hrTierCheats[h][t] = (short) Math.max(0, Math.min(30000, ch));
+                parsed[count++] = new int[] { h, t, pl, ch };
             }
+        }
+        for (int i = 0; i < count; i++) {
+            int[] cell = parsed[i];
+            st.hrTierPlays[cell[0]][cell[1]] = (short) Math.max(0, Math.min(30000, cell[2]));
+            st.hrTierCheats[cell[0]][cell[1]] = (short) Math.max(0, Math.min(30000, cell[3]));
         }
     }
 }

@@ -220,19 +220,25 @@ public final class Humanizer {
                 String k = line.substring(0, eq).trim();
                 String v = line.substring(eq + 1).trim();
                 if ("activeSlot".equals(k)) {
-                    int s = Integer.parseInt(v);
-                    if (s >= 1 && s <= NUM_SLOTS) parsedActive = s;
+                    try {
+                        int s = Integer.parseInt(v);
+                        if (s >= 1 && s <= NUM_SLOTS) parsedActive = s;
+                    } catch (NumberFormatException ignored) {}
                 } else if (k.startsWith("slot") && k.length() >= 7) {
                     int slot = k.charAt(4) - '0';
                     if (slot < 1 || slot > NUM_SLOTS) continue;
                     String suffix = k.substring(5);
                     if ("_seed".equals(suffix)) {
-                        seeds[slot] = Long.parseUnsignedLong(v, 16);
+                        try {
+                            seeds[slot] = Long.parseUnsignedLong(v, 16);
+                        } catch (NumberFormatException ignored) {}
                     } else if ("_profile".equals(suffix)) {
-                        int idx = Integer.parseInt(v);
-                        if (idx == PROFILE_REAL_DEVICE || (idx >= 0 && idx < PROFILES.length)) {
-                            profs[slot] = idx;
-                        }
+                        try {
+                            int idx = Integer.parseInt(v);
+                            if (idx == PROFILE_REAL_DEVICE || (idx >= 0 && idx < PROFILES.length)) {
+                                profs[slot] = idx;
+                            }
+                        } catch (NumberFormatException ignored) {}
                     } else if ("_model".equals(suffix) && profs[slot] == -1) {
                         if ("REAL".equalsIgnoreCase(v)) {
                             profs[slot] = PROFILE_REAL_DEVICE;

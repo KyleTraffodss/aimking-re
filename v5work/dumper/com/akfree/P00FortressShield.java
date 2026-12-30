@@ -152,8 +152,7 @@ public final class P00FortressShield {
     private static volatile boolean goliathGaidVerified = false;
 
     // Per-slot P00 identity state & live IContentProvider proxy target
-    private static volatile int appliedIdentitySlot = -1;
-    private static volatile String appliedIdentitySeed = "";
+    private static volatile String appliedIdentityKey = "";
     private static volatile String activeFakeGaid = null;
     private static volatile boolean androidIdVerified = false;
     private static volatile String activeFakeAndroidId = null;
@@ -217,14 +216,21 @@ public final class P00FortressShield {
         fGoliathLimitAd = null;
         fGoliathFile = null;
         goliathGaidVerified = false;
-        appliedIdentitySlot = -1;
-        appliedIdentitySeed = "";
+        appliedIdentityKey = "";
         activeFakeGaid = null;
         androidIdVerified = false;
         activeFakeAndroidId = null;
         providerProxyInstalled = false;
         identityStatus = "WAIT";
         lastTickMs = 0L;
+    }
+
+    private static void clearAppliedIdentityState() {
+        appliedIdentityKey = "";
+        androidIdVerified = false;
+        charonGaidVerified = false;
+        cocoGaidVerified = false;
+        goliathGaidVerified = false;
     }
 
     public static String getAnybrainStatus() {
@@ -369,6 +375,7 @@ public final class P00FortressShield {
                 applyP00IdentityIfNeeded(now);
             } else {
                 restoreRealBuildIfSaved();
+                clearAppliedIdentityState();
                 activeFakeAndroidId = null;
                 activeFakeGaid = null;
                 identityStatus = "OFF";
@@ -428,14 +435,9 @@ public final class P00FortressShield {
             applyP00IdentityIfNeeded(nowMs);
         } else {
             restoreRealBuildIfSaved();
-            appliedIdentitySlot = -1;
-            appliedIdentitySeed = "";
+            clearAppliedIdentityState();
             activeFakeAndroidId = null;
             activeFakeGaid = null;
-            androidIdVerified = false;
-            charonGaidVerified = false;
-            cocoGaidVerified = false;
-            goliathGaidVerified = false;
             identityStatus = "OFF";
         }
 
@@ -1043,6 +1045,7 @@ public final class P00FortressShield {
             bootstrapVaultIfMissing(vf);
         }
         if (!vf.exists()) {
+            clearAppliedIdentityState();
             activeFakeAndroidId = null;
             activeFakeGaid = null;
             identityStatus = "NO_VAULT";
@@ -1108,14 +1111,10 @@ public final class P00FortressShield {
 
         if (prof == -2 || "REAL".equalsIgnoreCase(model)) {
             restoreRealBuildIfSaved();
-            appliedIdentitySlot = activeSlot;
-            appliedIdentitySeed = "REAL";
+            clearAppliedIdentityState();
+            appliedIdentityKey = activeSlot + "|REAL";
             activeFakeAndroidId = null;
             activeFakeGaid = null;
-            androidIdVerified = false;
-            charonGaidVerified = false;
-            cocoGaidVerified = false;
-            goliathGaidVerified = false;
             identityStatus = "REAL";
             return;
         }
@@ -1124,12 +1123,13 @@ public final class P00FortressShield {
             return;
         }
 
-        boolean sameSlot = (appliedIdentitySlot == activeSlot && seed.equals(appliedIdentitySeed));
+        String identityKey = activeSlot + "|" + seed + "|" + model + "|" + board + "|" + codename + "|" + brand;
+        boolean sameIdentity = identityKey.equals(appliedIdentityKey);
         String fakeAndroidId = deriveSlotAndroidId(seed, model);
         String fakeGaid = deriveSlotGaid(seed, model);
         activeFakeGaid = fakeGaid;
 
-        if (!sameSlot) {
+        if (!sameIdentity) {
             snapshotRealBuildOnce();
             String rel = runtimeAndroidRelease();
             String bid = buildIdForRelease(rel);
@@ -1148,8 +1148,7 @@ public final class P00FortressShield {
             setStaticStringField("android.os.Build", "TAGS", "release-keys");
             setStaticStringField("android.os.Build", "TYPE", "user");
             setStaticStringField("android.os.Build", "FINGERPRINT", fakeFp);
-            appliedIdentitySlot = activeSlot;
-            appliedIdentitySeed = seed;
+            appliedIdentityKey = identityKey;
             androidIdVerified = false;
             charonGaidVerified = false;
             cocoGaidVerified = false;
